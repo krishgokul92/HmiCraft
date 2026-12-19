@@ -95,11 +95,12 @@ Windows 11 x64 (`Edg/158.0.4370.61`, `win32-x64`).
 
 ### CI
 
-The `golden` job in [`ci.yml`](../../.github/workflows/ci.yml) installs a pinned
+The repository has no CI workflow since 1.0.0; a release runs `pnpm golden --strict` on Windows
+instead. This is how the removed `golden` job in `ci.yml` ran, for when CI returns. It installed a pinned
 [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/) build
-(`CHROME_FOR_TESTING`, now **159.0.8154.59**) with a pinned `@puppeteer/browsers`, points
-`GOLDEN_BROWSER` at it and runs `pnpm golden`; on failure it uploads `tools/golden/dist` (results,
-`report.json`, the built page) as the `golden-results` artifact. It runs on `windows-2025`
+(`CHROME_FOR_TESTING`, **159.0.8154.59**) with a pinned `@puppeteer/browsers`, pointed
+`GOLDEN_BROWSER` at it and ran `pnpm golden`; on failure it uploaded `tools/golden/dist` (results,
+`report.json`, the built page) as the `golden-results` artifact. It ran on `windows-2025`
 because the references are made on Windows: text is rasterized by DirectWrite on Windows and
 FreeType on Linux, so CI has to run the OS that writes the references.
 

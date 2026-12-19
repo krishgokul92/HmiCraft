@@ -39,8 +39,9 @@ with it:
   no public roadmap of its own and reads only HmiCraft's packages.
 - **A first release.** Version 1.0.0. Expect faults; the checks below say what is proven and how,
   and [issues](https://github.com/krishgokul92/HmiCraft/issues) is the place to report one.
-- **No signed installer yet.** Build the app from source (below). Installers made by CI are
-  unsigned, so Windows warns before it starts them.
+- **No signed installer yet.** The download on the
+  [release page](https://github.com/krishgokul92/HmiCraft/releases) is an unsigned zip of the app,
+  so Windows warns before it starts it the first time. Or build it from source (below).
 
 ## How it is checked
 
@@ -84,7 +85,7 @@ are missing. The app is `apps/editor/src-tauri/target/release/hmicraft-editor.ex
 
 ## Prerequisites
 
-- Node.js 22.12 or newer (CI uses 24).
+- Node.js 22.12 or newer (tested with 24).
 - pnpm 12, pinned in `package.json`. Either run `corepack enable` once (it may need an
   administrator shell on Windows), or prefix every command with `corepack`, e.g.
   `corepack pnpm install`.
@@ -100,7 +101,7 @@ are missing. The app is `apps/editor/src-tauri/target/release/hmicraft-editor.ex
 | `pnpm install`                             | Install dependencies                                                                     |
 | `pnpm dev`                                 | Editor in a browser at http://localhost:1420 (files live in memory; Open sample works)   |
 | `pnpm --filter @hmicraft/editor tauri dev` | Editor as a desktop app (needs Rust)                                                     |
-| `pnpm check`                               | Format check, lint, typecheck, tests (what CI runs)                                      |
+| `pnpm check`                               | Format check, lint, typecheck, tests (run it before every commit)                        |
 | `pnpm test`                                | Unit, conformance and round-trip tests (Vitest)                                          |
 | `pnpm golden`                              | Golden-image tests in a pinned headless browser ([tools/golden](tools/golden/README.md)) |
 | `pnpm perf`                                | Performance report for 09 § 9.6 ([tools/perf](tools/perf/README.md))                     |
@@ -174,7 +175,7 @@ conformance/            Behavior tests (the contract for the engine's logic) and
 samples/drive-demo/     The golden demo; its generator and asset tools are in samples/tools.
 tools/golden/           Golden-image runner.
 tools/acceptance/       Browser and desktop acceptance checks.
-tools/perf/             Performance report and CI benchmarks.
+tools/perf/             Performance report and benchmarks.
 tools/models/           Makes the 3D library's cars, road users and road by rule (`pnpm models`).
 spikes/                 M0 spikes (throwaway code) and their reports.
 Docs/spec/              The specification.

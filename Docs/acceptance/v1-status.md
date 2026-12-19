@@ -31,9 +31,9 @@ permissions were added. Checks run for the release on the reference laptop, 2026
 capture of the installed app, signed installers, macOS and Linux, a device that runs a kit, a real
 CAN adapter, `cargo audit`, and the manual performance items.
 
-**CI** (`.github/workflows/ci.yml`) runs on GitHub from this release on, for Windows (and the
-TypeScript checks on Ubuntu). Earlier "CI runs …" entries below describe the configuration, not a
-result.
+**No CI.** The repository has no CI workflow (removed after the release at the product owner's
+request); the checks above run on the reference laptop before each release. "CI runs …" entries
+below describe the old configuration, not a result.
 
 Commands run from the repository root with `corepack pnpm …` (pnpm through Corepack). Counts
 marked *(this pass)* come from commands run for this update; the others name the report or run

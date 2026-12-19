@@ -18,7 +18,7 @@
 | Tests | Vitest, Playwright, pixelmatch, fast-check; WebdriverIO + tauri-driver for app smoke tests | |
 | Rust crates | tokio, axum (HTTP + WebSocket), notify (file watching), image (thumbnails), trash, serde/serde_json, reqwest with the system's TLS and keyring (the Claude panel) | |
 
-Pin exact versions in the lockfile. Upgrade dependencies deliberately, one at a time, with the conformance and golden-image suites green. Only permissive licenses are allowed ([01 § 1.8](01-product.md#18-constraints)); CI checks this.
+Pin exact versions in the lockfile. Upgrade dependencies deliberately, one at a time, with the conformance and golden-image suites green. Only permissive licenses are allowed ([01 § 1.8](01-product.md#18-constraints)); `pnpm licenses:check` checks this.
 
 ## 9.2 Repository layout
 
@@ -201,15 +201,17 @@ A `NullRenderBackend` with fixed, synthetic font metrics makes `runtime-core` fu
 
 ## 9.5 Testing strategy
 
+There is no CI service (removed after 1.0.0): these checks run on the reference laptop before each release, `pnpm check` the first of them.
+
 | Layer | What | How |
 |---|---|---|
 | Unit | `expr` (every operator and function, edge cases), `model` (commands, undo/redo, serialization determinism, migrations), the engine's logic through the `Player` interface (`packages/logic-native`), the engine in C++ (`native/tests`, doctest) | Vitest, doctest |
-| **Conformance** | Every rule in [05](05-runtime-semantics.md) and [06](06-expressions.md) | `conformance/<name>/`: a mini project + `script.json` (dt steps and timestamped inputs) + `expected.json` (displayed values at checkpoints, plus the trace log). Runs headless on `NullRenderBackend`. Each fixture is tagged with the spec sections it covers; CI fails if any 05/06 subsection has no fixture. Target ≥ 300 fixtures by v1. |
-| Golden images | Rendering of every node type, paint, text option, clip, blend, and 3D materials/lights | `pnpm golden` (`tools/golden`) drives a pinned browser (Chrome for Testing, version in `conformance/golden/reference-browser.json`; CI runs it with `--strict`) over the DevTools Protocol, headless with software GL (SwiftShader), and renders each fixture in `conformance/golden/` with the player. Every capture is taken twice and must be identical. Compared with pixelmatch: threshold 0.1, at most 0.1% of pixels differing. References belong to one browser build and OS; CI pins its browser (`GOLDEN_BROWSER`). |
+| **Conformance** | Every rule in [05](05-runtime-semantics.md) and [06](06-expressions.md) | `conformance/<name>/`: a mini project + `script.json` (dt steps and timestamped inputs) + `expected.json` (displayed values at checkpoints, plus the trace log). Runs headless on `NullRenderBackend`. Each fixture is tagged with the spec sections it covers; a test fails if any 05/06 subsection has no fixture. Target ≥ 300 fixtures by v1. |
+| Golden images | Rendering of every node type, paint, text option, clip, blend, and 3D materials/lights | `pnpm golden` (`tools/golden`) drives a pinned browser (Chrome for Testing, version in `conformance/golden/reference-browser.json`; a release runs it with `--strict`) over the DevTools Protocol, headless with software GL (SwiftShader), and renders each fixture in `conformance/golden/` with the player. Every capture is taken twice and must be identical. Compared with pixelmatch: threshold 0.1, at most 0.1% of pixels differing. References belong to one browser build and OS; CI pins its browser (`GOLDEN_BROWSER`). |
 | Schema | All samples, templates and fixtures validate; invalid fixtures produce the expected problem codes | Vitest + Ajv |
 | Editor | Component tests; end-to-end flows (create project, draw, bind, add states, play, save and compare files) | React Testing Library; Playwright on the browser build with `MemoryPlatform` |
-| App smoke | Launch, open sample, play, save, preview server on/off | `tools/acceptance/desktop-smoke.ts` drives the release build's WebView2 over CDP on Windows CI; tauri-driver (WebKitWebDriver under Xvfb) is planned for Linux; macOS is manual per release (WKWebView has no CDP) |
-| Performance | Binding throughput, layout of 2,000 nodes, golden demo frame times | Benchmarks in CI with relative thresholds (>10% regression fails), plus a manual run on reference hardware per milestone |
+| App smoke | Launch, open sample, play, save, preview server on/off | `tools/acceptance/desktop-smoke.ts` drives the release build's WebView2 over CDP on Windows; tauri-driver (WebKitWebDriver under Xvfb) is planned for Linux; macOS is manual per release (WKWebView has no CDP) |
+| Performance | Binding throughput, layout of 2,000 nodes, golden demo frame times | Benchmarks (`pnpm perf:ci`) with relative thresholds (>10% regression fails), plus a manual run on reference hardware per milestone |
 | Robustness (P1) | Expression parser, JSON loading, malformed assets never crash | fast-check property tests; corrupted-file fixtures |
 
 The conformance suite is the **contract** for the engine: its logic passes the same fixtures in the editor (`packages/logic-native`, WebAssembly) and natively (`native/tools/conformance.ts`).
@@ -250,11 +252,11 @@ The conformance suite is the **contract** for the engine: its logic passes the s
 - **Claude panel.** The API key is in the system's credential store and is read only by the shell, which sends the requests to one fixed address; the webview cannot read the key back and its CSP stays closed ([11 § 11.7.1](11-agent.md#1171-the-key-and-the-network)). Replies are shown without markup, links or remote pictures. The agent has the same tools and limits as over the link.
 - **Preview server.** Off by default; LAN-bound, token-protected and read-only ([08 § 8.4](08-preview-and-protocol.md#84-on-device-preview-p1)).
 - **Privacy.** No telemetry. No network traffic unless the user enables device preview, a data feed, or (P1, opt-in) update checks, or sends a message in the Claude panel. The Claude link only listens on this computer; what Claude Code reads through it goes to Anthropic under the user's own account, and the dialog says so. Crash reports are P2, opt-in, and the user can review them before sending.
-- **Supply chain.** Lockfiles committed; `pnpm audit` and `cargo audit` in CI; license allowlist check; signed release builds (code-signing certificates per platform, when available).
+- **Supply chain.** Lockfiles committed; `pnpm audit` and `cargo audit` before a release; license allowlist check; signed release builds (code-signing certificates per platform, when available).
 
 ## 9.8 Packaging and distribution
 
-- Windows: NSIS installer. macOS: universal app and DMG (notarized when an Apple developer account is available). Linux: AppImage and `.deb`. CI builds them unsigned on pushes to `main` (the `installers` job) until signing certificates exist.
+- Windows: NSIS installer. macOS: universal app and DMG (notarized when an Apple developer account is available). Linux: AppImage and `.deb`. `tauri build` makes them. Until signing certificates exist, a release ships an unsigned zip of the Windows app on its GitHub release page.
 - Signed auto-updates via the Tauri updater: P1, opt-in.
 - Every build includes `THIRD_PARTY_NOTICES.md`, generated from the dependency tree, plus licenses of bundled fonts and sample assets, installed under `licenses/` in the resource folder and shown by **About HmiCraft and licenses** (start page and command palette).
 
