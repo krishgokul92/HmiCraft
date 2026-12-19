@@ -1,0 +1,48 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "x": 100, "width": 50, "height": 50 }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "nudge",
+      "durationMs": 200,
+      "layer": "add",
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            { "t": 50, "v": 30 },
+            { "t": 100, "v": 50 }
+          ]
+        }
+      ]
+    }
+  ],
+  "animationLayers": [
+    { "name": "add", "blend": "add" }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "nudge" }
+      ]
+    }
+  ]
+}

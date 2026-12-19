@@ -1,0 +1,20 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_icon",
+  "name": "Icon",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 20, "height": 20 },
+    "children": [
+      {
+        "id": "n_shape",
+        "type": "rect",
+        "name": "shape",
+        "props": { "width": "fill", "height": "fill" }
+      }
+    ]
+  }
+}

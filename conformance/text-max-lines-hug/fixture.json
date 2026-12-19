@@ -1,0 +1,7 @@
+{
+  "sections": ["05.4.4", "02.6.9"],
+  "description": "maxLines clamps the hug height of wrapped text to maxLines line boxes; more lines than the text has, or 0, change nothing",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "Width 60, font size 20, line height 1.2: the text wraps to 3 lines (72 px, as in text-wrap-word). maxLines 2 → 2 × 24 = 48 (with or without ellipsis); maxLines 1 → 24; maxLines 5 and 0 → 72. A fixed height is kept."
+}

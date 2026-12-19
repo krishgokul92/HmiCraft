@@ -1,0 +1,77 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_all": {
+          "text": {
+            "value": "[{\"v\":1},{\"v\":2}]",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_one": {
+          "text": {
+            "value": "2",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_cnt": {
+          "text": {
+            "value": "2",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_all": {
+          "text": {
+            "value": "[{\"v\":1},{\"v\":20}]",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_one": {
+          "text": {
+            "value": "20",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_cnt": {
+          "text": {
+            "value": "2",
+            "layer": "authored"
+          }
+        }
+      },
+      "data": {
+        "data.m.list.1.v": 20
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_all": {
+          "text": {
+            "value": "[{\"v\":5},{\"v\":6},{\"v\":7}]",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_one": {
+          "text": {
+            "value": "6",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_cnt": {
+          "text": {
+            "value": "3",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

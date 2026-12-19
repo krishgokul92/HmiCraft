@@ -1,0 +1,30 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_r",
+        "type": "text",
+        "name": "r",
+        "props": {
+          "text": { "$bind": "str(random())" }
+        }
+      },
+      {
+        "id": "n_o",
+        "type": "text",
+        "name": "o",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "str({z: 1, a: 2, m: [3, {y: 4, b: 5}]})" }
+        }
+      }
+    ]
+  }
+}

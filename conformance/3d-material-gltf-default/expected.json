@@ -1,0 +1,80 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.roughness": {
+            "value": 0.25,
+            "layer": "default"
+          },
+          "material.Glass.opacity": {
+            "value": 0.25,
+            "layer": "default"
+          },
+          "material.Glass.alphaMode": {
+            "value": "blend",
+            "layer": "default"
+          },
+          "part.DoorL.visible": {
+            "value": true,
+            "layer": "default"
+          }
+        }
+      },
+      "modelInfo": {
+        "root/scr_main@0/n_vp/n_car": {
+          "materials": [
+            {
+              "name": "Paint",
+              "baseColor": "#B01E23FF",
+              "metallic": 0.5,
+              "roughness": 0.25,
+              "emissive": "#000000FF",
+              "emissiveIntensity": 1,
+              "opacity": 1,
+              "alphaMode": "opaque"
+            },
+            {
+              "name": "Glass",
+              "baseColor": "#FFFFFFFF",
+              "metallic": 0,
+              "roughness": 0,
+              "emissive": "#000000FF",
+              "emissiveIntensity": 1,
+              "opacity": 0.25,
+              "alphaMode": "blend"
+            }
+          ],
+          "nodes": [
+            {
+              "name": "Body",
+              "parent": null
+            },
+            {
+              "name": "DoorL",
+              "parent": "Body"
+            },
+            {
+              "name": "DoorR",
+              "parent": "Body"
+            }
+          ],
+          "clips": [
+            {
+              "name": "DoorsOpen",
+              "durationMs": 1000
+            },
+            {
+              "name": "Wheels",
+              "durationMs": 400
+            }
+          ],
+          "triangles": 5000
+        },
+        "root/scr_main@0/n_vp/n_cam": null
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

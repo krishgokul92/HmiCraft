@@ -1,0 +1,6 @@
+{
+  "sections": ["03.5"],
+  "description": "stepEnd holds the start value until the end",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

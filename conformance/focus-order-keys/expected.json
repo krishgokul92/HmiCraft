@@ -1,0 +1,159 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_label": {
+          "text": {
+            "value": "none",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_label": {
+          "text": {
+            "value": "two",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 10,
+      "values": {
+        "root/scr_main@0/n_label": {
+          "text": {
+            "value": "one",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "in two",
+      "docId": "scr_main",
+      "nodeId": "n_two"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "out two",
+      "docId": "scr_main",
+      "nodeId": "n_two"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "in three",
+      "docId": "scr_main",
+      "nodeId": "n_three"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "out three",
+      "docId": "scr_main",
+      "nodeId": "n_three"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "in one",
+      "docId": "scr_main",
+      "nodeId": "n_one"
+    },
+    {
+      "t": 40,
+      "level": "info",
+      "message": "out one",
+      "docId": "scr_main",
+      "nodeId": "n_one"
+    },
+    {
+      "t": 40,
+      "level": "info",
+      "message": "in two",
+      "docId": "scr_main",
+      "nodeId": "n_two"
+    },
+    {
+      "t": 50,
+      "level": "info",
+      "message": "out two",
+      "docId": "scr_main",
+      "nodeId": "n_two"
+    },
+    {
+      "t": 50,
+      "level": "info",
+      "message": "in one",
+      "docId": "scr_main",
+      "nodeId": "n_one"
+    },
+    {
+      "t": 60,
+      "level": "info",
+      "message": "out one",
+      "docId": "scr_main",
+      "nodeId": "n_one"
+    },
+    {
+      "t": 60,
+      "level": "info",
+      "message": "in two",
+      "docId": "scr_main",
+      "nodeId": "n_two"
+    },
+    {
+      "t": 70,
+      "level": "info",
+      "message": "out two",
+      "docId": "scr_main",
+      "nodeId": "n_two"
+    },
+    {
+      "t": 70,
+      "level": "info",
+      "message": "in one",
+      "docId": "scr_main",
+      "nodeId": "n_one"
+    },
+    {
+      "t": 80,
+      "level": "info",
+      "message": "out one",
+      "docId": "scr_main",
+      "nodeId": "n_one"
+    },
+    {
+      "t": 80,
+      "level": "info",
+      "message": "in three",
+      "docId": "scr_main",
+      "nodeId": "n_three"
+    },
+    {
+      "t": 90,
+      "level": "info",
+      "message": "out three",
+      "docId": "scr_main",
+      "nodeId": "n_three"
+    },
+    {
+      "t": 90,
+      "level": "info",
+      "message": "in one",
+      "docId": "scr_main",
+      "nodeId": "n_one"
+    }
+  ]
+}

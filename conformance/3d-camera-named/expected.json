@@ -1,0 +1,118 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "view3d": {
+        "root/scr_main@0/n_vp": {
+          "view": [
+            {
+              "$approx": 1
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 1
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 1
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": -10
+            },
+            {
+              "$approx": 1
+            }
+          ],
+          "projection": [
+            {
+              "$approx": 1.2071067811865477
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 2.4142135623730954
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0.0
+            },
+            {
+              "$approx": 0.0
+            },
+            {
+              "$approx": -1.0002000200020003
+            },
+            {
+              "$approx": -1
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": -0.20002000200020004
+            },
+            {
+              "$approx": 0
+            }
+          ],
+          "viewport": {
+            "x": 0,
+            "y": 0,
+            "width": 400,
+            "height": 200
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

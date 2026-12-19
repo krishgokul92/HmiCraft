@@ -1,0 +1,11 @@
+{
+  "steps": [10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "resetRoot",
+      "args": ["scr_b"]
+    }
+  ]
+}

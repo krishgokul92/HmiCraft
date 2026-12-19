@@ -1,0 +1,11 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "data": {
+        "data.m.list": ["a", "c"]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

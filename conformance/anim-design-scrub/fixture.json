@@ -1,0 +1,7 @@
+{
+  "sections": ["05.16", "05.6"],
+  "description": "scrubAnimation shows the animation at τ = tMs (clamped to [0, D]) as L4; null clears it",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "τ = 50 → 0.5. τ = 250 is clamped to D = 100 (no looping) → 1. null → authored 0.25."
+}

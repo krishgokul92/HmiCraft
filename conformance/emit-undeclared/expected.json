@@ -1,0 +1,28 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "error",
+      "path": "root/scr_main@0/n_bad/n_xroot",
+      "code": "emit.undeclared",
+      "prop": "triggers.0.do.0"
+    }
+  ],
+  "logs": [
+    {
+      "t": 10,
+      "level": "error",
+      "docId": "cmp_bad",
+      "nodeId": "n_xroot"
+    },
+    {
+      "t": 10,
+      "level": "info",
+      "message": "after",
+      "docId": "cmp_bad",
+      "nodeId": "n_xroot"
+    }
+  ]
+}

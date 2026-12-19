@@ -1,0 +1,6 @@
+{
+  "sections": ["05.9.1", "02.13.1"],
+  "description": "A recording plays in virtual time from the moment it starts; its frames count as frames from elsewhere",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

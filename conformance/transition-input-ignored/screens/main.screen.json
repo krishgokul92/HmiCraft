@@ -1,0 +1,19 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        {
+          "action": "navigate",
+          "to": "scr_b",
+          "transition": { "kind": "fade", "durationMs": 100, "easing": "linear" }
+        }
+      ]
+    }
+  ]
+}

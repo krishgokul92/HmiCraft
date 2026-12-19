@@ -1,0 +1,53 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_car",
+  "name": "Car",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "children": [
+      {
+        "id": "n_car",
+        "type": "model",
+        "name": "car",
+        "props": { "asset": "ast_car" }
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "cam",
+        "props": { "position": [0, 0, 10], "target": [0, 0, 0] }
+      },
+      {
+        "id": "n_sun",
+        "type": "light",
+        "name": "sun",
+        "props": { "position": [0, 0.71, -0.71], "rotation": [-90, 0, 0], "intensity": 2 }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_paint",
+      "name": "paint",
+      "initial": "red",
+      "states": [
+        {
+          "name": "red",
+          "overrides": [
+            { "target": "n_car", "prop": "material.Paint.baseColor", "value": "#FF0000FF" }
+          ]
+        },
+        {
+          "name": "blue",
+          "overrides": [
+            { "target": "n_car", "prop": "material.Paint.baseColor", "value": "#0000FFFF" }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 400, "easing": "linear" }
+    }
+  ]
+}

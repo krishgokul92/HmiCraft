@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.7.5", "05.1", "05.8"],
+  "description": "Focus moves only among the focusables of active screens; a focused node whose screen is destroyed loses focus without an event",
+  "mode": "play",
+  "notes": "Tab focuses a (main). n pushes b: main is inactive, so Tab focuses b’s x. back destroys b (its x loses focus silently); Tab starts over at a."
+}

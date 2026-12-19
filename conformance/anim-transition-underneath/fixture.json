@@ -1,0 +1,7 @@
+{
+  "sections": ["05.6", "05.2"],
+  "description": "The lead starts from the displayed value mid-transition; the transition runs on underneath and shows on release",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "setProperty at t = 10 transitions 0 → 1 over 100 ms: 0.5 at t = 60. Play at t = 110 (key b): lead = displayed 0.5. τ = 50 (t = 160): 0.5 + (0 − 0.5)·0.5 = 0.25. The transition ended underneath at t = 110; release at t = 210 shows L2 = 1 at once."
+}

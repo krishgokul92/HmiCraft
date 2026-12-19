@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "03.4", "05.5"],
+  "description": "A state transition with a spring easing lasts the spring's duration; durationMs is ignored",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Default spring (170, 26, 1; ζ ≈ 0.997): duration 702 ms. Starts at t = 10. t = 60: 1 − y(0.05 s) ≈ 0.13942; t = 160 (past the authored 100 ms): 1 − y(0.15 s) ≈ 0.58293; t = 760: done, exactly 1. Steps are at most 100 ms (05 § 5.3)."
+}

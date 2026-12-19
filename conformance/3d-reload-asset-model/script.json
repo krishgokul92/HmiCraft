@@ -1,0 +1,29 @@
+{
+  "steps": [10, 10, 10, 10],
+  "inputs": [{ "type": "keyDown", "key": "b", "t": 15 }],
+  "calls": [
+    {
+      "beforeStep": 3,
+      "call": "reloadAsset",
+      "args": [
+        {
+          "id": "ast_car",
+          "kind": "model",
+          "url": "assets/car-v2.glb",
+          "meta": {
+            "format": "hmicraft.asset",
+            "formatVersion": 1,
+            "id": "ast_car",
+            "kind": "model",
+            "stats": {
+              "triangles": 6000,
+              "materials": ["Paint"],
+              "nodes": ["Body", "DoorL", "Trunk"],
+              "clips": ["DoorsOpen"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

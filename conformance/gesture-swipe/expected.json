@@ -1,0 +1,55 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 100,
+      "level": "info",
+      "message": "release",
+      "docId": "scr_main",
+      "nodeId": "n_card"
+    },
+    {
+      "t": 100,
+      "level": "info",
+      "message": "swipe right 2.25",
+      "docId": "scr_main",
+      "nodeId": "n_card"
+    },
+    {
+      "t": 200,
+      "level": "info",
+      "message": "release",
+      "docId": "scr_main",
+      "nodeId": "n_card"
+    },
+    {
+      "t": 200,
+      "level": "info",
+      "message": "swipe up 1.5",
+      "docId": "scr_main",
+      "nodeId": "n_card"
+    },
+    {
+      "t": 500,
+      "level": "info",
+      "message": "release",
+      "docId": "scr_main",
+      "nodeId": "n_card"
+    },
+    {
+      "t": 500,
+      "level": "info",
+      "message": "click",
+      "docId": "scr_main",
+      "nodeId": "n_card"
+    },
+    {
+      "t": 600,
+      "level": "info",
+      "message": "plain click",
+      "docId": "scr_main",
+      "nodeId": "n_plain"
+    }
+  ]
+}

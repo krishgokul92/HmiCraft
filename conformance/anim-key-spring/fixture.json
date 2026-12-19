@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "A spring easing on a keyframe segment is time-scaled to the segment and overshoots",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Spring k = 400, c = 10, m = 1 (ζ = 0.25): its own duration is 1344 ms (|1 − x| < 0.001 from then on); on the 200 ms segment it runs at p = τ/200 of that. τ = 24: x = 100 · (1 − y(0.16128 s)) ≈ 144.43 (first overshoot peak); τ = 100: ≈ 96.48; τ = 200: the last key, 100, committed (runtime layer)."
+}

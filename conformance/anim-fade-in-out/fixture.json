@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "fadeInMs and fadeOutMs blend with what is below (easeInOutCubic); animationEnd comes before the fade-out",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "easeInOutCubic(0.25) = 0.0625 and (0.5) = 0.5. Start t = 10, end t = 210 (event in the next step, t = 235), gone at t = 310."
+}

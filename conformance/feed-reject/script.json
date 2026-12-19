@@ -1,0 +1,128 @@
+{
+  "steps": [10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.w.x",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.nope",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.speed",
+          "value": "fast"
+        }
+      ]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.speed",
+          "value": "slow"
+        }
+      ]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.doors",
+          "value": {
+            "fl": true
+          }
+        }
+      ]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.doors.fl",
+          "value": "yes"
+        }
+      ]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.tracks.0.title",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.tracks.0.title",
+          "value": "b"
+        }
+      ]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.s",
+          "value": "x"
+        }
+      ]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.speed",
+          "value": 12
+        }
+      ]
+    }
+  ]
+}

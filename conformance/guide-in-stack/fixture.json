@@ -1,0 +1,7 @@
+{
+  "sections": ["02.6.1", "05.4.6"],
+  "description": "A node of a stack that follows a guide keeps its slot",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "Three 20 px items with gap 10: the third is at x = 60 although the second is drawn at the start of the line, (50, 100)."
+}

@@ -1,0 +1,38 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "worldBoxes": {
+        "root/scr_main@0/n_dot": [
+          [-10, -5],
+          [10, -5],
+          [10, 5],
+          [-10, 5]
+        ]
+      }
+    },
+    {
+      "afterStep": 2,
+      "worldBoxes": {
+        "root/scr_main@0/n_dot": [
+          [105, -10],
+          [105, 10],
+          [95, 10],
+          [95, -10]
+        ]
+      }
+    },
+    {
+      "afterStep": 3,
+      "worldBoxes": {
+        "root/scr_main@0/n_dot": [
+          [105, 90],
+          [105, 110],
+          [95, 110],
+          [95, 90]
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

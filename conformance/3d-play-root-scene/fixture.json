@@ -1,0 +1,60 @@
+{
+  "sections": ["05.14", "05.16"],
+  "description": "A scene cannot be the root document in Play mode",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "rootDocId": "s3d_car",
+  "backend": {
+    "models": {
+      "ast_car": {
+        "materials": [
+          {
+            "name": "Paint",
+            "baseColor": "#B01E23FF",
+            "metallic": 0.5,
+            "roughness": 0.25,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 1,
+            "alphaMode": "opaque"
+          },
+          {
+            "name": "Glass",
+            "baseColor": "#FFFFFFFF",
+            "metallic": 0,
+            "roughness": 0,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 0.25,
+            "alphaMode": "blend"
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Body",
+            "parent": null
+          },
+          {
+            "name": "DoorL",
+            "parent": "Body"
+          },
+          {
+            "name": "DoorR",
+            "parent": "Body"
+          }
+        ],
+        "clips": [
+          {
+            "name": "DoorsOpen",
+            "durationMs": 1000
+          },
+          {
+            "name": "Wheels",
+            "durationMs": 400
+          }
+        ],
+        "triangles": 5000
+      }
+    }
+  }
+}

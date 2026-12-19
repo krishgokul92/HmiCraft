@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.1"],
+  "description": "a parent smaller than its reference gives a negative Δ in every formula",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,10 @@
+{
+  "sections": ["02.14.2", "07.13"],
+  "description": "extras.drawOrder: the see-through layers of three pieces of road in one plane, each piece turned against the one before. Surface, path and lines keep their order on both sides of the bend, where the distance from the camera would mix them up; a shadow and marks lie on top.",
+  "tags": ["3d", "compositing"],
+  "links": {
+    "assets/models/road.glb": "packages/std-library/assets/models/road.glb",
+    "assets/models/marks.glb": "packages/std-library/assets/models/marks.glb",
+    "assets/models/compact.glb": "packages/std-library/assets/models/compact-traffic.glb"
+  }
+}

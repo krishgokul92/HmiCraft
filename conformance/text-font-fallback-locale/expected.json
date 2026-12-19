@@ -1,0 +1,25 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": { "root/scr_main@0/n_label": { "x": 0, "y": 0, "width": 66, "height": 24 } },
+      "backend": {
+        "text": [{ "props": { "fontFamily": "Inter", "fontFallback": [] } }]
+      }
+    },
+    {
+      "afterStep": 2,
+      "backend": {
+        "text": [{ "props": { "fontFallback": ["Noto Sans JP", "Noto Emoji"] } }]
+      }
+    },
+    {
+      "afterStep": 3,
+      "layout": { "root/scr_main@0/n_label": { "x": 0, "y": 0, "width": 66, "height": 24 } },
+      "backend": {
+        "text": [{ "props": { "fontFallback": ["Noto Sans SC"] } }]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

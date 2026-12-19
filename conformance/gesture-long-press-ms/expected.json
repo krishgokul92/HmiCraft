@@ -1,0 +1,27 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 100,
+      "level": "info",
+      "message": "press",
+      "docId": "scr_main",
+      "nodeId": "n_btn"
+    },
+    {
+      "t": 300,
+      "level": "info",
+      "message": "longPress",
+      "docId": "scr_main",
+      "nodeId": "n_btn"
+    },
+    {
+      "t": 400,
+      "level": "info",
+      "message": "release",
+      "docId": "scr_main",
+      "nodeId": "n_btn"
+    }
+  ]
+}

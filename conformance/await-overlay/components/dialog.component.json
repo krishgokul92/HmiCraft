@@ -1,0 +1,29 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_dialog",
+  "name": "dialog",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 100, "height": 60 },
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "width": 50, "height": 50 }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "c",
+      "do": [
+        { "action": "closeOverlay", "id": "self", "result": "ok" }
+      ]
+    }
+  ]
+}

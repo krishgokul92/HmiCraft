@@ -1,0 +1,30 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "states": {
+        "root/scr_main@0/n_vp": {
+          "lights": "dim"
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_vp/n_sun": {
+          "intensity": {
+            "value": 0.5,
+            "layer": "state"
+          }
+        }
+      },
+      "backend": {
+        "light": [
+          {
+            "props": {
+              "intensity": 0.5
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

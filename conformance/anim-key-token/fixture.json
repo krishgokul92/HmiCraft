@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6", "05.10"],
+  "description": "A $token key resolves for the active theme and follows a theme switch",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "τ = 150 holds the last key: color.accent (day) #FF0000FF. setTheme(night) before step 4: the key resolves again → #0000FFFF."
+}

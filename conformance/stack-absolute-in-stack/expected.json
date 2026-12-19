@@ -1,0 +1,53 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_col": {
+          "x": 100,
+          "y": 50,
+          "width": 30,
+          "height": 40
+        },
+        "root/scr_main@0/n_abs": {
+          "x": 0,
+          "y": 0,
+          "width": 30,
+          "height": 30
+        },
+        "root/scr_main@0/n_r": {
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20
+        },
+        "root/scr_main@0/n_row": {
+          "x": 0,
+          "y": 30,
+          "width": 25,
+          "height": 10
+        },
+        "root/scr_main@0/n_p": {
+          "x": 0,
+          "y": 0,
+          "width": 10,
+          "height": 10
+        },
+        "root/scr_main@0/n_q": {
+          "x": 15,
+          "y": 0,
+          "width": 10,
+          "height": 10
+        }
+      },
+      "worldBoxes": {
+        "root/scr_main@0/n_q": [
+          [115, 80],
+          [125, 80],
+          [125, 90],
+          [115, 90]
+        ]
+      }
+    }
+  ]
+}

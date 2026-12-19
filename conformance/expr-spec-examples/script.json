@@ -1,0 +1,20 @@
+{
+  "steps": [16, 16, 16],
+  "inputs": [],
+  "changes": [
+    {
+      "beforeStep": 3,
+      "change": {
+        "type": "docPatch",
+        "docId": "ds_ev",
+        "ops": [
+          {
+            "op": "replace",
+            "path": "/fields/soc/value",
+            "value": 60
+          }
+        ]
+      }
+    }
+  ]
+}

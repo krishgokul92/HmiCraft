@@ -1,0 +1,6 @@
+{
+  "sections": ["03.2"],
+  "description": "A node event bubbles to the first ancestor with a matching trigger",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

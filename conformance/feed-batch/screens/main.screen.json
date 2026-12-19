@@ -1,0 +1,19 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "dataChanged",
+      "path": "data.v",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "event.path + ':' + str(event.previous) + '->' + str(event.value)" }
+        }
+      ]
+    }
+  ]
+}

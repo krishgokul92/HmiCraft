@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.4", "02.6.2", "05.11"],
+  "description": "rect: default fill, solid colors, translucent fills (premultiplied sRGB blending)",
+  "tags": ["2d", "rect", "paint"]
+}

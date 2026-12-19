@@ -1,0 +1,31 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_car",
+  "name": "Car",
+  "params": {
+    "paint": { "type": "color", "default": "#B01E23FF" }
+  },
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "children": [
+      {
+        "id": "n_car",
+        "type": "model",
+        "name": "car",
+        "props": {
+          "asset": "ast_car",
+          "material.Paint.baseColor": { "$bind": "param.paint" }
+        }
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "cam",
+        "props": { "position": [0, 0, 10], "target": [0, 0, 0] }
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_b",
+  "name": "b",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_btn",
+        "type": "rect",
+        "name": "btn",
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "click" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

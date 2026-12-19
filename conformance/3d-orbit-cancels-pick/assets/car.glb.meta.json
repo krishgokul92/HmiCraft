@@ -1,0 +1,12 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_car",
+  "kind": "model",
+  "stats": {
+    "triangles": 12,
+    "materials": ["Paint"],
+    "nodes": ["Body", "DoorL", "DoorR"],
+    "clips": []
+  }
+}

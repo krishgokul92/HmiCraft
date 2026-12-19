@@ -1,0 +1,51 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.emissiveIntensity": {
+            "value": 0,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.emissiveIntensity": {
+            "value": 1,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.emissiveIntensity": {
+            "value": 2,
+            "layer": "runtime"
+          }
+        }
+      },
+      "backend": {
+        "model": [
+          {
+            "props": {
+              "material.Paint.emissiveIntensity": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 4,
+      "redraw3d": []
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

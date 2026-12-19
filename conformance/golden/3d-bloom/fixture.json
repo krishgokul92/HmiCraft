@@ -1,0 +1,11 @@
+{
+  "sections": ["05.12", "02.6.13"],
+  "description": "bloom (P1) per viewport, from the HDR scene before tone mapping: spheres without and with bloom (top); the car’s emissive lights glowing in a transparent viewport, the glow added over the 2D content behind (bottom)",
+  "tags": ["3d", "bloom", "compositing"],
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2",
+    "assets/models/spheres.glb": "conformance/golden/_shared/models/spheres.glb",
+    "assets/models/car.glb": "samples/drive-demo/assets/models/car.glb",
+    "assets/environments/studio.hdr": "samples/drive-demo/assets/environments/studio.hdr"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["05.1", "05.6"],
+  "description": "Component instances start their autoplay animations",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "τ = 30 → 0.3; τ = 130 → 130 mod 100 = 30 → 0.3."
+}

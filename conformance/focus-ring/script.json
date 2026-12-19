@@ -1,0 +1,40 @@
+{
+  "inputs": [
+    {
+      "type": "keyDown",
+      "key": "Tab",
+      "t": 1
+    }
+  ],
+  "steps": [10, 10, 10, 10],
+  "changes": [
+    {
+      "beforeStep": 3,
+      "change": {
+        "type": "docPatch",
+        "docId": "scr_main",
+        "ops": [
+          {
+            "op": "replace",
+            "path": "/root/children/0/props/x",
+            "value": 100
+          }
+        ]
+      }
+    },
+    {
+      "beforeStep": 4,
+      "change": {
+        "type": "docPatch",
+        "docId": "scr_main",
+        "ops": [
+          {
+            "op": "add",
+            "path": "/root/children/0/props/visible",
+            "value": false
+          }
+        ]
+      }
+    }
+  ]
+}

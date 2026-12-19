@@ -1,0 +1,38 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.roughness": {
+            "value": 0.25,
+            "layer": "state"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.roughness": {
+            "value": 0.5,
+            "layer": "state"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 5,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.roughness": {
+            "value": 0.75,
+            "layer": "state"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

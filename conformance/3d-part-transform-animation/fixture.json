@@ -1,0 +1,45 @@
+{
+  "sections": ["02.14.2", "03.5", "05.6", "03.3"],
+  "description": "Keyframe tracks and setProperty drive part.<node>.rotation/position/scale (P1) of a model",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "backend": {
+    "models": {
+      "ast_car": {
+        "materials": [
+          {
+            "name": "Paint",
+            "baseColor": "#B01E23FF",
+            "metallic": 0.5,
+            "roughness": 0.25,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 1,
+            "alphaMode": "opaque"
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Body",
+            "parent": null
+          },
+          {
+            "name": "DoorL",
+            "parent": "Body"
+          },
+          {
+            "name": "DoorR",
+            "parent": "Body"
+          },
+          {
+            "name": "Wheel",
+            "parent": "Body"
+          }
+        ],
+        "clips": [],
+        "triangles": 5000
+      }
+    }
+  },
+  "notes": "Key a at t = 10: playAnimation spin (part.Wheel.rotation [0, 0, 0] → [360, 0, 0] over 200 ms, linear) and setProperty part.Body.position → [0, 1, 0] over 100 ms linear. t = 60: rotation [90, 0, 0] (animation layer), position [0, 0.5, 0] (runtime layer). t = 110: [180, 0, 0], [0, 1, 0]. t = 210: the animation ends and commits [360, 0, 0] (fill commit, runtime layer). Key b at t = 215: resetProperty part.Body.position (no transition) → back to the default [0, 0, 0]."
+}

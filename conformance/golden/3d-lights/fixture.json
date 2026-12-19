@@ -1,0 +1,8 @@
+{
+  "sections": ["02.14.2", "05.12", "02.14.1"],
+  "description": "each light kind alone (directional, point, spot with penumbra, ambient), no environment; scene params set per viewport bind the intensities (point/spot: intensity I lights a surface 3 m away like a directional light of intensity I, decay 2)",
+  "tags": ["3d", "lights", "params"],
+  "links": {
+    "assets/models/shapes.glb": "conformance/golden/_shared/models/shapes.glb"
+  }
+}

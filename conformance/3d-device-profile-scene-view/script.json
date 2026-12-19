@@ -1,0 +1,19 @@
+{
+  "steps": [10, 10, 10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "setEditorCamera",
+      "args": [{ "position": [0, 0, 20], "target": [0, 0, 0], "fov": 45, "orthoHeight": 6 }]
+    },
+    { "beforeStep": 2, "call": "setEditorAids", "args": [{ "grid": true, "axes": false }] },
+    {
+      "beforeStep": 4,
+      "call": "setDeviceProfile",
+      "args": [
+        { "id": "dev_target", "name": "Target", "width": 800, "height": 300, "class": "desktop" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_row",
+        "type": "group",
+        "name": "row",
+        "props": { "x": 7, "y": 9, "layout": "stack", "direction": "row", "gap": 5, "padding": 10 },
+        "children": [
+          {
+            "id": "n_a",
+            "type": "rect",
+            "name": "a",
+            "props": { "width": 30, "height": 20 }
+          },
+          {
+            "id": "n_b",
+            "type": "rect",
+            "name": "b",
+            "props": { "width": 40, "height": 50 }
+          }
+        ]
+      },
+      {
+        "id": "n_col",
+        "type": "group",
+        "name": "col",
+        "props": { "y": 200, "minWidth": 120, "layout": "stack" },
+        "children": [
+          {
+            "id": "n_c",
+            "type": "rect",
+            "name": "c",
+            "props": { "width": 30, "height": 30 }
+          }
+        ]
+      },
+      {
+        "id": "n_capped",
+        "type": "group",
+        "name": "capped",
+        "props": { "y": 300, "maxHeight": 100, "layout": "stack" },
+        "children": [
+          {
+            "id": "n_e",
+            "type": "rect",
+            "name": "e",
+            "props": { "width": 30, "height": 300 }
+          }
+        ]
+      }
+    ]
+  }
+}

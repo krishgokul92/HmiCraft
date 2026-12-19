@@ -1,0 +1,40 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_car",
+  "name": "Car",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "props": {
+      "envMap": "ast_studio",
+      "background": "color",
+      "backgroundColor": "#2A2D33FF"
+    },
+    "children": [
+      {
+        "id": "n_car",
+        "type": "model",
+        "name": "car",
+        "props": {
+          "asset": "ast_car",
+          "part.DoorL.rotation": [0, -55, 0],
+          "part.WheelFL.position": [0.45, 0, 0],
+          "part.WheelRL.scale": [1.4, 1.4, 1.4],
+          "part.Body.position": [0, 0.15, 0]
+        }
+      },
+      {
+        "id": "n_main",
+        "type": "camera",
+        "name": "main",
+        "props": {
+          "position": [4.4, 1.6, 5.2],
+          "target": [0, 0.55, 0],
+          "fov": 35
+        }
+      }
+    ]
+  }
+}

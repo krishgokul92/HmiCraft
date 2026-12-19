@@ -1,0 +1,77 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_grid",
+        "type": "group",
+        "name": "grid",
+        "props": {
+          "width": 400,
+          "height": 200,
+          "layout": "grid",
+          "gridColumns": ["100", "100", "100", "100"],
+          "gridRows": ["100", "100"]
+        },
+        "children": [
+          {
+            "id": "n_a",
+            "type": "rect",
+            "name": "a",
+            "props": { "width": 40, "height": 40 }
+          },
+          {
+            "id": "n_b",
+            "type": "rect",
+            "name": "b",
+            "props": { "width": 40, "height": 40, "alignSelf": "center" }
+          },
+          {
+            "id": "n_c",
+            "type": "rect",
+            "name": "c",
+            "props": { "width": 40, "height": 40, "alignSelf": "end" }
+          },
+          {
+            "id": "n_d",
+            "type": "rect",
+            "name": "d",
+            "props": { "width": "fill", "height": "fill", "maxWidth": 60, "alignSelf": "center" }
+          },
+          {
+            "id": "n_e",
+            "type": "text",
+            "name": "e",
+            "props": { "alignSelf": "start", "text": "ab", "fontSize": 20 }
+          },
+          {
+            "id": "n_f",
+            "type": "text",
+            "name": "f",
+            "props": { "minHeight": 120, "text": "ab", "fontSize": 20 }
+          },
+          {
+            "id": "n_g",
+            "type": "group",
+            "name": "g",
+            "props": { "alignSelf": "center" },
+            "children": [
+              {
+                "id": "n_gc",
+                "type": "rect",
+                "name": "gc",
+                "props": { "x": 5, "y": 5, "width": 30, "height": 20 }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

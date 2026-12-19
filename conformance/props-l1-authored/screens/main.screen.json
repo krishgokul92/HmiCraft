@@ -1,0 +1,39 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_rect",
+        "type": "rect",
+        "name": "rect",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "width": 50,
+          "height": 40,
+          "opacity": 1,
+          "fill": "#FF0000FF",
+          "cornerRadius": [1, 2, 3, 4]
+        }
+      },
+      {
+        "id": "n_text",
+        "type": "text",
+        "name": "text",
+        "props": { "text": "Hi", "fontSize": 24 }
+      },
+      {
+        "id": "n_arc",
+        "type": "arc",
+        "name": "arc",
+        "props": { "endAngle": 90 }
+      }
+    ]
+  }
+}

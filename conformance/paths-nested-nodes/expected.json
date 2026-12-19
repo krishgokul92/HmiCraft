@@ -1,0 +1,24 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "rootInstancePath": "root/scr_main@0",
+      "layout": {
+        "root/scr_main@0/n_leaf": {
+          "x": 5,
+          "y": 5,
+          "width": 10,
+          "height": 10
+        }
+      },
+      "worldBoxes": {
+        "root/scr_main@0/n_leaf": [
+          [35, 35],
+          [45, 35],
+          [45, 45],
+          [35, 45]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3"],
+  "description": "setState with target switches a group of a placed component",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

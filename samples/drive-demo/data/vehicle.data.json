@@ -1,0 +1,49 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_vehicle",
+  "name": "vehicle",
+  "fields": {
+    "speed": {
+      "kind": "signal",
+      "type": "number",
+      "wave": "sine",
+      "min": 0,
+      "max": 180,
+      "periodMs": 20000,
+      "designValue": 88
+    },
+    "gear": { "kind": "value", "type": "string", "value": "P" },
+    "rangeKm": { "kind": "value", "type": "number", "value": 412 },
+    "doorsOpen": { "kind": "value", "type": "boolean", "value": false },
+    "cycleSpeed": {
+      "kind": "sequence",
+      "type": "number",
+      "source": "ast_driveCycle",
+      "column": "speed_kmh",
+      "timeColumn": "t_s",
+      "timeUnit": "s",
+      "loop": true
+    },
+    "cycleRpm": {
+      "kind": "sequence",
+      "type": "number",
+      "source": "ast_driveCycle",
+      "column": "rpm",
+      "timeColumn": "t_s",
+      "timeUnit": "s",
+      "loop": true
+    },
+    "cycleSelector": {
+      "kind": "sequence",
+      "type": "number",
+      "source": "ast_driveCycle",
+      "column": "selector",
+      "timeColumn": "t_s",
+      "timeUnit": "s",
+      "loop": true,
+      "interpolate": "step"
+    }
+  },
+  "feed": { "url": "ws://127.0.0.1:9100" }
+}

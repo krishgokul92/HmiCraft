@@ -1,0 +1,6 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.7.5", "05.7.4", "03.7"],
+  "description": "While a modal overlay is open, focus moves only among its focusables (it takes the keys exclusively)",
+  "mode": "play"
+}

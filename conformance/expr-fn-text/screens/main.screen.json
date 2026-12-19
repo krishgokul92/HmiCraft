@@ -1,0 +1,327 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_s1",
+        "type": "text",
+        "name": "s1",
+        "props": {
+          "text": { "$bind": "str(1.0)" }
+        }
+      },
+      {
+        "id": "n_s2",
+        "type": "text",
+        "name": "s2",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "str(-0.5)" }
+        }
+      },
+      {
+        "id": "n_s3",
+        "type": "text",
+        "name": "s3",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "str([1, 'a'])" }
+        }
+      },
+      {
+        "id": "n_s4",
+        "type": "text",
+        "name": "s4",
+        "props": {
+          "y": 60,
+          "text": { "$bind": "str(0.0000001)" }
+        }
+      },
+      {
+        "id": "n_s5",
+        "type": "text",
+        "name": "s5",
+        "props": {
+          "y": 80,
+          "text": { "$bind": "fixed(2.5, 0)" }
+        }
+      },
+      {
+        "id": "n_s6",
+        "type": "text",
+        "name": "s6",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "fixed(-2.5, 0)" }
+        }
+      },
+      {
+        "id": "n_s7",
+        "type": "text",
+        "name": "s7",
+        "props": {
+          "y": 120,
+          "text": { "$bind": "fixed(1.25, 1)" }
+        }
+      },
+      {
+        "id": "n_s8",
+        "type": "text",
+        "name": "s8",
+        "props": {
+          "y": 140,
+          "text": { "$bind": "fixed(3, 2)" }
+        }
+      },
+      {
+        "id": "n_s9",
+        "type": "text",
+        "name": "s9",
+        "props": {
+          "y": 160,
+          "text": { "$bind": "formatNumber(1234567.891, 2)" }
+        }
+      },
+      {
+        "id": "n_s10",
+        "type": "text",
+        "name": "s10",
+        "props": {
+          "y": 180,
+          "text": { "$bind": "formatNumber(1234.5)" }
+        }
+      },
+      {
+        "id": "n_s11",
+        "type": "text",
+        "name": "s11",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "formatNumber(1234.5, 1, false)" }
+        }
+      },
+      {
+        "id": "n_s12",
+        "type": "text",
+        "name": "s12",
+        "props": {
+          "y": 220,
+          "text": { "$bind": "pad(7, 3)" }
+        }
+      },
+      {
+        "id": "n_s13",
+        "type": "text",
+        "name": "s13",
+        "props": {
+          "y": 240,
+          "text": { "$bind": "pad(5, 4, '*')" }
+        }
+      },
+      {
+        "id": "n_s14",
+        "type": "text",
+        "name": "s14",
+        "props": {
+          "y": 260,
+          "text": { "$bind": "pad('abc', 2)" }
+        }
+      },
+      {
+        "id": "n_s15",
+        "type": "text",
+        "name": "s15",
+        "props": {
+          "y": 280,
+          "text": { "$bind": "format('{0} of {1}', 3, 10)" }
+        }
+      },
+      {
+        "id": "n_s16",
+        "type": "text",
+        "name": "s16",
+        "props": {
+          "y": 300,
+          "text": { "$bind": "format('{1}{0}{1}', 'a', 'b')" }
+        }
+      },
+      {
+        "id": "n_s17",
+        "type": "text",
+        "name": "s17",
+        "props": {
+          "y": 320,
+          "text": { "$bind": "upper('abc')" }
+        }
+      },
+      {
+        "id": "n_s18",
+        "type": "text",
+        "name": "s18",
+        "props": {
+          "y": 340,
+          "text": { "$bind": "lower('AbC')" }
+        }
+      },
+      {
+        "id": "n_s19",
+        "type": "text",
+        "name": "s19",
+        "props": {
+          "y": 360,
+          "text": { "$bind": "len('hello')" }
+        }
+      },
+      {
+        "id": "n_s20",
+        "type": "text",
+        "name": "s20",
+        "props": {
+          "y": 380,
+          "text": { "$bind": "len([1, 2, 3])" }
+        }
+      },
+      {
+        "id": "n_s21",
+        "type": "text",
+        "name": "s21",
+        "props": {
+          "y": 400,
+          "text": { "$bind": "substr('hello', 1, 3)" }
+        }
+      },
+      {
+        "id": "n_s22",
+        "type": "text",
+        "name": "s22",
+        "props": {
+          "y": 420,
+          "text": { "$bind": "substr('hello', 2)" }
+        }
+      },
+      {
+        "id": "n_s23",
+        "type": "text",
+        "name": "s23",
+        "props": {
+          "y": 440,
+          "text": { "$bind": "contains('hello', 'ell')" }
+        }
+      },
+      {
+        "id": "n_s24",
+        "type": "text",
+        "name": "s24",
+        "props": {
+          "y": 460,
+          "text": { "$bind": "contains([1, 2], 2)" }
+        }
+      },
+      {
+        "id": "n_s25",
+        "type": "text",
+        "name": "s25",
+        "props": {
+          "y": 480,
+          "text": { "$bind": "contains([1, 2], '2')" }
+        }
+      },
+      {
+        "id": "n_s26",
+        "type": "text",
+        "name": "s26",
+        "props": {
+          "y": 500,
+          "text": { "$bind": "join(['a', 'b', 'c'], '-')" }
+        }
+      },
+      {
+        "id": "n_s27",
+        "type": "text",
+        "name": "s27",
+        "props": {
+          "y": 520,
+          "text": { "$bind": "t('greet', {name: 'Ann'})" }
+        }
+      },
+      {
+        "id": "n_s28",
+        "type": "text",
+        "name": "s28",
+        "props": {
+          "y": 540,
+          "text": { "$bind": "t('media.count', {n: 3})" }
+        }
+      },
+      {
+        "id": "n_s29",
+        "type": "text",
+        "name": "s29",
+        "props": {
+          "y": 560,
+          "text": { "$bind": "formatTime(0, 'YYYY-MM-DD HH:mm:ss')" }
+        }
+      },
+      {
+        "id": "n_s30",
+        "type": "text",
+        "name": "s30",
+        "props": {
+          "y": 580,
+          "text": { "$bind": "formatTime(1700000000000, 'dddd D MMMM YYYY h:mm A')" }
+        }
+      },
+      {
+        "id": "n_s31",
+        "type": "text",
+        "name": "s31",
+        "props": {
+          "y": 600,
+          "text": { "$bind": "formatTime(1700000000000, 'ddd DD MMM M H hh ss')" }
+        }
+      },
+      {
+        "id": "n_s32",
+        "type": "text",
+        "name": "s32",
+        "props": {
+          "y": 620,
+          "text": { "$bind": "formatDuration(125000)" }
+        }
+      },
+      {
+        "id": "n_s33",
+        "type": "text",
+        "name": "s33",
+        "props": {
+          "y": 640,
+          "text": { "$bind": "formatDuration(3725000, 'h:mm:ss')" }
+        }
+      },
+      {
+        "id": "n_s34",
+        "type": "text",
+        "name": "s34",
+        "props": {
+          "y": 660,
+          "text": { "$bind": "formatDuration(3725000, 'hh:mm:ss')" }
+        }
+      },
+      {
+        "id": "n_s35",
+        "type": "text",
+        "name": "s35",
+        "props": {
+          "y": 680,
+          "text": { "$bind": "formatTime(1700000000000, 'at H:mm')" }
+        }
+      }
+    ]
+  }
+}

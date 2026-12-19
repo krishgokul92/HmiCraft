@@ -1,0 +1,212 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdCheckbox",
+  "name": "Checkbox",
+  "params": {
+    "label": { "type": "text", "default": "Checkbox", "description": "Text next to the box." },
+    "checked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Starting value. A tap flips it and raises changed."
+    },
+    "disabled": { "type": "boolean", "default": false, "description": "Dims the component and ignores input." }
+  },
+  "events": [
+    {
+      "name": "changed",
+      "args": {
+        "checked": { "type": "boolean" }
+      }
+    }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 320,
+      "height": 64,
+      "enabled": { "$bind": "!param.disabled" },
+      "layout": "stack",
+      "direction": "row",
+      "gap": { "$token": "space.m" },
+      "alignItems": "center"
+    },
+    "behaviors": {
+      "pressable": {}
+    },
+    "triggers": [
+      {
+        "on": "click",
+        "do": [
+          {
+            "action": "setState",
+            "group": "local",
+            "state": { "$bind": "state.value == 'checked' ? 'unchecked' : 'checked'" }
+          },
+          {
+            "action": "emit",
+            "event": "changed",
+            "args": {
+              "checked": { "$bind": "state.local == 'checked'" }
+            }
+          }
+        ]
+      }
+    ],
+    "children": [
+      {
+        "id": "n_box",
+        "type": "group",
+        "name": "box",
+        "props": {
+          "width": 40,
+          "height": 40,
+          "stroke": { "$token": "color.outline" },
+          "strokeWidth": 3,
+          "cornerRadius": { "$token": "radius.s" }
+        },
+        "children": [
+          {
+            "id": "n_boxFill",
+            "type": "rect",
+            "name": "boxFill",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "opacity": 0,
+              "fill": { "$token": "color.accent" },
+              "cornerRadius": { "$token": "radius.s" }
+            }
+          },
+          {
+            "id": "n_mark",
+            "type": "group",
+            "name": "mark",
+            "props": { "width": "fill", "height": "fill", "scaleX": 0.5, "scaleY": 0.5, "opacity": 0 },
+            "children": [
+              {
+                "id": "n_markShort",
+                "type": "rect",
+                "name": "markShort",
+                "props": {
+                  "x": 8.83,
+                  "y": 21.53,
+                  "width": 11,
+                  "height": 4,
+                  "rotation": 45,
+                  "fill": { "$token": "color.onAccent" },
+                  "cornerRadius": { "$token": "radius.full" }
+                }
+              },
+              {
+                "id": "n_markLong",
+                "type": "rect",
+                "name": "markLong",
+                "props": {
+                  "x": 12.46,
+                  "y": 18.34,
+                  "width": 20,
+                  "height": 4,
+                  "rotation": -45,
+                  "fill": { "$token": "color.onAccent" },
+                  "cornerRadius": { "$token": "radius.full" }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_label",
+        "type": "text",
+        "name": "label",
+        "props": {
+          "width": "fill",
+          "text": { "$bind": "param.label" },
+          "fontSize": { "$token": "font.size.m" },
+          "color": { "$token": "color.onSurface" },
+          "wrap": "none",
+          "overflow": "ellipsis"
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_local",
+      "name": "local",
+      "initial": "inherit",
+      "states": [
+        { "name": "inherit" },
+        { "name": "unchecked" },
+        { "name": "checked" }
+      ]
+    },
+    {
+      "id": "sg_value",
+      "name": "value",
+      "initial": "unchecked",
+      "states": [
+        { "name": "unchecked" },
+        {
+          "name": "checked",
+          "overrides": [
+            {
+              "target": "n_box",
+              "prop": "stroke",
+              "value": { "$token": "color.accent" }
+            },
+            { "target": "n_boxFill", "prop": "opacity", "value": 1 },
+            { "target": "n_mark", "prop": "opacity", "value": 1 },
+            { "target": "n_mark", "prop": "scaleX", "value": 1 },
+            { "target": "n_mark", "prop": "scaleY", "value": 1 }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 180, "easing": "easeOutCubic" },
+      "auto": [
+        {
+          "when": "state.local == 'checked' || (state.local == 'inherit' && param.checked)",
+          "state": "checked"
+        }
+      ],
+      "autoElse": "unchecked"
+    },
+    {
+      "id": "sg_interaction",
+      "name": "interaction",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "pressed",
+          "overrides": [
+            { "target": "n_box", "prop": "scaleX", "value": 0.9 },
+            { "target": "n_box", "prop": "scaleY", "value": 0.9 }
+          ]
+        },
+        {
+          "name": "disabled",
+          "overrides": [
+            {
+              "target": "n_root",
+              "prop": "opacity",
+              "value": { "$token": "opacity.disabled" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "pressed", "durationMs": 60, "easing": "easeOutQuad" }
+      ],
+      "auto": [
+        { "when": "param.disabled", "state": "disabled" },
+        { "when": "nodes.root.pressed", "state": "pressed" }
+      ],
+      "autoElse": "idle"
+    }
+  ]
+}

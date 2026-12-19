@@ -1,0 +1,38 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_a": {
+          "fill": {
+            "value": "#C6496DFF",
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_a": {
+          "fill": {
+            "value": "#8C53A2FF",
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_s": {
+          "fill": {
+            "value": "#8C53A2FF",
+            "layer": "state"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

@@ -1,0 +1,29 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "setData", "path": "data.m.a", "op": "increment" }
+      ]
+    },
+    {
+      "on": "dataChanged",
+      "path": "data.m.a",
+      "do": [
+        { "action": "setData", "path": "data.m.b", "op": "increment" }
+      ]
+    },
+    {
+      "on": "dataChanged",
+      "path": "data.m.b",
+      "do": [
+        { "action": "setData", "path": "data.m.a", "op": "increment" }
+      ]
+    }
+  ]
+}

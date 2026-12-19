@@ -1,0 +1,36 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "pick": [
+        {
+          "at": [90, 90],
+          "paths": [
+            "root/scr_main@0/n_c",
+            "root/scr_main@0/n_b1",
+            "root/scr_main@0/n_b",
+            "root/scr_main@0/n_a",
+            "root/scr_main@0/n_g",
+            "root/scr_main@0/n_root"
+          ]
+        }
+      ]
+    },
+    {
+      "afterStep": 2,
+      "pick": [
+        {
+          "at": [90, 90],
+          "paths": [
+            "root/scr_main@0/n_a",
+            "root/scr_main@0/n_c",
+            "root/scr_main@0/n_b1",
+            "root/scr_main@0/n_b",
+            "root/scr_main@0/n_g",
+            "root/scr_main@0/n_root"
+          ]
+        }
+      ]
+    }
+  ]
+}

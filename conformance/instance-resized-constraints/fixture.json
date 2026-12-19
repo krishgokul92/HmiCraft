@@ -1,0 +1,6 @@
+{
+  "sections": ["02.6.10", "05.4.1"],
+  "description": "a resized instance resizes its component root; children follow their constraints against the authored size",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

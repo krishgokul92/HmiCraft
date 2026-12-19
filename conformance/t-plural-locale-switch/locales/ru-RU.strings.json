@@ -1,0 +1,8 @@
+{
+  "format": "hmicraft.strings",
+  "formatVersion": 1,
+  "locale": "ru-RU",
+  "strings": {
+    "media.tracks": "{n, plural, =0 {Нет треков} one {# трек} few {# трека} many {# треков} other {# трека}}"
+  }
+}

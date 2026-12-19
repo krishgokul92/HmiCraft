@@ -1,0 +1,315 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_bg",
+        "type": "rect",
+        "name": "bg",
+        "props": {
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 300,
+          "fill": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#1E2A3AFF"
+              },
+              {
+                "at": 0.5,
+                "color": "#808080FF"
+              },
+              {
+                "at": 1,
+                "color": "#F4E9D8FF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_colnormal",
+        "type": "group",
+        "name": "colnormal",
+        "props": {
+          "x": 10,
+          "y": 20
+        },
+        "children": [
+          {
+            "id": "n_tnormal",
+            "type": "rect",
+            "name": "tnormal",
+            "props": {
+              "width": 84,
+              "height": 30,
+              "fill": "#00000080"
+            }
+          },
+          {
+            "id": "n_rnormal",
+            "type": "ellipse",
+            "name": "rnormal",
+            "props": {
+              "y": 50,
+              "width": 70,
+              "height": 70,
+              "fill": "#E5484DFF",
+              "blendMode": "normal"
+            }
+          },
+          {
+            "id": "n_gnormal",
+            "type": "ellipse",
+            "name": "gnormal",
+            "props": {
+              "x": 20,
+              "y": 90,
+              "width": 70,
+              "height": 70,
+              "fill": "#30A46CFF",
+              "blendMode": "normal"
+            }
+          },
+          {
+            "id": "n_bnormal",
+            "type": "ellipse",
+            "name": "bnormal",
+            "props": {
+              "x": 0,
+              "y": 130,
+              "width": 70,
+              "height": 70,
+              "fill": "#3D8BFFC0",
+              "blendMode": "normal"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_coladd",
+        "type": "group",
+        "name": "coladd",
+        "props": {
+          "x": 108,
+          "y": 20
+        },
+        "children": [
+          {
+            "id": "n_tadd",
+            "type": "rect",
+            "name": "tadd",
+            "props": {
+              "width": 84,
+              "height": 30,
+              "fill": "#00000080"
+            }
+          },
+          {
+            "id": "n_radd",
+            "type": "ellipse",
+            "name": "radd",
+            "props": {
+              "y": 50,
+              "width": 70,
+              "height": 70,
+              "fill": "#E5484DFF",
+              "blendMode": "add"
+            }
+          },
+          {
+            "id": "n_gadd",
+            "type": "ellipse",
+            "name": "gadd",
+            "props": {
+              "x": 20,
+              "y": 90,
+              "width": 70,
+              "height": 70,
+              "fill": "#30A46CFF",
+              "blendMode": "add"
+            }
+          },
+          {
+            "id": "n_badd",
+            "type": "ellipse",
+            "name": "badd",
+            "props": {
+              "x": 0,
+              "y": 130,
+              "width": 70,
+              "height": 70,
+              "fill": "#3D8BFFC0",
+              "blendMode": "add"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_colmultiply",
+        "type": "group",
+        "name": "colmultiply",
+        "props": {
+          "x": 206,
+          "y": 20
+        },
+        "children": [
+          {
+            "id": "n_tmultiply",
+            "type": "rect",
+            "name": "tmultiply",
+            "props": {
+              "width": 84,
+              "height": 30,
+              "fill": "#00000080"
+            }
+          },
+          {
+            "id": "n_rmultiply",
+            "type": "ellipse",
+            "name": "rmultiply",
+            "props": {
+              "y": 50,
+              "width": 70,
+              "height": 70,
+              "fill": "#E5484DFF",
+              "blendMode": "multiply"
+            }
+          },
+          {
+            "id": "n_gmultiply",
+            "type": "ellipse",
+            "name": "gmultiply",
+            "props": {
+              "x": 20,
+              "y": 90,
+              "width": 70,
+              "height": 70,
+              "fill": "#30A46CFF",
+              "blendMode": "multiply"
+            }
+          },
+          {
+            "id": "n_bmultiply",
+            "type": "ellipse",
+            "name": "bmultiply",
+            "props": {
+              "x": 0,
+              "y": 130,
+              "width": 70,
+              "height": 70,
+              "fill": "#3D8BFFC0",
+              "blendMode": "multiply"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_colscreen",
+        "type": "group",
+        "name": "colscreen",
+        "props": {
+          "x": 304,
+          "y": 20
+        },
+        "children": [
+          {
+            "id": "n_tscreen",
+            "type": "rect",
+            "name": "tscreen",
+            "props": {
+              "width": 84,
+              "height": 30,
+              "fill": "#00000080"
+            }
+          },
+          {
+            "id": "n_rscreen",
+            "type": "ellipse",
+            "name": "rscreen",
+            "props": {
+              "y": 50,
+              "width": 70,
+              "height": 70,
+              "fill": "#E5484DFF",
+              "blendMode": "screen"
+            }
+          },
+          {
+            "id": "n_gscreen",
+            "type": "ellipse",
+            "name": "gscreen",
+            "props": {
+              "x": 20,
+              "y": 90,
+              "width": 70,
+              "height": 70,
+              "fill": "#30A46CFF",
+              "blendMode": "screen"
+            }
+          },
+          {
+            "id": "n_bscreen",
+            "type": "ellipse",
+            "name": "bscreen",
+            "props": {
+              "x": 0,
+              "y": 130,
+              "width": 70,
+              "height": 70,
+              "fill": "#3D8BFFC0",
+              "blendMode": "screen"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_grp",
+        "type": "group",
+        "name": "grp",
+        "props": {
+          "x": 10,
+          "y": 230,
+          "blendMode": "multiply"
+        },
+        "children": [
+          {
+            "id": "n_gm1",
+            "type": "rect",
+            "name": "gm1",
+            "props": {
+              "width": 380,
+              "height": 30,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_gm2",
+            "type": "rect",
+            "name": "gm2",
+            "props": {
+              "x": 190,
+              "y": 10,
+              "width": 190,
+              "height": 50,
+              "fill": "#8E4EC6FF"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

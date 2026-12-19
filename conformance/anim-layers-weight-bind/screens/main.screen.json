@@ -1,0 +1,65 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "x": 100, "width": 50, "height": 50 }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "top",
+      "durationMs": 1000,
+      "layer": "top",
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 200 }
+          ]
+        }
+      ]
+    }
+  ],
+  "animationLayers": [
+    {
+      "name": "top",
+      "weight": { "$bind": "data.m.w", "smoothMs": 100 }
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "top" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        { "action": "setData", "path": "data.m.w", "value": 1 }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "c",
+      "do": [
+        { "action": "stopAnimation", "animation": "top", "fill": "release" },
+        { "action": "setData", "path": "data.m.w", "value": 0.5 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>HmiCraft Play</title>
+  </head>
+  <body>
+    <!--
+      The Play page (08 § 8.1) as served by the dev server: ES modules, in the sandboxed Play
+      iframe. `vite build` emits its own play.html that loads the player as one classic script
+      (see playerPage in vite.config.ts).
+    -->
+    <script type="module">
+      import '@hmicraft/player/main';
+    </script>
+  </body>
+</html>

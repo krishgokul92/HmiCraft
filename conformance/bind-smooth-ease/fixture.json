@@ -1,0 +1,7 @@
+{
+  "sections": ["02.3", "05.2"],
+  "description": "smoothMs (P1): every change of the binding eases from the displayed value with easeOutCubic over smoothMs",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "setData at t = 25 starts 0 → 100 at t = 25: easeOutCubic at 25/50/75 % is 0.578125/0.875/0.984375. At t = 75 (87.5 shown) x is set to 0: a new transition 87.5 → 0 starts there (87.5 − 87.5·k)."
+}

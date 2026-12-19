@@ -1,0 +1,270 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "rootInstancePath": "root/s3d_car@0",
+      "redraw3d": ["root/s3d_car@0"],
+      "values": {
+        "root/s3d_car@0/n_car": {
+          "asset": {
+            "value": "ast_car",
+            "layer": "authored"
+          }
+        }
+      },
+      "view3d": {
+        "": {
+          "view": [
+            {
+              "$approx": 1
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 1
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 1
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": -10
+            },
+            {
+              "$approx": 1
+            }
+          ],
+          "projection": [
+            {
+              "$approx": 1.8106601717798214
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 2.4142135623730954
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0.0
+            },
+            {
+              "$approx": 0.0
+            },
+            {
+              "$approx": -1.0002000200020003
+            },
+            {
+              "$approx": -1
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": -0.20002000200020004
+            },
+            {
+              "$approx": 0
+            }
+          ],
+          "viewport": {
+            "x": 0,
+            "y": 0,
+            "width": 400,
+            "height": 300
+          }
+        },
+        "root/s3d_car@0": {
+          "view": [
+            {
+              "$approx": 1
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 1
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 1
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": -10
+            },
+            {
+              "$approx": 1
+            }
+          ],
+          "projection": [
+            {
+              "$approx": 1.8106601717798214
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 2.4142135623730954
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0.0
+            },
+            {
+              "$approx": 0.0
+            },
+            {
+              "$approx": -1.0002000200020003
+            },
+            {
+              "$approx": -1
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": 0
+            },
+            {
+              "$approx": -0.20002000200020004
+            },
+            {
+              "$approx": 0
+            }
+          ],
+          "viewport": {
+            "x": 0,
+            "y": 0,
+            "width": 400,
+            "height": 300
+          }
+        }
+      },
+      "pick": [
+        {
+          "at": [200, 150],
+          "paths": []
+        }
+      ],
+      "backend": {
+        "viewport3d": [
+          {
+            "size": {
+              "width": 400,
+              "height": 300
+            },
+            "viewport": {
+              "$partial": true,
+              "transparent": false,
+              "renderScale": 1,
+              "antialias": true,
+              "toneMapping": "aces",
+              "exposure": 1,
+              "renderMode": "onDemand",
+              "editor": {
+                "camera": null,
+                "grid": false,
+                "axes": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 2,
+      "redraw3d": []
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

@@ -1,0 +1,11 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "gear": { "kind": "value", "type": "string", "value": "P" },
+    "rpm": { "kind": "value", "type": "integer", "value": 800 }
+  },
+  "feed": { "url": "ws://127.0.0.1:9100", "enabled": true }
+}

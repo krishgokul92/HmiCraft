@@ -1,0 +1,57 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "data": {
+        "data.v.speed": 1,
+        "data.v.gear": "R"
+      }
+    },
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.speed": 1
+      }
+    },
+    {
+      "afterStep": 3,
+      "data": {
+        "data.v.speed": 2
+      }
+    },
+    {
+      "afterStep": 5,
+      "data": {
+        "data.v.speed": 3,
+        "data.v.gear": "D"
+      }
+    },
+    {
+      "afterStep": 6,
+      "can": {
+        "frames": [
+          {
+            "t": 10,
+            "dir": "in",
+            "id": 291,
+            "data": "0a0001"
+          },
+          {
+            "t": 30,
+            "dir": "in",
+            "id": 291,
+            "data": "140001"
+          },
+          {
+            "t": 50,
+            "dir": "in",
+            "id": 291,
+            "data": "1e0003"
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [],
+  "traceKinds": ["dropped"]
+}

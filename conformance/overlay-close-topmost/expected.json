@@ -1,0 +1,15 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "overlays": [
+        {
+          "id": "a",
+          "component": "cmp_dlg",
+          "path": "overlay:a"
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

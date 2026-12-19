@@ -1,0 +1,7 @@
+{
+  "sections": ["05.7.3"],
+  "description": "bounce: inertia carries into the damped overscroll, stops below 0.02 px/ms, then springs back",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Release at t = 30, scrollY 50, v0 = 5/3 px/ms (over the 30 ms gesture). Undamped offset 50 + v0·325·(1 − e^(−τ/325)) passes 200 at τ ≈ 105.4; past it the displayed offset is 200 + d′. The displayed speed 0.55·v0·s/(0.55·d/100 + 1)² falls to 0.02 px/ms at τ = 601.0346 (quadratic in w = 0.55·d/100 + 1: w = 2.685420, d = 306.4401, displayed 262.7619). τ = 300 (t = 330): 249.252991. Spring-back 400 ms easeOutCubic from t = 631.0346: at t = 830 p = 0.497414 → 207.967612; done before t = 1130 → 200; scrollEnd at t = 1140."
+}

@@ -1,0 +1,9 @@
+{
+  "sections": ["05.12", "02.14.2"],
+  "description": "glTF metallic-roughness PBR under image-based lighting: dielectric and metal roughness ramps, alpha blend, emissive, base-color texture (sRGB), alpha mask",
+  "tags": ["3d", "materials"],
+  "links": {
+    "assets/models/spheres.glb": "conformance/golden/_shared/models/spheres.glb",
+    "assets/environments/studio.hdr": "samples/drive-demo/assets/environments/studio.hdr"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["02.13", "05.13"],
+  "description": "setData on a field with writable: false logs an error",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

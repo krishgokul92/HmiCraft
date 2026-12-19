@@ -1,0 +1,242 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdTooltip",
+  "name": "Tooltip",
+  "params": {
+    "text": { "type": "text", "default": "More about this setting.", "description": "Text in the bubble." },
+    "placement": {
+      "type": "enum",
+      "values": ["top", "bottom"],
+      "default": "top",
+      "description": "Side of the icon the bubble opens on."
+    },
+    "autoHideMs": {
+      "type": "number",
+      "default": 3000,
+      "description": "After a tap, the bubble hides again after this many ms. 0 keeps it until the next tap."
+    }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 64, "height": 64 },
+    "behaviors": {
+      "pressable": {}
+    },
+    "triggers": [
+      {
+        "on": "press",
+        "do": [
+          { "action": "setState", "group": "bubble", "state": "shown" }
+        ]
+      },
+      {
+        "on": "hoverEnter",
+        "do": [
+          { "action": "setState", "group": "bubble", "state": "shown" }
+        ]
+      },
+      {
+        "on": "cancel",
+        "do": [
+          {
+            "action": "if",
+            "when": "state.local == 'closed'",
+            "then": [
+              { "action": "setState", "group": "bubble", "state": "hidden" }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "hoverLeave",
+        "do": [
+          {
+            "action": "if",
+            "when": "state.local == 'closed'",
+            "then": [
+              { "action": "setState", "group": "bubble", "state": "hidden" }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "click",
+        "do": [
+          {
+            "action": "if",
+            "when": "state.local == 'open'",
+            "then": [
+              { "action": "setState", "group": "local", "state": "closed" },
+              { "action": "setState", "group": "bubble", "state": "hidden" },
+              { "action": "stopTimer", "name": "hide" }
+            ],
+            "else": [
+              { "action": "setState", "group": "local", "state": "open" },
+              { "action": "setState", "group": "bubble", "state": "shown" },
+              {
+                "action": "if",
+                "when": "param.autoHideMs > 0",
+                "then": [
+                  {
+                    "action": "startTimer",
+                    "name": "hide",
+                    "delayMs": { "$bind": "param.autoHideMs" }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "children": [
+      {
+        "id": "n_icon",
+        "type": "group",
+        "name": "icon",
+        "props": { "x": 12, "y": 12, "width": 40, "height": 40 },
+        "children": [
+          {
+            "id": "n_ring",
+            "type": "ellipse",
+            "name": "ring",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "fill": null,
+              "stroke": { "$token": "color.onSurfaceMuted" },
+              "strokeWidth": 3
+            }
+          },
+          {
+            "id": "n_dot",
+            "type": "ellipse",
+            "name": "dot",
+            "props": {
+              "x": 17,
+              "y": 9,
+              "width": 6,
+              "height": 6,
+              "fill": { "$token": "color.onSurfaceMuted" }
+            }
+          },
+          {
+            "id": "n_stem",
+            "type": "rect",
+            "name": "stem",
+            "props": {
+              "x": 17,
+              "y": 18,
+              "width": 6,
+              "height": 13,
+              "fill": { "$token": "color.onSurfaceMuted" },
+              "cornerRadius": { "$token": "radius.full" }
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_bubble",
+        "type": "group",
+        "name": "bubble",
+        "props": {
+          "x": -108,
+          "y": {
+            "$bind": "param.placement == 'bottom' ? parent.layoutHeight + 12 : -(self.layoutHeight + 12)",
+            "fallback": -84
+          },
+          "width": 280,
+          "opacity": 0,
+          "layout": "stack",
+          "padding": [12, 16, 12, 16],
+          "fill": { "$token": "color.onSurface" },
+          "cornerRadius": { "$token": "radius.s" }
+        },
+        "children": [
+          {
+            "id": "n_tip",
+            "type": "text",
+            "name": "tip",
+            "props": {
+              "width": "fill",
+              "text": { "$bind": "param.text" },
+              "fontSize": { "$token": "font.size.s" },
+              "color": { "$token": "color.surface" }
+            }
+          },
+          {
+            "id": "n_arrow",
+            "type": "rect",
+            "name": "arrow",
+            "props": {
+              "x": 132,
+              "y": { "$bind": "param.placement == 'bottom' ? -6 : parent.layoutHeight - 10", "fallback": 50 },
+              "width": 16,
+              "height": 16,
+              "ignoreLayout": true,
+              "rotation": 45,
+              "fill": { "$token": "color.onSurface" }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_local",
+      "name": "local",
+      "initial": "closed",
+      "states": [
+        { "name": "closed" },
+        { "name": "open" }
+      ]
+    },
+    {
+      "id": "sg_bubble",
+      "name": "bubble",
+      "initial": "hidden",
+      "states": [
+        { "name": "hidden" },
+        {
+          "name": "shown",
+          "overrides": [
+            { "target": "n_bubble", "prop": "opacity", "value": 1 },
+            {
+              "target": "n_ring",
+              "prop": "stroke",
+              "value": { "$token": "color.accent" }
+            },
+            {
+              "target": "n_dot",
+              "prop": "fill",
+              "value": { "$token": "color.accent" }
+            },
+            {
+              "target": "n_stem",
+              "prop": "fill",
+              "value": { "$token": "color.accent" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 200, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "shown", "durationMs": 120, "easing": "easeOutQuad" }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "timer",
+      "timer": "hide",
+      "do": [
+        { "action": "setState", "group": "local", "state": "closed" },
+        { "action": "setState", "group": "bubble", "state": "hidden" }
+      ]
+    }
+  ]
+}

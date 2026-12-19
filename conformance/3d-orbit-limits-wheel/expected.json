@@ -1,0 +1,68 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 12
+              }
+            ],
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": -5.999999999999999
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 10.392304845413264
+              }
+            ],
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 5,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": -2.4999999999999996
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 4.330127018922194
+              }
+            ],
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

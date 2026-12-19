@@ -1,0 +1,18 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 20,
+      "level": "info",
+      "message": "opened again",
+      "docId": "scr_main"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "first done",
+      "docId": "scr_main"
+    }
+  ]
+}

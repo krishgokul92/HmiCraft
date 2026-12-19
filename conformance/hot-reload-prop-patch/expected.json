@@ -1,0 +1,54 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_box": {
+          "x": 300,
+          "y": 50,
+          "width": 200,
+          "height": 100
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_other": {
+          "fill": {
+            "value": "#D9D9D9FF",
+            "layer": "default"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "layout": {
+        "root/scr_main@0/n_box": {
+          "x": 350,
+          "y": 50,
+          "width": 200,
+          "height": 100
+        },
+        "root/scr_main@0/n_other": {
+          "x": 0,
+          "y": 300,
+          "width": 50,
+          "height": 50
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 150,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_other": {
+          "fill": {
+            "value": "#00FF00FF",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

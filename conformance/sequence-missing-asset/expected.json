@@ -1,0 +1,26 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "data": {
+        "data.v.s": null
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "warning",
+      "path": "data.v.s",
+      "code": "data.sequenceUnavailable"
+    }
+  ],
+  "logs": [
+    {
+      "t": 0,
+      "level": "warn",
+      "message": "Sequence data.v.s: there is no CSV asset \"ast_nope\""
+    }
+  ]
+}

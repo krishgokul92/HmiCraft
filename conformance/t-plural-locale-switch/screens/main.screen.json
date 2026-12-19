@@ -1,0 +1,66 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_one",
+        "type": "text",
+        "name": "one",
+        "props": {
+          "text": {
+            "$t": "media.tracks",
+            "args": { "n": 1 }
+          }
+        }
+      },
+      {
+        "id": "n_zero",
+        "type": "text",
+        "name": "zero",
+        "props": {
+          "y": 30,
+          "text": {
+            "$t": "media.tracks",
+            "args": { "n": 0 }
+          }
+        }
+      },
+      {
+        "id": "n_bound",
+        "type": "text",
+        "name": "bound",
+        "props": {
+          "y": 60,
+          "text": {
+            "$t": "media.tracks",
+            "args": {
+              "n": { "$bind": "data.m.count" }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "l",
+      "do": [
+        { "action": "setLocale", "locale": "de-DE" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "z",
+      "do": [
+        { "action": "setData", "path": "data.m.count", "value": 0 }
+      ]
+    }
+  ]
+}

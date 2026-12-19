@@ -1,0 +1,77 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "fill": "#1B1F27FF" },
+    "children": [
+      {
+        "id": "n_back",
+        "type": "rect",
+        "name": "back",
+        "props": {
+          "width": 640,
+          "height": 360,
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              { "at": 0, "color": "#0E2A47FF" },
+              { "at": 1, "color": "#05070AFF" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_plain",
+        "type": "viewport3d",
+        "name": "plain",
+        "scene": "s3d_spheres",
+        "props": { "width": 320, "height": 180 }
+      },
+      {
+        "id": "n_bloom",
+        "type": "viewport3d",
+        "name": "bloom",
+        "scene": "s3d_spheres",
+        "props": {
+          "x": 320,
+          "width": 320,
+          "height": 180,
+          "bloom": { "strength": 0.6, "radius": 0.2, "threshold": 2.5 }
+        }
+      },
+      {
+        "id": "n_title",
+        "type": "text",
+        "name": "title",
+        "props": {
+          "x": 24,
+          "y": 200,
+          "text": "NIGHT DRIVE",
+          "fontWeight": 800,
+          "fontSize": 56,
+          "letterSpacing": 4,
+          "color": "#3D8BFF80"
+        }
+      },
+      {
+        "id": "n_car",
+        "type": "viewport3d",
+        "name": "car",
+        "scene": "s3d_car",
+        "props": {
+          "y": 180,
+          "height": 180,
+          "transparent": true,
+          "exposure": 0.8,
+          "bloom": { "strength": 0.8, "radius": 0.5, "threshold": 2 }
+        }
+      }
+    ]
+  }
+}

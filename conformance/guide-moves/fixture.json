@@ -1,0 +1,7 @@
+{
+  "sections": ["02.6.1", "05.4.6"],
+  "description": "A guide in another group takes its followers along, through both parents' transforms",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "The line starts at (10, 0) in group a at (100, 50): (110, 50) on the screen. The follower is 10 × 10 in a group scaled by 2: 20 × 20 around that point. The state moves group a to x = 300."
+}

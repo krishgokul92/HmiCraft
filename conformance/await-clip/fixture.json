@@ -1,0 +1,31 @@
+{
+  "sections": ["03.3", "05.13", "05.12"],
+  "description": "await on playClip holds the rest of the list until the clip is over: at the end of a loop: none clip, or when a looping clip has faded out after stopClip; it resumes in phase 3 of the next step",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Swing (100 ms) starts at t = 10 and ends at t = 110: the list resumes at t = 120. Spin loops from t = 130; stopClip at t = 140 fades it out over 50 ms (gone at t = 190): the list resumes at t = 200.",
+  "backend": {
+    "models": {
+      "ast_m": {
+        "materials": [],
+        "nodes": [
+          {
+            "name": "Body",
+            "parent": null
+          }
+        ],
+        "clips": [
+          {
+            "name": "Swing",
+            "durationMs": 100
+          },
+          {
+            "name": "Spin",
+            "durationMs": 200
+          }
+        ],
+        "triangles": 12
+      }
+    }
+  }
+}

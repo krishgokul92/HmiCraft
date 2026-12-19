@@ -1,0 +1,45 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_one": {
+          "text": {
+            "value": "1 трек",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_zero": {
+          "text": {
+            "value": "Нет треков",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_bound": {
+          "text": {
+            "value": "21 трек",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_expr": {
+          "text": {
+            "value": "3 трека",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_frac": {
+          "text": {
+            "value": "1.5 трека",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_fallback": {
+          "text": {
+            "value": "21 items",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

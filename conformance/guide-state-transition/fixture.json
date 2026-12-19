@@ -1,0 +1,7 @@
+{
+  "sections": ["02.6.1", "05.4.6", "05.5"],
+  "description": "A state change moves a node along its guide",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "guideProgress 0 → 1 in 100 ms, linear: halfway at t = 60, on the corner of an L of 100 + 100 px. At the corner the next piece gives the direction: down, so the 20 × 10 box stands upright."
+}

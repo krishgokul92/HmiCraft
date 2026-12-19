@@ -1,0 +1,25 @@
+{
+  "steps": [16, 16],
+  "inputs": [],
+  "changes": [
+    {
+      "beforeStep": 2,
+      "change": {
+        "type": "docPatch",
+        "docId": "scr_main",
+        "ops": [
+          {
+            "op": "replace",
+            "path": "/root/children/0/props/x",
+            "value": 150
+          },
+          {
+            "op": "add",
+            "path": "/root/children/1/props/fill",
+            "value": "#00FF00FF"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_list",
+  "name": "list",
+  "fields": {
+    "items": {
+      "kind": "value",
+      "type": "list",
+      "value": ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf"]
+    }
+  }
+}

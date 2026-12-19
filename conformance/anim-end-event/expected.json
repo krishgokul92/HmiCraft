@@ -1,0 +1,38 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 1,
+            "layer": "default"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning", "event"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "event",
+      "name": "keyDown",
+      "key": "a"
+    },
+    {
+      "t": 120,
+      "kind": "event",
+      "path": "root/scr_main@0",
+      "name": "animationEnd"
+    }
+  ],
+  "logs": [
+    {
+      "t": 120,
+      "level": "info",
+      "message": "end fade false",
+      "docId": "scr_main"
+    }
+  ]
+}

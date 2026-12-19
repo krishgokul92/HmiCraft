@@ -1,0 +1,6 @@
+{
+  "sections": ["08.5", "05.9"],
+  "description": "A feed \"set\" is applied as an override in phase 4 of the next step; the feed reports its state",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

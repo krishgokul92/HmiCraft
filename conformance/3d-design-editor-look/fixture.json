@@ -1,0 +1,7 @@
+{
+  "sections": ["07.14", "02.6.13"],
+  "description": "setEditorLook previews a viewport look (tone mapping, exposure, bloom) in the root scene view; null returns to the defaults",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "rootDocId": "s3d_scene"
+}

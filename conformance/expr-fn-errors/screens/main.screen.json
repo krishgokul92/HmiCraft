@@ -1,0 +1,111 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_f1",
+        "type": "text",
+        "name": "f1",
+        "props": {
+          "text": { "$bind": "min()", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_f2",
+        "type": "text",
+        "name": "f2",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "abs('a')", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_f3",
+        "type": "text",
+        "name": "f3",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "avg([])", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_f4",
+        "type": "text",
+        "name": "f4",
+        "props": {
+          "y": 60,
+          "text": { "$bind": "range(10001)", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_f5",
+        "type": "text",
+        "name": "f5",
+        "props": {
+          "y": 80,
+          "text": { "$bind": "mapRange(1, 0, 0, 0, 1)", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_f6",
+        "type": "text",
+        "name": "f6",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "sum(['a'])", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_f7",
+        "type": "text",
+        "name": "f7",
+        "props": {
+          "y": 120,
+          "text": { "$bind": "clamp(1, 2)", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_f8",
+        "type": "text",
+        "name": "f8",
+        "props": {
+          "y": 140,
+          "text": { "$bind": "lerp([0, 0], [1], 0.5)", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_f9",
+        "type": "text",
+        "name": "f9",
+        "props": {
+          "y": 160,
+          "text": { "$bind": "count(5)", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_f10",
+        "type": "text",
+        "name": "f10",
+        "props": {
+          "y": 180,
+          "text": { "$bind": "upper(5)", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_f11",
+        "type": "text",
+        "name": "f11",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "count(range(10000))" }
+        }
+      }
+    ]
+  }
+}

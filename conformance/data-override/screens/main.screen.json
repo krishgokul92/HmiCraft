@@ -1,0 +1,33 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_t",
+        "type": "text",
+        "name": "t",
+        "props": {
+          "text": { "$bind": "data.v.gear" }
+        }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "dataChanged",
+      "path": "data.v.gear",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "event.previous + '>' + event.value" }
+        }
+      ]
+    }
+  ]
+}

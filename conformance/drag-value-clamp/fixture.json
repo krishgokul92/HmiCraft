@@ -1,0 +1,6 @@
+{
+  "sections": ["02.8.2"],
+  "description": "Value mode clamps the pointer position to the box",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,20 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "designSize": [800, 500],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "x": 100, "y": 50, "width": 200, "constraintV": "topBottom" }
+      }
+    ]
+  }
+}

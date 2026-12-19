@@ -1,0 +1,6 @@
+{
+  "sections": ["05.16", "04.1", "07.4"],
+  "description": "editor.hidden nodes are not drawn or picked in design mode but keep their layout",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "03.4"],
+  "description": "setState on an automatic group is ignored with a warning",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

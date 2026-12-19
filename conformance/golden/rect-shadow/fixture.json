@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.4"],
+  "description": "rect shadow (P1): color, offset, blur, spread, with corner radius",
+  "tags": ["2d", "rect", "shadow", "P1"]
+}

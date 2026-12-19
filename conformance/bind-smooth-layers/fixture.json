@@ -1,0 +1,7 @@
+{
+  "sections": ["02.3", "05.2", "05.5"],
+  "description": "smoothMs eases only changes of the binding while it is the target: state overrides and runtime values above it hide it, and switching between layers is not eased",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Steps of 25 ms. a: x = 100 (eases from 0). s: state pinned (x: 200, no transition) jumps. c: x = 50 under the override: nothing shows. d: back to free: jumps to the binding (50). p: setProperty 300 jumps; r: resetProperty jumps back to 50. a: x = 100 eases from 50 (50 + 50·0.578125 after 25 ms)."
+}

@@ -1,0 +1,60 @@
+{
+  "sections": ["03.4", "05.5", "02.14.2"],
+  "description": "A state group transitions a material override (material.Paint.baseColor) over 400 ms",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Steps are at most 100 ms (05 § 5.3). Starts at t = 10, ends at t = 410.",
+  "backend": {
+    "models": {
+      "ast_car": {
+        "materials": [
+          {
+            "name": "Paint",
+            "baseColor": "#B01E23FF",
+            "metallic": 0.5,
+            "roughness": 0.25,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 1,
+            "alphaMode": "opaque"
+          },
+          {
+            "name": "Glass",
+            "baseColor": "#FFFFFFFF",
+            "metallic": 0,
+            "roughness": 0,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 0.25,
+            "alphaMode": "blend"
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Body",
+            "parent": null
+          },
+          {
+            "name": "DoorL",
+            "parent": "Body"
+          },
+          {
+            "name": "DoorR",
+            "parent": "Body"
+          }
+        ],
+        "clips": [
+          {
+            "name": "DoorsOpen",
+            "durationMs": 1000
+          },
+          {
+            "name": "Wheels",
+            "durationMs": 400
+          }
+        ],
+        "triangles": 5000
+      }
+    }
+  }
+}

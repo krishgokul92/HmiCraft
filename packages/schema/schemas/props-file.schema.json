@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmicraft:schema:props-file:1",
+  "title": "PropsFile",
+  "description": "Schema of props.json: the single list of node types, props, defaults, behavior configs and object defaults (04 § 4.7).",
+  "type": "object",
+  "required": [
+    "formatVersion",
+    "propertyTypes",
+    "propGroups",
+    "nodeTypes",
+    "keyedProps",
+    "behaviors",
+    "objectDefaults"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "formatVersion": { "const": 1 },
+    "propertyTypes": {
+      "type": "object",
+      "propertyNames": { "$ref": "urn:hmicraft:schema:common:1#/$defs/PropertyType" },
+      "additionalProperties": { "$ref": "#/$defs/PropertyTypeDef" }
+    },
+    "propGroups": {
+      "type": "object",
+      "propertyNames": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+      "additionalProperties": { "$ref": "#/$defs/PropGroupDef" }
+    },
+    "nodeTypes": {
+      "type": "object",
+      "propertyNames": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+      "additionalProperties": { "$ref": "#/$defs/NodeTypeDef" }
+    },
+    "keyedProps": {
+      "type": "object",
+      "propertyNames": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+      "additionalProperties": { "$ref": "#/$defs/KeyedPropFamilyDef" }
+    },
+    "behaviors": {
+      "type": "object",
+      "propertyNames": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+      "additionalProperties": { "$ref": "#/$defs/BehaviorDef" }
+    },
+    "objectDefaults": {
+      "type": "object",
+      "propertyNames": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+      "additionalProperties": { "$ref": "#/$defs/ObjectDefaultsDef" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Interpolation": {
+      "description": "How a prop type interpolates in transitions and animations (02 § 2.2)",
+      "enum": ["linear", "linearRound", "switch", "oklab", "paint", "perComponent", "size"]
+    },
+    "Priority": { "enum": ["P0", "P1", "P2"] },
+    "Dimension": { "enum": ["2d", "3d"] },
+    "PropertyTypeDef": {
+      "type": "object",
+      "required": ["interpolation"],
+      "properties": {
+        "interpolation": { "$ref": "#/$defs/Interpolation" },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "PropDef": {
+      "description": "One prop, node field or behavior config field. default is the type default (L0); null with nullable is a context-dependent default explained in notes (04 § 4.7).",
+      "type": "object",
+      "required": ["type", "default"],
+      "properties": {
+        "type": { "$ref": "urn:hmicraft:schema:common:1#/$defs/PropertyType" },
+        "default": {},
+        "nullable": { "description": "null is a valid literal value", "type": "boolean" },
+        "values": {
+          "description": "Allowed values when type is enum",
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "docKind": { "enum": ["screen", "component", "scene3d"] },
+        "assetKind": { "enum": ["image", "font", "model", "environment", "data"] },
+        "nodeTypes": {
+          "description": "A string that names a node of the same document, by id: the node types it may name",
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "required": { "type": "boolean" },
+        "priority": { "$ref": "#/$defs/Priority" },
+        "interpolation": {
+          "description": "Overrides the type's interpolation",
+          "$ref": "#/$defs/Interpolation"
+        },
+        "schema": {
+          "description": "JSON Schema of the literal (non-null) form, replacing the one derived from type",
+          "type": "object"
+        },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "PropDefMap": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/PropDef" }
+    },
+    "PropGroupDef": {
+      "type": "object",
+      "required": ["props"],
+      "properties": {
+        "description": { "type": "string" },
+        "props": { "$ref": "#/$defs/PropDefMap" }
+      },
+      "additionalProperties": false
+    },
+    "NodeTypeDef": {
+      "type": "object",
+      "required": ["dimension", "priority", "container", "props"],
+      "properties": {
+        "dimension": { "$ref": "#/$defs/Dimension" },
+        "priority": { "$ref": "#/$defs/Priority" },
+        "container": { "description": "Has authored children", "type": "boolean" },
+        "runtimeChildren": {
+          "description": "Has runtime children generated from another document",
+          "type": "boolean"
+        },
+        "rootOnly": { "description": "Only valid as a document root", "type": "boolean" },
+        "description": { "type": "string" },
+        "fields": {
+          "description": "Node-level fields (not props), in canonical order (04 § 4.4)",
+          "$ref": "#/$defs/PropDefMap"
+        },
+        "propGroups": {
+          "description": "Shared prop groups, in canonical order, before the type's own props",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "props": { "$ref": "#/$defs/PropDefMap" },
+        "defaults": {
+          "description": "Type-specific default overrides for props from the groups",
+          "type": "object"
+        },
+        "keyedProps": {
+          "description": "Keyed override families (keys of keyedProps)",
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "KeyedPropFamilyDef": {
+      "type": "object",
+      "required": ["prefix", "params"],
+      "properties": {
+        "prefix": { "type": "string" },
+        "description": { "type": "string" },
+        "params": { "$ref": "#/$defs/PropDefMap" }
+      },
+      "additionalProperties": false
+    },
+    "BehaviorDef": {
+      "type": "object",
+      "required": ["dimension", "priority", "fields"],
+      "properties": {
+        "dimension": { "$ref": "#/$defs/Dimension" },
+        "priority": { "$ref": "#/$defs/Priority" },
+        "nodeTypes": {
+          "description": "Node types it may be put on. Absent = every node type of its dimension.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "description": { "type": "string" },
+        "fields": {
+          "description": "Static configuration (not bindable)",
+          "$ref": "#/$defs/PropDefMap"
+        },
+        "props": {
+          "description": "Behavior-owned props (02 § 2.7): stored on the node's props when not default",
+          "$ref": "#/$defs/PropDefMap"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ObjectDefaultField": {
+      "type": "object",
+      "required": ["default"],
+      "properties": {
+        "default": {},
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "ObjectDefaultsDef": {
+      "description": "Defaults of a structured object (transition, action, animation, data field, asset meta…)",
+      "type": "object",
+      "required": ["fields"],
+      "properties": {
+        "description": { "type": "string" },
+        "fields": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/ObjectDefaultField" }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

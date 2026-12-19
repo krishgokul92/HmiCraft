@@ -1,0 +1,59 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_host",
+        "type": "navigator",
+        "name": "host",
+        "props": { "width": 100, "height": 100, "initialScreen": "scr_a" }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        {
+          "action": "navigate",
+          "to": "scr_b",
+          "mode": "replace",
+          "transition": { "kind": "none" }
+        }
+      ]
+    },
+    {
+      "on": "pageEnter",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "'main enter ' + str(event.from)" }
+        }
+      ]
+    },
+    {
+      "on": "pageShown",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "'main shown ' + str(event.from)" }
+        }
+      ]
+    },
+    {
+      "on": "pageExit",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "'main exit ' + str(event.to)" }
+        }
+      ]
+    }
+  ]
+}

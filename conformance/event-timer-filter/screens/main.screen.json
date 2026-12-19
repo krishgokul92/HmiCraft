@@ -1,0 +1,23 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "startTimer", "name": "a", "delayMs": 20 },
+        { "action": "startTimer", "name": "b", "delayMs": 40 }
+      ]
+    },
+    {
+      "on": "timer",
+      "timer": "b",
+      "do": [
+        { "action": "log", "message": "b" }
+      ]
+    }
+  ]
+}

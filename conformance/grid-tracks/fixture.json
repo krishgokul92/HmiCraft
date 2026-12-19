@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.4.3"],
+  "description": "Grid tracks: px, then auto (largest span-1 child), then the rest split between fr tracks; cells stretch hug children",
+  "mode": "design",
+  "notes": "Columns: 400 − 2·10 padding − 3·10 gaps = 350 (sic: 380 − 30); 100 px, auto = 70 (the 70-wide rect), the 180 left split 1:2 → 60 and 120. Rows: auto = 40 (tallest span-1 child of row 1; the fill rect contributes 0), 1fr = 180 − 10 − 40 = 130. Text \"ab\" (hug, stretched) fills its cell; \"abc\" with alignSelf end keeps its 33 × 24 content size at the cell’s end."
+}

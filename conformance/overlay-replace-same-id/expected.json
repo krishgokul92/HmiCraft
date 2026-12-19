@@ -1,0 +1,34 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "overlay:x/n_t": {
+          "text": {
+            "value": "A",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "overlay:x/n_t": {
+          "text": {
+            "value": "B",
+            "layer": "authored"
+          }
+        }
+      },
+      "overlays": [
+        {
+          "id": "x",
+          "component": "cmp_lbl",
+          "path": "overlay:x"
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

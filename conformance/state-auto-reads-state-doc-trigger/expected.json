@@ -1,0 +1,56 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "states": {
+        "root/scr_main@0": {
+          "mode": "off",
+          "look": "dim"
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 0.25,
+            "layer": "state"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "states": {
+        "root/scr_main@0": {
+          "mode": "on",
+          "look": "lit"
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 1,
+            "layer": "state"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 5,
+      "states": {
+        "root/scr_main@0": {
+          "mode": "off",
+          "look": "dim"
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 0.25,
+            "layer": "state"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

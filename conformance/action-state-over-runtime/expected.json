@@ -1,0 +1,38 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 0.5,
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 1,
+            "layer": "state"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 0.5,
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

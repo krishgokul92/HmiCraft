@@ -1,0 +1,66 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_btn",
+        "type": "rect",
+        "name": "btn",
+        "props": { "x": 100, "y": 100, "height": 50 },
+        "triggers": [
+          {
+            "on": "press",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'press ' + str(event.x) + ',' + str(event.y)" }
+              }
+            ]
+          },
+          {
+            "on": "release",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'release ' + str(event.x) + ',' + str(event.y)" }
+              }
+            ]
+          },
+          {
+            "on": "click",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'click ' + str(event.x) + ',' + str(event.y)" }
+              }
+            ]
+          },
+          {
+            "on": "cancel",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'cancel ' + str(event.x) + ',' + str(event.y)" }
+              }
+            ]
+          },
+          {
+            "on": "longPress",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'longPress ' + str(event.x) + ',' + str(event.y)" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "steps": [100, 100, 100],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.s",
+          "value": 500
+        }
+      ]
+    },
+    {
+      "beforeStep": 3,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.s",
+          "value": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_start",
+        "type": "group",
+        "name": "start",
+        "props": { "width": 200, "height": 100, "layout": "stack" },
+        "children": [
+          {
+            "id": "n_startA",
+            "type": "rect",
+            "name": "startA",
+            "props": { "width": 50, "height": 20 }
+          },
+          {
+            "id": "n_startH",
+            "type": "rect",
+            "name": "startH",
+            "props": { "width": "hug", "height": 20 }
+          }
+        ]
+      },
+      {
+        "id": "n_center",
+        "type": "group",
+        "name": "center",
+        "props": { "y": 110, "width": 200, "height": 100, "layout": "stack", "alignItems": "center" },
+        "children": [
+          {
+            "id": "n_centerA",
+            "type": "rect",
+            "name": "centerA",
+            "props": { "width": 50, "height": 20 }
+          },
+          {
+            "id": "n_centerH",
+            "type": "rect",
+            "name": "centerH",
+            "props": { "width": "hug", "height": 20 }
+          }
+        ]
+      },
+      {
+        "id": "n_end",
+        "type": "group",
+        "name": "end",
+        "props": { "y": 220, "width": 200, "height": 100, "layout": "stack", "alignItems": "end" },
+        "children": [
+          {
+            "id": "n_endA",
+            "type": "rect",
+            "name": "endA",
+            "props": { "width": 50, "height": 20 }
+          },
+          {
+            "id": "n_endH",
+            "type": "rect",
+            "name": "endH",
+            "props": { "width": "hug", "height": 20 }
+          }
+        ]
+      },
+      {
+        "id": "n_stretch",
+        "type": "group",
+        "name": "stretch",
+        "props": { "y": 330, "width": 200, "height": 100, "layout": "stack", "alignItems": "stretch" },
+        "children": [
+          {
+            "id": "n_stretchA",
+            "type": "rect",
+            "name": "stretchA",
+            "props": { "width": 50, "height": 20 }
+          },
+          {
+            "id": "n_stretchH",
+            "type": "rect",
+            "name": "stretchH",
+            "props": { "width": "hug", "height": 20 }
+          }
+        ]
+      }
+    ]
+  }
+}

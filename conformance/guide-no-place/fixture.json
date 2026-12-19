@@ -1,0 +1,7 @@
+{
+  "sections": ["02.6.1", "05.4.6"],
+  "description": "A guide that is hidden, missing or of another type gives no place: the node stays at its own",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "visible: false takes the guide out of the layout, so it has no box."
+}

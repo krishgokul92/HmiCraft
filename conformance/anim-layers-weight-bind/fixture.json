@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "A bound weight is read each frame while the layer plays; smoothMs eases its changes",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Weight 0 at first. setData at t = 20; easeOutCubic(50/100) = 0.875 at t = 70: mix(100, 200, 0.875) = 187.5; done at t = 120. The idle layer does not ease: played again at t = 150, a step after it stopped, with the weight 0.5 set meanwhile, it shows 150 at once."
+}

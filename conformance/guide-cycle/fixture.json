@@ -1,0 +1,7 @@
+{
+  "sections": ["02.6.1", "05.4.6"],
+  "description": "Two nodes that follow each other stay at their own places, with a warning each",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "n_a needs n_b, which needs n_a."
+}

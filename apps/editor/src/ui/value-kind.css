@@ -1,0 +1,48 @@
+/* Binding editor of the value-kind badge (07 § 7.6): the P1 "Smooth (ms)" field (02 § 2.3). */
+.vk-smooth {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.vk-smooth input {
+  width: 72px;
+}
+
+/* Args of a translated value (02 § 2.3): one row per {placeholder}. */
+.vk-args {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 260px;
+}
+
+.vk-arg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.vk-arg-name {
+  min-width: 48px;
+  font-family: ui-monospace, monospace;
+}
+
+.vk-arg input {
+  flex: 1;
+  min-width: 120px;
+}
+
+.vk-arg .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.vk-args-actions {
+  display: flex;
+  gap: 6px;
+}

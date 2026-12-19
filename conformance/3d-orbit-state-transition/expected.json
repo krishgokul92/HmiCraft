@@ -1,0 +1,109 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": -7.071067811865475
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 7.0710678118654755
+              }
+            ],
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 4,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": -7.071067811865475
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 7.0710678118654755
+              }
+            ],
+            "layer": "state"
+          },
+          "target": {
+            "value": [0, 0, 0],
+            "layer": "authored"
+          }
+        }
+      },
+      "states": {
+        "root/scr_main@0/n_vp": {
+          "view": "side"
+        }
+      }
+    },
+    {
+      "afterStep": 9,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": 1.4644660940672631
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 3.5355339059327378
+              }
+            ],
+            "layer": "state"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 14,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [10, 0, 0],
+            "layer": "state"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 17,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": 7.071067811865475
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 7.0710678118654755
+              }
+            ],
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

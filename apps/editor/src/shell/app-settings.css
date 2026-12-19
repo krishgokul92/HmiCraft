@@ -1,0 +1,73 @@
+/* Settings of the app (07 § 7.19). */
+.modal.app-settings-dialog {
+  width: min(640px, 94vw);
+}
+
+.app-settings-dialog .app-settings {
+  margin-bottom: 22px;
+}
+
+.app-settings {
+  display: grid;
+  gap: 26px;
+  max-width: 640px;
+  font-size: 13.5px;
+}
+
+.app-settings h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.app-settings p {
+  margin: 8px 0 0;
+}
+
+.looks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.look {
+  display: grid;
+  gap: 2px;
+  padding: 8px 8px 11px;
+  text-align: left;
+  background: var(--panel-2);
+  border-radius: 8px;
+}
+
+.look[aria-checked='true'] {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.look > span:last-child {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* A window in two colors: sidebar, ground, the lit tile. */
+.look-picture {
+  height: 74px;
+  margin-bottom: 7px;
+  border-radius: 5px;
+}
+
+.look-night .look-picture {
+  background:
+    linear-gradient(#dded93 0 0) 46px 14px / 42px 22px no-repeat,
+    linear-gradient(90deg, #52111e 32px, #270e13 32px);
+}
+
+.look-day .look-picture {
+  background:
+    linear-gradient(#661424 0 0) 46px 14px / 42px 22px no-repeat,
+    linear-gradient(90deg, #dce7a6 32px, #f3f5dc 32px);
+}
+
+.look-system .look-picture {
+  background: linear-gradient(115deg, #52111e 50%, #dce7a6 50%);
+}

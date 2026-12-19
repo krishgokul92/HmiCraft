@@ -1,0 +1,7 @@
+{
+  "sections": ["02.14.3", "05.7.3"],
+  "description": "After a release the orbit keeps turning: the release velocity decays as v₀·e^(−t/325) and stops below 0.02 px/ms",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "v₀ = 2.5 px/ms; azimuth(τ) = −90° − 360 · 2.5 · 325(1 − e^(−τ/325)) / 200; it stops at τ = 325 ln(125) = 1569.201964623248 ms, at -1540.8°."
+}

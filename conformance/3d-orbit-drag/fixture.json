@@ -1,0 +1,7 @@
+{
+  "sections": ["02.14.3", "05.7.2"],
+  "description": "A drag on an orbit viewport turns the camera around its target: −360°·dx/h of azimuth and −360°·dy/h of polar angle, 1:1 from the down point",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Start: r = 10, polar 90°, azimuth 0. dx = 25 → azimuth −45°; dx = 50 → −90°; dy = 25 → polar 45°. position = r·(sin φ sin θ, cos φ, sin φ cos θ)."
+}

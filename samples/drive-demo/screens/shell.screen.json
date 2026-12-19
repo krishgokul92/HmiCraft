@@ -1,0 +1,195 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_shell",
+  "name": "Shell",
+  "designSize": [1920, 1080],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": { "$token": "color.surface" }
+    },
+    "children": [
+      {
+        "id": "n_tabs",
+        "type": "instance",
+        "name": "tabs",
+        "component": "cmp_stdTabBar",
+        "params": {
+          "tab1": { "$t": "nav.home" },
+          "tab2": { "$t": "nav.media" },
+          "tab3": { "$t": "nav.vehicle" },
+          "tab4": { "$t": "nav.settings" },
+          "orientation": "vertical",
+          "selectedIndex": 0
+        },
+        "props": { "width": 224, "height": 1080, "constraintV": "topBottom" },
+        "triggers": [
+          {
+            "on": "changed",
+            "do": [
+              {
+                "action": "if",
+                "when": "event.index == 0",
+                "then": [
+                  {
+                    "action": "navigate",
+                    "to": "scr_home",
+                    "host": "n_host",
+                    "mode": "reset",
+                    "transition": { "kind": "fade", "durationMs": 200 }
+                  }
+                ]
+              },
+              {
+                "action": "if",
+                "when": "event.index == 1",
+                "then": [
+                  {
+                    "action": "navigate",
+                    "to": "scr_library",
+                    "host": "n_host",
+                    "mode": "reset",
+                    "transition": { "kind": "fade", "durationMs": 200 }
+                  }
+                ]
+              },
+              {
+                "action": "if",
+                "when": "event.index == 2",
+                "then": [
+                  {
+                    "action": "navigate",
+                    "to": "scr_vehicle",
+                    "host": "n_host",
+                    "mode": "reset",
+                    "transition": { "kind": "fade", "durationMs": 200 }
+                  }
+                ]
+              },
+              {
+                "action": "if",
+                "when": "event.index == 3",
+                "then": [
+                  {
+                    "action": "navigate",
+                    "to": "scr_settings",
+                    "host": "n_host",
+                    "mode": "reset",
+                    "transition": { "kind": "fade", "durationMs": 200 }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_host",
+        "type": "navigator",
+        "name": "host",
+        "props": {
+          "x": 224,
+          "width": 1696,
+          "height": 1080,
+          "constraintH": "leftRight",
+          "constraintV": "topBottom",
+          "initialScreen": "scr_home"
+        }
+      },
+      {
+        "id": "n_dim",
+        "type": "rect",
+        "name": "dim",
+        "props": {
+          "width": 1920,
+          "height": 1080,
+          "constraintH": "leftRight",
+          "constraintV": "topBottom",
+          "opacity": { "$bind": "1 - data.settings.brightness / 100", "fallback": 0 },
+          "hitTest": "never",
+          "fill": "#000000FF"
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_speedMode",
+      "name": "speedMode",
+      "initial": "normal",
+      "states": [
+        { "name": "normal", "overrides": [] },
+        { "name": "warning", "overrides": [] }
+      ],
+      "auto": [
+        {
+          "when": "(data.settings.speedSource == 'cycle' ? data.vehicle.cycleSpeed : data.vehicle.speed) > 120",
+          "state": "warning"
+        }
+      ],
+      "autoElse": "normal"
+    },
+    {
+      "id": "sg_gear",
+      "name": "gear",
+      "initial": "P",
+      "states": [
+        { "name": "P", "overrides": [] },
+        { "name": "R", "overrides": [] },
+        { "name": "N", "overrides": [] },
+        { "name": "D", "overrides": [] }
+      ],
+      "auto": [
+        {
+          "when": "data.settings.speedSource == 'cycle' ? data.vehicle.cycleSelector == 0 : data.vehicle.speed < 1",
+          "state": "P"
+        },
+        { "when": "data.settings.speedSource == 'cycle' && data.vehicle.cycleSelector == 1", "state": "R" },
+        { "when": "data.settings.speedSource == 'cycle' && data.vehicle.cycleSelector == 2", "state": "N" }
+      ],
+      "autoElse": "D"
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "Escape",
+      "do": [
+        { "action": "back", "host": "n_host" }
+      ]
+    },
+    {
+      "on": "stateEntered",
+      "group": "speedMode",
+      "state": "warning",
+      "do": [
+        {
+          "action": "openOverlay",
+          "component": "cmp_stdToast",
+          "params": {
+            "message": { "$t": "home.speedWarning" },
+            "tone": "warning"
+          },
+          "id": "speedToast",
+          "modal": false,
+          "position": "top",
+          "autoCloseMs": 3000
+        }
+      ]
+    },
+    {
+      "on": "stateEntered",
+      "group": "gear",
+      "do": [
+        {
+          "action": "setData",
+          "path": "data.vehicle.gear",
+          "value": { "$bind": "event.state", "fallback": "P" }
+        }
+      ]
+    }
+  ]
+}

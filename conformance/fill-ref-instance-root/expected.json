@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_bar": { "x": 0, "y": 0, "width": 1000, "height": 40 },
+        "root/scr_main@0/n_bar/n_root": { "x": 0, "y": 0, "width": 1000, "height": 40 },
+        "root/scr_main@0/n_bar/n_track": { "x": 10, "y": 15, "width": 780, "height": 10 },
+        "root/scr_main@0/n_bar/n_btn": { "x": 760, "y": 10, "width": 30, "height": 20 },
+        "root/scr_main@0/n_scaled": { "x": 100, "y": 100, "width": 625, "height": 40 },
+        "root/scr_main@0/n_scaled/n_root": { "x": 0, "y": 0, "width": 625, "height": 40 },
+        "root/scr_main@0/n_scaled/n_track": { "x": 10, "y": 15, "width": 705, "height": 10 },
+        "root/scr_main@0/n_scaled/n_btn": { "x": 685, "y": 10, "width": 30, "height": 20 }
+      }
+    }
+  ]
+}

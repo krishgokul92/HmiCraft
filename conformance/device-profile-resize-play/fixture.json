@@ -1,0 +1,7 @@
+{
+  "sections": ["05.4.1", "03.7", "05.6", "05.3"],
+  "description": "Play mode: setDeviceProfile relayouts screens and overlays (positions, backdrops, stage) and keeps animations, overlays and states",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "designSize [400, 300]. The overlay (100 × 50, bottom) sits at ((W − 100)/2, H − 50): (150, 250) at 400 × 300, (350, 350) at 800 × 400. The animation moves n_anim.x linearly from 0 to 100 over 1000 ms; virtual time continues across the resize: 10 after step 1, 30 after step 3."
+}

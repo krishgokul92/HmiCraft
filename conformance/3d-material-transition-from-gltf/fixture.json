@@ -1,0 +1,60 @@
+{
+  "sections": ["05.5", "02.14.2"],
+  "description": "A material override transitions from the glTF's own value",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "glTF roughness 0.25 → 0.75 linearly from t = 10: t = 210 → 0.5, t = 410 → 0.75.",
+  "backend": {
+    "models": {
+      "ast_car": {
+        "materials": [
+          {
+            "name": "Paint",
+            "baseColor": "#B01E23FF",
+            "metallic": 0.5,
+            "roughness": 0.25,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 1,
+            "alphaMode": "opaque"
+          },
+          {
+            "name": "Glass",
+            "baseColor": "#FFFFFFFF",
+            "metallic": 0,
+            "roughness": 0,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 0.25,
+            "alphaMode": "blend"
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Body",
+            "parent": null
+          },
+          {
+            "name": "DoorL",
+            "parent": "Body"
+          },
+          {
+            "name": "DoorR",
+            "parent": "Body"
+          }
+        ],
+        "clips": [
+          {
+            "name": "DoorsOpen",
+            "durationMs": 1000
+          },
+          {
+            "name": "Wheels",
+            "durationMs": 400
+          }
+        ],
+        "triangles": 5000
+      }
+    }
+  }
+}

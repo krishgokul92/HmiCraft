@@ -1,0 +1,40 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_slider",
+        "type": "rect",
+        "name": "slider",
+        "props": {
+          "x": 100,
+          "y": 100,
+          "width": 200,
+          "height": 40,
+          "value": { "$bind": "data.m.v" }
+        },
+        "behaviors": {
+          "draggable": { "min": 0, "max": 100 }
+        },
+        "triggers": [
+          {
+            "on": "valueChanged",
+            "do": [
+              {
+                "action": "setData",
+                "path": "data.m.v",
+                "value": { "$bind": "event.value" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

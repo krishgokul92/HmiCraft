@@ -1,0 +1,45 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.baseColor": {
+            "value": "#FF0000FF",
+            "layer": "state"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 5,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.baseColor": {
+            "value": "#0000FFFF",
+            "layer": "state"
+          }
+        }
+      },
+      "backend": {
+        "model": [
+          {
+            "props": {
+              "material.Paint.baseColor": "#0000FFFF"
+            }
+          }
+        ]
+      },
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 6,
+      "redraw3d": []
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

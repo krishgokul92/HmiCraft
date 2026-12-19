@@ -1,0 +1,81 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "width": 50, "height": 50 }
+      },
+      {
+        "id": "n_other",
+        "type": "rect",
+        "name": "other",
+        "props": { "width": 10, "height": 10 }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "short",
+      "durationMs": 50,
+      "tracks": [
+        {
+          "target": "n_other",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 50, "v": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "long",
+      "durationMs": 100,
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 100, "v": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "short" },
+        { "action": "playAnimation", "animation": "long" }
+      ]
+    },
+    {
+      "on": "animationEnd",
+      "animation": "long",
+      "do": [
+        { "action": "log", "message": "long done" }
+      ]
+    },
+    {
+      "on": "animationEnd",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "'any ' + event.animation" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["03.7"],
+  "description": "position: center, top, bottom, or { x, y } on the screen",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

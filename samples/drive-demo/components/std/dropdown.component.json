@@ -1,0 +1,684 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdDropdown",
+  "name": "Dropdown",
+  "params": {
+    "option1": { "type": "text", "default": "Option A", "description": "Label of option 1. Empty hides it." },
+    "option2": { "type": "text", "default": "Option B", "description": "Label of option 2. Empty hides it." },
+    "option3": { "type": "text", "default": "Option C", "description": "Label of option 3. Empty hides it." },
+    "option4": { "type": "text", "default": "", "description": "Label of option 4. Empty hides it." },
+    "selectedIndex": {
+      "type": "integer",
+      "default": 0,
+      "description": "Starting selection, 0-based. -1 shows the placeholder."
+    },
+    "placeholder": { "type": "text", "default": "Choose…", "description": "Shown while nothing is selected." },
+    "disabled": { "type": "boolean", "default": false, "description": "Dims the component and ignores input." },
+    "menu": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows the option list instead of the field. The field sets it when it opens itself as an overlay."
+    }
+  },
+  "events": [
+    {
+      "name": "changed",
+      "args": {
+        "index": { "type": "integer" }
+      }
+    }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 400,
+      "height": 72,
+      "enabled": { "$bind": "!param.disabled" }
+    },
+    "children": [
+      {
+        "id": "n_field",
+        "type": "group",
+        "name": "field",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "fill": { "$token": "color.surfaceRaised" },
+          "stroke": { "$token": "color.outline" },
+          "strokeWidth": 2,
+          "cornerRadius": { "$token": "radius.m" }
+        },
+        "behaviors": {
+          "pressable": {}
+        },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              {
+                "action": "openOverlay",
+                "component": "cmp_stdDropdown",
+                "params": {
+                  "menu": true,
+                  "option1": { "$bind": "param.option1" },
+                  "option2": { "$bind": "param.option2" },
+                  "option3": { "$bind": "param.option3" },
+                  "option4": { "$bind": "param.option4" },
+                  "selectedIndex": {
+                    "$bind": "state.local != 'inherit' ? (state.local == 'option1' ? 0 : (state.local == 'option2' ? 1 : (state.local == 'option3' ? 2 : 3))) : (param.selectedIndex >= 0 && param.selectedIndex <= 3 ? param.selectedIndex : -1)"
+                  },
+                  "placeholder": { "$bind": "param.placeholder" }
+                },
+                "id": "stdDropdown",
+                "backdrop": { "$token": "color.scrim" }
+              }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "id": "n_fieldPress",
+            "type": "rect",
+            "name": "fieldPress",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "opacity": 0,
+              "fill": { "$token": "color.pressOverlay" },
+              "cornerRadius": { "$token": "radius.m" }
+            }
+          },
+          {
+            "id": "n_value",
+            "type": "text",
+            "name": "value",
+            "props": {
+              "x": 24,
+              "width": 304,
+              "height": 72,
+              "constraintH": "leftRight",
+              "constraintV": "topBottom",
+              "visible": {
+                "$bind": "!(state.local == 'inherit' && (param.selectedIndex < 0 || param.selectedIndex > 3))",
+                "fallback": true
+              },
+              "text": {
+                "$bind": "(state.local == 'option1' || (state.local == 'inherit' && param.selectedIndex == 0)) ? param.option1 : (state.local == 'option2' || (state.local == 'inherit' && param.selectedIndex == 1)) ? param.option2 : (state.local == 'option3' || (state.local == 'inherit' && param.selectedIndex == 2)) ? param.option3 : (state.local == 'option4' || (state.local == 'inherit' && param.selectedIndex == 3)) ? param.option4 : ''"
+              },
+              "fontSize": { "$token": "font.size.m" },
+              "color": { "$token": "color.onSurface" },
+              "alignV": "middle",
+              "wrap": "none",
+              "overflow": "ellipsis"
+            }
+          },
+          {
+            "id": "n_placeholder",
+            "type": "text",
+            "name": "placeholder",
+            "props": {
+              "x": 24,
+              "width": 304,
+              "height": 72,
+              "constraintH": "leftRight",
+              "constraintV": "topBottom",
+              "visible": {
+                "$bind": "state.local == 'inherit' && (param.selectedIndex < 0 || param.selectedIndex > 3)",
+                "fallback": false
+              },
+              "text": { "$bind": "param.placeholder" },
+              "fontSize": { "$token": "font.size.m" },
+              "color": { "$token": "color.onSurfaceMuted" },
+              "alignV": "middle",
+              "wrap": "none",
+              "overflow": "ellipsis"
+            }
+          },
+          {
+            "id": "n_chevron",
+            "type": "group",
+            "name": "chevron",
+            "props": { "x": 344, "y": 24, "width": 24, "height": 24, "constraintH": "right", "constraintV": "center" },
+            "children": [
+              {
+                "id": "n_chevronL",
+                "type": "rect",
+                "name": "chevronL",
+                "props": {
+                  "x": 1.5,
+                  "y": 10.5,
+                  "width": 13,
+                  "height": 3,
+                  "rotation": 45,
+                  "fill": { "$token": "color.onSurfaceMuted" },
+                  "cornerRadius": { "$token": "radius.full" }
+                }
+              },
+              {
+                "id": "n_chevronR",
+                "type": "rect",
+                "name": "chevronR",
+                "props": {
+                  "x": 9.5,
+                  "y": 10.5,
+                  "width": 13,
+                  "height": 3,
+                  "rotation": -45,
+                  "fill": { "$token": "color.onSurfaceMuted" },
+                  "cornerRadius": { "$token": "radius.full" }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_menu",
+        "type": "group",
+        "name": "menu",
+        "props": {
+          "width": "fill",
+          "visible": false,
+          "clip": true,
+          "layout": "stack",
+          "padding": [8, 0, 8, 0],
+          "fill": { "$token": "color.surfaceRaised" },
+          "stroke": { "$token": "color.divider" },
+          "strokeWidth": 2,
+          "cornerRadius": { "$token": "radius.l" }
+        },
+        "children": [
+          {
+            "id": "n_row1",
+            "type": "group",
+            "name": "row1",
+            "props": {
+              "width": "fill",
+              "height": 72,
+              "visible": { "$bind": "param.option1 != ''", "fallback": true },
+              "layout": "stack",
+              "direction": "row",
+              "gap": { "$token": "space.m" },
+              "padding": [0, 24, 0, 24],
+              "alignItems": "center"
+            },
+            "behaviors": {
+              "pressable": {}
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "closeOverlay", "id": "self", "result": 0 }
+                ]
+              }
+            ],
+            "children": [
+              {
+                "id": "n_rowBg1",
+                "type": "rect",
+                "name": "rowBg1",
+                "props": {
+                  "width": "fill",
+                  "height": "fill",
+                  "ignoreLayout": true,
+                  "opacity": 0,
+                  "fill": { "$token": "color.accentSubtle" }
+                }
+              },
+              {
+                "id": "n_rowPress1",
+                "type": "rect",
+                "name": "rowPress1",
+                "props": {
+                  "width": "fill",
+                  "height": "fill",
+                  "ignoreLayout": true,
+                  "opacity": 0,
+                  "fill": { "$token": "color.pressOverlay" }
+                }
+              },
+              {
+                "id": "n_rowLabel1",
+                "type": "text",
+                "name": "rowLabel1",
+                "props": {
+                  "width": "fill",
+                  "text": { "$bind": "param.option1" },
+                  "fontSize": { "$token": "font.size.m" },
+                  "color": { "$token": "color.onSurface" },
+                  "wrap": "none",
+                  "overflow": "ellipsis"
+                }
+              },
+              {
+                "id": "n_rowDot1",
+                "type": "ellipse",
+                "name": "rowDot1",
+                "props": {
+                  "width": 14,
+                  "height": 14,
+                  "scaleX": 0,
+                  "scaleY": 0,
+                  "fill": { "$token": "color.accent" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "n_row2",
+            "type": "group",
+            "name": "row2",
+            "props": {
+              "width": "fill",
+              "height": 72,
+              "visible": { "$bind": "param.option2 != ''", "fallback": true },
+              "layout": "stack",
+              "direction": "row",
+              "gap": { "$token": "space.m" },
+              "padding": [0, 24, 0, 24],
+              "alignItems": "center"
+            },
+            "behaviors": {
+              "pressable": {}
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "closeOverlay", "id": "self", "result": 1 }
+                ]
+              }
+            ],
+            "children": [
+              {
+                "id": "n_rowBg2",
+                "type": "rect",
+                "name": "rowBg2",
+                "props": {
+                  "width": "fill",
+                  "height": "fill",
+                  "ignoreLayout": true,
+                  "opacity": 0,
+                  "fill": { "$token": "color.accentSubtle" }
+                }
+              },
+              {
+                "id": "n_rowPress2",
+                "type": "rect",
+                "name": "rowPress2",
+                "props": {
+                  "width": "fill",
+                  "height": "fill",
+                  "ignoreLayout": true,
+                  "opacity": 0,
+                  "fill": { "$token": "color.pressOverlay" }
+                }
+              },
+              {
+                "id": "n_rowLabel2",
+                "type": "text",
+                "name": "rowLabel2",
+                "props": {
+                  "width": "fill",
+                  "text": { "$bind": "param.option2" },
+                  "fontSize": { "$token": "font.size.m" },
+                  "color": { "$token": "color.onSurface" },
+                  "wrap": "none",
+                  "overflow": "ellipsis"
+                }
+              },
+              {
+                "id": "n_rowDot2",
+                "type": "ellipse",
+                "name": "rowDot2",
+                "props": {
+                  "width": 14,
+                  "height": 14,
+                  "scaleX": 0,
+                  "scaleY": 0,
+                  "fill": { "$token": "color.accent" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "n_row3",
+            "type": "group",
+            "name": "row3",
+            "props": {
+              "width": "fill",
+              "height": 72,
+              "visible": { "$bind": "param.option3 != ''", "fallback": true },
+              "layout": "stack",
+              "direction": "row",
+              "gap": { "$token": "space.m" },
+              "padding": [0, 24, 0, 24],
+              "alignItems": "center"
+            },
+            "behaviors": {
+              "pressable": {}
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "closeOverlay", "id": "self", "result": 2 }
+                ]
+              }
+            ],
+            "children": [
+              {
+                "id": "n_rowBg3",
+                "type": "rect",
+                "name": "rowBg3",
+                "props": {
+                  "width": "fill",
+                  "height": "fill",
+                  "ignoreLayout": true,
+                  "opacity": 0,
+                  "fill": { "$token": "color.accentSubtle" }
+                }
+              },
+              {
+                "id": "n_rowPress3",
+                "type": "rect",
+                "name": "rowPress3",
+                "props": {
+                  "width": "fill",
+                  "height": "fill",
+                  "ignoreLayout": true,
+                  "opacity": 0,
+                  "fill": { "$token": "color.pressOverlay" }
+                }
+              },
+              {
+                "id": "n_rowLabel3",
+                "type": "text",
+                "name": "rowLabel3",
+                "props": {
+                  "width": "fill",
+                  "text": { "$bind": "param.option3" },
+                  "fontSize": { "$token": "font.size.m" },
+                  "color": { "$token": "color.onSurface" },
+                  "wrap": "none",
+                  "overflow": "ellipsis"
+                }
+              },
+              {
+                "id": "n_rowDot3",
+                "type": "ellipse",
+                "name": "rowDot3",
+                "props": {
+                  "width": 14,
+                  "height": 14,
+                  "scaleX": 0,
+                  "scaleY": 0,
+                  "fill": { "$token": "color.accent" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "n_row4",
+            "type": "group",
+            "name": "row4",
+            "props": {
+              "width": "fill",
+              "height": 72,
+              "visible": { "$bind": "param.option4 != ''", "fallback": true },
+              "layout": "stack",
+              "direction": "row",
+              "gap": { "$token": "space.m" },
+              "padding": [0, 24, 0, 24],
+              "alignItems": "center"
+            },
+            "behaviors": {
+              "pressable": {}
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "closeOverlay", "id": "self", "result": 3 }
+                ]
+              }
+            ],
+            "children": [
+              {
+                "id": "n_rowBg4",
+                "type": "rect",
+                "name": "rowBg4",
+                "props": {
+                  "width": "fill",
+                  "height": "fill",
+                  "ignoreLayout": true,
+                  "opacity": 0,
+                  "fill": { "$token": "color.accentSubtle" }
+                }
+              },
+              {
+                "id": "n_rowPress4",
+                "type": "rect",
+                "name": "rowPress4",
+                "props": {
+                  "width": "fill",
+                  "height": "fill",
+                  "ignoreLayout": true,
+                  "opacity": 0,
+                  "fill": { "$token": "color.pressOverlay" }
+                }
+              },
+              {
+                "id": "n_rowLabel4",
+                "type": "text",
+                "name": "rowLabel4",
+                "props": {
+                  "width": "fill",
+                  "text": { "$bind": "param.option4" },
+                  "fontSize": { "$token": "font.size.m" },
+                  "color": { "$token": "color.onSurface" },
+                  "wrap": "none",
+                  "overflow": "ellipsis"
+                }
+              },
+              {
+                "id": "n_rowDot4",
+                "type": "ellipse",
+                "name": "rowDot4",
+                "props": {
+                  "width": 14,
+                  "height": 14,
+                  "scaleX": 0,
+                  "scaleY": 0,
+                  "fill": { "$token": "color.accent" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_local",
+      "name": "local",
+      "initial": "inherit",
+      "states": [
+        { "name": "inherit" },
+        { "name": "option1" },
+        { "name": "option2" },
+        { "name": "option3" },
+        { "name": "option4" }
+      ]
+    },
+    {
+      "id": "sg_selection",
+      "name": "selection",
+      "initial": "none",
+      "states": [
+        { "name": "none" },
+        {
+          "name": "option1",
+          "overrides": [
+            { "target": "n_rowBg1", "prop": "opacity", "value": 1 },
+            { "target": "n_rowDot1", "prop": "scaleX", "value": 1 },
+            { "target": "n_rowDot1", "prop": "scaleY", "value": 1 }
+          ]
+        },
+        {
+          "name": "option2",
+          "overrides": [
+            { "target": "n_rowBg2", "prop": "opacity", "value": 1 },
+            { "target": "n_rowDot2", "prop": "scaleX", "value": 1 },
+            { "target": "n_rowDot2", "prop": "scaleY", "value": 1 }
+          ]
+        },
+        {
+          "name": "option3",
+          "overrides": [
+            { "target": "n_rowBg3", "prop": "opacity", "value": 1 },
+            { "target": "n_rowDot3", "prop": "scaleX", "value": 1 },
+            { "target": "n_rowDot3", "prop": "scaleY", "value": 1 }
+          ]
+        },
+        {
+          "name": "option4",
+          "overrides": [
+            { "target": "n_rowBg4", "prop": "opacity", "value": 1 },
+            { "target": "n_rowDot4", "prop": "scaleX", "value": 1 },
+            { "target": "n_rowDot4", "prop": "scaleY", "value": 1 }
+          ]
+        }
+      ],
+      "auto": [
+        {
+          "when": "(state.local == 'option1' || (state.local == 'inherit' && param.selectedIndex == 0))",
+          "state": "option1"
+        },
+        {
+          "when": "(state.local == 'option2' || (state.local == 'inherit' && param.selectedIndex == 1))",
+          "state": "option2"
+        },
+        {
+          "when": "(state.local == 'option3' || (state.local == 'inherit' && param.selectedIndex == 2))",
+          "state": "option3"
+        },
+        {
+          "when": "(state.local == 'option4' || (state.local == 'inherit' && param.selectedIndex == 3))",
+          "state": "option4"
+        }
+      ],
+      "autoElse": "none"
+    },
+    {
+      "id": "sg_role",
+      "name": "role",
+      "initial": "field",
+      "states": [
+        { "name": "field" },
+        {
+          "name": "menu",
+          "overrides": [
+            { "target": "n_root", "prop": "height", "value": "hug" },
+            { "target": "n_field", "prop": "visible", "value": false },
+            { "target": "n_menu", "prop": "visible", "value": true }
+          ]
+        }
+      ],
+      "auto": [
+        { "when": "param.menu", "state": "menu" }
+      ],
+      "autoElse": "field"
+    },
+    {
+      "id": "sg_interaction",
+      "name": "interaction",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "pressed",
+          "overrides": [
+            { "target": "n_fieldPress", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "pressed1",
+          "overrides": [
+            { "target": "n_rowPress1", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "pressed2",
+          "overrides": [
+            { "target": "n_rowPress2", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "pressed3",
+          "overrides": [
+            { "target": "n_rowPress3", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "pressed4",
+          "overrides": [
+            { "target": "n_rowPress4", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "disabled",
+          "overrides": [
+            {
+              "target": "n_root",
+              "prop": "opacity",
+              "value": { "$token": "opacity.disabled" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "pressed", "durationMs": 60, "easing": "easeOutQuad" },
+        { "from": "*", "to": "pressed1", "durationMs": 60, "easing": "easeOutQuad" },
+        { "from": "*", "to": "pressed2", "durationMs": 60, "easing": "easeOutQuad" },
+        { "from": "*", "to": "pressed3", "durationMs": 60, "easing": "easeOutQuad" },
+        { "from": "*", "to": "pressed4", "durationMs": 60, "easing": "easeOutQuad" }
+      ],
+      "auto": [
+        { "when": "param.disabled", "state": "disabled" },
+        { "when": "nodes.field.pressed", "state": "pressed" },
+        { "when": "nodes.row1.pressed", "state": "pressed1" },
+        { "when": "nodes.row2.pressed", "state": "pressed2" },
+        { "when": "nodes.row3.pressed", "state": "pressed3" },
+        { "when": "nodes.row4.pressed", "state": "pressed4" }
+      ],
+      "autoElse": "idle"
+    }
+  ],
+  "triggers": [
+    {
+      "on": "overlayClosed",
+      "when": "event.id == 'stdDropdown' && typeOf(event.result) == 'number'",
+      "do": [
+        {
+          "action": "setState",
+          "group": "local",
+          "state": { "$bind": "'option' + str(event.result + 1)" }
+        },
+        {
+          "action": "emit",
+          "event": "changed",
+          "args": {
+            "index": { "$bind": "event.result" }
+          }
+        }
+      ]
+    }
+  ]
+}

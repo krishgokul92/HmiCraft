@@ -1,0 +1,7 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_wide",
+  "kind": "image",
+  "stats": { "width": 100, "height": 40 }
+}

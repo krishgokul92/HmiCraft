@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3"],
+  "description": "setData increment adds value (default 1)",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

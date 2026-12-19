@@ -1,0 +1,55 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_front",
+        "type": "viewport3d",
+        "name": "front",
+        "scene": "s3d_car",
+        "props": {
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 180,
+          "camera": "front"
+        }
+      },
+      {
+        "id": "n_side",
+        "type": "viewport3d",
+        "name": "side",
+        "scene": "s3d_car",
+        "props": {
+          "x": 320,
+          "y": 0,
+          "width": 320,
+          "height": 180,
+          "camera": "side"
+        }
+      },
+      {
+        "id": "n_rear",
+        "type": "viewport3d",
+        "name": "rear",
+        "scene": "s3d_car",
+        "props": {
+          "x": 640,
+          "y": 0,
+          "width": 320,
+          "height": 180,
+          "camera": "rear"
+        }
+      }
+    ]
+  }
+}

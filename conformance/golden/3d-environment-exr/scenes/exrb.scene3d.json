@@ -1,0 +1,20 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_exrb",
+  "name": "exrb",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "props": { "envMap": "ast_skyexr", "background": "environment" },
+    "children": [
+      {
+        "id": "n_main",
+        "type": "camera",
+        "name": "main",
+        "props": { "fov": 70, "target": [1, 0.45, 0] }
+      }
+    ]
+  }
+}

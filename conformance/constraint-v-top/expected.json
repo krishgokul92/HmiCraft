@@ -1,0 +1,35 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_explicit": {
+          "x": 100,
+          "y": 50,
+          "width": 200,
+          "height": 100
+        },
+        "root/scr_main@0/n_default": {
+          "x": 400,
+          "y": 50,
+          "width": 100,
+          "height": 100
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_explicit": {
+          "constraintV": {
+            "value": "top",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_default": {
+          "constraintV": {
+            "value": "top",
+            "layer": "default"
+          }
+        }
+      }
+    }
+  ]
+}

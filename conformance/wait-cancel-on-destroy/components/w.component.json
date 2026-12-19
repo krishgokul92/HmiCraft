@@ -1,0 +1,27 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_w",
+  "name": "w",
+  "params": {
+    "v": { "type": "number", "default": 0 }
+  },
+  "root": {
+    "id": "n_wroot",
+    "type": "group",
+    "name": "wroot",
+    "props": { "width": 10, "height": 10 }
+  },
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "wait", "ms": 50 },
+        {
+          "action": "log",
+          "message": { "$bind": "'item ' + str(param.v)" }
+        }
+      ]
+    }
+  ]
+}

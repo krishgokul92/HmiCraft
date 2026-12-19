@@ -1,0 +1,7 @@
+{
+  "sections": ["03.7"],
+  "description": "openOverlay backdrop: an explicit color and a $token (also on non-modal overlays), and null (a modal overlay draws no backdrop but its backdrop area still takes taps)",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Key a opens \"tinted\" (not modal, so keys still reach the screen; backdrop #FF000080); key b opens \"tok\" (not modal) (backdrop $color.scrim = #00FF0040); key c opens \"bare\" (modal, backdrop null). Each backdrop is a full-screen rect with the resolved fill (backend mirror; the screen rect comes first). Key c closes both and opens \"bare\": no backdrop rect is drawn, yet its (invisible) backdrop still covers the screen (05 § 5.7.1): a tap on the rect below does not reach it (no \"below\" log) and dismisses the overlay (dismissOnBackdrop)."
+}

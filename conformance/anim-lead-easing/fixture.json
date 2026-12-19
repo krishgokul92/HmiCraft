@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "The lead segment is eased by the track's leadEasing",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "τ = 50: p = 0.5, easeInQuad(0.5) = 0.25 → 20 + (100 − 20)·0.25 = 40."
+}

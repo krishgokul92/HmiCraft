@@ -1,0 +1,12 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_bad",
+  "name": "Bad",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [{ "id": "n_r", "type": "rect", "name": "r", "props": { "fontSize": 12 } }]
+  }
+}

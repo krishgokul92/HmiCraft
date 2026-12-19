@@ -1,0 +1,114 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_label": {
+          "text": {
+            "value": "a",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 6,
+      "values": {
+        "root/scr_main@0/n_label": {
+          "text": {
+            "value": "b",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 8,
+      "values": {
+        "root/scr_main@0/n_label": {
+          "text": {
+            "value": "a",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 9,
+      "values": {
+        "root/scr_main@0/n_label": {
+          "text": {
+            "value": "none",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "enter a",
+      "docId": "scr_main",
+      "nodeId": "n_a"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "leave a",
+      "docId": "scr_main",
+      "nodeId": "n_a"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "enter b",
+      "docId": "scr_main",
+      "nodeId": "n_b"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "leave b",
+      "docId": "scr_main",
+      "nodeId": "n_b"
+    },
+    {
+      "t": 40,
+      "level": "info",
+      "message": "click a",
+      "docId": "scr_main",
+      "nodeId": "n_a"
+    },
+    {
+      "t": 50,
+      "level": "info",
+      "message": "enter b",
+      "docId": "scr_main",
+      "nodeId": "n_b"
+    },
+    {
+      "t": 70,
+      "level": "info",
+      "message": "leave b",
+      "docId": "scr_main",
+      "nodeId": "n_b"
+    },
+    {
+      "t": 70,
+      "level": "info",
+      "message": "enter a",
+      "docId": "scr_main",
+      "nodeId": "n_a"
+    },
+    {
+      "t": 80,
+      "level": "info",
+      "message": "leave a",
+      "docId": "scr_main",
+      "nodeId": "n_a"
+    }
+  ]
+}

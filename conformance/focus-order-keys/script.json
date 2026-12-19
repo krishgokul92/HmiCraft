@@ -1,0 +1,51 @@
+{
+  "inputs": [
+    {
+      "type": "keyDown",
+      "key": "Tab",
+      "t": 1
+    },
+    {
+      "type": "keyDown",
+      "key": "Tab",
+      "t": 11
+    },
+    {
+      "type": "keyDown",
+      "key": "Tab",
+      "t": 21
+    },
+    {
+      "type": "keyDown",
+      "key": "Tab",
+      "t": 31
+    },
+    {
+      "type": "keyDown",
+      "key": "Tab",
+      "t": 41,
+      "shiftKey": true
+    },
+    {
+      "type": "keyDown",
+      "key": "ArrowRight",
+      "t": 51
+    },
+    {
+      "type": "keyDown",
+      "key": "ArrowLeft",
+      "t": 61
+    },
+    {
+      "type": "keyDown",
+      "key": "ArrowUp",
+      "t": 71
+    },
+    {
+      "type": "keyDown",
+      "key": "ArrowDown",
+      "t": 81
+    }
+  ],
+  "steps": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10]
+}

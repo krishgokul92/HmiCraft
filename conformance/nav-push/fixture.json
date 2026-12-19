@@ -1,0 +1,6 @@
+{
+  "sections": ["05.8", "03.6", "03.3"],
+  "description": "navigate push adds a screen on top of the root navigator",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

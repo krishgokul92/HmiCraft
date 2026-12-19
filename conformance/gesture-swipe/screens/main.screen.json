@@ -1,0 +1,71 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_card",
+        "type": "rect",
+        "name": "card",
+        "props": { "x": 100, "y": 100, "height": 50 },
+        "behaviors": {
+          "pressable": { "swipe": true }
+        },
+        "triggers": [
+          {
+            "on": "release",
+            "do": [
+              { "action": "log", "message": "release" }
+            ]
+          },
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "click" }
+            ]
+          },
+          {
+            "on": "cancel",
+            "do": [
+              { "action": "log", "message": "cancel" }
+            ]
+          },
+          {
+            "on": "swipe",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'swipe ' + event.direction + ' ' + str(event.velocity)" }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_plain",
+        "type": "rect",
+        "name": "plain",
+        "props": { "x": 100, "y": 200, "height": 50 },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "plain click" }
+            ]
+          },
+          {
+            "on": "swipe",
+            "do": [
+              { "action": "log", "message": "plain swipe" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

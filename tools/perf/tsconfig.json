@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "paths": {
+      "@hmicraft/runtime-core/test-utils": ["../../packages/runtime-core/src/test-utils.ts"],
+      "@hmicraft/deploy/pack-documents": ["../../packages/deploy/src/pack-documents.ts"],
+      "@hmicraft/*": ["../../packages/*/src/index.ts"]
+    }
+  },
+  "include": ["run.ts", "lib", "micro", "vitest.config.ts"]
+}

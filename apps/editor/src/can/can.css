@@ -1,0 +1,437 @@
+/* The CAN tab (07 § 7.23) and the Import DBC picker (07 § 7.10). */
+
+.can-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  font-size: 12px;
+}
+
+.can-empty {
+  gap: 8px;
+  padding: 12px;
+}
+
+.can-toolbar {
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.can-switch {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 14px;
+  cursor: pointer;
+}
+
+.can-switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.can-switch i {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--btn);
+  pointer-events: none;
+}
+
+.can-switch i::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.can-switch.on i {
+  background: var(--accent);
+}
+
+.can-switch.on i::after {
+  left: 14px;
+  background: var(--on-accent);
+}
+
+.can-switch.disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.can-switch:focus-within i {
+  outline: 2px solid var(--select);
+  outline-offset: 1px;
+}
+
+.can-replay {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.can-replay-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.can-loop {
+  display: inline-flex;
+  align-items: center;
+}
+
+.can-cards {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 0 6px;
+}
+
+.can-card {
+  margin: 6px 8px 0;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.can-card > header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.can-card > footer {
+  padding: 3px 10px 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.can-id,
+.can-bytes {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+}
+
+.can-id {
+  color: var(--muted);
+}
+
+.can-tag {
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.can-tag.out {
+  border-color: color-mix(in srgb, var(--warn) 60%, transparent);
+  color: var(--warn);
+}
+
+.can-sig {
+  display: grid;
+  grid-template-columns: minmax(70px, 1fr) minmax(70px, 1.2fr);
+  column-gap: 8px;
+  align-items: center;
+  padding: 3px 10px 0;
+}
+
+.can-sname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.can-value {
+  justify-self: start;
+  max-width: 100%;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--accent);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+button.can-value:hover:not(:disabled) {
+  border-color: var(--border);
+  background: var(--bg);
+}
+
+.can-value.muted {
+  color: var(--muted);
+}
+
+.can-edit {
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.can-field {
+  grid-column: 1 / span 2;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.can-field.unused {
+  font-style: italic;
+}
+
+.can-log {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  height: 30%;
+  min-height: 90px;
+  border-top: 1px solid var(--border);
+}
+
+.can-log-head {
+  display: flex;
+  padding: 4px 8px;
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.can-log-rows {
+  flex: 1;
+  overflow: auto;
+}
+
+.can-log-row {
+  display: grid;
+  grid-template-columns: 46px 30px minmax(70px, 1fr) minmax(0, max-content);
+  gap: 6px;
+  align-items: center;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
+.can-log-row:nth-child(even) {
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.can-log-row .t {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+}
+
+.can-log-row .n,
+.can-log-row .can-bytes {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.can-log-empty {
+  padding: 6px 8px;
+}
+
+.can-dir {
+  padding: 0 3px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 10px;
+  text-align: center;
+}
+
+.can-dir.sim {
+  color: var(--muted);
+}
+
+.can-dir.in {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+}
+
+.can-dir.out {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 60%, transparent);
+}
+
+/* Import DBC */
+.modal.dbc-import {
+  display: flex;
+  flex-direction: column;
+  width: min(940px, 94vw);
+  height: min(640px, 88vh);
+  padding: 0;
+  overflow: hidden;
+}
+
+.dbc-head,
+.dbc-target,
+.dbc-foot {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+}
+
+.dbc-head {
+  border-bottom: 1px solid var(--border);
+}
+
+.dbc-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.dbc-target {
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.dbc-name {
+  width: 160px;
+}
+
+.dbc-foot {
+  border-top: 1px solid var(--border);
+}
+
+.dbc-pick {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.dbc-messages {
+  flex: 0 0 250px;
+  margin: 0;
+  padding: 4px 0;
+  overflow: auto;
+  list-style: none;
+  border-right: 1px solid var(--border);
+}
+
+.dbc-messages li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  cursor: default;
+}
+
+.dbc-messages li.selected {
+  background: var(--btn);
+}
+
+.dbc-mname {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dbc-signals {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+
+.dbc-signals table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dbc-signals th {
+  position: sticky;
+  top: 0;
+  padding: 6px 8px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+  background: var(--panel-2);
+}
+
+.dbc-signals td {
+  padding: 4px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.dbc-bits {
+  color: var(--muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.dbc-field {
+  width: 170px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.dbc-field.exists {
+  border-color: color-mix(in srgb, var(--ok) 60%, transparent);
+}
+
+.dbc-field.off {
+  opacity: 0.55;
+}
+
+.dbc-note,
+.dbc-warnings {
+  padding: 8px 14px;
+}
+
+.dbc-warnings li {
+  color: var(--warn);
+  font-size: 11px;
+}
+
+/* Data panel badges */
+.can-badge {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--ok) 55%, transparent);
+  border-radius: 9px;
+  color: var(--ok);
+  font-size: 10px;
+}
+
+.can-source {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.can-source h4 {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

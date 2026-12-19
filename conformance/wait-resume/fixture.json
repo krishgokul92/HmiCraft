@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "05.13"],
+  "description": "wait pauses the rest of the list; it resumes in phase 3 when due",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

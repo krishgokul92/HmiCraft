@@ -1,0 +1,20 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_k",
+  "name": "k",
+  "root": {
+    "id": "n_kroot",
+    "type": "group",
+    "name": "kroot",
+    "props": { "width": 10, "height": 10 }
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        { "action": "log", "message": "comp" }
+      ]
+    }
+  ]
+}

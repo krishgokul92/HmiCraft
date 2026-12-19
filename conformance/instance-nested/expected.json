@@ -1,0 +1,49 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_card/n_ok/n_label": {
+          "text": {
+            "value": "Save",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_plain/n_ok/n_label": {
+          "text": {
+            "value": "Go",
+            "layer": "authored"
+          }
+        }
+      },
+      "layout": {
+        "root/scr_main@0/n_card/n_ok": {
+          "x": 100,
+          "y": 100,
+          "width": 200,
+          "height": 64
+        },
+        "root/scr_main@0/n_card/n_ok/n_root": {
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 64
+        },
+        "root/scr_main@0/n_plain": {
+          "x": 0,
+          "y": 300,
+          "width": 400,
+          "height": 200
+        }
+      },
+      "worldBoxes": {
+        "root/scr_main@0/n_card/n_ok/n_dot": [
+          [330, 110],
+          [340, 110],
+          [340, 120],
+          [330, 120]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.13", "05.6"],
+  "description": "an awaited looping animation waits until it is stopped (after animationEnd); replaying the animation ends the wait of the earlier play (no event), in phase 3 of the next step",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "a (t = 10) plays the endless loop; b (t = 20) replays it: the first wait ends without an event and resumes at t = 30. s (t = 40) stops it: animationEnd (stopped) then the second wait resume at t = 50."
+}

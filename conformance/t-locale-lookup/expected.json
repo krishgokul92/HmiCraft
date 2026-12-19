@@ -1,0 +1,50 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_title": {
+          "x": 0,
+          "y": 0,
+          "width": 110,
+          "height": 24
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_title": {
+          "text": {
+            "value": "Startseite",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_subtitle": {
+          "text": {
+            "value": "Welcome",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_count": {
+          "text": {
+            "value": "12 Titel",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_missing": {
+          "text": {
+            "value": "⟦home.nope⟧",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "warning",
+      "path": "root/scr_main@0/n_missing",
+      "code": "string.missing",
+      "prop": "text"
+    }
+  ]
+}

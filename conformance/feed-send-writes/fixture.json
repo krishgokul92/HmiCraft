@@ -1,0 +1,6 @@
+{
+  "sections": ["08.5", "05.9"],
+  "description": "With sendWrites, each setData under the feed's branch sends a \"write\" with the written value",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

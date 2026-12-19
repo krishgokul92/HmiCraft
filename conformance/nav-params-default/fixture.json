@@ -1,0 +1,6 @@
+{
+  "sections": ["03.6"],
+  "description": "A screen param not passed by navigate uses its default",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

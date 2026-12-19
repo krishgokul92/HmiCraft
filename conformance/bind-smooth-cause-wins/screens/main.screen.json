@@ -1,0 +1,63 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": {
+          "width": 10,
+          "height": 10,
+          "opacity": { "$bind": "data.v.o", "smoothMs": 100 }
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_mode",
+      "name": "mode",
+      "initial": "normal",
+      "states": [
+        { "name": "normal" },
+        {
+          "name": "dim",
+          "overrides": [
+            { "target": "n_box", "prop": "opacity", "value": 0 }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 200, "easing": "linear" }
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "s",
+      "do": [
+        { "action": "setState", "group": "mode", "state": "dim" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "d",
+      "do": [
+        { "action": "setState", "group": "mode", "state": "normal" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "c",
+      "do": [
+        { "action": "setData", "path": "data.v.o", "value": 0 }
+      ]
+    }
+  ]
+}

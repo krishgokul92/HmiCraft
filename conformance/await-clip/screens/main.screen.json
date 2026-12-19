@@ -1,0 +1,45 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_vp",
+        "type": "viewport3d",
+        "name": "vp",
+        "scene": "s3d_s",
+        "props": { "width": 200, "height": 100 }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playClip", "target": "n_vp/n_m", "clip": "Swing", "await": true },
+        { "action": "log", "message": "swung" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        { "action": "playClip", "target": "n_vp/n_m", "clip": "Spin", "loop": "loop", "await": true },
+        { "action": "log", "message": "spin over" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "s",
+      "do": [
+        { "action": "stopClip", "target": "n_vp/n_m", "clip": "Spin", "fadeMs": 50 }
+      ]
+    }
+  ]
+}

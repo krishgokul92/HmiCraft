@@ -1,0 +1,65 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_view",
+        "type": "group",
+        "name": "view",
+        "props": { "y": 20, "width": 300, "height": 200 },
+        "behaviors": {
+          "scrollable": { "axis": "y" }
+        },
+        "children": [
+          {
+            "id": "n_list",
+            "type": "repeater",
+            "name": "list",
+            "template": "cmp_row",
+            "itemParams": {
+              "i": { "$bind": "item" }
+            },
+            "props": {
+              "y": 30,
+              "width": 300,
+              "gap": 10,
+              "padding": 5,
+              "items": { "$bind": "range(100)" },
+              "virtualize": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_max",
+        "type": "text",
+        "name": "max",
+        "props": {
+          "y": 250,
+          "text": { "$bind": "str(nodes.view.scrollMaxY)" }
+        }
+      },
+      {
+        "id": "n_all",
+        "type": "repeater",
+        "name": "all",
+        "template": "cmp_row",
+        "itemParams": {
+          "i": { "$bind": "item" }
+        },
+        "props": {
+          "x": 320,
+          "width": 60,
+          "items": { "$bind": "range(3)" },
+          "virtualize": true
+        }
+      }
+    ]
+  }
+}

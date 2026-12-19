@@ -1,0 +1,62 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [0, 0, 10],
+            "layer": "state"
+          }
+        }
+      },
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [0.625, 0, 9.375],
+            "layer": "state"
+          }
+        }
+      },
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 5,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [5, 0, 5],
+            "layer": "state"
+          }
+        }
+      },
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 8,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [10, 0, 0],
+            "layer": "state"
+          }
+        }
+      },
+      "states": {
+        "root/scr_main@0/n_vp": {
+          "view": "side"
+        }
+      },
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 9,
+      "redraw3d": []
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

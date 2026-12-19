@@ -1,0 +1,9 @@
+{
+  "sections": ["02.14.2", "05.12"],
+  "description": "material overrides (Paint base color, Chrome roughness, Glass opacity, light emissive) and part visibility (DoorL, WheelFL, Shadow hidden) on the demo car",
+  "tags": ["3d", "car", "overrides"],
+  "links": {
+    "assets/models/car.glb": "samples/drive-demo/assets/models/car.glb",
+    "assets/environments/studio.hdr": "samples/drive-demo/assets/environments/studio.hdr"
+  }
+}

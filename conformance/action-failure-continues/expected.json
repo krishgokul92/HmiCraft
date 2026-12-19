@@ -1,0 +1,26 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "error",
+      "path": "root/scr_main@0",
+      "code": "action.target",
+      "prop": "triggers.0.do.0"
+    }
+  ],
+  "logs": [
+    {
+      "t": 10,
+      "level": "error",
+      "docId": "scr_main"
+    },
+    {
+      "t": 10,
+      "level": "info",
+      "message": "after",
+      "docId": "scr_main"
+    }
+  ]
+}

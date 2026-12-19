@@ -1,0 +1,16 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_bad",
+  "name": "Bad",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "stateGroups": [
+    {
+      "id": "sg_mode",
+      "name": "mode",
+      "initial": "idle",
+      "states": [{ "name": "on" }, { "name": "off" }],
+      "transitions": [{ "from": "on", "to": "standby" }]
+    }
+  ]
+}

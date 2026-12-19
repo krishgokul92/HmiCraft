@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.1", "05.11"],
+  "description": "glow (P1): a line with a gradient glows in its own colors; an arc with a fixed glow color; text; strength; a group glows as one; opacity fades shape and glow together; over a light background glow adds light",
+  "tags": ["2d", "glow", "P1"]
+}

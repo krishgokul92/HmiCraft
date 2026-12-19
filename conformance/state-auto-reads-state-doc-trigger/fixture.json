@@ -1,0 +1,7 @@
+{
+  "sections": ["03.4", "05.5", "05.13"],
+  "description": "an automatic state group that reads state.* of its own document follows a setState from a document-level trigger (timer, keys), not only from node triggers",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "created starts a 20 ms timer; at t = 30 the timer sets mode on, and look (state.mode == on) becomes lit in the same step. Key b (document trigger) sets mode off at t = 50: look goes back to dim."
+}

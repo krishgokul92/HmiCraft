@@ -1,0 +1,17 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "log", "message": "a" },
+        { "action": "wait", "ms": 100 },
+        { "action": "log", "message": "b" }
+      ]
+    }
+  ]
+}

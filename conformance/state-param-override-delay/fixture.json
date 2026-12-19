@@ -1,0 +1,6 @@
+{
+  "sections": ["05.5"],
+  "description": "Param overrides switch after delayMs",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,32 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "data": {
+        "data.v.s": null
+      }
+    },
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.s": null
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "warning",
+      "path": "data.v.s",
+      "code": "data.sequenceUnavailable"
+    }
+  ],
+  "logs": [
+    {
+      "t": 0,
+      "level": "warn",
+      "message": "Sequence data.v.s: the CSV has no column \"rpm\""
+    }
+  ]
+}

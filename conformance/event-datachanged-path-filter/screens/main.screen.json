@@ -1,0 +1,44 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "setData", "path": "data.m.list.0.fav", "value": true }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        { "action": "setData", "path": "data.m.list", "value": [] }
+      ]
+    },
+    {
+      "on": "dataChanged",
+      "path": "data.m.list",
+      "do": [
+        { "action": "log", "message": "list" }
+      ]
+    },
+    {
+      "on": "dataChanged",
+      "path": "data.m.list.0.fav",
+      "do": [
+        { "action": "log", "message": "fav" }
+      ]
+    },
+    {
+      "on": "dataChanged",
+      "path": "data.m.other",
+      "do": [
+        { "action": "log", "message": "other" }
+      ]
+    }
+  ]
+}

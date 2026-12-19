@@ -1,0 +1,36 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_c",
+  "name": "c",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "pageEnter",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "'c enter ' + str(event.from)" }
+        }
+      ]
+    },
+    {
+      "on": "pageShown",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "'c shown ' + str(event.from)" }
+        }
+      ]
+    },
+    {
+      "on": "pageExit",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "'c exit ' + str(event.to)" }
+        }
+      ]
+    }
+  ]
+}

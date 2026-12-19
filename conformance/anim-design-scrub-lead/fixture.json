@@ -1,0 +1,7 @@
+{
+  "sections": ["05.16", "05.6"],
+  "description": "A scrubbed lead segment starts from the displayed value without the animation layer",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "Lead from 0.5 (not from the scrubbed 0.75): τ = 50 → 0.75, τ = 75 → 0.5 + 0.5·0.75 = 0.875."
+}

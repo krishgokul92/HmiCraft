@@ -1,0 +1,291 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_home",
+  "name": "Home",
+  "designSize": [1920, 1080],
+  "params": { "highlight": { "type": "boolean", "default": false } },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": {
+        "type": "linear",
+        "angle": 90,
+        "stops": [
+          { "at": 0, "color": "#1E2A3AFF" },
+          { "at": 1, "color": { "$token": "color.surface" } }
+        ]
+      }
+    },
+    "triggers": [
+      {
+        "on": "click",
+        "when": "data.vehicle.gear == 'P'",
+        "do": [
+          { "action": "setState", "group": "speedMode", "state": "warning", "target": "n_button" },
+          { "action": "cycleState", "group": "speedMode", "reverse": true },
+          {
+            "action": "setProperty",
+            "target": "n_card",
+            "prop": "opacity",
+            "value": 0.5,
+            "transition": { "durationMs": 200, "easing": { "cubicBezier": [0.2, 0, 0, 1] } }
+          },
+          { "action": "resetProperty", "target": "n_card", "prop": "opacity" },
+          { "action": "setData", "path": "data.media.volume", "op": "increment", "value": 5 },
+          {
+            "action": "navigate",
+            "to": "scr_library",
+            "host": "root",
+            "mode": "push",
+            "params": { "trackIndex": { "$bind": "event.index" } },
+            "transition": { "kind": "slideLeft" }
+          },
+          { "action": "back", "host": "n_pages", "toRoot": true },
+          {
+            "action": "openOverlay",
+            "component": "cmp_button",
+            "id": "toast",
+            "modal": false,
+            "backdrop": null,
+            "position": { "x": 40, "y": 40 },
+            "autoCloseMs": 3000
+          },
+          { "action": "closeOverlay", "id": "self", "result": "ok" },
+          {
+            "action": "playAnimation",
+            "animation": "intro",
+            "from": "current",
+            "direction": "reverse"
+          },
+          { "action": "pauseAnimation", "animation": "intro" },
+          { "action": "resumeAnimation", "animation": "intro" },
+          { "action": "stopAnimation", "animation": "intro", "fill": "release" },
+          {
+            "action": "playClip",
+            "target": "n_viewport/n_car",
+            "clip": "DoorsOpen",
+            "loop": "pingpong"
+          },
+          { "action": "stopClip", "target": "n_viewport/n_car", "fadeMs": 200 },
+          { "action": "setTheme", "theme": { "$bind": "theme == 'day' ? 'night' : 'day'" } },
+          { "action": "setLocale", "locale": "de-DE" },
+          { "action": "startTimer", "name": "blink", "delayMs": 500, "repeat": true },
+          { "action": "stopTimer", "name": "blink", "disabled": true },
+          { "action": "wait", "ms": 100 },
+          {
+            "action": "if",
+            "when": "state.speedMode == 'warning'",
+            "then": [{ "action": "log", "message": "warning", "level": "warn" }],
+            "else": [{ "action": "log", "message": { "$t": "home.title" } }]
+          }
+        ]
+      }
+    ],
+    "children": [
+      {
+        "id": "n_card",
+        "type": "group",
+        "name": "card",
+        "props": {
+          "x": 40,
+          "y": 120,
+          "width": 600,
+          "height": "hug",
+          "layout": "stack",
+          "direction": "row",
+          "gap": 16,
+          "padding": [8, 16, 8, 16],
+          "alignItems": "center",
+          "justifyContent": "spaceBetween",
+          "cornerRadius": { "$token": "radius.m" },
+          "clip": true
+        },
+        "behaviors": { "scrollable": { "axis": "x", "inertia": false, "overscroll": "clamp" } },
+        "children": [
+          {
+            "id": "n_rect",
+            "type": "rect",
+            "name": "swatch",
+            "props": { "fill": "#3D8BFFFF", "cornerRadius": [4, 4, 0, 0], "grow": 1 }
+          },
+          {
+            "id": "n_dot",
+            "type": "ellipse",
+            "name": "dot",
+            "props": { "width": 24, "height": 24, "stroke": "#FFFFFFFF", "strokeWidth": 2 }
+          },
+          {
+            "id": "n_icon",
+            "type": "path",
+            "name": "icon",
+            "props": { "d": "M0 0 L10 10", "viewBox": [0, 0, 10, 10], "trimEnd": 0.5 }
+          },
+          {
+            "id": "n_logo",
+            "type": "image",
+            "name": "logo",
+            "props": { "source": "ast_logo", "fit": "contain", "nineSlice": 8 }
+          }
+        ]
+      },
+      {
+        "id": "n_gauge",
+        "type": "arc",
+        "name": "gauge",
+        "props": {
+          "x": 760,
+          "y": 240,
+          "endAngle": {
+            "$bind": "mapRange(data.vehicle.speed, 0, 240, -135, 135, true)",
+            "fallback": -135,
+            "smoothMs": 150
+          },
+          "cap": "round",
+          "constraintH": "center",
+          "constraintV": "center"
+        }
+      },
+      {
+        "id": "n_speed",
+        "type": "text",
+        "name": "speed",
+        "props": {
+          "text": {
+            "$t": "media.trackCount",
+            "args": { "n": { "$bind": "count(data.media.tracks)" } }
+          },
+          "fontWeight": 300,
+          "fontSize": 96,
+          "alignH": "center",
+          "overflow": "ellipsis",
+          "maxLines": 1
+        }
+      },
+      {
+        "id": "n_slider",
+        "type": "rect",
+        "name": "slider",
+        "props": { "value": { "$bind": "data.media.volume" } },
+        "behaviors": {
+          "draggable": { "mode": "value", "axis": "x", "min": 0, "max": 100, "step": 1 }
+        },
+        "triggers": [
+          {
+            "on": "valueChanged",
+            "do": [
+              {
+                "action": "setData",
+                "path": "data.media.volume",
+                "value": { "$bind": "event.value" }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_button",
+        "type": "instance",
+        "name": "themeButton",
+        "component": "cmp_button",
+        "params": { "label": { "$t": "home.toggleTheme" }, "variant": "secondary" },
+        "props": { "x": 40, "y": 40 },
+        "behaviors": { "pressable": { "longPressMs": 800 } },
+        "triggers": [
+          { "on": "activated", "bubble": true, "do": [{ "action": "setTheme", "theme": "night" }] }
+        ]
+      },
+      {
+        "id": "n_list",
+        "type": "repeater",
+        "name": "list",
+        "template": "cmp_button",
+        "itemParams": { "label": { "$bind": "item.title" } },
+        "itemKey": "item.id",
+        "props": { "items": { "$bind": "data.media.tracks" }, "direction": "column", "gap": 8 }
+      },
+      {
+        "id": "n_pages",
+        "type": "navigator",
+        "name": "pages",
+        "props": { "initialScreen": "scr_library" }
+      },
+      {
+        "id": "n_viewport",
+        "type": "viewport3d",
+        "name": "viewport",
+        "scene": "s3d_car",
+        "params": { "paint": "#B01E23FF" },
+        "props": {
+          "camera": "mainCam",
+          "transparent": true,
+          "renderScale": 0.75,
+          "toneMapping": "agx"
+        },
+        "editor": { "locked": true, "hidden": false, "color": "orange" }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_speedMode",
+      "name": "speedMode",
+      "initial": "normal",
+      "states": [
+        { "name": "normal", "overrides": [] },
+        {
+          "name": "warning",
+          "overrides": [
+            { "target": "n_gauge", "prop": "color", "value": { "$token": "color.danger" } },
+            { "target": "n_button", "param": "variant", "value": "primary" }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 250, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "warning", "to": "*", "durationMs": 600, "easing": "easeInOutQuad", "delayMs": 0 }
+      ],
+      "auto": [{ "when": "data.vehicle.speed > 120", "state": "warning" }],
+      "autoElse": "normal"
+    }
+  ],
+  "animations": [
+    {
+      "name": "intro",
+      "durationMs": 900,
+      "loop": "none",
+      "repeat": 1,
+      "autoplay": true,
+      "fill": "commit",
+      "tracks": [
+        {
+          "target": "n_card",
+          "prop": "opacity",
+          "leadEasing": "linear",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeOutBack" },
+            { "t": 900, "v": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "ArrowRight",
+      "do": [{ "action": "cycleState", "group": "speedMode" }]
+    },
+    {
+      "on": "dataChanged",
+      "path": "data.vehicle.gear",
+      "do": [{ "action": "log", "message": { "$bind": "'gear ' + event.value" } }]
+    },
+    { "on": "stateEntered", "group": "speedMode", "state": "warning", "do": [] },
+    { "on": "timer", "timer": "blink", "do": [] },
+    { "on": "animationEnd", "animation": "intro", "do": [] }
+  ],
+  "editor": { "guides": { "x": [120, 960], "y": [80] } }
+}

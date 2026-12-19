@@ -1,0 +1,67 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_s",
+        "type": "rect",
+        "name": "s",
+        "props": { "fill": "#FF0000FF" }
+      },
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "props": { "y": 200, "fill": "#FF0000FF" }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_c",
+      "name": "c",
+      "initial": "red",
+      "states": [
+        { "name": "red" },
+        {
+          "name": "blue",
+          "overrides": [
+            { "target": "n_s", "prop": "fill", "value": "#0000FFFF" }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 100, "easing": "linear" }
+    }
+  ],
+  "animations": [
+    {
+      "name": "shift",
+      "durationMs": 100,
+      "autoplay": true,
+      "tracks": [
+        {
+          "target": "n_a",
+          "prop": "fill",
+          "keys": [
+            { "t": 0, "v": "#FF0000FF", "easing": "linear" },
+            { "t": 100, "v": "#0000FFFF" }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "setState", "group": "c", "state": "blue" }
+      ]
+    }
+  ]
+}

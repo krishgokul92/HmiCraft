@@ -1,0 +1,19 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_r": {
+          "opacity": {
+            "value": 0.8747841634321958,
+            "layer": "authored"
+          },
+          "rotation": {
+            "value": 0.16373558342456818,
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

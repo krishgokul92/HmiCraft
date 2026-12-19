@@ -1,0 +1,7 @@
+{
+  "sections": ["05.1", "05.6"],
+  "description": "Destroying an instance cancels its animations without animationEnd",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "scr_main is destroyed in phase 3 of the step at t = 110, before the animation would end (t = 210)."
+}

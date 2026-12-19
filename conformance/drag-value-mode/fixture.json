@@ -1,0 +1,7 @@
+{
+  "sections": ["02.8.2", "02.7"],
+  "description": "Value mode maps the pointer along the box to [min, max], writes value (L2), raises valueChanged",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Claimed at local x 50: 50/200 · 100 = 25; then local 150 → 75"
+}

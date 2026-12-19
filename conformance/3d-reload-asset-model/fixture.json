@@ -1,0 +1,7 @@
+{
+  "sections": ["05.12", "02.14.2", "08.3"],
+  "description": "reloadAsset: placed models take the new model's info (override names checked again, L0 values, clips) and keep their state",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "v1 has nodes Body and DoorL and clips DoorsOpen and Wheels; v2 adds the node Trunk and drops Wheels. part.Trunk.visible is reported and not sent with v1, then sent with v2. Wheels, playing, stops with model.unknownClip when v2 loads (before step 3, t = 20); DoorsOpen goes on at its play time (started at t = 10 in phase 6 of step 1: 30 ms at t = 40). The state set by the key stays."
+}

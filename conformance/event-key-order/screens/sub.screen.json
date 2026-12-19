@@ -1,0 +1,15 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_sub",
+  "name": "Sub",
+  "root": { "id": "n_sroot", "type": "group", "name": "sroot" },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        { "action": "log", "message": "sub" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "fill": "#FF0000FF" }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_look",
+      "name": "look",
+      "initial": "accent",
+      "states": [
+        { "name": "plain" },
+        {
+          "name": "accent",
+          "overrides": [
+            { "target": "n_box", "prop": "fill", "value": "#00FF00FF" }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 500 }
+    }
+  ]
+}

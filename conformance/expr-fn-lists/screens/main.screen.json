@@ -1,0 +1,219 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_q1",
+        "type": "text",
+        "name": "q1",
+        "props": {
+          "text": { "$bind": "count([1, 2, 3])" }
+        }
+      },
+      {
+        "id": "n_q2",
+        "type": "text",
+        "name": "q2",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "at([1, 2, 3], -1)" }
+        }
+      },
+      {
+        "id": "n_q3",
+        "type": "text",
+        "name": "q3",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "at([1, 2, 3], 5)" }
+        }
+      },
+      {
+        "id": "n_q4",
+        "type": "text",
+        "name": "q4",
+        "props": {
+          "y": 60,
+          "text": { "$bind": "first([])" }
+        }
+      },
+      {
+        "id": "n_q5",
+        "type": "text",
+        "name": "q5",
+        "props": {
+          "y": 80,
+          "text": { "$bind": "last([4, 5])" }
+        }
+      },
+      {
+        "id": "n_q6",
+        "type": "text",
+        "name": "q6",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "slice([1, 2, 3, 4], 1, 3)" }
+        }
+      },
+      {
+        "id": "n_q7",
+        "type": "text",
+        "name": "q7",
+        "props": {
+          "y": 120,
+          "text": { "$bind": "slice([1, 2, 3], 1)" }
+        }
+      },
+      {
+        "id": "n_q8",
+        "type": "text",
+        "name": "q8",
+        "props": {
+          "y": 140,
+          "text": { "$bind": "indexOf([1, 2, 3], 2)" }
+        }
+      },
+      {
+        "id": "n_q9",
+        "type": "text",
+        "name": "q9",
+        "props": {
+          "y": 160,
+          "text": { "$bind": "indexOf(['a'], 'b')" }
+        }
+      },
+      {
+        "id": "n_q10",
+        "type": "text",
+        "name": "q10",
+        "props": {
+          "y": 180,
+          "text": { "$bind": "sum([1, 2, 3.5])" }
+        }
+      },
+      {
+        "id": "n_q11",
+        "type": "text",
+        "name": "q11",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "avg([1, 2, 3, 4])" }
+        }
+      },
+      {
+        "id": "n_q12",
+        "type": "text",
+        "name": "q12",
+        "props": {
+          "y": 220,
+          "text": { "$bind": "get({a: 1}, 'a')" }
+        }
+      },
+      {
+        "id": "n_q13",
+        "type": "text",
+        "name": "q13",
+        "props": {
+          "y": 240,
+          "text": { "$bind": "get({a: 1}, 'b', 'd')" }
+        }
+      },
+      {
+        "id": "n_q14",
+        "type": "text",
+        "name": "q14",
+        "props": {
+          "y": 260,
+          "text": { "$bind": "get({a: 1}, 'b')" }
+        }
+      },
+      {
+        "id": "n_q15",
+        "type": "text",
+        "name": "q15",
+        "props": {
+          "y": 280,
+          "text": { "$bind": "has({a: null}, 'a')" }
+        }
+      },
+      {
+        "id": "n_q16",
+        "type": "text",
+        "name": "q16",
+        "props": {
+          "y": 300,
+          "text": { "$bind": "has({}, 'a')" }
+        }
+      },
+      {
+        "id": "n_q17",
+        "type": "text",
+        "name": "q17",
+        "props": {
+          "y": 320,
+          "text": { "$bind": "range(3)" }
+        }
+      },
+      {
+        "id": "n_q18",
+        "type": "text",
+        "name": "q18",
+        "props": {
+          "y": 340,
+          "text": { "$bind": "range(0)" }
+        }
+      },
+      {
+        "id": "n_q19",
+        "type": "text",
+        "name": "q19",
+        "props": {
+          "y": 360,
+          "text": { "$bind": "coalesce(null, null, 3, 4)" }
+        }
+      },
+      {
+        "id": "n_q20",
+        "type": "text",
+        "name": "q20",
+        "props": {
+          "y": 380,
+          "text": { "$bind": "coalesce(null)" }
+        }
+      },
+      {
+        "id": "n_q21",
+        "type": "text",
+        "name": "q21",
+        "props": {
+          "y": 400,
+          "text": { "$bind": "sum([])" }
+        }
+      },
+      {
+        "id": "n_q22",
+        "type": "text",
+        "name": "q22",
+        "props": {
+          "y": 420,
+          "text": { "$bind": "first([7, 8])" }
+        }
+      },
+      {
+        "id": "n_q23",
+        "type": "text",
+        "name": "q23",
+        "props": {
+          "y": 440,
+          "text": { "$bind": "at([1, 2, 3], -3)" }
+        }
+      }
+    ]
+  }
+}

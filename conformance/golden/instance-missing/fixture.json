@@ -1,0 +1,8 @@
+{
+  "sections": ["02.6.10", "05.14"],
+  "description": "an instance of a component that does not exist shows a placeholder (dashed outline and the missing id) in design mode",
+  "tags": ["2d", "instance", "error"],
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2"
+  }
+}

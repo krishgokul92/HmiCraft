@@ -1,0 +1,36 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_grid",
+        "type": "group",
+        "name": "grid",
+        "props": {
+          "layout": "grid",
+          "gridColumns": ["50", "50"]
+        },
+        "children": [
+          {
+            "id": "n_a",
+            "type": "rect",
+            "name": "a",
+            "props": { "width": "fill", "height": 20 }
+          },
+          {
+            "id": "n_b",
+            "type": "rect",
+            "name": "b",
+            "props": { "width": "fill", "height": 20 }
+          }
+        ]
+      }
+    ]
+  }
+}

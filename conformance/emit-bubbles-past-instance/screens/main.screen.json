@@ -1,0 +1,30 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_panel",
+        "type": "group",
+        "name": "panel",
+        "props": { "width": 200, "height": 200 },
+        "triggers": [
+          {
+            "on": "activated",
+            "do": [
+              { "action": "log", "message": "panel" }
+            ]
+          }
+        ],
+        "children": [
+          { "id": "n_btn", "type": "instance", "name": "btn", "component": "cmp_btn" }
+        ]
+      }
+    ]
+  }
+}

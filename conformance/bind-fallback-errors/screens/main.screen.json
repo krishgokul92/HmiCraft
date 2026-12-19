@@ -1,0 +1,36 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "props": {
+          "width": { "$bind": "1 / 0" },
+          "opacity": { "$bind": "nope.x", "fallback": 0.25 },
+          "fill": { "$bind": "'red'" },
+          "cornerRadius": { "$bind": "[1, 2, 3, 4]" }
+        }
+      },
+      {
+        "id": "n_t",
+        "type": "text",
+        "name": "t",
+        "props": {
+          "y": 200,
+          "fontWeight": { "$bind": "450.5" },
+          "color": { "$bind": "'#ff0000'" },
+          "alignH": { "$bind": "'middle'" },
+          "wrap": { "$bind": "'none'" }
+        }
+      }
+    ]
+  }
+}

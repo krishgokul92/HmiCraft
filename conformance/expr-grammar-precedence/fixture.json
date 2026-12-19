@@ -1,0 +1,6 @@
+{
+  "sections": ["06.1", "06.3"],
+  "description": "operator precedence and associativity follow the EBNF: ?: < ?? < || < && < == < relational < additive < multiplicative < unary < postfix",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

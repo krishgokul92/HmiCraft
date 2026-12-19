@@ -1,0 +1,6 @@
+{
+  "sections": ["02.10", "05.2", "05.14"],
+  "description": "a missing token or an alias cycle falls back to the default and is traced",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

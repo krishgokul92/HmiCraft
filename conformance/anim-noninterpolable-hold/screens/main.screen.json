@@ -1,0 +1,44 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_label",
+        "type": "text",
+        "name": "label",
+        "props": { "text": "X", "fontSize": 20 }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "swap",
+      "durationMs": 200,
+      "tracks": [
+        {
+          "target": "n_label",
+          "prop": "text",
+          "keys": [
+            { "t": 0, "v": "A" },
+            { "t": 100, "v": "B" }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "swap" }
+      ]
+    }
+  ]
+}

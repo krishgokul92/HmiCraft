@@ -1,0 +1,45 @@
+{
+  "sections": ["02.14.2", "03.4", "05.5"],
+  "description": "part.<node>.position/rotation/scale (P1) default to the identity offset, transition from it under a state override; part.<node>.visible switches when its transition starts",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "backend": {
+    "models": {
+      "ast_car": {
+        "materials": [
+          {
+            "name": "Paint",
+            "baseColor": "#B01E23FF",
+            "metallic": 0.5,
+            "roughness": 0.25,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 1,
+            "alphaMode": "opaque"
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Body",
+            "parent": null
+          },
+          {
+            "name": "DoorL",
+            "parent": "Body"
+          },
+          {
+            "name": "DoorR",
+            "parent": "Body"
+          },
+          {
+            "name": "Wheel",
+            "parent": "Body"
+          }
+        ],
+        "clips": [],
+        "triangles": 5000
+      }
+    }
+  },
+  "notes": "Loaded model: L0 of part.DoorL.position and .rotation is [0, 0, 0] and of .scale [1, 1, 1] (relative to the glTF node, 02 § 2.14.2). setState at t = 10, 100 ms linear. t = 60 (k = 0.5): position [0.25, 0, 0], rotation [0, 30, 0], scale [1.5, 1.5, 1.5]; part.DoorR.visible is already false (it switches at the start, unlike a node's own visible). t = 110: the overrides. The backend gets the interpolated values."
+}

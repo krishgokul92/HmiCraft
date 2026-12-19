@@ -1,0 +1,50 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_view",
+        "type": "group",
+        "name": "view",
+        "props": { "width": 100, "height": 100 },
+        "behaviors": {
+          "scrollable": { "axis": "y" }
+        },
+        "triggers": [
+          {
+            "on": "scroll",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'scroll ' + str(event.scrollY)" }
+              }
+            ]
+          },
+          {
+            "on": "scrollEnd",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'end ' + str(event.scrollY)" }
+              }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "id": "n_content",
+            "type": "rect",
+            "name": "content",
+            "props": { "height": 300 }
+          }
+        ]
+      }
+    ]
+  }
+}

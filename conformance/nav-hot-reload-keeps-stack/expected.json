@@ -1,0 +1,22 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_b@1/n_t": {
+          "text": {
+            "value": "B2",
+            "layer": "authored"
+          }
+        }
+      },
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_main@0", "root/scr_b@1"]
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

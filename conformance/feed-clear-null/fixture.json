@@ -1,0 +1,7 @@
+{
+  "sections": ["08.5", "05.9"],
+  "description": "A feed value of null clears that path's override: the field returns to its own value",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "saw 0–100 over 1000 ms: t=100 → 10, t=300 → 30"
+}

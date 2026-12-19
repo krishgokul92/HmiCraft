@@ -1,0 +1,47 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "width": 50, "height": 50 }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "tint",
+      "durationMs": 200,
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "fill",
+          "keys": [
+            { "t": 0, "v": "#000000FF" },
+            {
+              "t": 100,
+              "v": { "$token": "color.accent" }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "tint" }
+      ]
+    }
+  ]
+}

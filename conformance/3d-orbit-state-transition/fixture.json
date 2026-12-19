@@ -1,0 +1,7 @@
+{
+  "sections": ["02.14.3", "05.5", "05.2"],
+  "description": "The orbit pose shows above the state overrides until the camera target changes: a state change then lets go, and its transition starts from the orbit pose",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "The drag leaves the camera at azimuth −45° (front state). setState side at t = 40 starts a 100 ms linear transition from there to (10, 0, 0): halfway at t = 90. A new drag at t = 160 starts from the side view (azimuth 90°) and turns it to 45°."
+}

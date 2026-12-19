@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#000000" />
+    <title>HmiCraft prototype</title>
+    <script id="hmicraft-config" type="application/json">
+      { "mode": "device" }
+    </script>
+  </head>
+  <body style="margin: 0; background: #000">
+    <script>
+      if (location.protocol === 'file:') {
+        document.body.style.cssText =
+          'margin:0;background:#111317;color:#E6E8EB;font:15px/1.5 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;box-sizing:border-box';
+        document.body.textContent =
+          'This prototype must be served over HTTP. Browsers do not let pages opened from a file load their data. See README.txt for how to serve this folder.';
+      }
+    </script>
+    <script type="module" src="/src/web-main.ts"></script>
+  </body>
+</html>

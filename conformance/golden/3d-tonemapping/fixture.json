@@ -1,0 +1,9 @@
+{
+  "sections": ["02.6.13", "05.12"],
+  "description": "viewport toneMapping none, aces, agx, neutral at exposure 1, and aces at exposure 0.5 and 2",
+  "tags": ["3d", "tonemapping"],
+  "links": {
+    "assets/models/spheres.glb": "conformance/golden/_shared/models/spheres.glb",
+    "assets/environments/studio.hdr": "samples/drive-demo/assets/environments/studio.hdr"
+  }
+}

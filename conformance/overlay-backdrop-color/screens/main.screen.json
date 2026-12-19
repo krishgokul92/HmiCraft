@@ -1,0 +1,73 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_below",
+        "type": "rect",
+        "name": "below",
+        "props": { "width": 50, "height": 50 },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "below" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        {
+          "action": "openOverlay",
+          "component": "cmp_panel",
+          "id": "tinted",
+          "modal": false,
+          "backdrop": "#FF000080",
+          "transition": { "kind": "none" }
+        }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        {
+          "action": "openOverlay",
+          "component": "cmp_panel",
+          "id": "tok",
+          "modal": false,
+          "backdrop": { "$token": "color.scrim" },
+          "transition": { "kind": "none" }
+        }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "c",
+      "do": [
+        { "action": "closeOverlay", "id": "tinted" },
+        { "action": "closeOverlay", "id": "tok" },
+        {
+          "action": "openOverlay",
+          "component": "cmp_panel",
+          "id": "bare",
+          "modal": true,
+          "backdrop": null,
+          "transition": { "kind": "none" }
+        }
+      ]
+    }
+  ]
+}

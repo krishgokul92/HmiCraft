@@ -1,0 +1,6 @@
+{
+  "sections": ["05.9", "02.13"],
+  "description": "setData on a sequence field logs an error and changes nothing",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

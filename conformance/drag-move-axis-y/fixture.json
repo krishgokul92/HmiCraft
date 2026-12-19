@@ -1,0 +1,6 @@
+{
+  "sections": ["02.8.2"],
+  "description": "axis y only changes y",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

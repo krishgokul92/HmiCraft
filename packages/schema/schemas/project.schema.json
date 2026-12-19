@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmicraft:schema:project:1",
+  "title": "ProjectDocument",
+  "description": "project.hmc.json (02 § 2.1, 04 § 4.3.1)",
+  "type": "object",
+  "required": [
+    "format",
+    "formatVersion",
+    "id",
+    "name",
+    "startScreen",
+    "locales",
+    "defaultLocale",
+    "themes",
+    "defaultTheme",
+    "deviceProfiles"
+  ],
+  "properties": {
+    "format": { "const": "hmicraft.project" },
+    "formatVersion": { "const": 1 },
+    "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/ProjectId" },
+    "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" },
+    "startScreen": { "$ref": "urn:hmicraft:schema:common:1#/$defs/ScreenId" },
+    "locales": {
+      "type": "array",
+      "items": { "$ref": "urn:hmicraft:schema:common:1#/$defs/LocaleCode" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "defaultLocale": { "$ref": "urn:hmicraft:schema:common:1#/$defs/LocaleCode" },
+    "themes": {
+      "type": "array",
+      "items": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "defaultTheme": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+    "deviceProfiles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/DeviceProfile" },
+      "minItems": 1
+    },
+    "activeDeviceProfile": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DeviceProfileId" },
+    "settings": { "$ref": "#/$defs/ProjectSettings" },
+    "savedBy": { "description": "Informative only", "type": "string" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "DeviceClass": { "enum": ["embedded", "desktop", "android", "web"] },
+    "DeviceLimits": {
+      "description": "Budgets used by lint rules (07 § 7.9)",
+      "type": "object",
+      "properties": {
+        "maxTextureSize": { "type": "integer", "minimum": 1 },
+        "textureMemoryMB": { "type": "number", "minimum": 0 },
+        "maxTriangles": { "type": "integer", "minimum": 0 },
+        "maxViewports3d": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "DeviceProfile": {
+      "description": "02 § 2.15",
+      "type": "object",
+      "required": ["id", "name", "width", "height", "class"],
+      "properties": {
+        "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DeviceProfileId" },
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "dpr": { "type": "number", "exclusiveMinimum": 0 },
+        "class": { "$ref": "#/$defs/DeviceClass" },
+        "limits": { "$ref": "#/$defs/DeviceLimits" }
+      },
+      "additionalProperties": false
+    },
+    "ProjectSettings": {
+      "type": "object",
+      "properties": {
+        "themeTransitionMs": { "type": "number", "minimum": 0 },
+        "defaultPageTransition": { "$ref": "urn:hmicraft:schema:common:1#/$defs/PageTransition" },
+        "fontFallback": {
+          "description": "P1. Locale → font family list.",
+          "type": "object",
+          "propertyNames": { "$ref": "urn:hmicraft:schema:common:1#/$defs/LocaleCode" },
+          "additionalProperties": { "type": "array", "items": { "type": "string" } }
+        },
+        "randomSeed": { "type": "integer" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

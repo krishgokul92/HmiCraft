@@ -1,0 +1,447 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_linear": {
+          "x": {
+            "value": {
+              "$approx": 30
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInSine": {
+          "x": {
+            "value": {
+              "$approx": 10.89934758116321
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutSine": {
+          "x": {
+            "value": {
+              "$approx": 45.399049973954675
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutSine": {
+          "x": {
+            "value": {
+              "$approx": 20.610737385376343
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInQuad": {
+          "x": {
+            "value": {
+              "$approx": 9
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutQuad": {
+          "x": {
+            "value": {
+              "$approx": 51
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutQuad": {
+          "x": {
+            "value": {
+              "$approx": 18
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInCubic": {
+          "x": {
+            "value": {
+              "$approx": 2.6999999999999997
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutCubic": {
+          "x": {
+            "value": {
+              "$approx": 65.7
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutCubic": {
+          "x": {
+            "value": {
+              "$approx": 10.799999999999999
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInQuart": {
+          "x": {
+            "value": {
+              "$approx": 0.8099999999999999
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutQuart": {
+          "x": {
+            "value": {
+              "$approx": 75.99000000000001
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutQuart": {
+          "x": {
+            "value": {
+              "$approx": 6.4799999999999995
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInExpo": {
+          "x": {
+            "value": {
+              "$approx": 0.78125
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutExpo": {
+          "x": {
+            "value": {
+              "$approx": 87.5
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutExpo": {
+          "x": {
+            "value": {
+              "$approx": 3.125
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInBack": {
+          "x": {
+            "value": {
+              "$approx": -8.019953999999998
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutBack": {
+          "x": {
+            "value": {
+              "$approx": 90.71322600000002
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutBack": {
+          "x": {
+            "value": {
+              "$approx": -7.883348399999998
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInElastic": {
+          "x": {
+            "value": {
+              "$approx": -0.39062499999999917
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutElastic": {
+          "x": {
+            "value": {
+              "$approx": 87.5
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutElastic": {
+          "x": {
+            "value": {
+              "$approx": 2.3938888847468056
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInBounce": {
+          "x": {
+            "value": {
+              "$approx": 6.9374999999999964
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutBounce": {
+          "x": {
+            "value": {
+              "$approx": 68.06249999999999
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutBounce": {
+          "x": {
+            "value": {
+              "$approx": 4.50000000000001
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_stepStart": {
+          "x": {
+            "value": {
+              "$approx": 100
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_stepEnd": {
+          "x": {
+            "value": {
+              "$approx": 0
+            },
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_linear": {
+          "x": {
+            "value": {
+              "$approx": 70
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInSine": {
+          "x": {
+            "value": {
+              "$approx": 54.600950026045325
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutSine": {
+          "x": {
+            "value": {
+              "$approx": 89.10065241883677
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutSine": {
+          "x": {
+            "value": {
+              "$approx": 79.38926261462365
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInQuad": {
+          "x": {
+            "value": {
+              "$approx": 48.99999999999999
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutQuad": {
+          "x": {
+            "value": {
+              "$approx": 90.99999999999999
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutQuad": {
+          "x": {
+            "value": {
+              "$approx": 82
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInCubic": {
+          "x": {
+            "value": {
+              "$approx": 34.29999999999999
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutCubic": {
+          "x": {
+            "value": {
+              "$approx": 97.3
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutCubic": {
+          "x": {
+            "value": {
+              "$approx": 89.19999999999999
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInQuart": {
+          "x": {
+            "value": {
+              "$approx": 24.009999999999994
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutQuart": {
+          "x": {
+            "value": {
+              "$approx": 99.19
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutQuart": {
+          "x": {
+            "value": {
+              "$approx": 93.52
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInExpo": {
+          "x": {
+            "value": {
+              "$approx": 12.5
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutExpo": {
+          "x": {
+            "value": {
+              "$approx": 99.21875
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutExpo": {
+          "x": {
+            "value": {
+              "$approx": 96.875
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInBack": {
+          "x": {
+            "value": {
+              "$approx": 9.286773999999987
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutBack": {
+          "x": {
+            "value": {
+              "$approx": 108.019954
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutBack": {
+          "x": {
+            "value": {
+              "$approx": 107.8833484
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInElastic": {
+          "x": {
+            "value": {
+              "$approx": 12.5
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutElastic": {
+          "x": {
+            "value": {
+              "$approx": 100.390625
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutElastic": {
+          "x": {
+            "value": {
+              "$approx": 97.60611111525319
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInBounce": {
+          "x": {
+            "value": {
+              "$approx": 31.937499999999986
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeOutBounce": {
+          "x": {
+            "value": {
+              "$approx": 93.0625
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_easeInOutBounce": {
+          "x": {
+            "value": {
+              "$approx": 95.5
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_stepStart": {
+          "x": {
+            "value": {
+              "$approx": 100
+            },
+            "layer": "animation"
+          }
+        },
+        "root/scr_main@0/n_stepEnd": {
+          "x": {
+            "value": {
+              "$approx": 0
+            },
+            "layer": "animation"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

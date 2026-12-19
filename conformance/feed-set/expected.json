@@ -1,0 +1,66 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "data": {
+        "data.v.speed": 0
+      },
+      "feeds": [
+        {
+          "source": "v",
+          "url": "ws://127.0.0.1:9100",
+          "state": "open",
+          "received": 0,
+          "rejected": 0,
+          "sent": 0
+        }
+      ]
+    },
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.speed": 87.5
+      },
+      "values": {
+        "root/scr_main@0/n_bar": {
+          "width": {
+            "value": 87.5,
+            "layer": "authored"
+          }
+        }
+      },
+      "feeds": [
+        {
+          "source": "v",
+          "url": "ws://127.0.0.1:9100",
+          "state": "open",
+          "received": 1,
+          "rejected": 0,
+          "sent": 0
+        }
+      ]
+    },
+    {
+      "afterStep": 3,
+      "data": {
+        "data.v.speed": 87.5
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning", "feed", "data"],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "feed",
+      "path": "data.v",
+      "code": "feed.open"
+    }
+  ],
+  "logs": [
+    {
+      "t": 0,
+      "level": "info",
+      "message": "Data feed \"v\" (ws://127.0.0.1:9100) connected"
+    }
+  ]
+}

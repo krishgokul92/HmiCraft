@@ -1,0 +1,50 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_one": {
+          "text": {
+            "value": "1 track",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_bound": {
+          "text": {
+            "value": "21 tracks",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_one": {
+          "text": {
+            "value": "1 Titel",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_bound": {
+          "text": {
+            "value": "21 Titel",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_bound": {
+          "text": {
+            "value": "Keine Titel",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.7.3", "02.8.3"],
+  "description": "snap \"children\": snap points are the children’s start edges minus the stack’s start padding, clamped to [0, max]; a release without velocity rests on the nearest one",
+  "mode": "play",
+  "notes": "Children at y 10, 80, 150, 220, 290 (padding 10, gap 10); content 360, max 260 → points 0, 70, 140, 210, 260. Released at 50 with no velocity (the last 50 ms were still) → 70. Glide d = 20 stops after 456.7363307294402 ms; 100 ms in: 57.01875076432036."
+}

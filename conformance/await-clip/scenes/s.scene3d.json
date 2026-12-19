@@ -1,0 +1,25 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_s",
+  "name": "s",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "children": [
+      {
+        "id": "n_m",
+        "type": "model",
+        "name": "m",
+        "props": { "asset": "ast_m" }
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "cam",
+        "props": { "position": [0, 0, 10] }
+      }
+    ]
+  }
+}

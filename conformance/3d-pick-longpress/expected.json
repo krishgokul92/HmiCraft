@@ -1,0 +1,20 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 120,
+      "level": "info",
+      "message": "long Body",
+      "docId": "s3d_scene",
+      "nodeId": "n_car"
+    },
+    {
+      "t": 170,
+      "level": "info",
+      "message": "release",
+      "docId": "s3d_scene",
+      "nodeId": "n_car"
+    }
+  ]
+}

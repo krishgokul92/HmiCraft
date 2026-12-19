@@ -1,0 +1,7 @@
+{
+  "sections": ["06.9", "06.4", "06.5"],
+  "description": "every example expression of 06 § 6.9 against design data",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "speed 130, gear D, rangeKm 1234.5, 2 tracks, currentIndex 1, current.title null, soc 15 then 60 (hot reload). Needle: 130/240·270 − 135 = 11.25. Thumb: 25/100·(300 − 20) = 70 (node props from the previous frame). time.now is 0 (no host clock). Battery at 60: mix(#F5C400, #34C759, 0.6) in OKLab."
+}

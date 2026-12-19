@@ -1,0 +1,6 @@
+{
+  "sections": ["06.3"],
+  "description": "relational operators on two numbers or two strings (UTF-16 code units); == and != are strict, null == null",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

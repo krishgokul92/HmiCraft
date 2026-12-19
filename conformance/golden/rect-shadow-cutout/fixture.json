@@ -1,0 +1,8 @@
+{
+  "sections": ["02.6.4", "02.6.2", "05.11"],
+  "description": "rect shadow (P1) like CSS box-shadow: not drawn under a translucent fill, a missing fill or a translucent node; blur 40 = σ 20 (CSS); a conic gradient (P1) on text",
+  "tags": ["2d", "rect", "shadow", "paint", "P1"],
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2"
+  }
+}

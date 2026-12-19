@@ -1,0 +1,53 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_btn",
+        "type": "rect",
+        "name": "btn",
+        "behaviors": {
+          "pressable": { "longPressMs": 200 }
+        },
+        "triggers": [
+          {
+            "on": "press",
+            "do": [
+              { "action": "log", "message": "press" }
+            ]
+          },
+          {
+            "on": "release",
+            "do": [
+              { "action": "log", "message": "release" }
+            ]
+          },
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "click" }
+            ]
+          },
+          {
+            "on": "cancel",
+            "do": [
+              { "action": "log", "message": "cancel" }
+            ]
+          },
+          {
+            "on": "longPress",
+            "do": [
+              { "action": "log", "message": "longPress" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

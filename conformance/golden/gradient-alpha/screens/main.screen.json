@@ -1,0 +1,218 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#E9EEF3FF"
+    },
+    "children": [
+      {
+        "id": "n_glow",
+        "type": "rect",
+        "name": "glow",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "width": 120,
+          "height": 120,
+          "fill": {
+            "type": "radial",
+            "radius": 0.6,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#FF2A2000"
+              },
+              {
+                "at": 0.5,
+                "color": "#FF2A2000"
+              },
+              {
+                "at": 1,
+                "color": "#FF2A20B3"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_halo",
+        "type": "rect",
+        "name": "halo",
+        "props": {
+          "x": 140,
+          "y": 10,
+          "width": 120,
+          "height": 120,
+          "fill": {
+            "type": "radial",
+            "radius": 0.5,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#3D8BFFFF"
+              },
+              {
+                "at": 0.5,
+                "color": "#3D8BFF66"
+              },
+              {
+                "at": 1,
+                "color": "#3D8BFF00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_wide",
+        "type": "rect",
+        "name": "wide",
+        "props": {
+          "x": 270,
+          "y": 10,
+          "width": 200,
+          "height": 60,
+          "fill": {
+            "type": "radial",
+            "radius": 0.5,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#FF2A2000"
+              },
+              {
+                "at": 0.5,
+                "color": "#FF2A2040"
+              },
+              {
+                "at": 1,
+                "color": "#FF2A20FF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_tall",
+        "type": "rect",
+        "name": "tall",
+        "props": {
+          "x": 480,
+          "y": 10,
+          "width": 60,
+          "height": 120,
+          "fill": {
+            "type": "radial",
+            "radius": 0.5,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#FF2A2000"
+              },
+              {
+                "at": 0.5,
+                "color": "#FF2A2040"
+              },
+              {
+                "at": 1,
+                "color": "#FF2A20FF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_lin",
+        "type": "rect",
+        "name": "linear",
+        "props": {
+          "x": 270,
+          "y": 80,
+          "width": 200,
+          "height": 50,
+          "fill": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#1E2A3A00"
+              },
+              {
+                "at": 0.5,
+                "color": "#1E2A3A80"
+              },
+              {
+                "at": 1,
+                "color": "#1E2A3AFF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_con",
+        "type": "rect",
+        "name": "conic",
+        "props": {
+          "x": 10,
+          "y": 140,
+          "width": 120,
+          "height": 120,
+          "fill": {
+            "type": "conic",
+            "stops": [
+              {
+                "at": 0,
+                "color": "#3DDC9700"
+              },
+              {
+                "at": 0.5,
+                "color": "#3DDC9780"
+              },
+              {
+                "at": 1,
+                "color": "#3DDC97FF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_txt",
+        "type": "ellipse",
+        "name": "ellipse",
+        "props": {
+          "x": 140,
+          "y": 140,
+          "width": 120,
+          "height": 120,
+          "fill": {
+            "type": "radial",
+            "radius": 0.5,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#8A5CFF00"
+              },
+              {
+                "at": 0.5,
+                "color": "#8A5CFF80"
+              },
+              {
+                "at": 1,
+                "color": "#8A5CFFFF"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,342 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_home",
+  "name": "Home",
+  "designSize": [1696, 1080],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": { "$token": "color.surface" }
+    },
+    "children": [
+      {
+        "id": "n_clock",
+        "type": "text",
+        "name": "clock",
+        "props": {
+          "x": 80,
+          "y": 48,
+          "text": { "$bind": "formatTime(time.now, 'HH:mm')", "fallback": "12:00" },
+          "fontWeight": 300,
+          "fontSize": { "$token": "font.size.display" },
+          "color": { "$token": "color.onSurface" }
+        }
+      },
+      {
+        "id": "n_gauge",
+        "type": "instance",
+        "name": "gauge",
+        "component": "cmp_stdRadialGauge",
+        "params": {
+          "value": {
+            "$bind": "data.settings.units == 'mph' ? (data.settings.speedSource == 'cycle' ? data.vehicle.cycleSpeed : data.vehicle.speed) * 0.621371 : (data.settings.speedSource == 'cycle' ? data.vehicle.cycleSpeed : data.vehicle.speed)",
+            "fallback": 0
+          },
+          "min": 0,
+          "max": 240,
+          "warnAt": 120,
+          "label": { "$t": "home.speed" },
+          "unit": { "$bind": "data.settings.units == 'mph' ? t('units.mph') : t('units.kmh')", "fallback": "km/h" },
+          "decimals": 0
+        },
+        "props": { "x": 668, "y": 300 }
+      },
+      {
+        "id": "n_gearLabel",
+        "type": "text",
+        "name": "gearLabel",
+        "props": {
+          "x": 1180,
+          "y": 320,
+          "width": 200,
+          "text": { "$t": "home.gear" },
+          "fontSize": { "$token": "font.size.m" },
+          "color": { "$token": "color.onSurfaceMuted" }
+        }
+      },
+      {
+        "id": "n_gear",
+        "type": "group",
+        "name": "gear",
+        "props": {
+          "x": 1180,
+          "y": 364,
+          "layout": "stack",
+          "direction": "row",
+          "gap": { "$token": "space.l" }
+        },
+        "children": [
+          {
+            "id": "n_gearP",
+            "type": "text",
+            "name": "gearP",
+            "props": {
+              "text": "P",
+              "fontWeight": 600,
+              "fontSize": { "$token": "font.size.xl" },
+              "color": { "$token": "color.onSurfaceMuted" }
+            }
+          },
+          {
+            "id": "n_gearR",
+            "type": "text",
+            "name": "gearR",
+            "props": {
+              "text": "R",
+              "fontWeight": 600,
+              "fontSize": { "$token": "font.size.xl" },
+              "color": { "$token": "color.onSurfaceMuted" }
+            }
+          },
+          {
+            "id": "n_gearN",
+            "type": "text",
+            "name": "gearN",
+            "props": {
+              "text": "N",
+              "fontWeight": 600,
+              "fontSize": { "$token": "font.size.xl" },
+              "color": { "$token": "color.onSurfaceMuted" }
+            }
+          },
+          {
+            "id": "n_gearD",
+            "type": "text",
+            "name": "gearD",
+            "props": {
+              "text": "D",
+              "fontWeight": 600,
+              "fontSize": { "$token": "font.size.xl" },
+              "color": { "$token": "color.onSurfaceMuted" }
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_range",
+        "type": "text",
+        "name": "range",
+        "props": {
+          "x": 1180,
+          "y": 480,
+          "text": { "$bind": "t('home.range', { km: formatNumber(data.vehicle.rangeKm) })", "fallback": "" },
+          "fontSize": { "$token": "font.size.l" },
+          "color": { "$token": "color.onSurface" }
+        }
+      },
+      {
+        "id": "n_themeButton",
+        "type": "instance",
+        "name": "themeButton",
+        "component": "cmp_stdButton",
+        "params": {
+          "label": { "$t": "home.toggleTheme" },
+          "variant": "secondary"
+        },
+        "props": { "x": 80, "y": 928 },
+        "triggers": [
+          {
+            "on": "activated",
+            "do": [
+              {
+                "action": "if",
+                "when": "theme == 'night'",
+                "then": [
+                  { "action": "setTheme", "theme": "day" }
+                ],
+                "else": [
+                  { "action": "setTheme", "theme": "night" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_gear",
+      "name": "gear",
+      "initial": "none",
+      "states": [
+        { "name": "none", "overrides": [] },
+        {
+          "name": "P",
+          "overrides": [
+            {
+              "target": "n_gearP",
+              "prop": "color",
+              "value": { "$token": "color.accent" }
+            }
+          ]
+        },
+        {
+          "name": "R",
+          "overrides": [
+            {
+              "target": "n_gearR",
+              "prop": "color",
+              "value": { "$token": "color.accent" }
+            }
+          ]
+        },
+        {
+          "name": "N",
+          "overrides": [
+            {
+              "target": "n_gearN",
+              "prop": "color",
+              "value": { "$token": "color.accent" }
+            }
+          ]
+        },
+        {
+          "name": "D",
+          "overrides": [
+            {
+              "target": "n_gearD",
+              "prop": "color",
+              "value": { "$token": "color.accent" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 200, "easing": "easeOutCubic" },
+      "auto": [
+        { "when": "data.vehicle.gear == 'P'", "state": "P" },
+        { "when": "data.vehicle.gear == 'R'", "state": "R" },
+        { "when": "data.vehicle.gear == 'N'", "state": "N" },
+        { "when": "data.vehicle.gear == 'D'", "state": "D" }
+      ],
+      "autoElse": "none"
+    },
+    {
+      "id": "sg_speedMode",
+      "name": "speedMode",
+      "initial": "normal",
+      "states": [
+        { "name": "normal", "overrides": [] },
+        {
+          "name": "warning",
+          "overrides": [
+            {
+              "target": "n_gearD",
+              "prop": "color",
+              "value": { "$token": "color.danger" }
+            },
+            {
+              "target": "n_range",
+              "prop": "color",
+              "value": { "$token": "color.warning" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 250, "easing": "easeOutCubic" },
+      "auto": [
+        {
+          "when": "(data.settings.speedSource == 'cycle' ? data.vehicle.cycleSpeed : data.vehicle.speed) > 120",
+          "state": "warning"
+        }
+      ],
+      "autoElse": "normal"
+    }
+  ],
+  "animations": [
+    {
+      "name": "intro",
+      "durationMs": 900,
+      "fill": "release",
+      "tracks": [
+        {
+          "target": "n_gauge",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeOutCubic" },
+            { "t": 500, "v": 1 }
+          ]
+        },
+        {
+          "target": "n_gauge",
+          "prop": "scaleX",
+          "keys": [
+            { "t": 0, "v": 0.85, "easing": "easeOutBack" },
+            { "t": 700, "v": 1 }
+          ]
+        },
+        {
+          "target": "n_gauge",
+          "prop": "scaleY",
+          "keys": [
+            { "t": 0, "v": 0.85, "easing": "easeOutBack" },
+            { "t": 700, "v": 1 }
+          ]
+        },
+        {
+          "target": "n_clock",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeOutCubic" },
+            { "t": 500, "v": 1 }
+          ]
+        },
+        {
+          "target": "n_clock",
+          "prop": "y",
+          "keys": [
+            { "t": 0, "v": 18, "easing": "easeOutCubic" },
+            { "t": 500, "v": 48 }
+          ]
+        },
+        {
+          "target": "n_gearLabel",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 200, "v": 0, "easing": "easeOutCubic" },
+            { "t": 600, "v": 1 }
+          ]
+        },
+        {
+          "target": "n_gear",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 260, "v": 0, "easing": "easeOutCubic" },
+            { "t": 660, "v": 1 }
+          ]
+        },
+        {
+          "target": "n_range",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 320, "v": 0, "easing": "easeOutCubic" },
+            { "t": 720, "v": 1 }
+          ]
+        },
+        {
+          "target": "n_themeButton",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 400, "v": 0, "easing": "easeOutCubic" },
+            { "t": 800, "v": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "playAnimation", "animation": "intro" }
+      ]
+    }
+  ]
+}

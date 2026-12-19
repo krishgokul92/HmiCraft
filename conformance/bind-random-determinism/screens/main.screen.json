@@ -1,0 +1,22 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_r",
+        "type": "rect",
+        "name": "r",
+        "props": {
+          "rotation": { "$bind": "random() * 0 + random()" },
+          "opacity": { "$bind": "random()" }
+        }
+      }
+    ]
+  }
+}

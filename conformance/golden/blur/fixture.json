@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.1", "05.11"],
+  "description": "blur (P1): a shape, text, a group with its children as one, opacity and rotation, with a glow, and a blurred shadow inside a blurred group",
+  "tags": ["2d", "blur", "P1"]
+}

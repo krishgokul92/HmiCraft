@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.2", "05.11"],
+  "description": "radial gradients: centered, off-center, small and large radius, elliptical in non-square boxes, translucent outer stop",
+  "tags": ["2d", "paint", "gradient"]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@hmicraft/renderer-native",
+  "version": "0.0.0",
+  "private": true,
+  "description": "RenderBackend on the native C++ engine, as WebAssembly (Docs/plans/native-engine.md, stage 4)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./files": "./src/files.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hmicraft/deploy": "workspace:*",
+    "@hmicraft/runtime-core": "workspace:*",
+    "@hmicraft/schema": "workspace:*",
+    "@hmicraft/std-library": "workspace:*"
+  }
+}

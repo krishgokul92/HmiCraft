@@ -1,0 +1,44 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "pick3d": [
+        {
+          "at": [272, 150],
+          "paths": ["root/s3d_car@0/n_car"]
+        },
+        {
+          "at": [200, 150],
+          "paths": []
+        }
+      ],
+      "bounds3d": {
+        "root/s3d_car@0/n_car": {
+          "min": [1, -1, -1],
+          "max": [3, 1, 1]
+        },
+        "root/s3d_car@0/n_rig": {
+          "min": [1, -1, -1],
+          "max": [3, 1, 1]
+        },
+        "root/s3d_car@0/n_scene": {
+          "min": [1, -1, -1],
+          "max": [3, 1, 1]
+        },
+        "root/s3d_car@0/n_cam": {
+          "min": [0, 0, 10],
+          "max": [0, 0, 10]
+        },
+        "root/s3d_car@0/n_hidden": {
+          "min": [-2, 0, 0],
+          "max": [-2, 0, 0]
+        },
+        "root/s3d_car@0/n_car#DoorL": {
+          "min": [1, -1, -1],
+          "max": [3, 1, 1]
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

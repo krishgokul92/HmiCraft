@@ -1,0 +1,61 @@
+{
+  "sections": ["05.16", "02.14.1", "05.17"],
+  "description": "A scene at the root in design mode is drawn full-frame through its first camera",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "rootDocId": "s3d_car",
+  "notes": "Device 400 × 300: aspect 4/3. The camera at (0, 0, 10) looks at the origin: the view is a translation by −10 in z.",
+  "backend": {
+    "models": {
+      "ast_car": {
+        "materials": [
+          {
+            "name": "Paint",
+            "baseColor": "#B01E23FF",
+            "metallic": 0.5,
+            "roughness": 0.25,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 1,
+            "alphaMode": "opaque"
+          },
+          {
+            "name": "Glass",
+            "baseColor": "#FFFFFFFF",
+            "metallic": 0,
+            "roughness": 0,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 0.25,
+            "alphaMode": "blend"
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Body",
+            "parent": null
+          },
+          {
+            "name": "DoorL",
+            "parent": "Body"
+          },
+          {
+            "name": "DoorR",
+            "parent": "Body"
+          }
+        ],
+        "clips": [
+          {
+            "name": "DoorsOpen",
+            "durationMs": 1000
+          },
+          {
+            "name": "Wheels",
+            "durationMs": 400
+          }
+        ],
+        "triangles": 5000
+      }
+    }
+  }
+}

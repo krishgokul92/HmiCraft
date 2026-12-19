@@ -1,0 +1,35 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 0.5,
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 0.5,
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 70,
+      "level": "info",
+      "message": "end fade true",
+      "docId": "scr_main"
+    }
+  ]
+}

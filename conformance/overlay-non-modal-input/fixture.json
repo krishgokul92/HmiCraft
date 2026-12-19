@@ -1,0 +1,6 @@
+{
+  "sections": ["03.7"],
+  "description": "A non-modal overlay lets input through outside its content",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

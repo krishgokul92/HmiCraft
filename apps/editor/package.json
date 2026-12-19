@@ -1,0 +1,47 @@
+{
+  "name": "@hmicraft/editor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HmiCraft editor (React UI; runs in Tauri or a plain browser)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "tauri": "tauri",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
+    "@hmicraft/deploy": "workspace:*",
+    "@hmicraft/expr": "workspace:*",
+    "@hmicraft/logic-native": "workspace:*",
+    "@hmicraft/model": "workspace:*",
+    "@hmicraft/player": "workspace:*",
+    "@hmicraft/protocol": "workspace:*",
+    "@hmicraft/renderer-native": "workspace:*",
+    "@hmicraft/runtime-core": "workspace:*",
+    "@hmicraft/schema": "workspace:*",
+    "@hmicraft/std-library": "workspace:*",
+    "@hmicraft/vector": "workspace:*",
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-dialog": "2.9.0",
+    "@tauri-apps/plugin-opener": "2.7.3",
+    "dockview-react": "8.11.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "31.0.1",
+    "vite": "8.4.2"
+  }
+}

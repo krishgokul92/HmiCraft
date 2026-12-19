@@ -1,0 +1,80 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "behaviors": {
+          "pressable": {}
+        },
+        "triggers": [
+          {
+            "on": "hoverEnter",
+            "do": [
+              { "action": "log", "message": "enter a" }
+            ]
+          },
+          {
+            "on": "hoverLeave",
+            "do": [
+              { "action": "log", "message": "leave a" }
+            ]
+          },
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "click a" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_b",
+        "type": "rect",
+        "name": "b",
+        "props": { "x": 150 },
+        "behaviors": {
+          "pressable": {}
+        },
+        "triggers": [
+          {
+            "on": "hoverEnter",
+            "do": [
+              { "action": "log", "message": "enter b" }
+            ]
+          },
+          {
+            "on": "hoverLeave",
+            "do": [
+              { "action": "log", "message": "leave b" }
+            ]
+          },
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "click b" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_label",
+        "type": "text",
+        "name": "label",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "nodes.a.hovered ? 'a' : nodes.b.hovered ? 'b' : 'none'" },
+          "fontSize": 20
+        }
+      }
+    ]
+  }
+}

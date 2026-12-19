@@ -1,0 +1,55 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_scene",
+  "name": "Scene",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "children": [
+      {
+        "id": "n_rig",
+        "type": "group3d",
+        "name": "rig",
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'rig click ' + event.node + '/' + str(event.part)" }
+              }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "id": "n_car",
+            "type": "model",
+            "name": "car",
+            "props": { "asset": "ast_car" }
+          },
+          {
+            "id": "n_car2",
+            "type": "model",
+            "name": "car2",
+            "props": { "position": [3, 0, 0], "asset": "ast_car" }
+          }
+        ]
+      },
+      {
+        "id": "n_wall",
+        "type": "model",
+        "name": "wall",
+        "props": { "position": [2.1, 0, 3], "asset": "ast_car" }
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "cam",
+        "props": { "position": [0, 0, 10], "target": [0, 0, 0] }
+      }
+    ]
+  }
+}

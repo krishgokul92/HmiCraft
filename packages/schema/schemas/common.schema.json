@@ -1,0 +1,403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmicraft:schema:common:1",
+  "title": "HmiCraft shared definitions",
+  "description": "Ids, primitive prop types, value kinds, easing, transitions and editor metadata shared by every document kind (02, 03, 04).",
+  "$defs": {
+    "ProjectId": { "type": "string", "pattern": "^prj_[A-Za-z0-9]{1,32}$" },
+    "ScreenId": { "type": "string", "pattern": "^scr_[A-Za-z0-9]{1,32}$" },
+    "ComponentId": { "type": "string", "pattern": "^cmp_[A-Za-z0-9]{1,32}$" },
+    "Scene3dId": { "type": "string", "pattern": "^s3d_[A-Za-z0-9]{1,32}$" },
+    "DataSourceId": { "type": "string", "pattern": "^ds_[A-Za-z0-9]{1,32}$" },
+    "AssetId": { "type": "string", "pattern": "^ast_[A-Za-z0-9]{1,32}$" },
+    "DeviceProfileId": { "type": "string", "pattern": "^dev_[A-Za-z0-9]{1,32}$" },
+    "NodeId": { "type": "string", "pattern": "^n_[A-Za-z0-9]{1,32}$" },
+    "StateGroupId": { "type": "string", "pattern": "^sg_[A-Za-z0-9]{1,32}$" },
+    "DocRef": {
+      "description": "Reference to a screen, component or 3D scene document",
+      "type": "string",
+      "pattern": "^(scr|cmp|s3d)_[A-Za-z0-9]{1,32}$"
+    },
+    "NodePath": {
+      "description": "A node id in the current document, or an instance/viewport3d node id followed by '/' and an inner node id (03 § 3.3)",
+      "type": "string",
+      "pattern": "^n_[A-Za-z0-9]{1,32}(/n_[A-Za-z0-9]{1,32})*$"
+    },
+    "Identifier": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+    "Name": {
+      "description": "A non-empty name (states, animations, timers, clips)",
+      "type": "string",
+      "minLength": 1
+    },
+    "DisplayName": { "type": "string", "minLength": 1 },
+    "TokenName": {
+      "description": "Dot-separated segments of letters, digits and '_' (02 § 2.10)",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$"
+    },
+    "StringKey": {
+      "description": "Dot-separated identifiers (02 § 2.11)",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+    },
+    "LocaleCode": {
+      "description": "BCP 47 language tag, e.g. en-US",
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "DataPath": {
+      "description": "A path into the data tree, e.g. data.vehicle.speed or data.media.tracks.3.favorite",
+      "type": "string",
+      "pattern": "^data(\\.[A-Za-z0-9_]+)+$"
+    },
+    "Expression": {
+      "description": "A raw expression string (06-expressions.md)",
+      "type": "string",
+      "minLength": 1
+    },
+    "Color": {
+      "description": "#RRGGBBAA (the editor writes 8-digit uppercase); #RRGGBB is accepted on input",
+      "type": "string",
+      "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+    },
+    "Vec2": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "Vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "Vec4": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+    "Corners": {
+      "description": "n or [tl, tr, br, bl]",
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "$ref": "#/$defs/Vec4" }]
+    },
+    "Insets": {
+      "description": "n or [top, right, bottom, left]",
+      "anyOf": [{ "type": "number" }, { "$ref": "#/$defs/Vec4" }]
+    },
+    "Size": {
+      "description": "Number, \"hug\" (fit content) or \"fill\" (take the available space)",
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "enum": ["hug", "fill"] }]
+    },
+    "PlainObject": {
+      "description": "A literal JSON object that is not a value-kind marker ($token, $t, $bind)",
+      "type": "object",
+      "additionalProperties": true,
+      "not": { "$ref": "#/$defs/ValueKindMarker" }
+    },
+    "ValueKindMarker": {
+      "description": "Matches objects that carry a value-kind key",
+      "type": "object",
+      "anyOf": [{ "required": ["$token"] }, { "required": ["$t"] }, { "required": ["$bind"] }]
+    },
+    "GradientStop": {
+      "type": "object",
+      "required": ["at", "color"],
+      "properties": {
+        "at": { "type": "number", "minimum": 0, "maximum": 1 },
+        "color": { "anyOf": [{ "$ref": "#/$defs/Color" }, { "$ref": "#/$defs/TokenRef" }] }
+      },
+      "additionalProperties": false
+    },
+    "LinearGradient": {
+      "type": "object",
+      "required": ["type", "stops"],
+      "properties": {
+        "type": { "const": "linear" },
+        "angle": { "description": "Degrees: 0 = left→right, 90 = top→bottom", "type": "number" },
+        "stops": { "type": "array", "items": { "$ref": "#/$defs/GradientStop" }, "minItems": 2 }
+      },
+      "additionalProperties": false
+    },
+    "RadialGradient": {
+      "type": "object",
+      "required": ["type", "stops"],
+      "properties": {
+        "type": { "const": "radial" },
+        "center": { "$ref": "#/$defs/Vec2" },
+        "radius": { "type": "number", "minimum": 0 },
+        "stops": { "type": "array", "items": { "$ref": "#/$defs/GradientStop" }, "minItems": 2 }
+      },
+      "additionalProperties": false
+    },
+    "ConicGradient": {
+      "description": "P1",
+      "type": "object",
+      "required": ["type", "stops"],
+      "properties": {
+        "type": { "const": "conic" },
+        "center": { "$ref": "#/$defs/Vec2" },
+        "startAngle": { "type": "number" },
+        "stops": { "type": "array", "items": { "$ref": "#/$defs/GradientStop" }, "minItems": 2 }
+      },
+      "additionalProperties": false
+    },
+    "Gradient": {
+      "anyOf": [
+        { "$ref": "#/$defs/LinearGradient" },
+        { "$ref": "#/$defs/RadialGradient" },
+        { "$ref": "#/$defs/ConicGradient" }
+      ]
+    },
+    "Paint": {
+      "description": "A color or a gradient (02 § 2.6.2)",
+      "anyOf": [{ "$ref": "#/$defs/Color" }, { "$ref": "#/$defs/Gradient" }]
+    },
+    "TokenRef": {
+      "description": "Value of a design token for the active theme",
+      "type": "object",
+      "required": ["$token"],
+      "properties": { "$token": { "$ref": "#/$defs/TokenName" } },
+      "additionalProperties": false
+    },
+    "Translated": {
+      "description": "Localized string with optional placeholder args. Only valid for text/string props.",
+      "type": "object",
+      "required": ["$t"],
+      "properties": {
+        "$t": { "$ref": "#/$defs/StringKey" },
+        "args": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/Identifier" },
+          "additionalProperties": { "$ref": "#/$defs/Value" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Binding": {
+      "description": "Expression binding. fallback is used while the expression errors; smoothMs (P1) eases every change.",
+      "type": "object",
+      "required": ["$bind"],
+      "properties": {
+        "$bind": { "$ref": "#/$defs/Expression" },
+        "fallback": {},
+        "smoothMs": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "Literal": {
+      "description": "Any JSON value that is not a value-kind marker",
+      "type": ["null", "boolean", "number", "string", "array", "object"],
+      "not": { "$ref": "#/$defs/ValueKindMarker" }
+    },
+    "Value": {
+      "description": "Any value kind: literal, $token, $t or $bind (02 § 2.3)",
+      "anyOf": [
+        { "$ref": "#/$defs/TokenRef" },
+        { "$ref": "#/$defs/Translated" },
+        { "$ref": "#/$defs/Binding" },
+        { "$ref": "#/$defs/Literal" }
+      ]
+    },
+    "ParamValues": {
+      "description": "Param name → value (any value kind)",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/Identifier" },
+      "additionalProperties": { "$ref": "#/$defs/Value" }
+    },
+    "PropertyType": {
+      "description": "Property types (02 § 2.2)",
+      "enum": [
+        "number",
+        "integer",
+        "boolean",
+        "string",
+        "text",
+        "color",
+        "paint",
+        "vec2",
+        "vec3",
+        "corners",
+        "insets",
+        "size",
+        "enum",
+        "assetRef",
+        "docRef",
+        "list",
+        "object"
+      ]
+    },
+    "ParamDecl": {
+      "description": "A typed component/scene/screen param (02 § 2.9)",
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "$ref": "#/$defs/PropertyType" },
+        "values": {
+          "description": "Allowed values when type is enum",
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "default": { "$ref": "#/$defs/Value" },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false,
+      "if": { "properties": { "type": { "const": "enum" } }, "required": ["type"] },
+      "then": { "required": ["values"] }
+    },
+    "ParamDecls": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/Identifier" },
+      "additionalProperties": { "$ref": "#/$defs/ParamDecl" }
+    },
+    "EventArgDecl": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "$ref": "#/$defs/PropertyType" },
+        "values": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "EventDecl": {
+      "description": "A custom event raised with the emit action (02 § 2.9)",
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/$defs/Identifier" },
+        "args": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/Identifier" },
+          "additionalProperties": { "$ref": "#/$defs/EventArgDecl" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "EasingName": {
+      "enum": [
+        "linear",
+        "easeInSine",
+        "easeOutSine",
+        "easeInOutSine",
+        "easeInQuad",
+        "easeOutQuad",
+        "easeInOutQuad",
+        "easeInCubic",
+        "easeOutCubic",
+        "easeInOutCubic",
+        "easeInQuart",
+        "easeOutQuart",
+        "easeInOutQuart",
+        "easeInExpo",
+        "easeOutExpo",
+        "easeInOutExpo",
+        "easeInBack",
+        "easeOutBack",
+        "easeInOutBack",
+        "easeInElastic",
+        "easeOutElastic",
+        "easeInOutElastic",
+        "easeInBounce",
+        "easeOutBounce",
+        "easeInOutBounce",
+        "stepStart",
+        "stepEnd"
+      ]
+    },
+    "CubicBezierEasing": {
+      "type": "object",
+      "required": ["cubicBezier"],
+      "properties": { "cubicBezier": { "$ref": "#/$defs/Vec4" } },
+      "additionalProperties": false
+    },
+    "SpringEasing": {
+      "description": "P1 (03 § 3.5). A damped spring released at rest (time in seconds); missing fields default to stiffness 170, damping 26, mass 1. Duration comes from the spring: transitions last until it settles (|1 − x| < 0.001 from then on, at most 10 s; durationMs is ignored); a keyframe segment keeps its length and the spring is scaled in time to fit it.",
+      "type": "object",
+      "required": ["spring"],
+      "properties": {
+        "spring": {
+          "type": "object",
+          "properties": {
+            "stiffness": { "type": "number", "exclusiveMinimum": 0 },
+            "damping": { "type": "number", "minimum": 0 },
+            "mass": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Easing": {
+      "description": "Easing (03 § 3.5)",
+      "anyOf": [
+        { "$ref": "#/$defs/EasingName" },
+        { "$ref": "#/$defs/CubicBezierEasing" },
+        { "$ref": "#/$defs/SpringEasing" }
+      ]
+    },
+    "StateTransition": {
+      "description": "Missing fields default to durationMs 0, easing easeInOutCubic, delayMs 0 (03 § 3.4)",
+      "type": "object",
+      "properties": {
+        "durationMs": { "type": "number", "minimum": 0 },
+        "easing": { "$ref": "#/$defs/Easing" },
+        "delayMs": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "PropTransition": {
+      "description": "Transition for setProperty/resetProperty (03 § 3.3)",
+      "type": "object",
+      "properties": {
+        "durationMs": { "type": "number", "minimum": 0 },
+        "easing": { "$ref": "#/$defs/Easing" }
+      },
+      "additionalProperties": false
+    },
+    "PageTransitionKind": {
+      "enum": [
+        "none",
+        "fade",
+        "slideLeft",
+        "slideRight",
+        "slideUp",
+        "slideDown",
+        "push",
+        "cover",
+        "reveal",
+        "scale",
+        "custom"
+      ]
+    },
+    "PageTransition": {
+      "description": "Navigation/overlay transition (03 § 3.6). Missing fields come from project.settings.defaultPageTransition.",
+      "type": "object",
+      "properties": {
+        "kind": { "$ref": "#/$defs/PageTransitionKind" },
+        "durationMs": { "type": "number", "minimum": 0 },
+        "easing": { "$ref": "#/$defs/Easing" },
+        "outAnimation": { "$ref": "#/$defs/Name" },
+        "inAnimation": { "$ref": "#/$defs/Name" }
+      },
+      "additionalProperties": false
+    },
+    "EditorNodeMeta": {
+      "description": "Editor-only node metadata; ignored by the player (04 § 4.1)",
+      "type": "object",
+      "properties": {
+        "locked": { "type": "boolean" },
+        "hidden": { "type": "boolean" },
+        "color": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "EditorDocMeta": {
+      "description": "Editor-only host-document metadata: ruler guides in design px (04 § 4.1)",
+      "type": "object",
+      "properties": {
+        "guides": {
+          "type": "object",
+          "properties": {
+            "x": { "type": "array", "items": { "type": "number" } },
+            "y": { "type": "array", "items": { "type": "number" } }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

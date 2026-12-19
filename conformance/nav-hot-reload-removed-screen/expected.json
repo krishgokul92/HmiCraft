@@ -1,0 +1,35 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_main@0"]
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "warning",
+      "path": "root/scr_b@1",
+      "code": "nav.screenRemoved"
+    }
+  ],
+  "logs": [
+    {
+      "t": 10,
+      "level": "warn",
+      "docId": "scr_b"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "main key",
+      "docId": "scr_main"
+    }
+  ]
+}

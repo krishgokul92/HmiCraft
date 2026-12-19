@@ -1,0 +1,186 @@
+/* ---- Inspector: 3D sections (07 § 7.6, § 7.14) ---- */
+.vec3-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.vec3-parts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  min-width: 0;
+}
+
+.vec3-parts .field {
+  gap: 2px;
+  min-width: 0;
+}
+
+.vec3-parts .field-label {
+  flex: 0 0 auto;
+  min-width: 9px;
+}
+
+.vec3-parts input.num {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Un-overridden material fields show the glTF value, greyed. */
+.prop-row.gltf-inherited .field-control,
+.prop-row.gltf-inherited .field-label {
+  opacity: 0.55;
+}
+
+.prop-row.gltf-inherited:hover .field-control,
+.prop-row.gltf-inherited:focus-within .field-control {
+  opacity: 0.85;
+}
+
+.material-block {
+  margin: 2px 0 4px;
+  border-left: 2px solid var(--border);
+  padding-left: 6px;
+}
+
+.material-block summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+
+.material-block .material-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.override-count {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.parts-filter {
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.part-list,
+.clip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.part-row,
+.clip-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+}
+
+.part-row.selected {
+  background: var(--accent-2);
+}
+
+.part-row .part-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0 2px;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.part-row.overridden .part-name {
+  font-weight: 600;
+}
+
+.part-row:hover .reset {
+  visibility: visible;
+}
+
+.clip-row .clip-play {
+  width: 22px;
+  padding: 0;
+}
+
+.clip-row .clip-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clip-row.playing .clip-name {
+  color: var(--accent);
+}
+
+.model-facts {
+  margin: 4px 0 0;
+}
+
+.inspector .warning {
+  color: var(--warn);
+  margin: 4px 0 0;
+}
+
+.target-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.target-row > .prop-row {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Parts: transform overrides per glTF node (P1). */
+.part-row .part-expand {
+  flex: 0 0 auto;
+  width: 16px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+}
+
+.part-row .part-moved {
+  color: var(--accent);
+}
+
+.part-transform {
+  padding: 2px 0 4px;
+  border-left: 2px solid var(--border);
+  margin-left: 6px;
+}
+
+/* P1: unset values (shadows, behaviors, bloom) show their default, greyed. */
+.prop-row.default-value .field-control,
+.prop-row.default-value .field-label {
+  opacity: 0.55;
+}
+
+.prop-row.default-value:hover .field-control,
+.prop-row.default-value:focus-within .field-control {
+  opacity: 0.85;
+}
+
+.shadow-rows h4,
+.inspector section > h4 {
+  margin: 6px 0 2px;
+  font-size: 11px;
+  color: var(--muted);
+}

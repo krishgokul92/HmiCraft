@@ -1,0 +1,106 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_car",
+  "name": "Car",
+  "params": { "paint": { "type": "color", "default": "#B01E23FF" } },
+  "events": [{ "name": "doorTapped" }],
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "props": {
+      "envMap": "ast_studio",
+      "envIntensity": 1.2,
+      "background": "environment",
+      "backgroundBlur": 0.4
+    },
+    "children": [
+      {
+        "id": "n_rig",
+        "type": "group3d",
+        "name": "rig",
+        "props": { "rotation": [0, 30, 0] },
+        "children": [
+          {
+            "id": "n_car",
+            "type": "model",
+            "name": "car",
+            "props": {
+              "asset": "ast_carGlb",
+              "material.Paint.baseColor": { "$bind": "param.paint" },
+              "material.Glass.opacity": 0.4,
+              "material.Glass.alphaMode": "blend",
+              "part.DoorFL.visible": false,
+              "part.DoorFL.rotation": [0, -60, 0]
+            },
+            "behaviors": { "pickable": { "longPressMs": 600 } },
+            "triggers": [{ "on": "click", "do": [{ "action": "emit", "event": "doorTapped" }] }]
+          }
+        ]
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "mainCam",
+        "props": { "position": [4.2, 1.4, 5], "target": [0, 0.6, 0], "fov": 35 },
+        "behaviors": {
+          "orbit": {
+            "minDistance": 3,
+            "maxDistance": 9,
+            "minPolar": 10,
+            "maxPolar": 85,
+            "enablePan": false
+          }
+        }
+      },
+      {
+        "id": "n_sun",
+        "type": "light",
+        "name": "sun",
+        "props": {
+          "kind": "directional",
+          "position": [0, 0.64, -0.77],
+          "rotation": [-99.1066, 20.7048, 22.2077],
+          "intensity": 2.5
+        }
+      },
+      {
+        "id": "n_spot",
+        "type": "light",
+        "name": "spot",
+        "props": {
+          "position": [0, 1, 0],
+          "rotation": [-45, 0, 0],
+          "kind": "spot",
+          "spotAngle": 25,
+          "penumbra": 0.5,
+          "range": 12
+        }
+      }
+    ]
+  },
+  "stateGroups": [],
+  "animations": [
+    {
+      "name": "paintFlash",
+      "durationMs": 600,
+      "tracks": [
+        {
+          "target": "n_car",
+          "prop": "material.Paint.baseColor",
+          "keys": [
+            { "t": 0, "v": "#FFFFFFFF" },
+            { "t": 600, "v": "#B01E23FF" }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "created",
+      "do": [{ "action": "playClip", "target": "n_car", "clip": "Idle", "loop": "loop" }]
+    }
+  ]
+}

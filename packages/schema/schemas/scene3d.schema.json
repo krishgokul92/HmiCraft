@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmicraft:schema:scene3d:2",
+  "title": "Scene3dDocument",
+  "description": "scenes/**/*.scene3d.json (02 § 2.14.1)",
+  "type": "object",
+  "required": ["format", "formatVersion", "id", "name", "root"],
+  "properties": {
+    "format": { "const": "hmicraft.scene3d" },
+    "formatVersion": { "const": 2 },
+    "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Scene3dId" },
+    "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" },
+    "params": { "$ref": "urn:hmicraft:schema:common:1#/$defs/ParamDecls" },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "urn:hmicraft:schema:common:1#/$defs/EventDecl" }
+    },
+    "root": {
+      "description": "Always a scene node",
+      "$ref": "urn:hmicraft:schema:node:1#/$defs/SceneNode"
+    },
+    "stateGroups": { "$ref": "urn:hmicraft:schema:logic:1#/$defs/StateGroups" },
+    "animations": { "$ref": "urn:hmicraft:schema:logic:1#/$defs/Animations" },
+    "animationLayers": { "$ref": "urn:hmicraft:schema:logic:1#/$defs/AnimationLayers" },
+    "triggers": { "$ref": "urn:hmicraft:schema:logic:1#/$defs/Triggers" },
+    "editor": { "$ref": "urn:hmicraft:schema:common:1#/$defs/EditorDocMeta" }
+  },
+  "additionalProperties": false
+}

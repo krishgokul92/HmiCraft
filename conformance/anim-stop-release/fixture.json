@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.6"],
+  "description": "stopAnimation's fill overrides the animation's: release reveals the lower layers",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "The animation commits by default; stopAnimation fill release drops its layer at once."
+}

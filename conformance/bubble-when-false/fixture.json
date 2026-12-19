@@ -1,0 +1,6 @@
+{
+  "sections": ["03.2"],
+  "description": "A trigger whose when is falsy does not handle the event",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

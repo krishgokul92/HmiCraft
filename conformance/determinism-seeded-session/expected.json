@@ -1,0 +1,22 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_r": {
+          "text": {
+            "value": "0.955946009606123",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_o": {
+          "text": {
+            "value": "{\"z\":1,\"a\":2,\"m\":[3,{\"y\":4,\"b\":5}]}",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["02.11", "05.4.4"],
+  "description": "per-locale font fallback (P1): text is measured and drawn with the active locale's project.settings.fontFallback list (exact locale key, else its language); a locale switch sends the new list to every text node",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "en-US has no entry ([]); ja-JP is listed (names trimmed, empty and repeated ones dropped); zh-CN falls back to the zh entry. NullRenderBackend's metrics do not depend on families, so the layout is unchanged."
+}

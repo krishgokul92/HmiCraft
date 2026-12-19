@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3"],
+  "description": "cycleState moves in declaration order and wraps; reverse goes back",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["03.2"],
+  "description": "bubble: true lets the event continue to the ancestors",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

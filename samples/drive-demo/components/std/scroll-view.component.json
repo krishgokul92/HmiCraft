@@ -1,0 +1,131 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdScrollView",
+  "name": "ScrollView",
+  "params": {
+    "text": {
+      "type": "text",
+      "default": "A scroll view holds content that is taller than the space it has. Drag the text up or down to read the rest. When the reader reaches the end, the scroll view raises its reachedEnd event, which helps with notes or terms that must be read before going on. To scroll other content, duplicate this component and replace the nodes in its content group with your own. The bar on the right follows the scroll position by itself, and hides when everything fits. Keep long texts short on a moving vehicle: drivers read in glances of a second or two.",
+      "description": "Text inside the scroll view."
+    },
+    "showIndicator": {
+      "type": "boolean",
+      "default": true,
+      "description": "Shows the scroll bar while the content overflows."
+    }
+  },
+  "events": [
+    { "name": "reachedEnd" }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 640, "height": 400 },
+    "children": [
+      {
+        "id": "n_viewport",
+        "type": "group",
+        "name": "viewport",
+        "props": { "width": "fill", "height": "fill", "clip": true },
+        "behaviors": {
+          "scrollable": { "axis": "y" }
+        },
+        "triggers": [
+          {
+            "on": "scrollEnd",
+            "when": "self.scrollY >= self.scrollMaxY - 1",
+            "do": [
+              { "action": "emit", "event": "reachedEnd" }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "id": "n_content",
+            "type": "group",
+            "name": "content",
+            "props": {
+              "width": "fill",
+              "layout": "stack",
+              "gap": { "$token": "space.m" },
+              "padding": [0, 32, 0, 0]
+            },
+            "children": [
+              {
+                "id": "n_body",
+                "type": "text",
+                "name": "body",
+                "props": {
+                  "width": "fill",
+                  "text": { "$bind": "param.text" },
+                  "fontSize": { "$token": "font.size.m" },
+                  "lineHeight": 1.45,
+                  "color": { "$token": "color.onSurface" }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_indicatorTrack",
+        "type": "rect",
+        "name": "indicatorTrack",
+        "props": {
+          "x": 630,
+          "y": 8,
+          "width": 6,
+          "height": 384,
+          "constraintH": "right",
+          "constraintV": "topBottom",
+          "fill": { "$token": "color.track" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      },
+      {
+        "id": "n_indicator",
+        "type": "rect",
+        "name": "indicator",
+        "props": {
+          "x": 630,
+          "y": {
+            "$bind": "8 + clamp(nodes.viewport.scrollY / max(nodes.viewport.scrollMaxY, 1), 0, 1) * (nodes.indicatorTrack.layoutHeight - self.layoutHeight)",
+            "fallback": 8
+          },
+          "width": 6,
+          "height": {
+            "$bind": "max(48, nodes.indicatorTrack.layoutHeight * nodes.viewport.layoutHeight / max(1, nodes.viewport.layoutHeight + nodes.viewport.scrollMaxY))",
+            "fallback": 120
+          },
+          "constraintH": "right",
+          "fill": { "$token": "color.onSurfaceMuted" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_indicator",
+      "name": "indicator",
+      "initial": "shown",
+      "states": [
+        { "name": "shown" },
+        {
+          "name": "hidden",
+          "overrides": [
+            { "target": "n_indicatorTrack", "prop": "opacity", "value": 0 },
+            { "target": "n_indicator", "prop": "opacity", "value": 0 }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 200, "easing": "easeOutCubic" },
+      "auto": [
+        { "when": "!param.showIndicator || nodes.viewport.scrollMaxY <= 0", "state": "hidden" }
+      ],
+      "autoElse": "shown"
+    }
+  ]
+}

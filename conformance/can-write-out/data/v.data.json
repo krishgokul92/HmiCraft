@@ -1,0 +1,40 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "temp": {
+      "kind": "value",
+      "type": "number",
+      "value": 21.5,
+      "can": { "message": "Climate", "signal": "Temp" }
+    },
+    "mode": {
+      "kind": "value",
+      "type": "string",
+      "value": "P",
+      "can": { "message": "Climate", "signal": "Gear" }
+    }
+  },
+  "feed": { "url": "ws://127.0.0.1:9100", "enabled": true, "sendWrites": true },
+  "can": {
+    "messages": [
+      {
+        "name": "Climate",
+        "id": 801,
+        "length": 2,
+        "cycleMs": 0,
+        "signals": [
+          { "name": "Temp", "start": 0, "length": 8, "factor": 0.5, "offset": -40 },
+          {
+            "name": "Gear",
+            "start": 8,
+            "length": 3,
+            "values": { "0": "P", "3": "D" }
+          }
+        ]
+      }
+    ]
+  }
+}

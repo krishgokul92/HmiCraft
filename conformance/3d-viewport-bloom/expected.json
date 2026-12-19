@@ -1,0 +1,42 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "backend": {
+        "viewport3d": [
+          {
+            "viewport": {
+              "$partial": true,
+              "bloom": {
+                "strength": 2,
+                "radius": 0.5,
+                "threshold": 1
+              }
+            }
+          },
+          {
+            "viewport": {
+              "$partial": true,
+              "bloom": {
+                "strength": 1,
+                "radius": 0,
+                "threshold": 0.25
+              }
+            }
+          },
+          {
+            "viewport": {
+              "camera": null,
+              "transparent": false,
+              "renderScale": 1,
+              "antialias": true,
+              "toneMapping": "aces",
+              "exposure": 1,
+              "renderMode": "onDemand"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

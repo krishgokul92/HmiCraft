@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "A first key with t > 0 interpolates from the displayed value at play start (leadEasing linear)",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Lead from the displayed 0.5: τ = 0 → 0.5 (layer animation); τ = 50 → 0.5 + 0.5·0.5 = 0.75; τ = 100: end, commit → L2 = 1."
+}

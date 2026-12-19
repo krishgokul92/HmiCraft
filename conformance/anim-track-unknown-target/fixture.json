@@ -1,0 +1,6 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "A track whose target node does not exist warns once; the other tracks run",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,58 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "data": {
+        "data.v.trip": 0
+      }
+    },
+    {
+      "afterStep": 1,
+      "data": {
+        "data.v.trip": 20
+      }
+    },
+    {
+      "afterStep": 4,
+      "data": {
+        "data.v.trip": 70
+      },
+      "values": {
+        "root/scr_main@0/n_bar": {
+          "width": {
+            "value": 70,
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 8,
+      "data": {
+        "data.v.trip": 75
+      }
+    },
+    {
+      "afterStep": 12,
+      "data": {
+        "data.v.trip": 50
+      },
+      "values": {
+        "root/scr_main@0/n_bar": {
+          "width": {
+            "value": 50,
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning", "asset"],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "asset",
+      "code": "asset.loaded"
+    }
+  ]
+}

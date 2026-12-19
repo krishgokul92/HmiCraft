@@ -1,0 +1,36 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "props": {
+          "x": { "$bind": "pow(2, 0.5) * 100" },
+          "y": { "$bind": "log(10) * 10" },
+          "width": { "$bind": "exp(2) * 10" },
+          "height": { "$bind": "atan2(1, 2) * 3" },
+          "rotation": { "$bind": "sin(30) * 100 + cos(30)" },
+          "opacity": { "$bind": "exp(-1)" }
+        }
+      },
+      {
+        "id": "n_b",
+        "type": "rect",
+        "name": "b",
+        "props": {
+          "x": { "$bind": "0.1 * 3" },
+          "y": { "$bind": "1 / 3" },
+          "rotation": { "$bind": "tan(10)" }
+        }
+      }
+    ]
+  }
+}

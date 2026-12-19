@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.7.3", "02.8.3"],
+  "description": "snap {interval}: the release rests on the snap point nearest to where inertia would have stopped, gliding with v0′·e^(−t/325) so it stops exactly there; scrollEnd follows",
+  "mode": "play",
+  "notes": "Inertia would stop at 585.1666666666667 (clamped to max 300); snap points 0, 50, …, 300 → 300. Glide d = 250: v0′ = 250/325 + 0.02, stops after 1194.4811085055007 ms. 100 ms after the release: 117.93621022823292."
+}

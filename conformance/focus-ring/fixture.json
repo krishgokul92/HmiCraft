@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.7.5", "02.10"],
+  "description": "Play mode draws a focus ring (a rect render node above everything) around the focused node, styled by the focus.ring, focus.ringWidth and focus.ringOffset tokens; it follows the node and hides when the node is hidden",
+  "mode": "play",
+  "notes": "Ring = box outset by offset + width = 1 + 3 = 4: (16, 26) 58 × 48, corner radius 4 + 4. After x changes to 100 the ring moves to x 96. visible: false removes the box, so the ring is hidden (and stays a live node)."
+}

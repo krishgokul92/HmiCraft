@@ -1,0 +1,37 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Nope.baseColor": {
+            "value": "#00FF00FF",
+            "layer": "authored"
+          }
+        }
+      },
+      "backend": {
+        "model": [
+          {
+            "props": {
+              "material.Paint.baseColor": "#00FF00FF",
+              "material.Nope.baseColor": {
+                "$absent": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "warning",
+      "path": "root/scr_main@0/n_vp/n_car",
+      "code": "model.unknownMaterial",
+      "prop": "material.Nope.baseColor"
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

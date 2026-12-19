@@ -1,0 +1,6 @@
+{
+  "sections": ["02.6.10", "05.1", "05.17"],
+  "description": "a hug instance takes its component root's authored size; node paths continue inside the instance",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

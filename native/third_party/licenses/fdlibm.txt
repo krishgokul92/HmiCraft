@@ -1,0 +1,16 @@
+Parts of core/src/math.cpp (sin, cos, atan, atan2, exp, log, pow, cbrt) come from fdlibm, the
+"Freely Distributable Math Library", and from the FreeBSD versions of the same files.
+
+====================================================
+Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+
+Developed at SunSoft, a Sun Microsystems, Inc. business.
+Permission to use, copy, modify, and distribute this
+software is freely granted, provided that this notice
+is preserved.
+====================================================
+
+Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+(the file of pow, with the same permission)
+
+The argument reduction and cbrt were optimized by Bruce D. Evans.

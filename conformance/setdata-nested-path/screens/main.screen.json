@@ -1,0 +1,29 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_t",
+        "type": "text",
+        "name": "t",
+        "props": {
+          "text": { "$bind": "str(data.m.list[1].fav)" }
+        }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        { "action": "setData", "path": "data.m.list.1.fav", "value": true }
+      ]
+    }
+  ]
+}

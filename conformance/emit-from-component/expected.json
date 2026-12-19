@@ -1,0 +1,39 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["event", "error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "event",
+      "path": "root/scr_main@0/n_btn/n_broot",
+      "name": "press"
+    },
+    {
+      "t": 10,
+      "kind": "event",
+      "path": "root/scr_main@0/n_btn/n_broot",
+      "name": "release"
+    },
+    {
+      "t": 10,
+      "kind": "event",
+      "path": "root/scr_main@0/n_btn/n_broot",
+      "name": "click"
+    },
+    {
+      "t": 10,
+      "kind": "event",
+      "path": "root/scr_main@0/n_btn",
+      "name": "activated"
+    }
+  ],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "activated",
+      "docId": "scr_main",
+      "nodeId": "n_btn"
+    }
+  ]
+}

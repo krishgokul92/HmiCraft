@@ -1,0 +1,6 @@
+{
+  "sections": ["05.8"],
+  "description": "Navigating during a transition completes it at once (firing its events), then navigates",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

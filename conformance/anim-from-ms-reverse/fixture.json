@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.6"],
+  "description": "from: ms with direction reverse starts at that timeline position and plays backwards",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Position 40 (τ = D − 40 = 60) → 0.4; 20 ms later position 20 → 0.2."
+}

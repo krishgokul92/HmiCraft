@@ -1,0 +1,24 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "paths": {
+      "@hmicraft/deploy": ["../../../packages/deploy/src/index.ts"],
+      "@hmicraft/deploy/browser": ["../../../packages/deploy/browser/host.ts"],
+      "@hmicraft/deploy/pack-documents": ["../../../packages/deploy/src/pack-documents.ts"],
+      "@hmicraft/logic-native": ["../../../packages/logic-native/src/index.ts"],
+      "@hmicraft/logic-native/files": ["../../../packages/logic-native/src/files.ts"],
+      "@hmicraft/model": ["../../../packages/model/src/index.ts"],
+      "@hmicraft/renderer-native": ["../../../packages/renderer-native/src/index.ts"],
+      "@hmicraft/renderer-native/files": ["../../../packages/renderer-native/src/files.ts"],
+      "@hmicraft/runtime-core": ["../../../packages/runtime-core/src/index.ts"],
+      "@hmicraft/schema": ["../../../packages/schema/src/index.ts"]
+    }
+  },
+  "include": [
+    "main.ts",
+    "../../../packages/renderer-native/src/modules.d.ts",
+    "../../../packages/logic-native/src/modules.d.ts"
+  ]
+}

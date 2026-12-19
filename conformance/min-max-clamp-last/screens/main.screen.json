@@ -1,0 +1,50 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "designSize": [800, 500],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_stretch",
+        "type": "rect",
+        "name": "stretch",
+        "props": { "x": 100, "width": 400, "height": 20, "maxWidth": 500, "constraintH": "leftRight" }
+      },
+      {
+        "id": "n_scale",
+        "type": "rect",
+        "name": "scale",
+        "props": { "x": 40, "y": 40, "width": 80, "height": 20, "minWidth": 120, "constraintH": "scale" }
+      },
+      {
+        "id": "n_fill",
+        "type": "rect",
+        "name": "fill",
+        "props": { "y": 80, "width": "fill", "height": 20, "maxWidth": 700 }
+      },
+      {
+        "id": "n_center",
+        "type": "rect",
+        "name": "center",
+        "props": { "x": 300, "y": 120, "height": 20, "maxWidth": 50, "constraintH": "center" }
+      },
+      {
+        "id": "n_topBottom",
+        "type": "rect",
+        "name": "topBottom",
+        "props": { "x": 600, "y": 200, "width": 20, "maxHeight": 150, "constraintV": "topBottom" }
+      },
+      {
+        "id": "n_scaleV",
+        "type": "rect",
+        "name": "scaleV",
+        "props": { "y": 300, "width": 400, "maxHeight": 110, "constraintV": "scale" }
+      }
+    ]
+  }
+}

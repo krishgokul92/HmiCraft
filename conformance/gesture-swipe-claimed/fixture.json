@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.7.2", "02.8.1"],
+  "description": "A flick that a scrollable claims cancels the swipeable pressable (no swipe); a flick across the scroll axis stays unclaimed and swipes",
+  "mode": "play",
+  "notes": "The list scrolls vertically (clamp, no inertia). Vertical flick: claimed, cancel; the list is now scrolled by 40, so the card is at y 60–110. Horizontal flick: 30 px left in 20 ms → swipe left 1.5."
+}

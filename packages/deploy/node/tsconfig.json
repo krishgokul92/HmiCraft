@@ -1,0 +1,9 @@
+{
+  "//": "The packer in Node: the command line and the host of tests and build servers.",
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["."]
+}

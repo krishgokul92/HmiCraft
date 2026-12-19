@@ -1,0 +1,6 @@
+{
+  "sections": ["06.5"],
+  "description": "list and object built-ins: count, at (negative from the end), first/last, slice, indexOf, sum/avg, get with default, has, range; coalesce",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

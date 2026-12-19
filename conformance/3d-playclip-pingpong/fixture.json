@@ -1,0 +1,60 @@
+{
+  "sections": ["03.3", "05.12"],
+  "description": "playClip loop: pingpong bounces between the start and the end of the clip",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Duration 400: τ 300 → 300; τ 500 → 800 − 500 = 300; τ 800 → 0.",
+  "backend": {
+    "models": {
+      "ast_car": {
+        "materials": [
+          {
+            "name": "Paint",
+            "baseColor": "#B01E23FF",
+            "metallic": 0.5,
+            "roughness": 0.25,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 1,
+            "alphaMode": "opaque"
+          },
+          {
+            "name": "Glass",
+            "baseColor": "#FFFFFFFF",
+            "metallic": 0,
+            "roughness": 0,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 0.25,
+            "alphaMode": "blend"
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Body",
+            "parent": null
+          },
+          {
+            "name": "DoorL",
+            "parent": "Body"
+          },
+          {
+            "name": "DoorR",
+            "parent": "Body"
+          }
+        ],
+        "clips": [
+          {
+            "name": "DoorsOpen",
+            "durationMs": 1000
+          },
+          {
+            "name": "Wheels",
+            "durationMs": 400
+          }
+        ],
+        "triangles": 5000
+      }
+    }
+  }
+}

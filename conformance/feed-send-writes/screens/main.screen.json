@@ -1,0 +1,18 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        { "action": "setData", "path": "data.v.setpoint", "value": 0.5, "op": "increment" },
+        { "action": "setData", "path": "data.w.x", "value": 3 },
+        { "action": "setData", "path": "data.v.mode", "value": "eco" },
+        { "action": "setData", "path": "data.u.y", "value": 7 }
+      ]
+    }
+  ]
+}

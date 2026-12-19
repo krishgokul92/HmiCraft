@@ -1,0 +1,24 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_p",
+  "name": "p",
+  "params": {
+    "n": { "type": "text", "default": "-" }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_t",
+        "type": "text",
+        "name": "t",
+        "props": {
+          "text": { "$bind": "param.n" }
+        }
+      }
+    ]
+  }
+}

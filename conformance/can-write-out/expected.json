@@ -1,0 +1,42 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "data": {
+        "data.v.mode": "D",
+        "data.v.temp": 21.5
+      },
+      "can": {
+        "frames": [
+          {
+            "t": 10,
+            "dir": "out",
+            "id": 801,
+            "data": "7b03"
+          }
+        ]
+      },
+      "feedWrites": {
+        "ws://127.0.0.1:9100": [
+          {
+            "type": "write",
+            "path": "data.v.mode",
+            "value": "D"
+          },
+          {
+            "type": "can",
+            "frames": [
+              {
+                "id": 801,
+                "data": "7b03",
+                "extended": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [],
+  "traceKinds": ["dropped"]
+}

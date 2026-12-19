@@ -1,0 +1,140 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_one",
+        "type": "rect",
+        "name": "one",
+        "props": { "width": 50, "height": 50 },
+        "behaviors": {
+          "focusable": { "order": 2 }
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in one" }
+            ]
+          },
+          {
+            "on": "focusOut",
+            "do": [
+              { "action": "log", "message": "out one" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_two",
+        "type": "rect",
+        "name": "two",
+        "props": { "x": 60, "width": 50, "height": 50 },
+        "behaviors": {
+          "focusable": {}
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in two" }
+            ]
+          },
+          {
+            "on": "focusOut",
+            "do": [
+              { "action": "log", "message": "out two" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_three",
+        "type": "rect",
+        "name": "three",
+        "props": { "x": 120, "width": 50, "height": 50 },
+        "behaviors": {
+          "focusable": { "order": 0 }
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in three" }
+            ]
+          },
+          {
+            "on": "focusOut",
+            "do": [
+              { "action": "log", "message": "out three" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_four",
+        "type": "rect",
+        "name": "four",
+        "props": { "x": 180, "width": 50, "height": 50, "visible": false },
+        "behaviors": {
+          "focusable": { "order": 1 }
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in four" }
+            ]
+          },
+          {
+            "on": "focusOut",
+            "do": [
+              { "action": "log", "message": "out four" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_five",
+        "type": "rect",
+        "name": "five",
+        "props": { "x": 240, "width": 50, "height": 50, "enabled": false },
+        "behaviors": {
+          "focusable": { "order": 0 }
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in five" }
+            ]
+          },
+          {
+            "on": "focusOut",
+            "do": [
+              { "action": "log", "message": "out five" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_label",
+        "type": "text",
+        "name": "label",
+        "props": {
+          "y": 100,
+          "text": {
+            "$bind": "nodes.one.focused ? 'one' : nodes.two.focused ? 'two' : nodes.three.focused ? 'three' : 'none'"
+          },
+          "fontSize": 20
+        }
+      }
+    ]
+  }
+}

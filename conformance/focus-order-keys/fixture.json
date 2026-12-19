@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.7.5", "02.8.4", "03.1"],
+  "description": "Focus order is ascending focusable.order, then tree order; Tab/ArrowDown/ArrowRight move forward, Shift+Tab/ArrowUp/ArrowLeft back, wrapping; hidden and disabled focusables are skipped; focusOut then focusIn",
+  "mode": "play",
+  "notes": "Order: two (0), three (0), four (1, hidden: skipped), one (2); five is disabled. Keys at t = 1, 11, … are handled in the step that contains them. self/nodes read the previous step (06 § 6.4): the label shows \"two\" one step after two got focus."
+}

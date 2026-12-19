@@ -1,0 +1,16 @@
+{
+  "steps": [10, 100, 100, 100, 100, 100],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "previewClip",
+      "args": ["root/s3d_car@0/n_car", "Wheels"]
+    },
+    {
+      "beforeStep": 6,
+      "call": "previewClip",
+      "args": ["root/s3d_car@0/n_car", null]
+    }
+  ]
+}

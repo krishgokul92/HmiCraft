@@ -1,0 +1,167 @@
+{
+  "spike": "s4-text",
+  "env": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.35363.2 Chrome/156.0.8078.129 Safari/537.36 MSIX",
+    "gpuVendor": "Google Inc. (Intel)",
+    "gpuRenderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009BC4) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "devicePixelRatio": 1,
+    "screen": "1920x1080",
+    "hardwareConcurrency": 8,
+    "webgl2": true,
+    "maxTextureSize": 16384,
+    "maxSamples": 16,
+    "extensions": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_render_snorm",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "EXT_texture_norm16",
+      "KHR_parallel_shader_compile",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_blend_func_extended",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_provoking_vertex",
+      "WEBGL_stencil_texturing"
+    ],
+    "date": "2026-12-10T03:37:34.813Z"
+  },
+  "atlasInstallMs": 5.76,
+  "canvasText": {
+    "baseline": {
+      "n": 300,
+      "mean": 1.935,
+      "p50": 1.7,
+      "p95": 2.385,
+      "p99": 6.725,
+      "min": 1.415,
+      "max": 20.345
+    },
+    "oneChanging": {
+      "n": 300,
+      "mean": 2.418,
+      "p50": 2.325,
+      "p95": 3.075,
+      "p99": 3.49,
+      "min": 1.935,
+      "max": 4.065
+    },
+    "allChanging": {
+      "n": 300,
+      "mean": 5.857,
+      "p50": 5.72,
+      "p95": 7.355,
+      "p99": 7.955,
+      "min": 4.42,
+      "max": 9.36
+    },
+    "costPerUpdateOneMs": 0.625,
+    "costPerUpdateAllMs": 0.201,
+    "cpuOnlyPerUpdateMs": 0.104
+  },
+  "bitmapText": {
+    "baseline": {
+      "n": 300,
+      "mean": 1.381,
+      "p50": 1.34,
+      "p95": 1.655,
+      "p99": 2.005,
+      "min": 1.085,
+      "max": 2.38
+    },
+    "oneChanging": {
+      "n": 300,
+      "mean": 1.871,
+      "p50": 1.865,
+      "p95": 2.14,
+      "p99": 2.55,
+      "min": 1.42,
+      "max": 3.82
+    },
+    "allChanging": {
+      "n": 300,
+      "mean": 2.535,
+      "p50": 2.5,
+      "p95": 2.89,
+      "p99": 3.425,
+      "min": 2.045,
+      "max": 9.495
+    },
+    "costPerUpdateOneMs": 0.525,
+    "costPerUpdateAllMs": 0.058,
+    "cpuOnlyPerUpdateMs": 0.032
+  },
+  "largeScene1000Statics": {
+    "sameRenderGroup": {
+      "baseline": {
+        "n": 300,
+        "mean": 3.626,
+        "p50": 3.56,
+        "p95": 4.155,
+        "p99": 4.4,
+        "min": 3.37,
+        "max": 5.275
+      },
+      "changing": {
+        "n": 300,
+        "mean": 6.18,
+        "p50": 6.055,
+        "p95": 7.215,
+        "p99": 7.56,
+        "min": 5.27,
+        "max": 8.025
+      },
+      "costPerUpdateMs": 2.495
+    },
+    "ownRenderGroup": {
+      "baseline": {
+        "n": 300,
+        "mean": 3.625,
+        "p50": 3.56,
+        "p95": 4.135,
+        "p99": 4.47,
+        "min": 3.42,
+        "max": 4.54
+      },
+      "changing": {
+        "n": 300,
+        "mean": 3.819,
+        "p50": 3.74,
+        "p95": 4.33,
+        "p99": 4.51,
+        "min": 3.505,
+        "max": 5.49
+      },
+      "costPerUpdateMs": 0.18
+    }
+  },
+  "measureText": {
+    "canvasPerCallUs": 10.005,
+    "bitmapPerCallUs": 18.402
+  },
+  "goalMsPerUpdate": 0.2,
+  "bitmapMeetsGoal": false,
+  "bitmapIsolatedMeetsGoal": true,
+  "canvasMeetsGoal": false,
+  "note": "Times are CPU+GPU (readPixels sync) unless named cpuOnly. 96 px glyphs, 20 readouts, values never repeat."
+}

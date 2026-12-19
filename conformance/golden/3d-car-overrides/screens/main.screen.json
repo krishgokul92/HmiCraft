@@ -1,0 +1,28 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_vp",
+        "type": "viewport3d",
+        "name": "vp",
+        "scene": "s3d_car",
+        "props": {
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 360
+        }
+      }
+    ]
+  }
+}

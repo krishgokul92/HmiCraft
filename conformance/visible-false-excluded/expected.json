@@ -1,0 +1,46 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_group": {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 50
+        },
+        "root/scr_main@0/n_a": {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 50
+        },
+        "root/scr_main@0/n_hidden": null,
+        "root/scr_main@0/n_hiddenGroup": null,
+        "root/scr_main@0/n_child": null
+      },
+      "values": {
+        "root/scr_main@0/n_hidden": {
+          "visible": {
+            "value": false,
+            "layer": "authored"
+          }
+        }
+      },
+      "worldBoxes": {
+        "root/scr_main@0/n_hidden": null,
+        "root/scr_main@0/n_child": null
+      },
+      "pick": [
+        {
+          "at": [50, 25],
+          "paths": ["root/scr_main@0/n_a", "root/scr_main@0/n_group", "root/scr_main@0/n_root"]
+        },
+        {
+          "at": [300, 300],
+          "paths": ["root/scr_main@0/n_root"]
+        }
+      ]
+    }
+  ]
+}

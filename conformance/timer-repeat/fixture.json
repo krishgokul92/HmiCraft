@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.3"],
+  "description": "A repeating timer fires every delayMs, catching up within a step",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Due at 40, 70, 100, 130…: 40 fires at t = 60; 70 and 100 both fire at t = 110"
+}

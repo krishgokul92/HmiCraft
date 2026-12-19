@@ -1,0 +1,56 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_view",
+        "type": "group",
+        "name": "view",
+        "props": { "width": 100, "height": 100 },
+        "behaviors": {
+          "scrollable": { "axis": "y" }
+        },
+        "children": [
+          {
+            "id": "n_list",
+            "type": "repeater",
+            "name": "list",
+            "template": "cmp_row",
+            "itemParams": {
+              "i": { "$bind": "item" }
+            },
+            "itemKey": "'k' + str(item)",
+            "props": {
+              "items": { "$bind": "range(40)" },
+              "virtualize": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "log", "message": "screen" },
+        { "action": "setProperty", "target": "n_view", "prop": "scrollY", "value": 1000 },
+        { "action": "startTimer", "name": "back", "delayMs": 16 }
+      ]
+    },
+    {
+      "on": "timer",
+      "timer": "back",
+      "do": [
+        { "action": "log", "message": "back" },
+        { "action": "setProperty", "target": "n_view", "prop": "scrollY", "value": 0 }
+      ]
+    }
+  ]
+}

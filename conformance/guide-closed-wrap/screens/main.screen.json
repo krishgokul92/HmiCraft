@@ -1,0 +1,47 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_track",
+        "type": "rect",
+        "name": "track",
+        "props": { "x": 100, "y": 100 }
+      },
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "props": {
+          "x": 7,
+          "y": 9,
+          "width": 20,
+          "height": 10,
+          "guide": "n_track",
+          "guideProgress": 1.25,
+          "guideRotate": false
+        }
+      },
+      {
+        "id": "n_b",
+        "type": "rect",
+        "name": "b",
+        "props": {
+          "x": 7,
+          "y": 9,
+          "width": 20,
+          "height": 10,
+          "guide": "n_track",
+          "guideProgress": -0.375,
+          "guideRotate": false
+        }
+      }
+    ]
+  }
+}

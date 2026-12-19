@@ -1,0 +1,16 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "gear": {
+      "kind": "sequence",
+      "source": "ast_trip",
+      "column": "gear",
+      "timeColumn": "time_s",
+      "timeUnit": "s",
+      "interpolate": "step"
+    }
+  }
+}

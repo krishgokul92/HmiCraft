@@ -1,0 +1,48 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      { "id": "n_box", "type": "rect", "name": "box" }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_vis",
+      "name": "vis",
+      "initial": "shown",
+      "states": [
+        { "name": "shown" },
+        {
+          "name": "hidden",
+          "overrides": [
+            { "target": "n_box", "prop": "visible", "value": false },
+            { "target": "n_box", "prop": "opacity", "value": 0 }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 100, "easing": "linear" }
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "setState", "group": "vis", "state": "hidden" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        { "action": "setState", "group": "vis", "state": "shown" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["03.7", "03.3"],
+  "description": "openOverlay shows a component above everything; closeOverlay result reaches the opener (overlayClosed)",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Closed in phase 7 at t = 20; overlayClosed in phase 3 of the next step"
+}

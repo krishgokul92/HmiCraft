@@ -1,0 +1,41 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "values": {
+        "root/scr_main@0/n_slider": {
+          "value": {
+            "value": 10,
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_slider": {
+          "value": {
+            "value": 50,
+            "layer": "runtime"
+          }
+        }
+      },
+      "data": {
+        "data.m.v": 50
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_slider": {
+          "value": {
+            "value": 50,
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

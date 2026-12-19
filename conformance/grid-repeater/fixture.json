@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.4.3", "02.6.11"],
+  "description": "A repeater with layout grid places its item instances in cells row by row; implicit auto rows hug the items",
+  "mode": "design",
+  "notes": "Three 1fr columns of 300 → 100 each; the 50 × 20 item roots keep their size at the cell start."
+}

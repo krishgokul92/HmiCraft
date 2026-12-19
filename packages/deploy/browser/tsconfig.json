@@ -1,0 +1,9 @@
+{
+  "//": "The parts of the packer that need a browser.",
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": []
+  },
+  "include": ["."]
+}

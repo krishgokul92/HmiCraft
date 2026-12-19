@@ -1,0 +1,69 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "feeds": [
+        {
+          "source": "v",
+          "url": "ws://127.0.0.1:9100",
+          "state": "closed",
+          "error": "connection refused",
+          "received": 0,
+          "rejected": 0,
+          "sent": 0
+        }
+      ]
+    },
+    {
+      "afterStep": 3,
+      "feeds": [
+        {
+          "source": "v",
+          "url": "ws://127.0.0.1:9100",
+          "state": "open",
+          "received": 0,
+          "rejected": 0,
+          "sent": 0
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning", "feed"],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "feed",
+      "path": "data.v",
+      "code": "feed.open"
+    },
+    {
+      "t": 10,
+      "kind": "feed",
+      "path": "data.v",
+      "code": "feed.closed"
+    },
+    {
+      "t": 20,
+      "kind": "feed",
+      "path": "data.v",
+      "code": "feed.open"
+    }
+  ],
+  "logs": [
+    {
+      "t": 0,
+      "level": "info",
+      "message": "Data feed \"v\" (ws://127.0.0.1:9100) connected"
+    },
+    {
+      "t": 10,
+      "level": "warn",
+      "message": "Data feed \"v\" (ws://127.0.0.1:9100) disconnected: connection refused; reconnecting"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "Data feed \"v\" (ws://127.0.0.1:9100) connected"
+    }
+  ]
+}

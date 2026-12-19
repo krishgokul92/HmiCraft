@@ -1,0 +1,9 @@
+{
+  "sections": ["02.14.1", "02.6.13", "05.12", "10.2"],
+  "description": "the golden-demo car (PBR, clear-coated paint, glass, textures) on the studio HDR environment as background, ACES tone mapping",
+  "tags": ["3d", "car", "environment"],
+  "links": {
+    "assets/models/car.glb": "samples/drive-demo/assets/models/car.glb",
+    "assets/environments/studio.hdr": "samples/drive-demo/assets/environments/studio.hdr"
+  }
+}

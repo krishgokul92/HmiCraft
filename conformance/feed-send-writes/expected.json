@@ -1,0 +1,60 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.setpoint": 20.5,
+        "data.v.mode": "eco",
+        "data.u.y": 7
+      },
+      "feedWrites": {
+        "ws://127.0.0.1:9100": [
+          {
+            "type": "write",
+            "path": "data.v.setpoint",
+            "value": 20.5
+          },
+          {
+            "type": "write",
+            "path": "data.v.mode",
+            "value": "eco"
+          }
+        ],
+        "ws://127.0.0.1:9101": []
+      },
+      "feeds": [
+        {
+          "source": "u",
+          "url": "ws://127.0.0.1:9101",
+          "state": "open",
+          "received": 0,
+          "rejected": 0,
+          "sent": 0
+        },
+        {
+          "source": "v",
+          "url": "ws://127.0.0.1:9100",
+          "state": "open",
+          "received": 0,
+          "rejected": 0,
+          "sent": 2
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning", "feed"],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "feed",
+      "path": "data.u",
+      "code": "feed.open"
+    },
+    {
+      "t": 0,
+      "kind": "feed",
+      "path": "data.v",
+      "code": "feed.open"
+    }
+  ]
+}

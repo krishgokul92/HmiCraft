@@ -1,0 +1,25 @@
+{
+  "name": "@hmicraft/schema",
+  "version": "0.0.0",
+  "private": true,
+  "description": "JSON Schemas, props.json and generated TypeScript types for HmiCraft documents",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./props.json": "./props.json",
+    "./schemas/*": "./schemas/*"
+  },
+  "scripts": {
+    "codegen": "tsx scripts/codegen.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "16.0.0",
+    "tsx": "4.23.15"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.2", "05.4"],
+  "description": "visible: false children are excluded from the stack (no box, no gap)",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,39 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "opacity": 0 }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_level",
+      "name": "level",
+      "initial": "low",
+      "states": [
+        { "name": "low" },
+        {
+          "name": "high",
+          "overrides": [
+            { "target": "n_box", "prop": "opacity", "value": 1 }
+          ]
+        }
+      ],
+      "auto": [
+        { "when": "data.m.v > 10", "state": "high" }
+      ],
+      "autoElse": "low"
+    }
+  ]
+}

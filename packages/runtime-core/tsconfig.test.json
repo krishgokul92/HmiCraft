@@ -1,0 +1,9 @@
+{
+  "//": "Tests run on Node: same strict settings, plus Node types (fixture files). Still no DOM.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src"],
+  "exclude": []
+}

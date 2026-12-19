@@ -1,0 +1,6 @@
+{
+  "sections": ["05.10"],
+  "description": "Non-interpolable token props switch at once",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

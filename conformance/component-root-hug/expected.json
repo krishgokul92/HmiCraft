@@ -1,0 +1,27 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/cmp_chip@0/n_root": {
+          "x": 0,
+          "y": 0,
+          "width": 84,
+          "height": 34
+        },
+        "root/cmp_chip@0/n_icon": {
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20
+        },
+        "root/cmp_chip@0/n_label": {
+          "x": 40,
+          "y": 10,
+          "width": 44,
+          "height": 24
+        }
+      }
+    }
+  ]
+}

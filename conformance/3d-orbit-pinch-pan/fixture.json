@@ -1,0 +1,7 @@
+{
+  "sections": ["02.14.3", "05.7.2"],
+  "description": "A second pointer on an orbit viewport pinches: the distance follows the pointers’ spread, and with enablePan the camera and its target follow their midpoint",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Spread 100 → 200: distance 10 → 5. Midpoint +50 px: pan 1.0355339059327375 m along −X (the camera's right is +X)."
+}

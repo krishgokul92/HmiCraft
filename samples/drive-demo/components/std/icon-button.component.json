@@ -1,0 +1,225 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdIconButton",
+  "name": "IconButton",
+  "params": {
+    "icon": {
+      "type": "assetRef",
+      "default": null,
+      "description": "Image in the middle. A ring shows while it is empty."
+    },
+    "variant": {
+      "type": "enum",
+      "values": ["primary", "secondary", "ghost"],
+      "default": "secondary",
+      "description": "Visual emphasis."
+    },
+    "selected": {
+      "type": "boolean",
+      "default": false,
+      "description": "Highlights the button, e.g. for an active mode."
+    },
+    "disabled": { "type": "boolean", "default": false, "description": "Dims the component and ignores input." }
+  },
+  "events": [
+    { "name": "activated" }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 72,
+      "height": 72,
+      "enabled": { "$bind": "!param.disabled" }
+    },
+    "behaviors": {
+      "pressable": {}
+    },
+    "triggers": [
+      {
+        "on": "click",
+        "do": [
+          { "action": "emit", "event": "activated" }
+        ]
+      }
+    ],
+    "children": [
+      {
+        "id": "n_body",
+        "type": "group",
+        "name": "body",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "fill": { "$token": "color.surfaceRaised" },
+          "stroke": { "$token": "color.divider" },
+          "strokeWidth": 2,
+          "cornerRadius": { "$token": "radius.full" }
+        },
+        "children": [
+          {
+            "id": "n_pressLayer",
+            "type": "rect",
+            "name": "pressLayer",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "opacity": 0,
+              "fill": { "$token": "color.pressOverlay" },
+              "cornerRadius": { "$token": "radius.full" }
+            }
+          },
+          {
+            "id": "n_icon",
+            "type": "image",
+            "name": "icon",
+            "props": {
+              "x": 18,
+              "y": 18,
+              "width": 36,
+              "height": 36,
+              "constraintH": "center",
+              "constraintV": "center",
+              "visible": { "$bind": "param.icon != null", "fallback": false },
+              "source": { "$bind": "param.icon" },
+              "fit": "contain",
+              "tint": { "$token": "color.onSurface" }
+            }
+          },
+          {
+            "id": "n_glyph",
+            "type": "ellipse",
+            "name": "glyph",
+            "props": {
+              "x": 25,
+              "y": 25,
+              "width": 22,
+              "height": 22,
+              "constraintH": "center",
+              "constraintV": "center",
+              "visible": { "$bind": "param.icon == null", "fallback": true },
+              "fill": null,
+              "stroke": { "$token": "color.onSurface" },
+              "strokeWidth": 3
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_variant",
+      "name": "variant",
+      "initial": "secondary",
+      "states": [
+        { "name": "secondary" },
+        {
+          "name": "primary",
+          "overrides": [
+            {
+              "target": "n_body",
+              "prop": "fill",
+              "value": { "$token": "color.accent" }
+            },
+            { "target": "n_body", "prop": "stroke", "value": null },
+            {
+              "target": "n_icon",
+              "prop": "tint",
+              "value": { "$token": "color.onAccent" }
+            },
+            {
+              "target": "n_glyph",
+              "prop": "stroke",
+              "value": { "$token": "color.onAccent" }
+            }
+          ]
+        },
+        {
+          "name": "ghost",
+          "overrides": [
+            { "target": "n_body", "prop": "fill", "value": null },
+            { "target": "n_body", "prop": "stroke", "value": null }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 120, "easing": "easeOutCubic" },
+      "auto": [
+        { "when": "param.variant == 'primary'", "state": "primary" },
+        { "when": "param.variant == 'ghost'", "state": "ghost" }
+      ],
+      "autoElse": "secondary"
+    },
+    {
+      "id": "sg_selection",
+      "name": "selection",
+      "initial": "unselected",
+      "states": [
+        { "name": "unselected" },
+        {
+          "name": "selected",
+          "overrides": [
+            {
+              "target": "n_body",
+              "prop": "fill",
+              "value": { "$token": "color.accentSubtle" }
+            },
+            { "target": "n_body", "prop": "stroke", "value": null },
+            {
+              "target": "n_icon",
+              "prop": "tint",
+              "value": { "$token": "color.accent" }
+            },
+            {
+              "target": "n_glyph",
+              "prop": "stroke",
+              "value": { "$token": "color.accent" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "auto": [
+        { "when": "param.selected", "state": "selected" }
+      ],
+      "autoElse": "unselected"
+    },
+    {
+      "id": "sg_interaction",
+      "name": "interaction",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "pressed",
+          "overrides": [
+            { "target": "n_body", "prop": "scaleX", "value": 0.94 },
+            { "target": "n_body", "prop": "scaleY", "value": 0.94 },
+            { "target": "n_pressLayer", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "disabled",
+          "overrides": [
+            {
+              "target": "n_root",
+              "prop": "opacity",
+              "value": { "$token": "opacity.disabled" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "pressed", "durationMs": 60, "easing": "easeOutQuad" }
+      ],
+      "auto": [
+        { "when": "param.disabled", "state": "disabled" },
+        { "when": "nodes.root.pressed", "state": "pressed" }
+      ],
+      "autoElse": "idle"
+    }
+  ]
+}

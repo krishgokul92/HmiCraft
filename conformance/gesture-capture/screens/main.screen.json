@@ -1,0 +1,88 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "triggers": [
+          {
+            "on": "press",
+            "do": [
+              { "action": "log", "message": "a press" }
+            ]
+          },
+          {
+            "on": "release",
+            "do": [
+              { "action": "log", "message": "a release" }
+            ]
+          },
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "a click" }
+            ]
+          },
+          {
+            "on": "cancel",
+            "do": [
+              { "action": "log", "message": "a cancel" }
+            ]
+          },
+          {
+            "on": "longPress",
+            "do": [
+              { "action": "log", "message": "a longPress" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_b",
+        "type": "rect",
+        "name": "b",
+        "props": { "x": 200 },
+        "triggers": [
+          {
+            "on": "press",
+            "do": [
+              { "action": "log", "message": "b press" }
+            ]
+          },
+          {
+            "on": "release",
+            "do": [
+              { "action": "log", "message": "b release" }
+            ]
+          },
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "b click" }
+            ]
+          },
+          {
+            "on": "cancel",
+            "do": [
+              { "action": "log", "message": "b cancel" }
+            ]
+          },
+          {
+            "on": "longPress",
+            "do": [
+              { "action": "log", "message": "b longPress" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

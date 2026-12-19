@@ -1,0 +1,46 @@
+{
+  "steps": [10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": ["ws://127.0.0.1:9100", "not json"]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": ["ws://127.0.0.1:9100", "[1, 2]"]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": ["ws://127.0.0.1:9100", "{}"]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": ["ws://127.0.0.1:9100", "{\"type\": \"ping\"}"]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": ["ws://127.0.0.1:9100", "{\"type\": \"ping\"}"]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": ["ws://127.0.0.1:9100", "{\"type\": \"batch\"}"]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": ["ws://127.0.0.1:9100", "{\"type\": \"set\", \"value\": 1}"]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": ["ws://127.0.0.1:9100", "{\"type\": \"set\", \"path\": \"data.v.speed\"}"]
+    }
+  ]
+}

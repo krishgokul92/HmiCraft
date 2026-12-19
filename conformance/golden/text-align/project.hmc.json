@@ -1,0 +1,20 @@
+{
+  "format": "hmicraft.project",
+  "formatVersion": 1,
+  "id": "prj_golden",
+  "name": "text-align",
+  "startScreen": "scr_main",
+  "locales": ["en-US"],
+  "defaultLocale": "en-US",
+  "themes": ["day"],
+  "defaultTheme": "day",
+  "deviceProfiles": [
+    {
+      "id": "dev_golden",
+      "name": "Golden",
+      "width": 400,
+      "height": 300,
+      "class": "desktop"
+    }
+  ]
+}

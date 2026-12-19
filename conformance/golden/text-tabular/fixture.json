@@ -1,0 +1,8 @@
+{
+  "sections": ["02.6.9", "05.4.4"],
+  "description": "tabularNumbers (P1): right-aligned numbers line up digit for digit with equal-width digits; a clock keeps its width",
+  "tags": ["2d", "text", "P1"],
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2"
+  }
+}

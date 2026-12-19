@@ -1,0 +1,57 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": {
+          "x": 10,
+          "width": 50,
+          "height": 50,
+          "opacity": { "$bind": "data.m.level" }
+        }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "grow",
+      "durationMs": 100,
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0.5 },
+            { "t": 100, "v": 1 }
+          ]
+        },
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 10 },
+            { "t": 100, "v": 100 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "grow" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_e1",
+        "type": "ellipse",
+        "name": "e1",
+        "props": {
+          "x": 20,
+          "y": 14,
+          "width": 360,
+          "height": 20,
+          "fill": "#FFB547FF"
+        }
+      },
+      {
+        "id": "n_e2",
+        "type": "ellipse",
+        "name": "e2",
+        "props": {
+          "x": 20,
+          "y": 46,
+          "width": 360,
+          "height": 3,
+          "fill": "#6BE4FFFF"
+        }
+      },
+      {
+        "id": "n_e3",
+        "type": "ellipse",
+        "name": "e3",
+        "props": {
+          "x": 20,
+          "y": 62,
+          "width": 170,
+          "height": 44,
+          "fill": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#4F6BFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#E8A4FFFF"
+              }
+            ]
+          },
+          "stroke": "#3DDC97FF",
+          "strokeWidth": 12
+        }
+      },
+      {
+        "id": "n_e4",
+        "type": "ellipse",
+        "name": "e4",
+        "props": {
+          "x": 210,
+          "y": 62,
+          "width": 170,
+          "height": 44,
+          "stroke": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#4F6BFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#E8A4FFFF"
+              }
+            ]
+          },
+          "strokeWidth": 6,
+          "fill": null
+        }
+      },
+      {
+        "id": "n_e5",
+        "type": "ellipse",
+        "name": "e5",
+        "props": {
+          "x": 30,
+          "y": 128,
+          "width": 340,
+          "height": 40,
+          "fill": "#E88BFFFF",
+          "blur": 24
+        }
+      },
+      {
+        "id": "n_e6",
+        "type": "ellipse",
+        "name": "e6",
+        "props": {
+          "x": 30,
+          "y": 196,
+          "width": 340,
+          "height": 10,
+          "fill": "#FFFFFFFF",
+          "glow": 20,
+          "glowColor": "#FF4D4DFF"
+        }
+      },
+      {
+        "id": "n_e7",
+        "type": "ellipse",
+        "name": "e7",
+        "props": {
+          "x": 60,
+          "y": 240,
+          "width": 130,
+          "height": 24,
+          "fill": "#FFB547FF",
+          "rotation": -18
+        }
+      },
+      {
+        "id": "n_e8",
+        "type": "ellipse",
+        "name": "e8",
+        "props": {
+          "x": 250,
+          "y": 212,
+          "width": 14,
+          "height": 84,
+          "fill": "#6BE4FFFF",
+          "stroke": "#FFFFFFFF",
+          "strokeWidth": 3
+        }
+      },
+      {
+        "id": "n_e9",
+        "type": "ellipse",
+        "name": "e9",
+        "props": {
+          "x": 300,
+          "y": 236,
+          "width": 80,
+          "height": 36,
+          "fill": "#3DDC97FF",
+          "stroke": "#10151DFF",
+          "strokeWidth": 10,
+          "rotation": 30
+        }
+      }
+    ]
+  }
+}

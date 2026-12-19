@@ -1,0 +1,70 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_k1": {
+          "text": {
+            "value": "#FF8000FF",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_k2": {
+          "text": {
+            "value": "#0000FF80",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_k3": {
+          "text": {
+            "value": "#FF000080",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_k4": {
+          "text": {
+            "value": "#FF0000FF",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_k5": {
+          "text": {
+            "value": "#0000FFFF",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_k6": {
+          "text": {
+            "value": "#8C53A2FF",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_k7": {
+          "text": {
+            "value": "#79FF71FF",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_k8": {
+          "text": {
+            "value": "#9E9E9EFF",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_k9": {
+          "text": {
+            "value": "#00288AFF",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_k10": {
+          "text": {
+            "value": "#00000000",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "trace": []
+}

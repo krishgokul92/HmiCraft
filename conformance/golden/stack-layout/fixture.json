@@ -1,0 +1,5 @@
+{
+  "sections": ["05.4.2", "02.6.3"],
+  "description": "stack groups render where layout puts them: row/column, gap, padding, alignItems, justifyContent, grow, wrap",
+  "tags": ["2d", "layout"]
+}

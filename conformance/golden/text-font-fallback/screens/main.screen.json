@@ -1,0 +1,66 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "fill": "#1B1F27FF" },
+    "children": [
+      {
+        "id": "n_inter",
+        "type": "text",
+        "name": "inter",
+        "props": {
+          "x": 20,
+          "y": 20,
+          "text": "A 日本 120",
+          "fontFamily": "Inter",
+          "fontSize": 40,
+          "color": "#FFFFFFFF"
+        }
+      },
+      {
+        "id": "n_own",
+        "type": "text",
+        "name": "own",
+        "props": {
+          "x": 20,
+          "y": 90,
+          "text": "A 日本 120",
+          "fontFamily": "HmcFallbackTest",
+          "fontSize": 40,
+          "color": "#FFC53DFF"
+        }
+      },
+      {
+        "id": "n_wrap",
+        "type": "text",
+        "name": "wrap",
+        "props": {
+          "x": 20,
+          "y": 160,
+          "width": 220,
+          "text": "Speed 中文 km/h 日本",
+          "fontSize": 28,
+          "color": "#3D8BFFFF"
+        }
+      },
+      {
+        "id": "n_tab",
+        "type": "text",
+        "name": "tab",
+        "props": {
+          "x": 260,
+          "y": 160,
+          "text": "中 88",
+          "fontSize": 28,
+          "color": "#46A758FF",
+          "tabularNumbers": true
+        }
+      }
+    ]
+  }
+}

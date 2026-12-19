@@ -1,0 +1,7 @@
+{
+  "sections": ["03.6"],
+  "description": "back with its own transition plays it forward (revealed page incoming)",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "k = 0.25: incoming dy = 300 · 0.75 = 225, outgoing dy = −300 · 0.25 = −75"
+}

@@ -1,0 +1,8 @@
+{
+  "sections": ["02.6.9", "05.4.4"],
+  "description": "text alignH (left, center, right) × alignV (top, middle, bottom) in fixed boxes; multi-line centered paragraph",
+  "tags": ["2d", "text"],
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2"
+  }
+}

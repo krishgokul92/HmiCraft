@@ -1,0 +1,218 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_e1": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e2": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e3": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e4": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e5": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e6": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e7": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e8": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e9": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e10": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e11": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e12": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e13": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e14": {
+          "text": {
+            "value": "1",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e15": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e16": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_e17": {
+          "text": {
+            "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e1",
+      "code": "expr.syntax",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e2",
+      "code": "expr.syntax",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e3",
+      "code": "expr.syntax",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e4",
+      "code": "expr.syntax",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e5",
+      "code": "expr.syntax",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e6",
+      "code": "expr.syntax",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e7",
+      "code": "expr.syntax",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e8",
+      "code": "expr.syntax",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e9",
+      "code": "expr.syntax",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e10",
+      "code": "expr.unknownFunction",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e11",
+      "code": "expr.syntax",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e12",
+      "code": "expr.tooLong",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e13",
+      "code": "expr.tooDeep",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e15",
+      "code": "expr.syntax",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_e16",
+      "code": "expr.syntax",
+      "prop": "text"
+    }
+  ]
+}

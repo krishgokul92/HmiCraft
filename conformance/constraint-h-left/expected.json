@@ -1,0 +1,41 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_root": {
+          "x": 0,
+          "y": 0,
+          "width": 1000,
+          "height": 600
+        },
+        "root/scr_main@0/n_explicit": {
+          "x": 100,
+          "y": 50,
+          "width": 200,
+          "height": 100
+        },
+        "root/scr_main@0/n_default": {
+          "x": 100,
+          "y": 200,
+          "width": 200,
+          "height": 100
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_explicit": {
+          "constraintH": {
+            "value": "left",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_default": {
+          "constraintH": {
+            "value": "left",
+            "layer": "default"
+          }
+        }
+      }
+    }
+  ]
+}

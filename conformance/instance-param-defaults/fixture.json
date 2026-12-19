@@ -1,0 +1,6 @@
+{
+  "sections": ["02.9", "05.1", "02.6.10"],
+  "description": "missing params use the component's defaults; supplied params (literal, $t) override them",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,109 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_speed",
+        "type": "text",
+        "name": "speed",
+        "props": {
+          "text": { "$bind": "fixed(data.vehicle.speed, 0)" }
+        }
+      },
+      {
+        "id": "n_needle",
+        "type": "rect",
+        "name": "needle",
+        "props": {
+          "rotation": { "$bind": "mapRange(data.vehicle.speed, 0, 240, -135, 135, true)" }
+        }
+      },
+      {
+        "id": "n_warn",
+        "type": "text",
+        "name": "warn",
+        "props": {
+          "text": { "$bind": "data.vehicle.speed > 120 && data.vehicle.gear != 'R'" }
+        }
+      },
+      {
+        "id": "n_clock",
+        "type": "text",
+        "name": "clock",
+        "props": {
+          "text": { "$bind": "formatTime(time.now, locale == 'en-US' ? 'h:mm A' : 'HH:mm')" }
+        }
+      },
+      {
+        "id": "n_count",
+        "type": "text",
+        "name": "count",
+        "props": {
+          "text": { "$bind": "t('media.trackCount', { n: count(data.media.tracks) })" }
+        }
+      },
+      {
+        "id": "n_rows",
+        "type": "repeater",
+        "name": "rows",
+        "template": "cmp_row",
+        "itemParams": {
+          "selected": { "$bind": "index == data.media.currentIndex" }
+        },
+        "props": {
+          "items": { "$bind": "data.media.tracks" }
+        }
+      },
+      {
+        "id": "n_range",
+        "type": "text",
+        "name": "range",
+        "props": {
+          "text": { "$bind": "format('{0} km', formatNumber(data.vehicle.rangeKm))" }
+        }
+      },
+      {
+        "id": "n_title",
+        "type": "text",
+        "name": "title",
+        "props": {
+          "text": { "$bind": "data.media.current.title ?? t('media.nothingPlaying')" }
+        }
+      },
+      {
+        "id": "n_track",
+        "type": "rect",
+        "name": "track",
+        "props": { "y": 300, "width": 300, "height": 20, "value": 25 },
+        "behaviors": {
+          "draggable": { "min": 0, "max": 100 }
+        }
+      },
+      {
+        "id": "n_thumb",
+        "type": "rect",
+        "name": "thumb",
+        "props": {
+          "x": { "$bind": "mapRange(nodes.track.value, 0, 100, 0, nodes.track.layoutWidth - self.layoutWidth)" },
+          "y": 300,
+          "width": 20,
+          "height": 20
+        }
+      },
+      {
+        "id": "n_battery",
+        "type": "rect",
+        "name": "battery",
+        "props": {
+          "fill": { "$bind": "data.ev.soc < 20 ? '#FF3B30FF' : mix('#F5C400FF', '#34C759FF', data.ev.soc / 100)" }
+        }
+      }
+    ]
+  }
+}

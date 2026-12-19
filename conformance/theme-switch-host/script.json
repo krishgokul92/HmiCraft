@@ -1,0 +1,11 @@
+{
+  "steps": [10, 50, 50],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "setTheme",
+      "args": ["night"]
+    }
+  ]
+}

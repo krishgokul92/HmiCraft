@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 2,
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 3,
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

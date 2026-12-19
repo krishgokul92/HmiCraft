@@ -1,0 +1,25 @@
+{
+  "steps": [10, 10, 50, 50, 10, 10, 10],
+  "inputs": [
+    {
+      "type": "keyDown",
+      "key": "a",
+      "t": 1
+    },
+    {
+      "type": "keyDown",
+      "key": "b",
+      "t": 11
+    },
+    {
+      "type": "keyDown",
+      "key": "c",
+      "t": 121
+    },
+    {
+      "type": "keyDown",
+      "key": "a",
+      "t": 141
+    }
+  ]
+}

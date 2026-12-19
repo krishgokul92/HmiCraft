@@ -1,0 +1,53 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 3,
+      "modelInfo": { "root/scr_main@0/n_vp/n_car": null },
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          { "clip": "DoorsOpen", "timeMs": null, "weight": 1, "finished": false },
+          { "clip": "Wheels", "timeMs": null, "weight": 1, "finished": false }
+        ]
+      },
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "part.DoorL.visible": { "value": false, "layer": "authored" }
+        }
+      },
+      "backend": { "model": [{ "clips": [] }] }
+    },
+    {
+      "afterStep": 5,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          { "clip": "DoorsOpen", "timeMs": 40, "weight": 1, "finished": false },
+          { "clip": "Wheels", "timeMs": 40, "weight": 1, "finished": false }
+        ]
+      },
+      "backend": {
+        "model": [
+          {
+            "props": { "part.DoorL.visible": false },
+            "clips": [
+              { "clip": "DoorsOpen", "timeMs": 40, "weight": 1 },
+              { "clip": "Wheels", "timeMs": 40, "weight": 1 }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [
+    { "t": 0, "kind": "asset", "code": "asset.loaded" },
+    {
+      "t": 0,
+      "kind": "warning",
+      "path": "root/scr_main@0/n_vp/n_car",
+      "code": "model.unknownPart",
+      "prop": "part.Trunk.visible"
+    },
+    { "t": 20, "kind": "asset", "code": "asset.failed" },
+    { "t": 40, "kind": "asset", "code": "asset.loaded" }
+  ],
+  "traceKinds": ["error", "warning", "asset"]
+}

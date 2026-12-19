@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>HmiCraft M0 spikes</title>
+    <link rel="stylesheet" href="/src/common/spike.css" />
+  </head>
+  <body>
+    <h1>HmiCraft M0 spikes</h1>
+    <p>
+      Each page runs on load, shows its result as JSON, and saves it to
+      <code>spikes/results-local/</code>. Close other tabs and keep the window visible while a spike
+      runs. Reports: <code>spikes/reports/</code>.
+    </p>
+    <ol>
+      <li>
+        <a href="/s1-shared-context.html">PixiJS + three.js on one WebGL2 context</a> (layering,
+        state leaks, overhead)
+      </li>
+      <li>
+        <a href="/s2-yoga.html">yoga-layout with 2,000 nodes</a> (also:
+        <code>pnpm --filter @hmicraft/spikes bench:yoga</code>)
+      </li>
+      <li>
+        <a href="/s3-pbr.html">glTF + KTX2 + HDR environment PBR</a> (run
+        <code>pnpm --filter @hmicraft/spikes assets</code> first)
+      </li>
+      <li><a href="/s4-text.html">Dynamic text cost</a> (canvas text vs glyph atlas)</li>
+      <li>
+        <a href="/s5-webview.html">WebGL2 in the platform webview</a> (golden-demo-like load; run
+        inside each webview)
+      </li>
+    </ol>
+    <pre id="env"></pre>
+    <script type="module">
+      import { envInfo } from '/src/common/bench.ts';
+      const e = envInfo();
+      document.getElementById('env').textContent = JSON.stringify(
+        { ...e, extensions: e.extensions.length },
+        null,
+        2,
+      );
+    </script>
+  </body>
+</html>

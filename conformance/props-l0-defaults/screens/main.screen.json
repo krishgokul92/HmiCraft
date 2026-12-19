@@ -1,0 +1,19 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      { "id": "n_rect", "type": "rect", "name": "rect" },
+      { "id": "n_ellipse", "type": "ellipse", "name": "ellipse" },
+      { "id": "n_arc", "type": "arc", "name": "arc" },
+      { "id": "n_image", "type": "image", "name": "image" },
+      { "id": "n_text", "type": "text", "name": "text" },
+      { "id": "n_group", "type": "group", "name": "group" }
+    ]
+  }
+}

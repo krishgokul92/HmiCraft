@@ -1,0 +1,49 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_t",
+        "type": "text",
+        "name": "t",
+        "props": {
+          "text": { "$bind": "state.g" }
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_g",
+      "name": "g",
+      "initial": "a",
+      "states": [
+        { "name": "a" },
+        { "name": "b" },
+        { "name": "c" }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "n",
+      "do": [
+        { "action": "cycleState", "group": "g" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "p",
+      "do": [
+        { "action": "cycleState", "group": "g", "reverse": true }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": {
+              "$approx": 26.027079065310478
+            },
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": {
+              "$approx": 68.5683918254227
+            },
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 4,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": {
+              "$approx": 109.92716119877801
+            },
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 10,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 100,
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

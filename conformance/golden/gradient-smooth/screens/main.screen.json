@@ -1,0 +1,78 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#05080EFF"
+    },
+    "children": [
+      {
+        "id": "n_sky",
+        "type": "rect",
+        "name": "sky",
+        "props": {
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 160,
+          "fill": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#05080EFF"
+              },
+              {
+                "at": 1,
+                "color": "#0B1420FF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_vignette",
+        "type": "rect",
+        "name": "vignette",
+        "props": {
+          "x": 0,
+          "y": 160,
+          "width": 640,
+          "height": 160,
+          "fill": {
+            "type": "radial",
+            "radius": 0.5,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#10202CFF"
+              },
+              {
+                "at": 1,
+                "color": "#05080EFF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_solid",
+        "type": "rect",
+        "name": "solid",
+        "props": {
+          "x": 0,
+          "y": 320,
+          "width": 640,
+          "height": 80,
+          "fill": "#0B1420FF"
+        }
+      }
+    ]
+  }
+}

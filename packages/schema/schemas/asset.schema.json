@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmicraft:schema:asset:1",
+  "title": "AssetMetaDocument",
+  "description": "assets/**/<file>.meta.json: asset id, kind and import settings, next to the asset file (02 § 2.12, 04 § 4.3.3)",
+  "type": "object",
+  "required": ["format", "formatVersion", "id", "kind"],
+  "discriminator": { "propertyName": "kind" },
+  "oneOf": [
+    { "$ref": "#/$defs/ImageAssetMeta" },
+    { "$ref": "#/$defs/FontAssetMeta" },
+    { "$ref": "#/$defs/ModelAssetMeta" },
+    { "$ref": "#/$defs/EnvironmentAssetMeta" },
+    { "$ref": "#/$defs/DataAssetMeta" }
+  ],
+  "$defs": {
+    "AssetKind": { "enum": ["image", "font", "model", "environment", "data"] },
+    "ImageAssetMeta": {
+      "description": "PNG, JPEG, WebP; SVG (P1)",
+      "type": "object",
+      "required": ["format", "formatVersion", "id", "kind"],
+      "properties": {
+        "format": { "const": "hmicraft.asset" },
+        "formatVersion": { "const": 1 },
+        "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/AssetId" },
+        "kind": { "const": "image" },
+        "mipmaps": { "type": "boolean" },
+        "maxSize": { "anyOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }] },
+        "premultiplied": { "type": "boolean" },
+        "stats": { "$ref": "#/$defs/ImageStats" }
+      },
+      "additionalProperties": false
+    },
+    "FontAssetMeta": {
+      "description": "TTF, OTF, WOFF2. Fields are auto-detected on import and editable.",
+      "type": "object",
+      "required": ["format", "formatVersion", "id", "kind"],
+      "properties": {
+        "format": { "const": "hmicraft.asset" },
+        "formatVersion": { "const": 1 },
+        "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/AssetId" },
+        "kind": { "const": "font" },
+        "family": { "type": "string", "minLength": 1 },
+        "weight": {
+          "description": "A weight, or [min, max] for variable fonts",
+          "anyOf": [
+            { "type": "integer", "minimum": 1, "maximum": 1000 },
+            {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 1, "maximum": 1000 },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "style": { "enum": ["normal", "italic"] }
+      },
+      "additionalProperties": false
+    },
+    "ImageStats": {
+      "description": "Read-only, computed at import: the source image size in pixels",
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "ModelStats": {
+      "description": "Read-only, computed at import",
+      "type": "object",
+      "properties": {
+        "triangles": { "type": "integer", "minimum": 0 },
+        "materials": { "type": "array", "items": { "type": "string" } },
+        "nodes": { "type": "array", "items": { "type": "string" } },
+        "clips": { "type": "array", "items": { "type": "string" } },
+        "textureMB": { "type": "number", "minimum": 0 },
+        "maxTextureSize": {
+          "description": "Largest width or height of the images the materials use, in px; 0 without textures",
+          "type": "integer",
+          "minimum": 0
+        },
+        "bounds": { "$ref": "#/$defs/ModelBounds" }
+      },
+      "additionalProperties": false
+    },
+    "ModelBounds": {
+      "description": "Axis-aligned box of the default scene in glTF units (metres), before the meta scale",
+      "type": "object",
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Vec3" },
+        "max": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Vec3" }
+      },
+      "additionalProperties": false
+    },
+    "ModelAssetMeta": {
+      "description": "glTF 2.0, stored as a single .glb",
+      "type": "object",
+      "required": ["format", "formatVersion", "id", "kind"],
+      "properties": {
+        "format": { "const": "hmicraft.asset" },
+        "formatVersion": { "const": 1 },
+        "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/AssetId" },
+        "kind": { "const": "model" },
+        "scale": { "type": "number", "exclusiveMinimum": 0 },
+        "stats": { "$ref": "#/$defs/ModelStats" }
+      },
+      "additionalProperties": false
+    },
+    "EnvironmentAssetMeta": {
+      "description": "Radiance .hdr (equirect), .ktx2 (cube or equirect), OpenEXR .exr (equirect, P1)",
+      "type": "object",
+      "required": ["format", "formatVersion", "id", "kind"],
+      "properties": {
+        "format": { "const": "hmicraft.asset" },
+        "formatVersion": { "const": 1 },
+        "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/AssetId" },
+        "kind": { "const": "environment" },
+        "mapping": { "enum": ["equirect", "cube"] },
+        "stats": { "$ref": "#/$defs/EnvironmentStats" }
+      },
+      "additionalProperties": false
+    },
+    "EnvironmentStats": {
+      "description": "Read-only, computed at import: the map size in pixels (per face for cubemaps), its faces and the mip levels the file stores",
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "faces": { "description": "6 for a cubemap; absent = 1", "enum": [1, 6] },
+        "levels": {
+          "description": "Mip levels stored in the file; absent = 1 (none)",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "DataAssetMeta": {
+      "description": "CSV, JSON",
+      "type": "object",
+      "required": ["format", "formatVersion", "id", "kind"],
+      "properties": {
+        "format": { "const": "hmicraft.asset" },
+        "formatVersion": { "const": 1 },
+        "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/AssetId" },
+        "kind": { "const": "data" },
+        "columns": {
+          "description": "Read-only (CSV)",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "stats": { "$ref": "#/$defs/DataStats" }
+      },
+      "additionalProperties": false
+    },
+    "DataStats": {
+      "description": "Read-only, computed at import (CSV): data rows, the columns whose every non-empty cell is a number, the numeric columns that never decrease (usable as a sequence's timeColumn), and the rows whose cell count differs from the header",
+      "type": "object",
+      "required": ["rows", "numeric", "ascending"],
+      "properties": {
+        "rows": { "type": "integer", "minimum": 0 },
+        "numeric": { "type": "array", "items": { "type": "string" } },
+        "ascending": { "type": "array", "items": { "type": "string" } },
+        "badRows": { "description": "Absent = 0", "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

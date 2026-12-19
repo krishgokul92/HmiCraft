@@ -1,0 +1,260 @@
+{
+  "spike": "s2-yoga",
+  "env": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.35363.2 Chrome/156.0.8078.129 Safari/537.36 MSIX",
+    "gpuVendor": "Google Inc. (Intel)",
+    "gpuRenderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009BC4) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "devicePixelRatio": 1,
+    "screen": "1920x1080",
+    "hardwareConcurrency": 8,
+    "webgl2": true,
+    "maxTextureSize": 16384,
+    "maxSamples": 16,
+    "extensions": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_render_snorm",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "EXT_texture_norm16",
+      "KHR_parallel_shader_compile",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_blend_func_extended",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_provoking_vertex",
+      "WEBGL_stencil_texturing"
+    ],
+    "date": "2026-12-10T03:36:34.794Z"
+  },
+  "runtime": "browser",
+  "budget": {
+    "fullLayoutP95Ms": 4,
+    "incrementalP95Ms": 1
+  },
+  "measured": {
+    "verdict": {
+      "fullLayoutOk": false,
+      "incrementalOk": false,
+      "notes": ["full layout p95 18.555 ms", "incremental layout + cached readback p95 1.285 ms"]
+    },
+    "measured": true,
+    "nodeCount": 2001,
+    "textNodes": 1600,
+    "buildMs": {
+      "n": 200,
+      "mean": 7.05,
+      "p50": 6.105,
+      "p95": 12.19,
+      "p99": 16.84,
+      "min": 4.3,
+      "max": 18.085
+    },
+    "firstLayoutMs": {
+      "n": 200,
+      "mean": 13.06,
+      "p50": 12.025,
+      "p95": 18.555,
+      "p99": 21.505,
+      "min": 9.25,
+      "max": 25.26
+    },
+    "readAllMs": {
+      "n": 200,
+      "mean": 4.887,
+      "p50": 4.155,
+      "p95": 8.225,
+      "p99": 10.37,
+      "min": 2.9,
+      "max": 11.125
+    },
+    "readAllCachedMs": {
+      "n": 200,
+      "mean": 2.487,
+      "p50": 2.055,
+      "p95": 4.5,
+      "p99": 5.74,
+      "min": 1.495,
+      "max": 8.975
+    },
+    "noChangeLayoutMs": {
+      "n": 200,
+      "mean": 0.008,
+      "p50": 0.01,
+      "p95": 0.015,
+      "p99": 0.015,
+      "min": 0,
+      "max": 0.02
+    },
+    "oneTextChangedMs": {
+      "n": 200,
+      "mean": 0.578,
+      "p50": 0.525,
+      "p95": 0.83,
+      "p99": 0.88,
+      "min": 0.41,
+      "max": 0.89
+    },
+    "readChangedMs": {
+      "n": 200,
+      "mean": 1.089,
+      "p50": 0.595,
+      "p95": 5.155,
+      "p99": 6.98,
+      "min": 0.46,
+      "max": 7.645
+    },
+    "readChangedCachedMs": {
+      "n": 200,
+      "mean": 0.268,
+      "p50": 0.215,
+      "p95": 0.455,
+      "p99": 0.76,
+      "min": 0.165,
+      "max": 0.865
+    },
+    "nodesReadAfterTextChange": 105,
+    "rootResizedMs": {
+      "n": 200,
+      "mean": 9.564,
+      "p50": 8.735,
+      "p95": 14.12,
+      "p99": 15.08,
+      "min": 7.505,
+      "max": 15.515
+    },
+    "freeMs": {
+      "n": 200,
+      "mean": 3.278,
+      "p50": 2.805,
+      "p95": 5.4,
+      "p99": 8.875,
+      "min": 2.035,
+      "max": 10.73
+    },
+    "measureCallsPerFullLayout": 3100,
+    "measureCallsPerTextChange": 1
+  },
+  "fixedSize": {
+    "verdict": {
+      "fullLayoutOk": false,
+      "incrementalOk": false,
+      "notes": ["full layout p95 10.02 ms", "incremental layout + cached readback p95 1.135 ms"]
+    },
+    "measured": false,
+    "nodeCount": 2001,
+    "textNodes": 1600,
+    "buildMs": {
+      "n": 200,
+      "mean": 6.087,
+      "p50": 5.025,
+      "p95": 11.275,
+      "p99": 17.58,
+      "min": 4.05,
+      "max": 21.46
+    },
+    "firstLayoutMs": {
+      "n": 200,
+      "mean": 6.176,
+      "p50": 5.775,
+      "p95": 10.02,
+      "p99": 10.445,
+      "min": 5.355,
+      "max": 10.77
+    },
+    "readAllMs": {
+      "n": 200,
+      "mean": 4.164,
+      "p50": 3.78,
+      "p95": 6.695,
+      "p99": 9.29,
+      "min": 3.02,
+      "max": 10.675
+    },
+    "readAllCachedMs": {
+      "n": 200,
+      "mean": 2.127,
+      "p50": 1.805,
+      "p95": 3.615,
+      "p99": 5.205,
+      "min": 1.535,
+      "max": 6.005
+    },
+    "noChangeLayoutMs": {
+      "n": 200,
+      "mean": 0.007,
+      "p50": 0.005,
+      "p95": 0.01,
+      "p99": 0.015,
+      "min": 0,
+      "max": 0.02
+    },
+    "oneTextChangedMs": {
+      "n": 200,
+      "mean": 0.487,
+      "p50": 0.45,
+      "p95": 0.735,
+      "p99": 0.785,
+      "min": 0.4,
+      "max": 0.885
+    },
+    "readChangedMs": {
+      "n": 200,
+      "mean": 0.665,
+      "p50": 0.525,
+      "p95": 1.13,
+      "p99": 1.65,
+      "min": 0.475,
+      "max": 1.915
+    },
+    "readChangedCachedMs": {
+      "n": 200,
+      "mean": 0.23,
+      "p50": 0.185,
+      "p95": 0.4,
+      "p99": 0.65,
+      "min": 0.16,
+      "max": 0.655
+    },
+    "nodesReadAfterTextChange": 105,
+    "rootResizedMs": {
+      "n": 200,
+      "mean": 3.179,
+      "p50": 2.93,
+      "p95": 5.18,
+      "p99": 5.64,
+      "min": 2.63,
+      "max": 5.865
+    },
+    "freeMs": {
+      "n": 200,
+      "mean": 2.809,
+      "p50": 2.42,
+      "p95": 4.78,
+      "p99": 8.45,
+      "min": 1.94,
+      "max": 9.335
+    },
+    "measureCallsPerFullLayout": 0,
+    "measureCallsPerTextChange": 0
+  }
+}

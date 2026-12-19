@@ -1,0 +1,51 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_line",
+        "type": "path",
+        "name": "line",
+        "props": { "d": "M0 0 H100 V100", "fill": null }
+      },
+      {
+        "id": "n_dot",
+        "type": "rect",
+        "name": "dot",
+        "props": { "width": 20, "height": 10, "guide": "n_line" }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_s",
+      "name": "s",
+      "initial": "a",
+      "states": [
+        { "name": "a", "overrides": [] },
+        {
+          "name": "b",
+          "overrides": [
+            { "target": "n_dot", "prop": "guideProgress", "value": 1 }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 100, "easing": "linear" }
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "setState", "group": "s", "state": "b" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["03.2"],
+  "description": "An emitted event with no handler on the instance node bubbles on in the parent document",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.6"],
+  "description": "playAnimation's loop overrides the animation's",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "The animation says loop none, the action loop: τ = 100 → position 0 (next cycle) → 0; τ = 150 and 250 → 0.5; it never ends."
+}

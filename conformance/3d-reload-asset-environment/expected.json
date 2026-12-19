@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    { "afterStep": 2, "redraw3d": [] },
+    { "afterStep": 3, "redraw3d": ["root/scr_main@0/n_vp"] },
+    { "afterStep": 4, "redraw3d": [] }
+  ],
+  "trace": [
+    { "t": 0, "kind": "asset", "code": "asset.loaded" },
+    { "t": 0, "kind": "asset", "code": "asset.loaded" },
+    { "t": 20, "kind": "asset", "code": "asset.loaded" }
+  ],
+  "traceKinds": ["asset", "error", "warning"]
+}

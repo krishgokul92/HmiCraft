@@ -1,0 +1,20 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_leaf",
+  "name": "leaf",
+  "root": {
+    "id": "n_lroot",
+    "type": "group",
+    "name": "lroot",
+    "props": { "width": 10, "height": 10 }
+  },
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "log", "message": "leaf" }
+      ]
+    }
+  ]
+}

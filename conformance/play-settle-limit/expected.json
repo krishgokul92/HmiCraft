@@ -1,0 +1,31 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "data": {
+        "data.m.a": 4,
+        "data.m.b": 4
+      }
+    },
+    {
+      "afterStep": 2,
+      "data": {
+        "data.m.a": 8,
+        "data.m.b": 8
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "warning",
+      "code": "loop.unsettled"
+    },
+    {
+      "t": 20,
+      "kind": "warning",
+      "code": "loop.unsettled"
+    }
+  ]
+}

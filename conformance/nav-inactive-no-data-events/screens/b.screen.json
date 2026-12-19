@@ -1,0 +1,23 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_b",
+  "name": "b",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "x",
+      "do": [
+        { "action": "setData", "path": "data.m.v", "value": 1 }
+      ]
+    },
+    {
+      "on": "dataChanged",
+      "path": "data.m.v",
+      "do": [
+        { "action": "log", "message": "b data" }
+      ]
+    }
+  ]
+}

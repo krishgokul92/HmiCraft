@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "05.8"],
+  "description": "back at depth 1 does nothing and logs a warning",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

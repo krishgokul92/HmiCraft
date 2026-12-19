@@ -1,0 +1,21 @@
+{
+  "steps": [16, 16, 16],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 1,
+      "call": "scrubAnimation",
+      "args": ["root/scr_main@0", "fade", 50]
+    },
+    {
+      "beforeStep": 2,
+      "call": "scrubAnimation",
+      "args": ["root/scr_main@0", "fade", 250]
+    },
+    {
+      "beforeStep": 3,
+      "call": "scrubAnimation",
+      "args": ["root/scr_main@0", "fade", null]
+    }
+  ]
+}

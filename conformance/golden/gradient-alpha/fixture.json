@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.2", "05.11"],
+  "description": "gradients with translucent stops: a glow that is clear in the middle, a halo, wide and tall ellipses, linear and conic",
+  "tags": ["2d", "paint", "gradient"]
+}

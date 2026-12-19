@@ -1,0 +1,33 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_bar": {
+          "x": 0,
+          "y": 0,
+          "width": 90,
+          "height": 21.5
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_bar": {
+          "width": {
+            "value": 90,
+            "layer": "authored"
+          },
+          "opacity": {
+            "value": 0.5,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_info": {
+          "text": {
+            "value": "D3 true",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.2"],
+  "description": "ignoreLayout: the child is left out of the stack and positioned by x/y inside the stack's box",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

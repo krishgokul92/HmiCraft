@@ -1,0 +1,32 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_group",
+        "type": "group",
+        "name": "group",
+        "children": [
+          {
+            "id": "n_rule",
+            "type": "rect",
+            "name": "rule",
+            "props": { "width": 200, "height": 10 }
+          },
+          {
+            "id": "n_text",
+            "type": "text",
+            "name": "text",
+            "props": { "y": 10, "width": "fill", "text": "aaaa bbbb cccc dddd", "fontSize": 20 }
+          }
+        ]
+      }
+    ]
+  }
+}

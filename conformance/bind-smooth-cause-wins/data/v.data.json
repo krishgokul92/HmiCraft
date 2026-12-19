@@ -1,0 +1,9 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "o": { "kind": "value", "type": "number", "value": 1 }
+  }
+}

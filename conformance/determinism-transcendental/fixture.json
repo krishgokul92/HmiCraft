@@ -1,0 +1,7 @@
+{
+  "sections": ["05.15", "06.5"],
+  "description": "transcendental results (sin, cos, exp, log, pow, atan2) agree within a 1e-9 relative tolerance; exact arithmetic is compared exactly",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "Expected values are JavaScript Math results; the runner compares $approx with 1e-9."
+}

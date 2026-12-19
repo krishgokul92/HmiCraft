@@ -1,0 +1,36 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_card",
+  "name": "card",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 20, "height": 20 },
+    "children": [
+      {
+        "id": "n_shape",
+        "type": "rect",
+        "name": "shape",
+        "props": { "width": 20, "height": 20 }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "blink",
+      "durationMs": 100,
+      "tracks": [
+        {
+          "target": "n_shape",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 100, "v": 1 }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.8", "05.11"],
+  "description": "image smoothing off (nearest) vs on when scaled up; nineSlice keeps corners at source size and stretches edges and center",
+  "tags": ["2d", "image"]
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "05.13", "05.1", "05.8"],
+  "description": "a screen that replaces itself with await is destroyed when the transition ends, which cancels the rest of its list",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

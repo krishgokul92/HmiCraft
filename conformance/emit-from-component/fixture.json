@@ -1,0 +1,7 @@
+{
+  "sections": ["03.2", "03.3", "05.13"],
+  "description": "emit queues a custom event (phase 6) that starts at the instance node in the parent document",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Pointer events run in phase 2; the emitted event is dispatched in phase 6. Doc-level events without a matching trigger (created) are not traced"
+}

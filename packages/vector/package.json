@@ -1,0 +1,17 @@
+{
+  "name": "@hmicraft/vector",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure vector helpers shared by the editor and the deploy tool: path geometry (02 § 2.6.7), SVG images (02 § 2.12), gradient geometry and colors",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hmicraft/runtime-core": "workspace:*"
+  }
+}

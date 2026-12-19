@@ -1,0 +1,55 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_rect": {
+          "x": 10,
+          "y": 10,
+          "width": 50,
+          "height": 40
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_rect": {
+          "fill": {
+            "value": "#FF0000FF",
+            "layer": "authored"
+          },
+          "opacity": {
+            "value": 1,
+            "layer": "authored"
+          },
+          "cornerRadius": {
+            "value": [1, 2, 3, 4],
+            "layer": "authored"
+          },
+          "stroke": {
+            "value": null,
+            "layer": "default"
+          }
+        },
+        "root/scr_main@0/n_text": {
+          "text": {
+            "value": "Hi",
+            "layer": "authored"
+          },
+          "fontSize": {
+            "value": 24,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_arc": {
+          "endAngle": {
+            "value": 90,
+            "layer": "authored"
+          },
+          "startAngle": {
+            "value": -135,
+            "layer": "default"
+          }
+        }
+      }
+    }
+  ]
+}

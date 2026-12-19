@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.13", "05.8", "03.6"],
+  "description": "await on navigate holds the rest of the list until the page transition finished: it resumes in phase 3 right after the incoming screen's pageShown",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "The 100 ms fade starts at t = 10 and ends at t = 110; pageShown and the rest of the list run at t = 120."
+}

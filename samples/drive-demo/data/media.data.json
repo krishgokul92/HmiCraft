@@ -1,0 +1,234 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_media",
+  "name": "media",
+  "fields": {
+    "tracks": {
+      "kind": "value",
+      "type": "list",
+      "value": [
+        {
+          "id": "t01",
+          "title": "Coastal Lights",
+          "artist": "The Night Ferries",
+          "durationMs": 150000,
+          "duration": "2:30"
+        },
+        {
+          "id": "t02",
+          "title": "Midnight Harbor",
+          "artist": "Lumen Atlas",
+          "durationMs": 187123,
+          "duration": "3:07"
+        },
+        {
+          "id": "t03",
+          "title": "Amber Engines",
+          "artist": "Quiet Parade",
+          "durationMs": 224246,
+          "duration": "3:44"
+        },
+        {
+          "id": "t04",
+          "title": "Silent Drive",
+          "artist": "Mira Vale",
+          "durationMs": 261369,
+          "duration": "4:21"
+        },
+        {
+          "id": "t05",
+          "title": "Northern Signals",
+          "artist": "Tin Orchard",
+          "durationMs": 298492,
+          "duration": "4:58"
+        },
+        {
+          "id": "t06",
+          "title": "Velvet Rivers",
+          "artist": "Northbound Choir",
+          "durationMs": 185615,
+          "duration": "3:05"
+        },
+        {
+          "id": "t07",
+          "title": "Paper Avenue",
+          "artist": "The Night Ferries",
+          "durationMs": 222738,
+          "duration": "3:42"
+        },
+        {
+          "id": "t08",
+          "title": "Copper Horizon",
+          "artist": "Lumen Atlas",
+          "durationMs": 259861,
+          "duration": "4:19"
+        },
+        {
+          "id": "t09",
+          "title": "Glass Echoes",
+          "artist": "Quiet Parade",
+          "durationMs": 296984,
+          "duration": "4:56"
+        },
+        {
+          "id": "t10",
+          "title": "Electric Fields",
+          "artist": "Mira Vale",
+          "durationMs": 184107,
+          "duration": "3:04"
+        },
+        {
+          "id": "t11",
+          "title": "Coastal Lights",
+          "artist": "Tin Orchard",
+          "durationMs": 221230,
+          "duration": "3:41"
+        },
+        {
+          "id": "t12",
+          "title": "Midnight Harbor",
+          "artist": "Northbound Choir",
+          "durationMs": 258353,
+          "duration": "4:18"
+        },
+        {
+          "id": "t13",
+          "title": "Amber Engines",
+          "artist": "The Night Ferries",
+          "durationMs": 295476,
+          "duration": "4:55"
+        },
+        {
+          "id": "t14",
+          "title": "Silent Drive",
+          "artist": "Lumen Atlas",
+          "durationMs": 182599,
+          "duration": "3:02"
+        },
+        {
+          "id": "t15",
+          "title": "Northern Signals",
+          "artist": "Quiet Parade",
+          "durationMs": 219722,
+          "duration": "3:39"
+        },
+        {
+          "id": "t16",
+          "title": "Velvet Rivers",
+          "artist": "Mira Vale",
+          "durationMs": 256845,
+          "duration": "4:16"
+        },
+        {
+          "id": "t17",
+          "title": "Paper Avenue",
+          "artist": "Tin Orchard",
+          "durationMs": 293968,
+          "duration": "4:53"
+        },
+        {
+          "id": "t18",
+          "title": "Copper Horizon",
+          "artist": "Northbound Choir",
+          "durationMs": 181091,
+          "duration": "3:01"
+        },
+        {
+          "id": "t19",
+          "title": "Glass Echoes",
+          "artist": "The Night Ferries",
+          "durationMs": 218214,
+          "duration": "3:38"
+        },
+        {
+          "id": "t20",
+          "title": "Electric Fields",
+          "artist": "Lumen Atlas",
+          "durationMs": 255337,
+          "duration": "4:15"
+        },
+        {
+          "id": "t21",
+          "title": "Coastal Lights",
+          "artist": "Quiet Parade",
+          "durationMs": 292460,
+          "duration": "4:52"
+        },
+        {
+          "id": "t22",
+          "title": "Midnight Harbor",
+          "artist": "Mira Vale",
+          "durationMs": 179583,
+          "duration": "2:59"
+        },
+        {
+          "id": "t23",
+          "title": "Amber Engines",
+          "artist": "Tin Orchard",
+          "durationMs": 216706,
+          "duration": "3:36"
+        },
+        {
+          "id": "t24",
+          "title": "Silent Drive",
+          "artist": "Northbound Choir",
+          "durationMs": 253829,
+          "duration": "4:13"
+        },
+        {
+          "id": "t25",
+          "title": "Northern Signals",
+          "artist": "The Night Ferries",
+          "durationMs": 290952,
+          "duration": "4:50"
+        },
+        {
+          "id": "t26",
+          "title": "Velvet Rivers",
+          "artist": "Lumen Atlas",
+          "durationMs": 178075,
+          "duration": "2:58"
+        },
+        {
+          "id": "t27",
+          "title": "Paper Avenue",
+          "artist": "Quiet Parade",
+          "durationMs": 215198,
+          "duration": "3:35"
+        },
+        {
+          "id": "t28",
+          "title": "Copper Horizon",
+          "artist": "Mira Vale",
+          "durationMs": 252321,
+          "duration": "4:12"
+        },
+        {
+          "id": "t29",
+          "title": "Glass Echoes",
+          "artist": "Tin Orchard",
+          "durationMs": 289444,
+          "duration": "4:49"
+        },
+        {
+          "id": "t30",
+          "title": "Electric Fields",
+          "artist": "Northbound Choir",
+          "durationMs": 176567,
+          "duration": "2:56"
+        }
+      ]
+    },
+    "currentIndex": { "kind": "value", "type": "integer", "value": 0 },
+    "progress": {
+      "kind": "signal",
+      "type": "number",
+      "wave": "ramp",
+      "min": 0,
+      "max": 1,
+      "periodMs": 215000,
+      "designValue": 0.35
+    }
+  }
+}

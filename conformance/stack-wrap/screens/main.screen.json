@@ -1,0 +1,71 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_wrap",
+        "type": "group",
+        "name": "wrap",
+        "props": { "width": 100, "layout": "stack", "direction": "row", "gap": 10, "wrap": true },
+        "children": [
+          {
+            "id": "n_a",
+            "type": "rect",
+            "name": "a",
+            "props": { "width": 40, "height": 20 }
+          },
+          {
+            "id": "n_b",
+            "type": "rect",
+            "name": "b",
+            "props": { "width": 40, "height": 20 }
+          },
+          {
+            "id": "n_c",
+            "type": "rect",
+            "name": "c",
+            "props": { "width": 40, "height": 20 }
+          },
+          {
+            "id": "n_d",
+            "type": "rect",
+            "name": "d",
+            "props": { "width": 40, "height": 20 }
+          }
+        ]
+      },
+      {
+        "id": "n_nowrap",
+        "type": "group",
+        "name": "nowrap",
+        "props": { "y": 100, "width": 100, "layout": "stack", "direction": "row", "gap": 10 },
+        "children": [
+          {
+            "id": "n_e",
+            "type": "rect",
+            "name": "e",
+            "props": { "width": 40, "height": 20 }
+          },
+          {
+            "id": "n_f",
+            "type": "rect",
+            "name": "f",
+            "props": { "width": 40, "height": 20 }
+          },
+          {
+            "id": "n_g",
+            "type": "rect",
+            "name": "g",
+            "props": { "width": 40, "height": 20 }
+          }
+        ]
+      }
+    ]
+  }
+}

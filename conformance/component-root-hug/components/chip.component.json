@@ -1,0 +1,25 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_chip",
+  "name": "Chip",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_icon",
+        "type": "rect",
+        "name": "icon",
+        "props": { "x": 10, "y": 10, "width": 20, "height": 20 }
+      },
+      {
+        "id": "n_label",
+        "type": "text",
+        "name": "label",
+        "props": { "x": 40, "y": 10, "text": "Chip", "fontSize": 20 }
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_item",
+  "name": "item",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 50, "height": 20 }
+  }
+}

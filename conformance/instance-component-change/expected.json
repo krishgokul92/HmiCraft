@@ -1,0 +1,84 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_a/n_label": {
+          "text": {
+            "value": "Button",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_a/n_bg": {
+          "fill": {
+            "value": "#D9D9D9FF",
+            "layer": "default"
+          }
+        }
+      },
+      "layout": {
+        "root/scr_main@0/n_a": {
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 64
+        },
+        "root/scr_main@0/n_b": {
+          "x": 0,
+          "y": 100,
+          "width": 200,
+          "height": 64
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_a/n_label": {
+          "text": {
+            "value": "Tap",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_b/n_label": {
+          "text": {
+            "value": "B",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_a/n_bg": {
+          "fill": {
+            "value": "#FF0000FF",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_b/n_bg": {
+          "fill": {
+            "value": "#FF0000FF",
+            "layer": "authored"
+          }
+        }
+      },
+      "layout": {
+        "root/scr_main@0/n_a": {
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 64
+        },
+        "root/scr_main@0/n_b": {
+          "x": 0,
+          "y": 100,
+          "width": 240,
+          "height": 64
+        },
+        "root/scr_main@0/n_b/n_dot": {
+          "x": 180,
+          "y": 10,
+          "width": 10,
+          "height": 10
+        }
+      }
+    }
+  ]
+}

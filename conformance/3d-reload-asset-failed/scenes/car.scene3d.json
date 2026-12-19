@@ -1,0 +1,50 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_car",
+  "name": "Car",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "children": [
+      {
+        "id": "n_car",
+        "type": "model",
+        "name": "car",
+        "props": { "asset": "ast_car", "part.DoorL.visible": false, "part.Trunk.visible": false }
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "cam",
+        "props": { "position": [0, 0, 10], "target": [0, 0, 0] }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_paint",
+      "name": "paint",
+      "initial": "red",
+      "states": [
+        { "name": "red" },
+        {
+          "name": "blue",
+          "overrides": [
+            { "target": "n_car", "prop": "material.Paint.baseColor", "value": "#0000FFFF" }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "playClip", "target": "n_car", "clip": "DoorsOpen", "loop": "loop" },
+        { "action": "playClip", "target": "n_car", "clip": "Wheels", "loop": "loop" }
+      ]
+    }
+  ]
+}

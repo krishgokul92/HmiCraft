@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.6"],
+  "description": "pauseAnimation freezes local time; resumeAnimation continues from it",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Paused at t = 60 (τ = 50), resumed at t = 160: pauses are excluded, so t = 185 → τ = 75 → 0.75."
+}

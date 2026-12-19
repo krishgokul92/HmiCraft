@@ -1,0 +1,7 @@
+{
+  "sections": ["02.3", "05.2", "05.6"],
+  "description": "while an animation drives a smoothed prop, the binding still eases underneath; the eased value shows when the animation releases the prop",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "a at t = 25: x = 100 (eases from 0 underneath) and the 50 ms animation shows 500. It ends at t = 75 (release): the base value at 50 % shows (87.5), then 98.4375 at t = 100."
+}

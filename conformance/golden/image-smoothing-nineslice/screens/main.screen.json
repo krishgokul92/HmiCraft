@@ -1,0 +1,120 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_near",
+        "type": "image",
+        "name": "near",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "width": 96,
+          "height": 96,
+          "source": "ast_pixel",
+          "smoothing": false
+        }
+      },
+      {
+        "id": "n_smooth",
+        "type": "image",
+        "name": "smooth",
+        "props": {
+          "x": 116,
+          "y": 10,
+          "width": 96,
+          "height": 96,
+          "source": "ast_pixel"
+        }
+      },
+      {
+        "id": "n_nearP",
+        "type": "image",
+        "name": "nearP",
+        "props": {
+          "x": 222,
+          "y": 10,
+          "width": 168,
+          "height": 105,
+          "source": "ast_photo",
+          "smoothing": false
+        }
+      },
+      {
+        "id": "n_ns1",
+        "type": "image",
+        "name": "ns1",
+        "props": {
+          "x": 10,
+          "y": 130,
+          "width": 48,
+          "height": 48,
+          "source": "ast_frame"
+        }
+      },
+      {
+        "id": "n_ns2",
+        "type": "image",
+        "name": "ns2",
+        "props": {
+          "x": 70,
+          "y": 130,
+          "width": 160,
+          "height": 60,
+          "source": "ast_frame",
+          "nineSlice": 12
+        }
+      },
+      {
+        "id": "n_ns3",
+        "type": "image",
+        "name": "ns3",
+        "props": {
+          "x": 240,
+          "y": 130,
+          "width": 60,
+          "height": 150,
+          "source": "ast_frame",
+          "nineSlice": [12, 12, 12, 12]
+        }
+      },
+      {
+        "id": "n_ns4",
+        "type": "image",
+        "name": "ns4",
+        "props": {
+          "x": 310,
+          "y": 130,
+          "width": 80,
+          "height": 80,
+          "source": "ast_frame",
+          "nineSlice": 12,
+          "smoothing": false
+        }
+      },
+      {
+        "id": "n_ns5",
+        "type": "image",
+        "name": "ns5",
+        "props": {
+          "x": 10,
+          "y": 200,
+          "width": 220,
+          "height": 90,
+          "source": "ast_frame",
+          "nineSlice": [12, 12, 12, 12],
+          "tint": "#FFC53DFF"
+        }
+      }
+    ]
+  }
+}

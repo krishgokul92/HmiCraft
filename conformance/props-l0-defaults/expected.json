@@ -1,0 +1,131 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_rect": {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 100
+        },
+        "root/scr_main@0/n_ellipse": {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 100
+        },
+        "root/scr_main@0/n_arc": {
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 200
+        },
+        "root/scr_main@0/n_image": {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 100
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_rect": {
+          "width": {
+            "value": 100,
+            "layer": "default"
+          },
+          "fill": {
+            "value": "#D9D9D9FF",
+            "layer": "default"
+          },
+          "stroke": {
+            "value": null,
+            "layer": "default"
+          },
+          "opacity": {
+            "value": 1,
+            "layer": "default"
+          },
+          "pivotX": {
+            "value": 0.5,
+            "layer": "default"
+          }
+        },
+        "root/scr_main@0/n_ellipse": {
+          "fill": {
+            "value": "#D9D9D9FF",
+            "layer": "default"
+          }
+        },
+        "root/scr_main@0/n_arc": {
+          "width": {
+            "value": 200,
+            "layer": "default"
+          },
+          "startAngle": {
+            "value": -135,
+            "layer": "default"
+          },
+          "endAngle": {
+            "value": 135,
+            "layer": "default"
+          },
+          "thickness": {
+            "value": 12,
+            "layer": "default"
+          },
+          "color": {
+            "value": "#3D8BFFFF",
+            "layer": "default"
+          }
+        },
+        "root/scr_main@0/n_image": {
+          "source": {
+            "value": null,
+            "layer": "default"
+          },
+          "fit": {
+            "value": "stretch",
+            "layer": "default"
+          }
+        },
+        "root/scr_main@0/n_text": {
+          "text": {
+            "value": "",
+            "layer": "default"
+          },
+          "fontSize": {
+            "value": 16,
+            "layer": "default"
+          },
+          "lineHeight": {
+            "value": 1.2,
+            "layer": "default"
+          },
+          "wrap": {
+            "value": "word",
+            "layer": "default"
+          },
+          "color": {
+            "value": "#000000FF",
+            "layer": "default"
+          }
+        },
+        "root/scr_main@0/n_group": {
+          "width": {
+            "value": "hug",
+            "layer": "default"
+          },
+          "layout": {
+            "value": "absolute",
+            "layer": "default"
+          },
+          "fill": {
+            "value": null,
+            "layer": "default"
+          }
+        }
+      }
+    }
+  ]
+}

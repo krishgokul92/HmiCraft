@@ -1,0 +1,25 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "props": { "x": 10, "y": 10, "width": 20, "height": 20, "guide": "n_b" }
+      },
+      {
+        "id": "n_b",
+        "type": "rect",
+        "name": "b",
+        "props": { "x": 50, "y": 10, "width": 20, "height": 20, "guide": "n_a" }
+      }
+    ]
+  }
+}

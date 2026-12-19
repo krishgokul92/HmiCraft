@@ -1,0 +1,6 @@
+{
+  "sections": ["05.1", "02.9", "06.4"],
+  "description": "creation order: params first (in the parent's scope), then the nodes with nested instances, then the starting states",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.1", "02.6.10"],
+  "description": "a fill component root's reference size is its instance's size at the parent's reference size: a hug instance of a fill root fills (1000, reference 800); a 500-wide scaled instance is 625 (reference 500)",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

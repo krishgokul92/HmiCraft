@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.7", "05.11"],
+  "description": "path (P1): fills with the nonzero rule (holes from opposite windings, an island in a hole, same winding fills), arcs, strokes with caps and joins, a gradient fill, trimStart/trimEnd, a viewBox stretched onto a wider box",
+  "tags": ["2d", "path", "P1"]
+}

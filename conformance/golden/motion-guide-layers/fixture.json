@@ -1,0 +1,7 @@
+{
+  "sections": ["05.4.6", "05.6", "02.6.1"],
+  "description": "Play mode: motion guides on a curve, an arc, an ellipse and a rounded rect (place, direction, offset), and one marker moved by two animation layers, captured mid-way",
+  "tags": ["2d", "play", "animation"],
+  "mode": "play",
+  "steps": [100, 100, 100, 100]
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["02.6.12", "02.7"],
+  "description": "A navigator node exposes currentScreen and depth",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Node props are read from the previous step (06 § 6.4)"
+}

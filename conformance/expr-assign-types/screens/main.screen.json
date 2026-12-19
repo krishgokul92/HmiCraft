@@ -1,0 +1,58 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "props": {
+          "width": { "$bind": "data.m.cfg.w" },
+          "height": { "$bind": "'fill'" },
+          "rotation": { "$bind": "1 + 0.5" },
+          "visible": { "$bind": "'x'" },
+          "fill": { "$bind": "'#abc'" },
+          "cornerRadius": { "$bind": "4" }
+        }
+      },
+      {
+        "id": "n_b",
+        "type": "rect",
+        "name": "b",
+        "props": {
+          "width": { "$bind": "data.m.cfg.label", "fallback": 77 },
+          "visible": { "$bind": "0" },
+          "fill": { "$bind": "'#aabbcc'" },
+          "stroke": { "$bind": "'#ABCDEF80'" }
+        }
+      },
+      {
+        "id": "n_c",
+        "type": "rect",
+        "name": "c",
+        "props": {
+          "width": { "$bind": "'huge'" },
+          "scaleX": { "$bind": "'2'" },
+          "fill": { "$bind": "'#12345'", "fallback": "#00FF00FF" }
+        }
+      },
+      {
+        "id": "n_t",
+        "type": "text",
+        "name": "t",
+        "props": {
+          "text": { "$bind": "[1.5, true]" },
+          "fontWeight": { "$bind": "699.5" },
+          "alignH": { "$bind": "'center'" },
+          "maxLines": { "$bind": "2.4" }
+        }
+      }
+    ]
+  }
+}

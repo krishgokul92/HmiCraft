@@ -1,0 +1,50 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "props": { "width": 50, "height": 50 },
+        "behaviors": {
+          "focusable": {}
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in a" }
+            ]
+          },
+          {
+            "on": "focusOut",
+            "do": [
+              { "action": "log", "message": "out a" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "o",
+      "do": [
+        {
+          "action": "openOverlay",
+          "component": "cmp_dialog",
+          "id": "dlg",
+          "transition": { "kind": "none" }
+        }
+      ]
+    }
+  ]
+}

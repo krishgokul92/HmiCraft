@@ -1,0 +1,37 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_missing": {
+          "fill": {
+            "value": "#D9D9D9FF",
+            "layer": "default"
+          }
+        },
+        "root/scr_main@0/n_cycle": {
+          "fill": {
+            "value": "#D9D9D9FF",
+            "layer": "default"
+          }
+        }
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "warning",
+      "path": "root/scr_main@0/n_missing",
+      "code": "token.missing",
+      "prop": "fill"
+    },
+    {
+      "t": 0,
+      "kind": "warning",
+      "path": "root/scr_main@0/n_cycle",
+      "code": "token.cycle",
+      "prop": "fill"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "modelInfo": {
+        "root/scr_main@0/n_vp/n_car": null
+      }
+    },
+    {
+      "afterStep": 2,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          {
+            "clip": "DoorsOpen",
+            "timeMs": null,
+            "weight": 1,
+            "finished": false
+          }
+        ]
+      },
+      "backend": {
+        "model": [
+          {
+            "clips": []
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "asset",
+      "code": "asset.failed"
+    }
+  ],
+  "traceKinds": ["asset", "error", "warning"]
+}

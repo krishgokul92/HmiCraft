@@ -1,0 +1,6 @@
+{
+  "sections": ["03.7"],
+  "description": "dismissOnBackdrop false: the backdrop only blocks",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

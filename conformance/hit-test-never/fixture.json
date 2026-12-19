@@ -1,0 +1,6 @@
+{
+  "sections": ["05.7.1"],
+  "description": "hitTest never is transparent to pointers, even with a click trigger",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

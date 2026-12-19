@@ -1,0 +1,562 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmicraft:schema:logic:1",
+  "title": "HmiCraft behavior definitions",
+  "description": "Triggers, actions, state groups and animations (03-behavior-model.md).",
+  "$defs": {
+    "DynNumber": {
+      "description": "A number argument: literal, $token or $bind",
+      "anyOf": [
+        { "type": "number" },
+        { "$ref": "urn:hmicraft:schema:common:1#/$defs/TokenRef" },
+        { "$ref": "urn:hmicraft:schema:common:1#/$defs/Binding" }
+      ]
+    },
+    "DynString": {
+      "description": "A string argument: literal, $token or $bind",
+      "anyOf": [
+        { "type": "string" },
+        { "$ref": "urn:hmicraft:schema:common:1#/$defs/TokenRef" },
+        { "$ref": "urn:hmicraft:schema:common:1#/$defs/Binding" }
+      ]
+    },
+    "DynBoolean": {
+      "description": "A boolean argument: literal or $bind",
+      "anyOf": [{ "type": "boolean" }, { "$ref": "urn:hmicraft:schema:common:1#/$defs/Binding" }]
+    },
+    "NavigatorHost": {
+      "description": "Omitted: the current navigator. \"root\": the root navigator. A node path: that navigator's navigator (03 § 3.3).",
+      "anyOf": [{ "const": "root" }, { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodePath" }]
+    },
+    "LoopMode": { "enum": ["none", "loop", "pingpong"] },
+    "PlayDirection": { "enum": ["forward", "reverse"] },
+    "AnimationFill": { "enum": ["commit", "release"] },
+    "Trigger": {
+      "description": "Event → actions (03 § 3.2)",
+      "type": "object",
+      "required": ["on", "do"],
+      "properties": {
+        "on": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+        "when": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Expression" },
+        "path": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DataPath" },
+        "key": { "description": "DOM KeyboardEvent.key name", "type": "string", "minLength": 1 },
+        "group": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+        "state": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "timer": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "animation": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "do": { "$ref": "#/$defs/ActionList" },
+        "bubble": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "Triggers": { "type": "array", "items": { "$ref": "#/$defs/Trigger" } },
+    "ActionList": { "type": "array", "items": { "$ref": "#/$defs/Action" } },
+    "Action": {
+      "description": "One action (03 § 3.3). Any action may carry \"disabled\": true.",
+      "type": "object",
+      "required": ["action"],
+      "discriminator": { "propertyName": "action" },
+      "oneOf": [
+        { "$ref": "#/$defs/SetStateAction" },
+        { "$ref": "#/$defs/CycleStateAction" },
+        { "$ref": "#/$defs/SetPropertyAction" },
+        { "$ref": "#/$defs/ResetPropertyAction" },
+        { "$ref": "#/$defs/SetDataAction" },
+        { "$ref": "#/$defs/NavigateAction" },
+        { "$ref": "#/$defs/BackAction" },
+        { "$ref": "#/$defs/OpenOverlayAction" },
+        { "$ref": "#/$defs/CloseOverlayAction" },
+        { "$ref": "#/$defs/PlayAnimationAction" },
+        { "$ref": "#/$defs/StopAnimationAction" },
+        { "$ref": "#/$defs/PauseAnimationAction" },
+        { "$ref": "#/$defs/ResumeAnimationAction" },
+        { "$ref": "#/$defs/PlayClipAction" },
+        { "$ref": "#/$defs/StopClipAction" },
+        { "$ref": "#/$defs/SetThemeAction" },
+        { "$ref": "#/$defs/SetLocaleAction" },
+        { "$ref": "#/$defs/StartTimerAction" },
+        { "$ref": "#/$defs/StopTimerAction" },
+        { "$ref": "#/$defs/WaitAction" },
+        { "$ref": "#/$defs/IfAction" },
+        { "$ref": "#/$defs/EmitAction" },
+        { "$ref": "#/$defs/LogAction" },
+        { "$ref": "#/$defs/FocusAction" }
+      ]
+    },
+    "SetStateAction": {
+      "type": "object",
+      "required": ["action", "group", "state"],
+      "properties": {
+        "action": { "const": "setState" },
+        "disabled": { "type": "boolean" },
+        "group": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+        "state": { "$ref": "#/$defs/DynString" },
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodePath" }
+      },
+      "additionalProperties": false
+    },
+    "CycleStateAction": {
+      "type": "object",
+      "required": ["action", "group"],
+      "properties": {
+        "action": { "const": "cycleState" },
+        "disabled": { "type": "boolean" },
+        "group": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodePath" },
+        "reverse": { "$ref": "#/$defs/DynBoolean" }
+      },
+      "additionalProperties": false
+    },
+    "SetPropertyAction": {
+      "type": "object",
+      "required": ["action", "target", "prop", "value"],
+      "properties": {
+        "action": { "const": "setProperty" },
+        "disabled": { "type": "boolean" },
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodePath" },
+        "prop": { "type": "string", "minLength": 1 },
+        "value": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Value" },
+        "transition": { "$ref": "urn:hmicraft:schema:common:1#/$defs/PropTransition" }
+      },
+      "additionalProperties": false
+    },
+    "ResetPropertyAction": {
+      "type": "object",
+      "required": ["action", "target", "prop"],
+      "properties": {
+        "action": { "const": "resetProperty" },
+        "disabled": { "type": "boolean" },
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodePath" },
+        "prop": { "type": "string", "minLength": 1 },
+        "transition": { "$ref": "urn:hmicraft:schema:common:1#/$defs/PropTransition" }
+      },
+      "additionalProperties": false
+    },
+    "SetDataAction": {
+      "type": "object",
+      "required": ["action", "path"],
+      "properties": {
+        "action": { "const": "setData" },
+        "disabled": { "type": "boolean" },
+        "path": {
+          "description": "A data path, or a binding that computes one (06 § 6.7)",
+          "anyOf": [
+            { "$ref": "urn:hmicraft:schema:common:1#/$defs/DataPath" },
+            { "$ref": "urn:hmicraft:schema:common:1#/$defs/Binding" }
+          ]
+        },
+        "value": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Value" },
+        "op": { "enum": ["set", "increment", "toggle", "push", "removeAt"] }
+      },
+      "additionalProperties": false
+    },
+    "NavigateAction": {
+      "type": "object",
+      "required": ["action", "to"],
+      "properties": {
+        "action": { "const": "navigate" },
+        "disabled": { "type": "boolean" },
+        "to": {
+          "anyOf": [
+            { "$ref": "urn:hmicraft:schema:common:1#/$defs/ScreenId" },
+            { "$ref": "urn:hmicraft:schema:common:1#/$defs/Binding" }
+          ]
+        },
+        "params": { "$ref": "urn:hmicraft:schema:common:1#/$defs/ParamValues" },
+        "host": { "$ref": "#/$defs/NavigatorHost" },
+        "mode": { "enum": ["push", "replace", "reset"] },
+        "transition": { "$ref": "urn:hmicraft:schema:common:1#/$defs/PageTransition" },
+        "await": {
+          "description": "P1: true holds the rest of the action list until what this action started (page transition, animation, clip, overlay) is over",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BackAction": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": { "const": "back" },
+        "disabled": { "type": "boolean" },
+        "host": { "$ref": "#/$defs/NavigatorHost" },
+        "transition": { "$ref": "urn:hmicraft:schema:common:1#/$defs/PageTransition" },
+        "toRoot": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "OverlayPosition": {
+      "anyOf": [
+        { "enum": ["center", "top", "bottom"] },
+        {
+          "type": "object",
+          "required": ["x", "y"],
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" } },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "OpenOverlayAction": {
+      "type": "object",
+      "required": ["action", "component"],
+      "properties": {
+        "action": { "const": "openOverlay" },
+        "disabled": { "type": "boolean" },
+        "component": { "$ref": "urn:hmicraft:schema:common:1#/$defs/ComponentId" },
+        "params": { "$ref": "urn:hmicraft:schema:common:1#/$defs/ParamValues" },
+        "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "modal": { "type": "boolean" },
+        "dismissOnBackdrop": { "type": "boolean" },
+        "backdrop": {
+          "anyOf": [
+            { "$ref": "urn:hmicraft:schema:common:1#/$defs/Color" },
+            { "$ref": "urn:hmicraft:schema:common:1#/$defs/TokenRef" },
+            { "type": "null" }
+          ]
+        },
+        "position": { "$ref": "#/$defs/OverlayPosition" },
+        "transition": { "$ref": "urn:hmicraft:schema:common:1#/$defs/PageTransition" },
+        "autoCloseMs": { "anyOf": [{ "$ref": "#/$defs/DynNumber" }, { "type": "null" }] },
+        "await": {
+          "description": "P1: true holds the rest of the action list until what this action started (page transition, animation, clip, overlay) is over",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CloseOverlayAction": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": { "const": "closeOverlay" },
+        "disabled": { "type": "boolean" },
+        "id": {
+          "description": "Omitted: top-most. \"self\": the overlay this component is in.",
+          "$ref": "urn:hmicraft:schema:common:1#/$defs/Name"
+        },
+        "result": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Value" }
+      },
+      "additionalProperties": false
+    },
+    "PlayAnimationAction": {
+      "type": "object",
+      "required": ["action", "animation"],
+      "properties": {
+        "action": { "const": "playAnimation" },
+        "disabled": { "type": "boolean" },
+        "animation": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodePath" },
+        "speed": { "$ref": "#/$defs/DynNumber" },
+        "from": { "anyOf": [{ "enum": ["start", "current"] }, { "type": "number", "minimum": 0 }] },
+        "direction": { "$ref": "#/$defs/PlayDirection" },
+        "loop": { "$ref": "#/$defs/LoopMode" },
+        "await": {
+          "description": "P1: true holds the rest of the action list until what this action started (page transition, animation, clip, overlay) is over",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "StopAnimationAction": {
+      "type": "object",
+      "required": ["action", "animation"],
+      "properties": {
+        "action": { "const": "stopAnimation" },
+        "disabled": { "type": "boolean" },
+        "animation": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodePath" },
+        "fill": { "$ref": "#/$defs/AnimationFill" }
+      },
+      "additionalProperties": false
+    },
+    "PauseAnimationAction": {
+      "type": "object",
+      "required": ["action", "animation"],
+      "properties": {
+        "action": { "const": "pauseAnimation" },
+        "disabled": { "type": "boolean" },
+        "animation": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodePath" }
+      },
+      "additionalProperties": false
+    },
+    "ResumeAnimationAction": {
+      "type": "object",
+      "required": ["action", "animation"],
+      "properties": {
+        "action": { "const": "resumeAnimation" },
+        "disabled": { "type": "boolean" },
+        "animation": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodePath" }
+      },
+      "additionalProperties": false
+    },
+    "PlayClipAction": {
+      "type": "object",
+      "required": ["action", "target", "clip"],
+      "properties": {
+        "action": { "const": "playClip" },
+        "disabled": { "type": "boolean" },
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodePath" },
+        "clip": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "loop": { "$ref": "#/$defs/LoopMode" },
+        "speed": { "$ref": "#/$defs/DynNumber" },
+        "fadeMs": { "type": "number", "minimum": 0 },
+        "direction": { "$ref": "#/$defs/PlayDirection" },
+        "clampWhenFinished": { "type": "boolean" },
+        "await": {
+          "description": "P1: true holds the rest of the action list until what this action started (page transition, animation, clip, overlay) is over",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "StopClipAction": {
+      "type": "object",
+      "required": ["action", "target"],
+      "properties": {
+        "action": { "const": "stopClip" },
+        "disabled": { "type": "boolean" },
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodePath" },
+        "clip": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "fadeMs": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "SetThemeAction": {
+      "type": "object",
+      "required": ["action", "theme"],
+      "properties": {
+        "action": { "const": "setTheme" },
+        "disabled": { "type": "boolean" },
+        "theme": { "$ref": "#/$defs/DynString" }
+      },
+      "additionalProperties": false
+    },
+    "SetLocaleAction": {
+      "type": "object",
+      "required": ["action", "locale"],
+      "properties": {
+        "action": { "const": "setLocale" },
+        "disabled": { "type": "boolean" },
+        "locale": { "$ref": "#/$defs/DynString" }
+      },
+      "additionalProperties": false
+    },
+    "StartTimerAction": {
+      "type": "object",
+      "required": ["action", "name", "delayMs"],
+      "properties": {
+        "action": { "const": "startTimer" },
+        "disabled": { "type": "boolean" },
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "delayMs": { "$ref": "#/$defs/DynNumber" },
+        "repeat": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "StopTimerAction": {
+      "type": "object",
+      "required": ["action", "name"],
+      "properties": {
+        "action": { "const": "stopTimer" },
+        "disabled": { "type": "boolean" },
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" }
+      },
+      "additionalProperties": false
+    },
+    "WaitAction": {
+      "type": "object",
+      "required": ["action", "ms"],
+      "properties": {
+        "action": { "const": "wait" },
+        "disabled": { "type": "boolean" },
+        "ms": { "$ref": "#/$defs/DynNumber" }
+      },
+      "additionalProperties": false
+    },
+    "IfAction": {
+      "description": "when is a raw expression string, not a value kind (03 § 3.3)",
+      "type": "object",
+      "required": ["action", "when", "then"],
+      "properties": {
+        "action": { "const": "if" },
+        "disabled": { "type": "boolean" },
+        "when": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Expression" },
+        "then": { "$ref": "#/$defs/ActionList" },
+        "else": { "$ref": "#/$defs/ActionList" }
+      },
+      "additionalProperties": false
+    },
+    "EmitAction": {
+      "type": "object",
+      "required": ["action", "event"],
+      "properties": {
+        "action": { "const": "emit" },
+        "disabled": { "type": "boolean" },
+        "event": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+        "args": { "$ref": "urn:hmicraft:schema:common:1#/$defs/ParamValues" }
+      },
+      "additionalProperties": false
+    },
+    "LogAction": {
+      "type": "object",
+      "required": ["action", "message"],
+      "properties": {
+        "action": { "const": "log" },
+        "disabled": { "type": "boolean" },
+        "message": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Value" },
+        "level": { "enum": ["info", "warn"] }
+      },
+      "additionalProperties": false
+    },
+    "FocusAction": {
+      "description": "P1",
+      "type": "object",
+      "required": ["action", "target"],
+      "properties": {
+        "action": { "const": "focus" },
+        "disabled": { "type": "boolean" },
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodePath" }
+      },
+      "additionalProperties": false
+    },
+    "StateOverride": {
+      "description": "target plus exactly one of prop or param (for instance/viewport3d targets), and a value",
+      "type": "object",
+      "required": ["target", "value"],
+      "properties": {
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodeId" },
+        "prop": { "type": "string", "minLength": 1 },
+        "param": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+        "value": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Value" }
+      },
+      "additionalProperties": false,
+      "not": { "required": ["prop", "param"] },
+      "if": { "required": ["prop"] },
+      "else": { "required": ["param"] }
+    },
+    "State": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "overrides": { "type": "array", "items": { "$ref": "#/$defs/StateOverride" } }
+      },
+      "additionalProperties": false
+    },
+    "StateTransitionRule": {
+      "description": "A specific from→to transition. \"*\" is a wildcard; the first match wins.",
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "to": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "durationMs": { "type": "number", "minimum": 0 },
+        "easing": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Easing" },
+        "delayMs": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "AutoRule": {
+      "type": "object",
+      "required": ["when", "state"],
+      "properties": {
+        "when": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Expression" },
+        "state": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" }
+      },
+      "additionalProperties": false
+    },
+    "StateGroup": {
+      "description": "Mutually exclusive named states (03 § 3.4)",
+      "type": "object",
+      "required": ["id", "name", "initial", "states"],
+      "properties": {
+        "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/StateGroupId" },
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+        "initial": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "states": { "type": "array", "items": { "$ref": "#/$defs/State" }, "minItems": 1 },
+        "transition": { "$ref": "urn:hmicraft:schema:common:1#/$defs/StateTransition" },
+        "transitions": { "type": "array", "items": { "$ref": "#/$defs/StateTransitionRule" } },
+        "auto": { "type": "array", "items": { "$ref": "#/$defs/AutoRule" } },
+        "autoElse": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" }
+      },
+      "additionalProperties": false
+    },
+    "StateGroups": { "type": "array", "items": { "$ref": "#/$defs/StateGroup" } },
+    "Keyframe": {
+      "description": "t in ms; v is a literal or $token ($bind is evaluated once at play start); easing governs the segment to the next key",
+      "type": "object",
+      "required": ["t", "v"],
+      "properties": {
+        "t": { "type": "number", "minimum": 0 },
+        "v": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Value" },
+        "easing": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Easing" }
+      },
+      "additionalProperties": false
+    },
+    "AnimationTrack": {
+      "type": "object",
+      "required": ["target", "prop", "keys"],
+      "properties": {
+        "target": { "$ref": "urn:hmicraft:schema:common:1#/$defs/NodeId" },
+        "prop": { "type": "string", "minLength": 1 },
+        "keys": { "type": "array", "items": { "$ref": "#/$defs/Keyframe" }, "minItems": 1 },
+        "leadEasing": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Easing" }
+      },
+      "additionalProperties": false
+    },
+    "Animation": {
+      "description": "Keyframe animation owned by a host document (03 § 3.5)",
+      "type": "object",
+      "required": ["name", "durationMs", "tracks"],
+      "properties": {
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "durationMs": { "type": "number", "minimum": 0 },
+        "loop": { "$ref": "#/$defs/LoopMode" },
+        "repeat": { "type": "integer", "minimum": 0 },
+        "autoplay": { "type": "boolean" },
+        "fill": { "$ref": "#/$defs/AnimationFill" },
+        "layer": {
+          "description": "P1: name of the animation layer it plays in; without one it plays below all layers",
+          "$ref": "urn:hmicraft:schema:common:1#/$defs/Name"
+        },
+        "fadeInMs": {
+          "description": "P1: blends in over this time when it starts",
+          "type": "number",
+          "minimum": 0
+        },
+        "fadeOutMs": {
+          "description": "P1: blends out over this time when it ends or is stopped",
+          "type": "number",
+          "minimum": 0
+        },
+        "tracks": { "type": "array", "items": { "$ref": "#/$defs/AnimationTrack" } }
+      },
+      "additionalProperties": false
+    },
+    "Animations": { "type": "array", "items": { "$ref": "#/$defs/Animation" } },
+    "AnimationBlend": { "enum": ["override", "add"] },
+    "AnimationLayer": {
+      "description": "P1: animation layer of a host document (03 § 3.5)",
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Name" },
+        "blend": { "$ref": "#/$defs/AnimationBlend" },
+        "weight": {
+          "anyOf": [
+            { "type": "number", "minimum": 0, "maximum": 1 },
+            { "$ref": "urn:hmicraft:schema:common:1#/$defs/Binding" }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "AnimationLayers": {
+      "description": "P1: bottom to top",
+      "type": "array",
+      "items": { "$ref": "#/$defs/AnimationLayer" }
+    }
+  }
+}

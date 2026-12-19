@@ -1,0 +1,5 @@
+{
+  "format": "hmicraft.tokens",
+  "formatVersion": 1,
+  "tokens": { "color.bad": { "type": "color", "value": "#12" } }
+}

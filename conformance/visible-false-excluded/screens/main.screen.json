@@ -1,0 +1,47 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "designSize": [1000, 600],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_group",
+        "type": "group",
+        "name": "group",
+        "children": [
+          {
+            "id": "n_a",
+            "type": "rect",
+            "name": "a",
+            "props": { "height": 50 }
+          },
+          {
+            "id": "n_hidden",
+            "type": "rect",
+            "name": "hidden",
+            "props": { "width": 500, "height": 500, "visible": false }
+          }
+        ]
+      },
+      {
+        "id": "n_hiddenGroup",
+        "type": "group",
+        "name": "hiddenGroup",
+        "props": { "x": 200, "y": 200, "width": 300, "height": 300, "visible": false },
+        "children": [
+          {
+            "id": "n_child",
+            "type": "rect",
+            "name": "child",
+            "props": { "width": 10, "height": 10 }
+          }
+        ]
+      }
+    ]
+  }
+}

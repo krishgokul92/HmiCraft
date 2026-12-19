@@ -1,0 +1,8 @@
+{
+  "sections": ["06.4", "02.11", "02.15"],
+  "description": "scope roots: theme, locale, screen, device, param, state, self, parent, nodes (previous frame) and t()",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "locale": "de-DE",
+  "theme": "night"
+}

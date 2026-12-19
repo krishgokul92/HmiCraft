@@ -1,0 +1,6 @@
+{
+  "sections": ["03.7", "05.7.1"],
+  "description": "A modal overlay blocks input below; tapping its backdrop closes it with result null",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

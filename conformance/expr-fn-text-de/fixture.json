@@ -1,0 +1,7 @@
+{
+  "sections": ["06.5", "05.10"],
+  "description": "formatNumber and formatTime use the active locale (de-DE separators and names); t() reads the active locale",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "locale": "de-DE"
+}

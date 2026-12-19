@@ -1,0 +1,53 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_car",
+  "name": "Car",
+  "params": {
+    "mode": { "type": "string", "default": "day" }
+  },
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "children": [
+      {
+        "id": "n_car",
+        "type": "model",
+        "name": "car",
+        "props": { "asset": "ast_car" }
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "cam",
+        "props": { "position": [0, 0, 10], "target": [0, 0, 0] }
+      },
+      {
+        "id": "n_sun",
+        "type": "light",
+        "name": "sun",
+        "props": { "position": [0, 0.71, -0.71], "rotation": [-90, 0, 0], "intensity": 2 }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_lights",
+      "name": "lights",
+      "initial": "bright",
+      "states": [
+        { "name": "bright", "overrides": [] },
+        {
+          "name": "dim",
+          "overrides": [
+            { "target": "n_sun", "prop": "intensity", "value": 0.5 }
+          ]
+        }
+      ],
+      "auto": [
+        { "when": "param.mode == 'night'", "state": "dim" }
+      ]
+    }
+  ]
+}

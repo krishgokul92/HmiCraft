@@ -1,0 +1,29 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_r",
+  "name": "r",
+  "root": {
+    "id": "n_rroot",
+    "type": "group",
+    "name": "rroot",
+    "props": { "width": 1, "height": 1 }
+  },
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "setData", "path": "data.m.n", "op": "increment" },
+        { "action": "setData", "path": "data.m.n", "op": "increment" },
+        { "action": "setData", "path": "data.m.n", "op": "increment" },
+        { "action": "setData", "path": "data.m.n", "op": "increment" },
+        { "action": "setData", "path": "data.m.n", "op": "increment" },
+        { "action": "setData", "path": "data.m.n", "op": "increment" },
+        { "action": "setData", "path": "data.m.n", "op": "increment" },
+        { "action": "setData", "path": "data.m.n", "op": "increment" },
+        { "action": "setData", "path": "data.m.n", "op": "increment" },
+        { "action": "setData", "path": "data.m.n", "op": "increment" }
+      ]
+    }
+  ]
+}

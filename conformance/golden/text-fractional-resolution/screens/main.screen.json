@@ -1,0 +1,280 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#05080EFF"
+    },
+    "children": [
+      {
+        "id": "n_t00",
+        "type": "text",
+        "name": "t00",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "width": 256,
+          "height": 216,
+          "text": "86",
+          "fontFamily": "Inter",
+          "fontSize": 208,
+          "fontWeight": 300,
+          "lineHeight": 1,
+          "letterSpacing": -4,
+          "color": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0.2,
+                "color": "#FFFFFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#C9B8FFFF"
+              }
+            ]
+          },
+          "alignH": "center",
+          "alignV": "middle",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_t01",
+        "type": "text",
+        "name": "t01",
+        "props": {
+          "x": 272,
+          "y": 10,
+          "width": 256,
+          "height": 216,
+          "text": "86",
+          "fontFamily": "Inter",
+          "fontSize": 208,
+          "fontWeight": 300,
+          "lineHeight": 1,
+          "letterSpacing": -4,
+          "color": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0.2,
+                "color": "#FFFFFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#C9B8FFFF"
+              }
+            ]
+          },
+          "alignH": "center",
+          "alignV": "middle"
+        }
+      },
+      {
+        "id": "n_t02",
+        "type": "text",
+        "name": "t02",
+        "props": {
+          "x": 534,
+          "y": 10,
+          "width": 256,
+          "height": 216,
+          "text": "86",
+          "fontFamily": "Inter",
+          "fontSize": 208,
+          "fontWeight": 300,
+          "lineHeight": 1,
+          "letterSpacing": -4,
+          "color": "#FFFFFFFF",
+          "alignH": "center",
+          "alignV": "middle",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_t10",
+        "type": "text",
+        "name": "t10",
+        "props": {
+          "x": 10,
+          "y": 250,
+          "width": 256,
+          "height": 80,
+          "text": "86",
+          "fontFamily": "Inter",
+          "fontSize": 61,
+          "fontWeight": 300,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "color": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0.2,
+                "color": "#FFFFFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#C9B8FFFF"
+              }
+            ]
+          },
+          "alignH": "center",
+          "alignV": "middle",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_t11",
+        "type": "text",
+        "name": "t11",
+        "props": {
+          "x": 272,
+          "y": 250,
+          "width": 256,
+          "height": 80,
+          "text": "86",
+          "fontFamily": "Inter",
+          "fontSize": 61,
+          "fontWeight": 300,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "color": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0.2,
+                "color": "#FFFFFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#C9B8FFFF"
+              }
+            ]
+          },
+          "alignH": "center",
+          "alignV": "middle"
+        }
+      },
+      {
+        "id": "n_t12",
+        "type": "text",
+        "name": "t12",
+        "props": {
+          "x": 534,
+          "y": 250,
+          "width": 256,
+          "height": 80,
+          "text": "86",
+          "fontFamily": "Inter",
+          "fontSize": 61,
+          "fontWeight": 300,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "color": "#FFFFFFFF",
+          "alignH": "center",
+          "alignV": "middle",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_t20",
+        "type": "text",
+        "name": "t20",
+        "props": {
+          "x": 10,
+          "y": 340,
+          "width": 256,
+          "height": 50,
+          "text": "86",
+          "fontFamily": "Inter",
+          "fontSize": 33,
+          "fontWeight": 300,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "color": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0.2,
+                "color": "#FFFFFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#C9B8FFFF"
+              }
+            ]
+          },
+          "alignH": "center",
+          "alignV": "middle",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_t21",
+        "type": "text",
+        "name": "t21",
+        "props": {
+          "x": 272,
+          "y": 340,
+          "width": 256,
+          "height": 50,
+          "text": "86",
+          "fontFamily": "Inter",
+          "fontSize": 33,
+          "fontWeight": 300,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "color": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0.2,
+                "color": "#FFFFFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#C9B8FFFF"
+              }
+            ]
+          },
+          "alignH": "center",
+          "alignV": "middle"
+        }
+      },
+      {
+        "id": "n_t22",
+        "type": "text",
+        "name": "t22",
+        "props": {
+          "x": 534,
+          "y": 340,
+          "width": 256,
+          "height": 50,
+          "text": "86",
+          "fontFamily": "Inter",
+          "fontSize": 33,
+          "fontWeight": 300,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "color": "#FFFFFFFF",
+          "alignH": "center",
+          "alignV": "middle",
+          "tabularNumbers": true
+        }
+      }
+    ]
+  }
+}

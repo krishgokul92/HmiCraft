@@ -1,0 +1,10 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_frame",
+  "kind": "image",
+  "stats": {
+    "width": 48,
+    "height": 48
+  }
+}

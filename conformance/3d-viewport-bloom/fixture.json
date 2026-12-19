@@ -1,0 +1,6 @@
+{
+  "sections": ["02.6.13", "05.12"],
+  "description": "bloom is sent in the viewport options with its missing fields defaulted (strength 1, radius 0.5, threshold 1); null sends none",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

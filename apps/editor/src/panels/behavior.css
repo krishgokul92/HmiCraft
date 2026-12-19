@@ -1,0 +1,244 @@
+/* ---- Behavior authoring: transitions, action arguments, params (07 § 7.5, § 7.7, § 7.13) ---- */
+
+.transition-editor,
+.position-field,
+.backdrop-field,
+.from-field,
+.target-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
+
+.transition-editor select,
+.position-field select,
+.backdrop-field select,
+.from-field select {
+  min-width: 0;
+}
+
+.target-field select {
+  flex: 1;
+  min-width: 0;
+}
+
+.ms-pair {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.ms-pair .ms-input {
+  width: 64px;
+}
+
+.easing-btn {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  max-width: 180px;
+  padding: 1px 6px;
+  overflow: hidden;
+  color: var(--text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.easing-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.easing-btn .easing-thumb path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+.anim-name {
+  width: 96px;
+}
+
+.deep-target {
+  color: var(--warn);
+  cursor: help;
+}
+
+.backdrop-field .hex {
+  width: 92px;
+}
+
+.declared-form {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.declared-row {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 4px;
+  align-items: center;
+}
+
+.declared-row.undeclared .arg-label {
+  color: var(--warn);
+}
+
+.declared-row code {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value-field .non-literal {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* States panel: default transition, from → to table, rule order. */
+.group-transition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 2px 0;
+  font-size: 11px;
+}
+
+.transition-rules {
+  margin: 4px 0;
+  font-size: 11px;
+}
+
+.transition-rules select {
+  max-width: 90px;
+}
+
+/* Component section: enum values and event args. */
+.param-values {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0 0 4px 16px;
+  font-size: 11px;
+}
+
+.param-values input {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-args {
+  margin: 0 0 6px 16px;
+  font-size: 11px;
+}
+
+.event-arg {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 2px 0;
+}
+
+.event-arg input {
+  min-width: 0;
+}
+
+.icon-btn.armed {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+/* Grid cells of argument rows may shrink below their content (long selects, number inputs). */
+.trigger-field > *,
+.value-field {
+  min-width: 0;
+}
+
+.value-field > input,
+.value-field > select {
+  flex: 1;
+  min-width: 0;
+}
+
+.state-group > .link-btn {
+  margin-right: 12px;
+}
+
+.transition-rule {
+  margin: 3px 0;
+  padding: 2px 4px;
+  border-left: 2px solid var(--border);
+}
+
+.transition-rule-head {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+/* Easing popover: Spring and a long default label wrap instead of overflowing the presets. */
+.easing-popover .easing-row:first-child {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.easing-popover .easing-row:first-child .easing-preset:not(.easing-default) {
+  width: 30px;
+}
+
+/* States panel (07 § 7.5): drag to reorder groups, and the transition preview. */
+.state-group .group-grip {
+  margin-right: 4px;
+  color: var(--muted);
+  cursor: grab;
+  user-select: none;
+}
+
+.state-group.dragging {
+  opacity: 0.5;
+}
+
+.state-group.drop-before {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.state-group.drop-after {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.state-chip.previewing {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.state-preview {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+/* Component params (07 § 7.13): the default's editor (vectors, paint, corners/insets, size, list
+   and object editors are wide) takes a line of its own under the param's name and type. */
+.param-default-block {
+  margin: -2px 0 6px;
+  padding-left: 12px;
+}
+
+.param-row > .param-type {
+  flex: 1;
+}

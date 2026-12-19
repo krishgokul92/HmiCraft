@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.6"],
+  "description": "from: current of an animation that is not playing starts at the beginning",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Not playing: like from start. τ = 0 → 0, τ = 50 → 0.5."
+}

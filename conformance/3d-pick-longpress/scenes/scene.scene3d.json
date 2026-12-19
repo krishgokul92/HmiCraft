@@ -1,0 +1,57 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_scene",
+  "name": "Scene",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "children": [
+      {
+        "id": "n_car",
+        "type": "model",
+        "name": "car",
+        "props": { "asset": "ast_car" },
+        "behaviors": {
+          "pickable": { "longPressMs": 100 }
+        },
+        "triggers": [
+          {
+            "on": "longPress",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'long ' + str(event.part)" }
+              }
+            ]
+          },
+          {
+            "on": "release",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'release'" }
+              }
+            ]
+          },
+          {
+            "on": "click",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'click'" }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "cam",
+        "props": { "position": [0, 0, 10], "target": [0, 0, 0] }
+      }
+    ]
+  }
+}

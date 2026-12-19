@@ -1,0 +1,84 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_vp": {
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 200
+        },
+        "root/scr_main@0/n_vp/n_car": null
+      },
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "asset": {
+            "value": "ast_car",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [0, 0, 10],
+            "layer": "authored"
+          },
+          "fov": {
+            "value": 45,
+            "layer": "default"
+          }
+        },
+        "root/scr_main@0/n_vp/n_scene": {
+          "background": {
+            "value": "color",
+            "layer": "default"
+          }
+        }
+      },
+      "backend": {
+        "viewport3d": [
+          {
+            "size": {
+              "width": 400,
+              "height": 200
+            }
+          }
+        ],
+        "scene": [
+          {
+            "props": {
+              "background": "color",
+              "envMap": null
+            }
+          }
+        ],
+        "model": [
+          {
+            "props": {
+              "asset": "ast_car"
+            },
+            "transform3d": {
+              "position": [0, 0, 0],
+              "rotation": [0, 0, 0],
+              "scale": [1, 1, 1]
+            }
+          }
+        ],
+        "light": [
+          {
+            "props": {
+              "kind": "directional",
+              "intensity": 2
+            },
+            "transform3d": {
+              "position": [0, 0.71, -0.71],
+              "rotation": [-90, 0, 0],
+              "scale": [1, 1, 1]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

@@ -1,0 +1,94 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_none",
+        "type": "viewport3d",
+        "name": "none",
+        "scene": "s3d_spheres",
+        "props": {
+          "x": 0,
+          "y": 0,
+          "width": 300,
+          "height": 170,
+          "toneMapping": "none"
+        }
+      },
+      {
+        "id": "n_aces",
+        "type": "viewport3d",
+        "name": "aces",
+        "scene": "s3d_spheres",
+        "props": {
+          "x": 300,
+          "y": 0,
+          "width": 300,
+          "height": 170,
+          "toneMapping": "aces"
+        }
+      },
+      {
+        "id": "n_agx",
+        "type": "viewport3d",
+        "name": "agx",
+        "scene": "s3d_spheres",
+        "props": {
+          "x": 600,
+          "y": 0,
+          "width": 300,
+          "height": 170,
+          "toneMapping": "agx"
+        }
+      },
+      {
+        "id": "n_neutral",
+        "type": "viewport3d",
+        "name": "neutral",
+        "scene": "s3d_spheres",
+        "props": {
+          "x": 0,
+          "y": 170,
+          "width": 300,
+          "height": 170,
+          "toneMapping": "neutral"
+        }
+      },
+      {
+        "id": "n_dark",
+        "type": "viewport3d",
+        "name": "dark",
+        "scene": "s3d_spheres",
+        "props": {
+          "x": 300,
+          "y": 170,
+          "width": 300,
+          "height": 170,
+          "exposure": 0.5
+        }
+      },
+      {
+        "id": "n_bright",
+        "type": "viewport3d",
+        "name": "bright",
+        "scene": "s3d_spheres",
+        "props": {
+          "x": 600,
+          "y": 170,
+          "width": 300,
+          "height": 170,
+          "exposure": 2
+        }
+      }
+    ]
+  }
+}

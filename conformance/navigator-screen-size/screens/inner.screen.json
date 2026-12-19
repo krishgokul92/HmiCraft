@@ -1,0 +1,26 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_inner",
+  "name": "Inner",
+  "designSize": [800, 600],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_bar",
+        "type": "rect",
+        "name": "bar",
+        "props": { "width": 800, "height": 50, "constraintH": "leftRight" }
+      },
+      {
+        "id": "n_btn",
+        "type": "rect",
+        "name": "btn",
+        "props": { "x": 700, "y": 500, "constraintH": "right", "constraintV": "bottom" }
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "nodeTypes": ["*"],
+  "properties": ["*"],
+  "behaviors": ["*"],
+  "actions": ["*"],
+  "functions": ["*"],
+  "fixtures": ["*"],
+  "pictures": ["*"]
+}

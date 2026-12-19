@@ -1,0 +1,6 @@
+{
+  "sections": ["05.7.1"],
+  "description": "pick skips hitTest: never nodes and fully transparent subtrees, like input hit testing",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

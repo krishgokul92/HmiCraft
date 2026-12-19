@@ -1,0 +1,27 @@
+{
+  "name": "@hmicraft/player",
+  "version": "0.0.0",
+  "private": true,
+  "description": "player-web shells (09 \u00a7 9.2): the in-editor Play iframe page and its dev harness",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./main": "./src/main.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && tsc -p tsconfig.node.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hmicraft/logic-native": "workspace:*",
+    "@hmicraft/protocol": "workspace:*",
+    "@hmicraft/renderer-native": "workspace:*",
+    "@hmicraft/runtime-core": "workspace:*",
+    "@hmicraft/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@hmicraft/model": "workspace:*",
+    "vite": "8.4.2"
+  }
+}

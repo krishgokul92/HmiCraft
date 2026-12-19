@@ -1,0 +1,24 @@
+{
+  "name": "@hmicraft/std-library",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Standard component library and project templates, as HmiCraft documents (07 § 7.13)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./components/*": "./components/*",
+    "./assets/*": "./assets/*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hmicraft/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@hmicraft/logic-native": "workspace:*",
+    "@hmicraft/model": "workspace:*",
+    "@hmicraft/runtime-core": "workspace:*"
+  }
+}

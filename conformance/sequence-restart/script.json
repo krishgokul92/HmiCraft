@@ -1,0 +1,15 @@
+{
+  "steps": [100, 100, 100, 100, 100],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 4,
+      "call": "control",
+      "args": [
+        {
+          "type": "restart"
+        }
+      ]
+    }
+  ]
+}

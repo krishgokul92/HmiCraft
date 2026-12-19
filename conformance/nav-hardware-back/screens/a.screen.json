@@ -1,0 +1,7 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_a",
+  "name": "a",
+  "root": { "id": "n_root", "type": "group", "name": "root" }
+}

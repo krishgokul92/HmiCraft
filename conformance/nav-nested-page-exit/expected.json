@@ -1,0 +1,28 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_b@0"]
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 20,
+      "level": "info",
+      "message": "a exit ",
+      "docId": "scr_a"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "main exit scr_b",
+      "docId": "scr_main"
+    }
+  ]
+}

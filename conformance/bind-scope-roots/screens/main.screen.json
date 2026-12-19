@@ -1,0 +1,81 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "params": {
+    "title": { "type": "string", "default": "Home" }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_env",
+        "type": "text",
+        "name": "env",
+        "props": {
+          "text": {
+            "$bind": "theme + ' ' + locale + ' ' + screen.width + 'x' + screen.height + ' ' + device.id + ' ' + device.class"
+          }
+        }
+      },
+      {
+        "id": "n_param",
+        "type": "text",
+        "name": "param",
+        "props": {
+          "y": 30,
+          "text": { "$bind": "param.title + ' ' + state.mode + ' ' + time.ms" }
+        }
+      },
+      {
+        "id": "n_box",
+        "type": "group",
+        "name": "box",
+        "props": { "y": 60, "width": 300, "height": 100 },
+        "children": [
+          {
+            "id": "n_half",
+            "type": "rect",
+            "name": "half",
+            "props": {
+              "width": { "$bind": "parent.width / 2" },
+              "height": { "$bind": "self.width / 10" }
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_nodes",
+        "type": "text",
+        "name": "nodes",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "'w=' + nodes.box.layoutWidth" }
+        }
+      },
+      {
+        "id": "n_t",
+        "type": "text",
+        "name": "t",
+        "props": {
+          "y": 250,
+          "text": { "$bind": "t('media.count', { n: 3 })" }
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_mode",
+      "name": "mode",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        { "name": "busy" }
+      ]
+    }
+  ]
+}

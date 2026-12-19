@@ -1,0 +1,124 @@
+/* The title bar with the menus in it (07 § 7.1). */
+.title-bar {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 38px;
+  font-size: 13px;
+  color: var(--brand-ink);
+  user-select: none;
+  background: var(--brand);
+}
+
+.title-bar.deep {
+  color: var(--brand-muted);
+  background: var(--brand-deep);
+}
+
+/* macOS draws its three buttons here. */
+.title-bar.system-buttons {
+  padding-left: 74px;
+}
+
+.title-bar-logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  color: var(--brand-ink);
+}
+
+.title-bar-logo svg {
+  pointer-events: none;
+}
+
+.title-bar-title {
+  position: absolute;
+  left: 50%;
+  max-width: 34%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.title-bar.deep .title-bar-title {
+  position: static;
+  font-weight: 400;
+  transform: none;
+}
+
+.window-buttons {
+  display: flex;
+  height: 100%;
+  margin-left: auto;
+}
+
+.window-buttons button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 100%;
+  padding: 0;
+  color: var(--brand-ink);
+  background: none;
+  border-radius: 0;
+}
+
+.window-buttons svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentcolor;
+}
+
+.window-buttons button:hover:not(:disabled) {
+  background: color-mix(in srgb, currentcolor 14%, transparent);
+  filter: none;
+}
+
+.window-buttons button.window-close:hover:not(:disabled) {
+  color: #fff;
+  background: #c42b1c;
+}
+
+/* The menu bar. */
+.menu-bar {
+  display: flex;
+  height: 100%;
+}
+
+.menu-bar > div {
+  position: relative;
+}
+
+.menu-bar > div > button {
+  height: 100%;
+  padding: 0 10px;
+  color: inherit;
+  background: none;
+  border-radius: 0;
+}
+
+.menu-bar > div > button:hover:not(:disabled) {
+  background: var(--brand-active);
+  filter: none;
+}
+
+.menu-bar > div > button[aria-expanded='true'] {
+  color: var(--text);
+  background: var(--panel-2);
+}
+
+.menu-bar > div > button:focus-visible {
+  outline-offset: -2px;
+}
+
+.menu-bar .app-menu:not(.submenu) {
+  top: 100%;
+  left: 0;
+  border-top-left-radius: 0;
+}

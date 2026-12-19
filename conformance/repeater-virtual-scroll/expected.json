@@ -1,0 +1,169 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_list": {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 2000
+        },
+        "root/scr_main@0/n_list[k0]/n_rroot": {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 50
+        },
+        "root/scr_main@0/n_list[k4]/n_rroot": null,
+        "root/scr_main@0/n_list[k18]/n_rroot": {
+          "x": 0,
+          "y": 900,
+          "width": 100,
+          "height": 50
+        },
+        "root/scr_main@0/n_list[k24]/n_rroot": {
+          "x": 0,
+          "y": 1200,
+          "width": 100,
+          "height": 50
+        },
+        "root/scr_main@0/n_list[k25]/n_rroot": null
+      },
+      "pick": [
+        {
+          "at": [10, 10],
+          "paths": [
+            "root/scr_main@0/n_list[k20]/n_rroot",
+            "root/scr_main@0/n_list",
+            "root/scr_main@0/n_view",
+            "root/scr_main@0/n_root"
+          ]
+        }
+      ]
+    },
+    {
+      "afterStep": 2,
+      "layout": {
+        "root/scr_main@0/n_list[k4]/n_rroot": {
+          "x": 0,
+          "y": 200,
+          "width": 100,
+          "height": 50
+        },
+        "root/scr_main@0/n_list[k18]/n_rroot": null
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 16,
+      "level": "info",
+      "message": "screen",
+      "docId": "scr_main"
+    },
+    {
+      "t": 16,
+      "level": "info",
+      "message": "row 0",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 16,
+      "level": "info",
+      "message": "row 1",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 16,
+      "level": "info",
+      "message": "row 2",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 16,
+      "level": "info",
+      "message": "row 3",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 16,
+      "level": "info",
+      "message": "row 4",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 32,
+      "level": "info",
+      "message": "back",
+      "docId": "scr_main"
+    },
+    {
+      "t": 32,
+      "level": "info",
+      "message": "row 18",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 32,
+      "level": "info",
+      "message": "row 19",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 32,
+      "level": "info",
+      "message": "row 20",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 32,
+      "level": "info",
+      "message": "row 21",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 32,
+      "level": "info",
+      "message": "row 22",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 32,
+      "level": "info",
+      "message": "row 23",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 32,
+      "level": "info",
+      "message": "row 24",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 48,
+      "level": "info",
+      "message": "row 1",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 48,
+      "level": "info",
+      "message": "row 2",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 48,
+      "level": "info",
+      "message": "row 3",
+      "docId": "cmp_row"
+    },
+    {
+      "t": 48,
+      "level": "info",
+      "message": "row 4",
+      "docId": "cmp_row"
+    }
+  ]
+}

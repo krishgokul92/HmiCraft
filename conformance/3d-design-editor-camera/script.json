@@ -1,0 +1,32 @@
+{
+  "steps": [10, 10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "setEditorCamera",
+      "args": [
+        {
+          "position": [0, 0, 20],
+          "target": [0, 0, 0],
+          "fov": 90
+        }
+      ]
+    },
+    {
+      "beforeStep": 2,
+      "call": "setEditorAids",
+      "args": [
+        {
+          "grid": true,
+          "axes": true
+        }
+      ]
+    },
+    {
+      "beforeStep": 3,
+      "call": "setEditorCamera",
+      "args": [null]
+    }
+  ]
+}

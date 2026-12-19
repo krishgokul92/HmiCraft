@@ -1,0 +1,10 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "a": { "kind": "signal", "wave": "saw", "min": 0, "max": 10, "periodMs": 1000, "integer": true },
+    "b": { "kind": "signal", "wave": "saw", "min": -10, "max": 0, "periodMs": 1000, "integer": true }
+  }
+}

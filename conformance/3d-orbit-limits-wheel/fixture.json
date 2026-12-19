@@ -1,0 +1,7 @@
+{
+  "sections": ["02.14.3"],
+  "description": "Orbit limits: distance within min/maxDistance (wheel zoom), polar within min/maxPolar, azimuth within min/maxAzimuth",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Wheel dy 1000: 10 · 0.95^−10 = 16.701825701150938 → maxDistance 12. Drag dx 100, dy −50: azimuth −180° → minAzimuth −30°, polar 180° → maxPolar 90°. Wheel dy −4000: 12 · 0.95^40 = 1.5421458787812374 → minDistance 5."
+}

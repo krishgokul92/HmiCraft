@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmicraft:schema:data:1",
+  "title": "DataDocument",
+  "description": "data/**/*.data.json: one named branch of the data tree, mounted at data.<name> (02 § 2.13)",
+  "type": "object",
+  "required": ["format", "formatVersion", "id", "name", "fields"],
+  "properties": {
+    "format": { "const": "hmicraft.data" },
+    "formatVersion": { "const": 1 },
+    "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DataSourceId" },
+    "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+    "fields": { "$ref": "#/$defs/DataFieldMap" },
+    "feed": { "$ref": "#/$defs/DataFeed" },
+    "can": { "$ref": "#/$defs/CanCatalog" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "DataFieldMap": {
+      "type": "object",
+      "propertyNames": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" },
+      "additionalProperties": { "$ref": "#/$defs/DataField" }
+    },
+    "DataField": {
+      "type": "object",
+      "required": ["kind"],
+      "discriminator": { "propertyName": "kind" },
+      "oneOf": [
+        { "$ref": "#/$defs/ValueField" },
+        { "$ref": "#/$defs/ObjectField" },
+        { "$ref": "#/$defs/SignalField" },
+        { "$ref": "#/$defs/SequenceField" }
+      ]
+    },
+    "ValueFieldType": {
+      "enum": ["number", "integer", "boolean", "string", "color", "list", "object"]
+    },
+    "ValueField": {
+      "description": "A plain value; writable with setData unless writable is false",
+      "type": "object",
+      "required": ["kind", "type", "value"],
+      "properties": {
+        "kind": { "const": "value" },
+        "type": { "$ref": "#/$defs/ValueFieldType" },
+        "value": {},
+        "writable": { "type": "boolean" },
+        "designValue": {},
+        "can": { "$ref": "#/$defs/FieldCanSignal" }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "number" } }, "required": ["type"] },
+          "then": {
+            "properties": { "value": { "type": "number" }, "designValue": { "type": "number" } }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "integer" } }, "required": ["type"] },
+          "then": {
+            "properties": { "value": { "type": "integer" }, "designValue": { "type": "integer" } }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "boolean" } }, "required": ["type"] },
+          "then": {
+            "properties": { "value": { "type": "boolean" }, "designValue": { "type": "boolean" } }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "string" } }, "required": ["type"] },
+          "then": {
+            "properties": { "value": { "type": "string" }, "designValue": { "type": "string" } }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "color" } }, "required": ["type"] },
+          "then": {
+            "properties": {
+              "value": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Color" },
+              "designValue": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Color" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "list" } }, "required": ["type"] },
+          "then": {
+            "properties": { "value": { "type": "array" }, "designValue": { "type": "array" } }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "object" } }, "required": ["type"] },
+          "then": {
+            "properties": { "value": { "type": "object" }, "designValue": { "type": "object" } }
+          }
+        }
+      ]
+    },
+    "ObjectField": {
+      "description": "Nested field definitions",
+      "type": "object",
+      "required": ["kind", "fields"],
+      "properties": {
+        "kind": { "const": "object" },
+        "fields": { "$ref": "#/$defs/DataFieldMap" },
+        "designValue": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "SignalWave": {
+      "enum": ["sine", "triangle", "saw", "square", "ramp", "randomWalk", "constant"]
+    },
+    "SignalField": {
+      "description": "A generated number; not writable (05 § 5.9)",
+      "type": "object",
+      "required": ["kind", "wave"],
+      "properties": {
+        "kind": { "const": "signal" },
+        "type": { "const": "number" },
+        "wave": { "$ref": "#/$defs/SignalWave" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "periodMs": { "type": "number", "exclusiveMinimum": 0 },
+        "phase": { "type": "number", "minimum": 0, "maximum": 1 },
+        "stepPerSec": { "type": "number", "minimum": 0 },
+        "seed": { "type": "integer" },
+        "integer": { "type": "boolean" },
+        "designValue": { "type": "number" },
+        "can": { "$ref": "#/$defs/FieldCanSignal" }
+      },
+      "additionalProperties": false
+    },
+    "SequenceField": {
+      "description": "P1. Plays back a CSV column over time; not writable.",
+      "type": "object",
+      "required": ["kind", "source", "column"],
+      "properties": {
+        "kind": { "const": "sequence" },
+        "type": { "const": "number" },
+        "source": { "$ref": "urn:hmicraft:schema:common:1#/$defs/AssetId" },
+        "column": { "type": "string", "minLength": 1 },
+        "timeColumn": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }] },
+        "timeUnit": {
+          "description": "Unit of the timeColumn values (default ms)",
+          "enum": ["ms", "s"]
+        },
+        "sampleMs": { "type": "number", "exclusiveMinimum": 0 },
+        "loop": { "type": "boolean" },
+        "interpolate": { "enum": ["linear", "step"] },
+        "designValue": { "type": "number" },
+        "can": { "$ref": "#/$defs/FieldCanSignal" }
+      },
+      "additionalProperties": false
+    },
+    "FieldCanSignal": {
+      "description": "P1 (02 § 2.13.1): the CAN signal of this document's catalog that gives the field its value",
+      "type": "object",
+      "required": ["message", "signal"],
+      "properties": {
+        "message": { "type": "string", "minLength": 1 },
+        "signal": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "CanCatalog": {
+      "description": "P1 (02 § 2.13.1): CAN messages and signals, usually imported from a DBC file",
+      "type": "object",
+      "required": ["messages"],
+      "properties": {
+        "catalog": {
+          "description": "The file the catalog was imported from (informative)",
+          "type": "string"
+        },
+        "messages": { "type": "array", "items": { "$ref": "#/$defs/CanMessage" } }
+      },
+      "additionalProperties": false
+    },
+    "CanMessage": {
+      "type": "object",
+      "required": ["name", "id", "signals"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "id": { "type": "integer", "minimum": 0, "maximum": 536870911 },
+        "extended": { "type": "boolean" },
+        "fd": { "type": "boolean" },
+        "length": { "type": "integer", "minimum": 0, "maximum": 64 },
+        "cycleMs": { "type": "number", "minimum": 0 },
+        "comment": { "type": "string" },
+        "signals": { "type": "array", "items": { "$ref": "#/$defs/CanSignal" } }
+      },
+      "additionalProperties": false
+    },
+    "CanSignal": {
+      "type": "object",
+      "required": ["name", "start", "length"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "start": { "type": "integer", "minimum": 0, "maximum": 511 },
+        "length": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "byteOrder": { "enum": ["little", "big"] },
+        "signed": { "type": "boolean" },
+        "valueType": { "enum": ["integer", "float32", "float64"] },
+        "factor": { "type": "number" },
+        "offset": { "type": "number" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "unit": { "type": "string" },
+        "comment": { "type": "string" },
+        "values": {
+          "type": "object",
+          "propertyNames": { "pattern": "^-?[0-9]+$" },
+          "additionalProperties": { "type": "string" }
+        },
+        "multiplexer": { "type": "boolean" },
+        "multiplexValue": { "type": "integer" }
+      },
+      "additionalProperties": false
+    },
+    "DataFeed": {
+      "description": "P1. External WebSocket JSON feed (08 § 8.5).",
+      "type": "object",
+      "required": ["url"],
+      "properties": {
+        "url": { "type": "string", "pattern": "^wss?://" },
+        "enabled": { "type": "boolean" },
+        "sendWrites": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

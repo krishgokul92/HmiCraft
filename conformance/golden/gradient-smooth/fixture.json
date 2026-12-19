@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.2", "05.11"],
+  "description": "dark gradients without bands: colors between two of the display's 256 steps are dithered; solid colors stay exact",
+  "tags": ["2d", "paint", "gradient"]
+}

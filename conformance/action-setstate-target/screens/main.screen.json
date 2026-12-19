@@ -1,0 +1,22 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      { "id": "n_lamp", "type": "instance", "name": "lamp", "component": "cmp_lamp" }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        { "action": "setState", "group": "light", "state": "on", "target": "n_lamp" }
+      ]
+    }
+  ]
+}

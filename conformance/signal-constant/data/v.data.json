@@ -1,0 +1,9 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "s": { "kind": "signal", "wave": "constant", "min": 7, "max": 9 }
+  }
+}

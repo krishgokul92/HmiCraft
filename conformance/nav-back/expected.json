@@ -1,0 +1,31 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_main@0"]
+        }
+      ],
+      "rootInstancePath": "root/scr_main@0"
+    }
+  ],
+  "traceKinds": ["nav", "error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "nav",
+      "path": "root",
+      "name": "push",
+      "value": "scr_b"
+    },
+    {
+      "t": 20,
+      "kind": "nav",
+      "path": "root",
+      "name": "back",
+      "value": "scr_main"
+    }
+  ]
+}

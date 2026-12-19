@@ -1,0 +1,7 @@
+{
+  "sections": ["05.7.2", "02.8.3"],
+  "description": "Past the slop, a matching candidate claims the gesture and the pressable gets cancel",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "dx = −20 (|dx| > 8, horizontal): the x scrollable claims; content follows 1:1 from the down point, scrollX = 0 − (−20) = 20"
+}

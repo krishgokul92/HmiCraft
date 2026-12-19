@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.2", "05.4.1"],
+  "description": "an absolute hug group inside a stack is measured from its children; nested stacks share the layout",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

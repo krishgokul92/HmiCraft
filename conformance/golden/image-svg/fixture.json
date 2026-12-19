@@ -1,0 +1,5 @@
+{
+  "sections": ["02.12", "02.6.8"],
+  "description": "SVG images (P1): rasterized at the size shown (natural 24 px, 4× and 8× stay crisp), tint, fit contain/cover, nine-slice; the file's script does not run and its external image is not fetched",
+  "tags": ["2d", "image", "svg", "P1"]
+}

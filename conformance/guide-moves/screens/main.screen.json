@@ -1,0 +1,66 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_a",
+        "type": "group",
+        "name": "a",
+        "props": { "x": 100, "y": 50, "width": 100, "height": 100 },
+        "children": [
+          {
+            "id": "n_line",
+            "type": "path",
+            "name": "line",
+            "props": { "x": 10, "height": 0, "d": "M0 0 H100", "fill": null }
+          }
+        ]
+      },
+      {
+        "id": "n_b",
+        "type": "group",
+        "name": "b",
+        "props": { "x": 200, "width": 100, "height": 100, "scaleX": 2, "scaleY": 2, "pivotX": 0, "pivotY": 0 },
+        "children": [
+          {
+            "id": "n_dot",
+            "type": "rect",
+            "name": "dot",
+            "props": { "width": 10, "height": 10, "guide": "n_line" }
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_s",
+      "name": "s",
+      "initial": "left",
+      "states": [
+        { "name": "left", "overrides": [] },
+        {
+          "name": "right",
+          "overrides": [
+            { "target": "n_a", "prop": "x", "value": 300 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "setState", "group": "s", "state": "right" }
+      ]
+    }
+  ]
+}

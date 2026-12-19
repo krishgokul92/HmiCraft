@@ -1,0 +1,114 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "props": { "width": 50, "height": 50 },
+        "behaviors": {
+          "focusable": {}
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in a" }
+            ]
+          },
+          {
+            "on": "focusOut",
+            "do": [
+              { "action": "log", "message": "out a" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_b",
+        "type": "rect",
+        "name": "b",
+        "props": { "x": 60, "width": 50, "height": 50 },
+        "behaviors": {
+          "focusable": {}
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in b" }
+            ]
+          },
+          {
+            "on": "focusOut",
+            "do": [
+              { "action": "log", "message": "out b" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_c",
+        "type": "rect",
+        "name": "c",
+        "props": { "y": 100, "width": 50, "height": 50 },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              { "action": "focus", "target": "n_a" },
+              { "action": "log", "message": "after focus" },
+              { "action": "focus", "target": "n_plain" },
+              { "action": "focus", "target": "n_off" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_plain",
+        "type": "rect",
+        "name": "plain",
+        "props": { "x": 100, "y": 100, "width": 20, "height": 20 }
+      },
+      {
+        "id": "n_off",
+        "type": "rect",
+        "name": "off",
+        "props": { "x": 120, "width": 50, "height": 50, "enabled": false },
+        "behaviors": {
+          "focusable": {}
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in off" }
+            ]
+          },
+          {
+            "on": "focusOut",
+            "do": [
+              { "action": "log", "message": "out off" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "focus", "target": "n_b" },
+        { "action": "log", "message": "created" }
+      ]
+    }
+  ]
+}

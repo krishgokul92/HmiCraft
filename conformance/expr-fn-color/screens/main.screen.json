@@ -1,0 +1,102 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_k1",
+        "type": "text",
+        "name": "k1",
+        "props": {
+          "text": { "$bind": "rgba(255, 128, 0)" }
+        }
+      },
+      {
+        "id": "n_k2",
+        "type": "text",
+        "name": "k2",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "rgba(0, 0, 255, 0.5)" }
+        }
+      },
+      {
+        "id": "n_k3",
+        "type": "text",
+        "name": "k3",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "withAlpha('#FF0000FF', 0.5)" }
+        }
+      },
+      {
+        "id": "n_k4",
+        "type": "text",
+        "name": "k4",
+        "props": {
+          "y": 60,
+          "text": { "$bind": "mix('#FF0000FF', '#0000FFFF', 0)" }
+        }
+      },
+      {
+        "id": "n_k5",
+        "type": "text",
+        "name": "k5",
+        "props": {
+          "y": 80,
+          "text": { "$bind": "mix('#FF0000FF', '#0000FFFF', 1)" }
+        }
+      },
+      {
+        "id": "n_k6",
+        "type": "text",
+        "name": "k6",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "mix('#FF0000FF', '#0000FFFF', 0.5)" }
+        }
+      },
+      {
+        "id": "n_k7",
+        "type": "text",
+        "name": "k7",
+        "props": {
+          "y": 120,
+          "text": { "$bind": "mix('#00FF00FF', '#FFFFFFFF', 0.25)" }
+        }
+      },
+      {
+        "id": "n_k8",
+        "type": "text",
+        "name": "k8",
+        "props": {
+          "y": 140,
+          "text": { "$bind": "lighten('#808080FF', 0.1)" }
+        }
+      },
+      {
+        "id": "n_k9",
+        "type": "text",
+        "name": "k9",
+        "props": {
+          "y": 160,
+          "text": { "$bind": "darken('#3366CCFF', 0.2)" }
+        }
+      },
+      {
+        "id": "n_k10",
+        "type": "text",
+        "name": "k10",
+        "props": {
+          "y": 180,
+          "text": { "$bind": "rgba(0, 0, 0, 0)" }
+        }
+      }
+    ]
+  }
+}

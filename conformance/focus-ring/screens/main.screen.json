@@ -1,0 +1,22 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "props": { "x": 20, "y": 30, "width": 50, "height": 40, "cornerRadius": 4 },
+        "behaviors": {
+          "focusable": {}
+        }
+      }
+    ]
+  }
+}

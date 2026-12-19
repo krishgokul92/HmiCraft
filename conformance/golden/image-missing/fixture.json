@@ -1,0 +1,6 @@
+{
+  "sections": ["02.6.8", "05.14"],
+  "description": "an image whose asset file is missing shows the magenta checkerboard in design mode",
+  "tags": ["2d", "image", "error"],
+  "allowErrors": true
+}

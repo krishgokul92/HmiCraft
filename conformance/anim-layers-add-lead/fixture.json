@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "Before its first key a track in an add layer adds nothing",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "The first key is at 50 with value 30; τ = 25 adds 0, τ = 75 is halfway to 50: +10 on the authored 100."
+}

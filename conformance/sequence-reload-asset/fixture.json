@@ -1,0 +1,6 @@
+{
+  "sections": ["05.9", "02.13", "08.3"],
+  "description": "Hot reload of a CSV asset: its sequences take the new samples at the current time (08 § 8.3)",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

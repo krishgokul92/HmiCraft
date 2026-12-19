@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.8", "05.11"],
+  "description": "image fit stretch/contain/cover/none in wide and tall boxes (CSS object-fit, centered), tint multiplies the image, natural size from the asset",
+  "tags": ["2d", "image"]
+}

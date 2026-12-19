@@ -1,0 +1,188 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_r0",
+        "type": "rect",
+        "name": "r0",
+        "props": {
+          "x": 16,
+          "y": 16,
+          "width": 80,
+          "height": 60,
+          "fill": "#3D8BFFFF",
+          "cornerRadius": 12
+        }
+      },
+      {
+        "id": "n_r1",
+        "type": "rect",
+        "name": "r1",
+        "props": {
+          "x": 112,
+          "y": 16,
+          "width": 80,
+          "height": 60,
+          "fill": "#3D8BFFFF",
+          "cornerRadius": [0, 24, 6, 30]
+        }
+      },
+      {
+        "id": "n_r2",
+        "type": "rect",
+        "name": "r2",
+        "props": {
+          "x": 208,
+          "y": 16,
+          "width": 80,
+          "height": 60,
+          "fill": "#3D8BFFFF",
+          "cornerRadius": 200
+        }
+      },
+      {
+        "id": "n_r3",
+        "type": "rect",
+        "name": "r3",
+        "props": {
+          "x": 304,
+          "y": 16,
+          "width": 80,
+          "height": 80,
+          "fill": "#3D8BFFFF",
+          "cornerRadius": 40
+        }
+      },
+      {
+        "id": "n_s0",
+        "type": "rect",
+        "name": "s0",
+        "props": {
+          "x": 16,
+          "y": 110,
+          "width": 80,
+          "height": 60,
+          "fill": "#2A2F38FF",
+          "stroke": "#FFC53DFF",
+          "strokeWidth": 6
+        }
+      },
+      {
+        "id": "n_s1",
+        "type": "rect",
+        "name": "s1",
+        "props": {
+          "x": 112,
+          "y": 110,
+          "width": 80,
+          "height": 60,
+          "fill": "#2A2F38FF",
+          "stroke": "#FFC53DFF",
+          "strokeWidth": 6,
+          "strokeAlign": "center"
+        }
+      },
+      {
+        "id": "n_s2",
+        "type": "rect",
+        "name": "s2",
+        "props": {
+          "x": 208,
+          "y": 110,
+          "width": 80,
+          "height": 60,
+          "fill": "#2A2F38FF",
+          "stroke": "#FFC53DFF",
+          "strokeWidth": 6,
+          "cornerRadius": 16
+        }
+      },
+      {
+        "id": "n_s3",
+        "type": "rect",
+        "name": "s3",
+        "props": {
+          "x": 304,
+          "y": 110,
+          "width": 80,
+          "height": 60,
+          "fill": "#2A2F38FF",
+          "stroke": "#FFC53DFF",
+          "strokeWidth": 6,
+          "strokeAlign": "center",
+          "cornerRadius": [20, 0, 20, 0]
+        }
+      },
+      {
+        "id": "n_t0",
+        "type": "rect",
+        "name": "t0",
+        "props": {
+          "x": 16,
+          "y": 200,
+          "width": 80,
+          "height": 80,
+          "fill": null,
+          "stroke": "#E5484DFF",
+          "strokeWidth": 1
+        }
+      },
+      {
+        "id": "n_t1",
+        "type": "rect",
+        "name": "t1",
+        "props": {
+          "x": 112,
+          "y": 200,
+          "width": 80,
+          "height": 80,
+          "fill": null,
+          "stroke": "#E5484DFF",
+          "strokeWidth": 20,
+          "cornerRadius": 40
+        }
+      },
+      {
+        "id": "n_t2",
+        "type": "rect",
+        "name": "t2",
+        "props": {
+          "x": 208,
+          "y": 200,
+          "width": 80,
+          "height": 80,
+          "fill": "#30A46CFF",
+          "stroke": "#FFFFFF80",
+          "strokeWidth": 10,
+          "strokeAlign": "center",
+          "cornerRadius": 8
+        }
+      },
+      {
+        "id": "n_t3",
+        "type": "rect",
+        "name": "t3",
+        "props": {
+          "x": 304,
+          "y": 200,
+          "width": 80,
+          "height": 80,
+          "fill": "#30A46C80",
+          "stroke": "#FFFFFFFF",
+          "strokeWidth": 3,
+          "cornerRadius": [40, 40, 0, 0]
+        }
+      }
+    ]
+  }
+}

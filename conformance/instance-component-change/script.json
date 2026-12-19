@@ -1,0 +1,30 @@
+{
+  "steps": [16, 16],
+  "inputs": [],
+  "changes": [
+    {
+      "beforeStep": 2,
+      "change": {
+        "type": "docPatch",
+        "docId": "cmp_btn",
+        "ops": [
+          {
+            "op": "add",
+            "path": "/root/children/0/props/fill",
+            "value": "#FF0000FF"
+          },
+          {
+            "op": "replace",
+            "path": "/params/label/default",
+            "value": "Tap"
+          },
+          {
+            "op": "replace",
+            "path": "/root/props/width",
+            "value": 240
+          }
+        ]
+      }
+    }
+  ]
+}

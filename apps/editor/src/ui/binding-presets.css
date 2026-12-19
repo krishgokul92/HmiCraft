@@ -1,0 +1,100 @@
+/* ---- Binding presets (10 § 10.4) and the Rename node dialog (01 § 1.6), P1 ---- */
+.preset-dialog,
+.rename-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.preset-dialog h2,
+.rename-dialog h2 {
+  margin-bottom: 0;
+}
+
+.preset-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.preset-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.preset-field > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.preset-field.wide {
+  flex: none;
+}
+
+.preset-check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.preset-cases {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.preset-cases th {
+  width: 40%;
+  padding: 2px 8px 2px 0;
+  font-weight: normal;
+  text-align: left;
+}
+
+.preset-cases input:not([type='checkbox']) {
+  width: 100%;
+}
+
+.preset-preview {
+  max-height: 120px;
+  margin: 0;
+  padding: 6px 8px;
+  overflow: auto;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.rename-refs {
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.rename-refs li {
+  padding: 4px 8px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rename-refs li:last-child {
+  border-bottom: none;
+}
+
+.rename-refs code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.rename-refs .before {
+  color: var(--muted);
+  text-decoration: line-through;
+}

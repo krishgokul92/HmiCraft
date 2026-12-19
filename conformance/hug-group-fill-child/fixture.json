@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.1"],
+  "description": "a fill child is ignored when its hug group is measured, then sized to the result",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

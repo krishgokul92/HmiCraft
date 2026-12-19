@@ -1,0 +1,53 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_row",
+  "name": "Row",
+  "params": {
+    "label": {
+      "type": "string",
+      "default": ""
+    },
+    "odd": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 180,
+      "height": 32
+    },
+    "children": [
+      {
+        "id": "n_bg",
+        "type": "rect",
+        "name": "bg",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "fill": {
+            "$bind": "param.odd ? '#2F3540FF' : '#252A33FF'"
+          }
+        }
+      },
+      {
+        "id": "n_label",
+        "type": "text",
+        "name": "label",
+        "props": {
+          "x": 10,
+          "y": 8,
+          "text": {
+            "$bind": "param.label"
+          },
+          "fontSize": 13,
+          "color": "#E6E8EBFF"
+        }
+      }
+    ]
+  }
+}

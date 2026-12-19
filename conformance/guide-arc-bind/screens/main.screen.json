@@ -1,0 +1,31 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_gauge",
+        "type": "arc",
+        "name": "gauge",
+        "props": { "startAngle": -90, "endAngle": 90, "thickness": 20 }
+      },
+      {
+        "id": "n_dot",
+        "type": "ellipse",
+        "name": "dot",
+        "props": {
+          "width": 10,
+          "height": 10,
+          "guide": "n_gauge",
+          "guideProgress": { "$bind": "data.m.w / 100" },
+          "guideRotate": false
+        }
+      }
+    ]
+  }
+}

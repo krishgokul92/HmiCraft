@@ -1,0 +1,12 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_m",
+  "kind": "model",
+  "stats": {
+    "triangles": 12,
+    "materials": [],
+    "nodes": ["Body"],
+    "clips": ["Swing", "Spin"]
+  }
+}

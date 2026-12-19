@@ -1,0 +1,32 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_b@0"]
+        }
+      ],
+      "rootInstancePath": "root/scr_b@0"
+    }
+  ],
+  "traceKinds": ["nav", "error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "nav",
+      "path": "root",
+      "name": "resetRoot",
+      "value": "scr_b"
+    }
+  ],
+  "logs": [
+    {
+      "t": 20,
+      "level": "info",
+      "message": "b created",
+      "docId": "scr_b"
+    }
+  ]
+}

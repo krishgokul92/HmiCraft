@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.3", "02.6.1", "05.11"],
+  "description": "group background (fill, stroke, corner radius); clip off, rectangular clip, rounded clip, nested clips and a rotated clip",
+  "tags": ["2d", "group", "clip"]
+}

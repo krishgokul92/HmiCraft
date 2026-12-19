@@ -1,0 +1,7 @@
+{
+  "sections": ["06.6", "06.8"],
+  "description": "binding results are assigned by prop type (integer rounding, truthiness, str(), color forms, vectors, corners, sizes, enums); wrong types are binding errors checked at runtime",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "data.m.cfg is an object field: its keys have no static type (06 § 6.8), so cfg.label reaches the width binding and fails only at runtime."
+}

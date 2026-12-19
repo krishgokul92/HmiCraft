@@ -1,0 +1,7 @@
+{
+  "sections": ["02.14.3", "03.3", "05.2"],
+  "description": "resetProperty of a prop the orbit holds lets the orbit go (with its transition); setProperty does too and its value shows",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "resetProperty position at t = 40 with 100 ms linear: from azimuth −45° back to (0, 0, 10), halfway at t = 90. The second drag (dx −25) turns to azimuth 45°; setProperty position (0, 5, 5) at t = 180 replaces the pose at once."
+}

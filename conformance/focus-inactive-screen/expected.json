@@ -1,0 +1,34 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "in a",
+      "docId": "scr_main",
+      "nodeId": "n_a"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "out a",
+      "docId": "scr_main",
+      "nodeId": "n_a"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "in x",
+      "docId": "scr_b",
+      "nodeId": "n_x"
+    },
+    {
+      "t": 60,
+      "level": "info",
+      "message": "in a",
+      "docId": "scr_main",
+      "nodeId": "n_a"
+    }
+  ]
+}

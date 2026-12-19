@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "source": "local",
+  "recordedAt": "2026-12-11T14:36:55.340Z",
+  "runner": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz (win32-x64)",
+  "note": "Recorded outside CI: the CI job only reports against it. Refresh it from a CI run (README, \"CI benchmarks\").",
+  "metrics": {
+    "expr.bindings5000": {
+      "ratio": 0.0859,
+      "tolerance": 0.1,
+      "gate": true,
+      "label": "5,000 evaluations of typical bindings"
+    },
+    "layout.stack2000.full": {
+      "ratio": 8.1577,
+      "tolerance": 0.1,
+      "gate": true,
+      "label": "Load and lay out a 2,000-node stack screen"
+    },
+    "layout.stack2000.edit": {
+      "ratio": 0.1598,
+      "tolerance": 0.1,
+      "gate": true,
+      "label": "One text edit + step on the 2,000-node stack screen (incremental layout)"
+    },
+    "runtime.demoStep": {
+      "ratio": 0.0122,
+      "tolerance": 0.1,
+      "gate": true,
+      "label": "Golden demo start screen: one Play step (16.7 ms of time) on NullRenderBackend"
+    },
+    "model.setProps2000": {
+      "ratio": 0.0195,
+      "tolerance": 0.1,
+      "gate": true,
+      "label": "One setProps command on a 2,000-node screen (apply + undo entry)"
+    },
+    "browser.play.shell.cpuP50": {
+      "ratio": 0.3171,
+      "tolerance": 0.25,
+      "gate": false,
+      "label": "browser.play.shell.cpuP50"
+    },
+    "browser.play.home.cpuP50": {
+      "ratio": 0.3267,
+      "tolerance": 0.25,
+      "gate": false,
+      "label": "browser.play.home.cpuP50"
+    },
+    "browser.play.library.cpuP50": {
+      "ratio": 0.1057,
+      "tolerance": 0.25,
+      "gate": false,
+      "label": "browser.play.library.cpuP50"
+    },
+    "browser.play.now-playing.cpuP50": {
+      "ratio": 0.1729,
+      "tolerance": 0.25,
+      "gate": false,
+      "label": "browser.play.now-playing.cpuP50"
+    },
+    "browser.play.settings.cpuP50": {
+      "ratio": 0.0865,
+      "tolerance": 0.25,
+      "gate": false,
+      "label": "browser.play.settings.cpuP50"
+    },
+    "browser.play.vehicle.cpuP50": {
+      "ratio": 0.1441,
+      "tolerance": 0.25,
+      "gate": false,
+      "label": "browser.play.vehicle.cpuP50"
+    }
+  }
+}

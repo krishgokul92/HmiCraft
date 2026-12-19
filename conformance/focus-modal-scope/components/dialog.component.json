@@ -1,0 +1,48 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_dialog",
+  "name": "dialog",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 200, "height": 100 },
+    "children": [
+      {
+        "id": "n_ok",
+        "type": "rect",
+        "name": "ok",
+        "props": { "width": 50, "height": 50 },
+        "behaviors": {
+          "focusable": {}
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in ok" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_cancel",
+        "type": "rect",
+        "name": "cancel",
+        "props": { "x": 60, "width": 50, "height": 50 },
+        "behaviors": {
+          "focusable": {}
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in cancel" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_bar",
+  "name": "Bar",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": "fill", "height": 40 },
+    "children": [
+      {
+        "id": "n_track",
+        "type": "rect",
+        "name": "track",
+        "props": { "x": 10, "y": 15, "width": 580, "height": 10, "constraintH": "leftRight" }
+      },
+      {
+        "id": "n_btn",
+        "type": "rect",
+        "name": "btn",
+        "props": { "x": 560, "y": 10, "width": 30, "height": 20, "constraintH": "right" }
+      }
+    ]
+  }
+}

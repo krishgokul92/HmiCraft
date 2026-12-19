@@ -1,0 +1,32 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "opacity": 0 }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        {
+          "action": "setProperty",
+          "target": "n_box",
+          "prop": "opacity",
+          "value": { "$bind": "0.25 * 2" }
+        }
+      ]
+    }
+  ]
+}

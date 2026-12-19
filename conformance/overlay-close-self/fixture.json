@@ -1,0 +1,7 @@
+{
+  "sections": ["03.7", "03.3"],
+  "description": "closeOverlay id \"self\" closes the overlay the component is in",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Centered: (400 − 100)/2 = 150, (300 − 50)/2 = 125; n_ok spans 150–200 × 125–175"
+}

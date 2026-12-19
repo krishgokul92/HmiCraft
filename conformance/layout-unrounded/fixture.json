@@ -1,0 +1,13 @@
+{
+  "sections": ["05.4.5", "05.4.1", "05.4.2"],
+  "description": "layout values are unrounded: constraint results, hug sizes and stack shares keep their fractions (snapping happens only at render time)",
+  "mode": "design",
+  "deviceProfile": {
+    "id": "dev_odd",
+    "name": "Odd",
+    "width": 1001,
+    "height": 601,
+    "class": "desktop"
+  },
+  "notes": "Screen designSize 1000×600 shown at 1001×601: Δ = 1. center: x + 0.5; scale: x·1001/1000. The stack shares 100 px between 3 fill children: Yoga computes in float32, 100/3 → 33.33333206176758."
+}

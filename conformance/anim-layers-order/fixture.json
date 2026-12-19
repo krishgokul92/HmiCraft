@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "Layer order wins over start order; animations without a layer are below all layers",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "high (200) starts first, low (100) second, base (50) last: high shows until it stops, then low, then base."
+}

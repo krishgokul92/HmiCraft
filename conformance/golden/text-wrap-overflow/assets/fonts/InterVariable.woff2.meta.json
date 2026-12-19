@@ -1,0 +1,9 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_stdInter",
+  "kind": "font",
+  "family": "Inter",
+  "weight": [100, 900],
+  "style": "normal"
+}

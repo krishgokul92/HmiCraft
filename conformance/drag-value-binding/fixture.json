@@ -1,0 +1,7 @@
+{
+  "sections": ["05.2", "02.8.2"],
+  "description": "A bound value is written to L2 while dragging; after dragEnd L2 is cleared and the binding wins",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Claimed at local x 100: 100/200 · 100 = 50"
+}

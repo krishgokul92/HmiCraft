@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.1"],
+  "description": "constraintH left (explicit and default): x′ = x, w′ = w",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

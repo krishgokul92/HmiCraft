@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.7.3", "05.7.2", "02.8.3"],
+  "description": "With snapping, the wheel scrolls freely; 150 ms after its last event the scroll glides to the next snap point in the wheel’s direction, and scrollEnd follows the glide",
+  "mode": "play",
+  "notes": "Wheel +30 in step 1 (t = 100) → 30; due at 250, so the glide starts in step 3 (t = 300) and settles forward to 50 after 456.7363307294402 ms (step 8); scrollEnd in phase 3 of step 9. Wheel −10 in step 9 → 40; the glide starts in step 11 and settles back to 0 after 639.4862940998087 ms (step 18); scrollEnd in step 19."
+}

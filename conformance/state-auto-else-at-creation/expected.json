@@ -1,0 +1,14 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "states": {
+        "root/scr_main@0": {
+          "level": "low"
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": []
+}

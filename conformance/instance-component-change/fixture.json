@@ -1,0 +1,6 @@
+{
+  "sections": ["02.9", "02.6.10", "08.3"],
+  "description": "when a component document changes, every instance updates (props, param defaults, hug size)",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

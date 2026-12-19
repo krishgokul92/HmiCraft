@@ -1,0 +1,6 @@
+{
+  "sections": ["02.6.2", "02.10"],
+  "description": "gradient stop colors may be tokens",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,52 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 3,
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_main@0", "root/scr_b@1", "root/scr_c@2"]
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "b enter scr_main",
+      "docId": "scr_b"
+    },
+    {
+      "t": 60,
+      "level": "info",
+      "message": "main exit scr_b",
+      "docId": "scr_main"
+    },
+    {
+      "t": 60,
+      "level": "info",
+      "message": "b shown scr_main",
+      "docId": "scr_b"
+    },
+    {
+      "t": 60,
+      "level": "info",
+      "message": "c enter scr_b",
+      "docId": "scr_c"
+    },
+    {
+      "t": 70,
+      "level": "info",
+      "message": "b exit scr_c",
+      "docId": "scr_b"
+    },
+    {
+      "t": 70,
+      "level": "info",
+      "message": "c shown scr_b",
+      "docId": "scr_c"
+    }
+  ]
+}

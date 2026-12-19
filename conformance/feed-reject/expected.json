@@ -1,0 +1,111 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.speed": 12,
+        "data.v.tracks.0.title": "b",
+        "data.v.doors.fl": false,
+        "data.v.s": 1,
+        "data.w.x": 1
+      },
+      "feeds": [
+        {
+          "source": "v",
+          "url": "ws://127.0.0.1:9100",
+          "state": "open",
+          "received": 10,
+          "rejected": 8,
+          "sent": 0
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 20,
+      "kind": "warning",
+      "path": "data.w.x",
+      "code": "feed.rejected"
+    },
+    {
+      "t": 20,
+      "kind": "warning",
+      "path": "data.v.nope",
+      "code": "feed.rejected"
+    },
+    {
+      "t": 20,
+      "kind": "warning",
+      "path": "data.v.speed",
+      "code": "feed.rejected"
+    },
+    {
+      "t": 20,
+      "kind": "warning",
+      "path": "data.v.doors",
+      "code": "feed.rejected"
+    },
+    {
+      "t": 20,
+      "kind": "warning",
+      "path": "data.v.doors.fl",
+      "code": "feed.rejected"
+    },
+    {
+      "t": 20,
+      "kind": "warning",
+      "path": "data.v.tracks.0.title",
+      "code": "feed.rejected"
+    },
+    {
+      "t": 20,
+      "kind": "warning",
+      "path": "data.v.s",
+      "code": "feed.rejected"
+    }
+  ],
+  "logs": [
+    {
+      "t": 0,
+      "level": "info",
+      "message": "Data feed \"v\" (ws://127.0.0.1:9100) connected"
+    },
+    {
+      "t": 20,
+      "level": "warn",
+      "message": "Data feed \"v\" sent data.w.x: the path is outside data.v; rejected"
+    },
+    {
+      "t": 20,
+      "level": "warn",
+      "message": "Data feed \"v\" sent data.v.nope: unknown path; rejected"
+    },
+    {
+      "t": 20,
+      "level": "warn",
+      "message": "Data feed \"v\" sent data.v.speed: not a number; rejected"
+    },
+    {
+      "t": 20,
+      "level": "warn",
+      "message": "Data feed \"v\" sent data.v.doors: an object field cannot be replaced whole; send its fields; rejected"
+    },
+    {
+      "t": 20,
+      "level": "warn",
+      "message": "Data feed \"v\" sent data.v.doors.fl: not a boolean; rejected"
+    },
+    {
+      "t": 20,
+      "level": "warn",
+      "message": "Data feed \"v\" sent data.v.tracks.0.title: a number cannot replace a string; rejected"
+    },
+    {
+      "t": 20,
+      "level": "warn",
+      "message": "Data feed \"v\" sent data.v.s: a signal needs a number; rejected"
+    }
+  ]
+}

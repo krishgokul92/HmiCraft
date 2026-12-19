@@ -1,0 +1,9 @@
+{
+  "sections": ["02.14.2", "05.12"],
+  "description": "part transform overrides (P1), relative to each glTF node's own transform: DoorL rotated open about its own origin, WheelFL pushed out along +X, WheelRL scaled ×1.4, Body raised 0.15 m",
+  "tags": ["3d", "car", "overrides", "parts"],
+  "links": {
+    "assets/models/car.glb": "samples/drive-demo/assets/models/car.glb",
+    "assets/environments/studio.hdr": "samples/drive-demo/assets/environments/studio.hdr"
+  }
+}

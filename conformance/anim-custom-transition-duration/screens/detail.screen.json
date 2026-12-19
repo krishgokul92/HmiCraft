@@ -1,0 +1,23 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_detail",
+  "name": "detail",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "animations": [
+    {
+      "name": "in",
+      "durationMs": 200,
+      "tracks": [
+        {
+          "target": "n_root",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 200, "v": 1 }
+          ]
+        }
+      ]
+    }
+  ]
+}

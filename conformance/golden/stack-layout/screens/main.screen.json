@@ -1,0 +1,281 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_row",
+        "type": "group",
+        "name": "row",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "width": 380,
+          "height": 60,
+          "layout": "stack",
+          "direction": "row",
+          "gap": 8,
+          "padding": 8,
+          "alignItems": "center",
+          "fill": "#2F3540FF"
+        },
+        "children": [
+          {
+            "id": "n_r1",
+            "type": "rect",
+            "name": "r1",
+            "props": {
+              "width": 40,
+              "height": 40,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_r2",
+            "type": "rect",
+            "name": "r2",
+            "props": {
+              "width": 60,
+              "height": 20,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_r3",
+            "type": "rect",
+            "name": "r3",
+            "props": {
+              "width": 40,
+              "height": "fill",
+              "grow": 1,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_r4",
+            "type": "rect",
+            "name": "r4",
+            "props": {
+              "width": 30,
+              "height": 44,
+              "alignSelf": "end",
+              "fill": "#3D8BFFFF"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_col",
+        "type": "group",
+        "name": "col",
+        "props": {
+          "x": 10,
+          "y": 80,
+          "width": 120,
+          "height": 210,
+          "layout": "stack",
+          "direction": "column",
+          "gap": 6,
+          "padding": [10, 6, 10, 6],
+          "justifyContent": "spaceBetween",
+          "alignItems": "stretch",
+          "fill": "#2F3540FF"
+        },
+        "children": [
+          {
+            "id": "n_c1",
+            "type": "rect",
+            "name": "c1",
+            "props": {
+              "height": 30,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_c2",
+            "type": "rect",
+            "name": "c2",
+            "props": {
+              "height": 30,
+              "fill": "#8E4EC6FF"
+            }
+          },
+          {
+            "id": "n_c3",
+            "type": "rect",
+            "name": "c3",
+            "props": {
+              "height": 30,
+              "fill": "#E5484DFF"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_wrap",
+        "type": "group",
+        "name": "wrap",
+        "props": {
+          "x": 140,
+          "y": 80,
+          "width": 250,
+          "height": 120,
+          "layout": "stack",
+          "direction": "row",
+          "wrap": true,
+          "gap": 6,
+          "padding": 6,
+          "justifyContent": "center",
+          "fill": "#2F3540FF"
+        },
+        "children": [
+          {
+            "id": "n_w0",
+            "type": "rect",
+            "name": "w0",
+            "props": {
+              "width": 50,
+              "height": 30,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_w1",
+            "type": "rect",
+            "name": "w1",
+            "props": {
+              "width": 60,
+              "height": 30,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_w2",
+            "type": "rect",
+            "name": "w2",
+            "props": {
+              "width": 70,
+              "height": 30,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_w3",
+            "type": "rect",
+            "name": "w3",
+            "props": {
+              "width": 50,
+              "height": 30,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_w4",
+            "type": "rect",
+            "name": "w4",
+            "props": {
+              "width": 60,
+              "height": 30,
+              "fill": "#8E4EC6FF"
+            }
+          },
+          {
+            "id": "n_w5",
+            "type": "rect",
+            "name": "w5",
+            "props": {
+              "width": 70,
+              "height": 30,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_w6",
+            "type": "rect",
+            "name": "w6",
+            "props": {
+              "width": 50,
+              "height": 30,
+              "fill": "#FFC53DFF"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_hug",
+        "type": "group",
+        "name": "hug",
+        "props": {
+          "x": 140,
+          "y": 210,
+          "layout": "stack",
+          "direction": "row",
+          "gap": 4,
+          "padding": 6,
+          "fill": "#3D8BFF60",
+          "cornerRadius": 8
+        },
+        "children": [
+          {
+            "id": "n_h0",
+            "type": "ellipse",
+            "name": "h0",
+            "props": {
+              "width": 28,
+              "height": 28,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_h1",
+            "type": "ellipse",
+            "name": "h1",
+            "props": {
+              "width": 28,
+              "height": 28,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_h2",
+            "type": "ellipse",
+            "name": "h2",
+            "props": {
+              "width": 28,
+              "height": 28,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_h3",
+            "type": "ellipse",
+            "name": "h3",
+            "props": {
+              "width": 28,
+              "height": 28,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_h4",
+            "type": "ellipse",
+            "name": "h4",
+            "props": {
+              "width": 28,
+              "height": 28,
+              "fill": "#8E4EC6FF"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

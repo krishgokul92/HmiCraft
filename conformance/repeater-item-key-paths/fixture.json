@@ -1,0 +1,6 @@
+{
+  "sections": ["02.6.11", "05.17"],
+  "description": "itemKey values name the item instances in paths; a reordered list keeps them",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

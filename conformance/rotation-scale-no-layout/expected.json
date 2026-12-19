@@ -1,0 +1,95 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_group": {
+          "x": 100,
+          "y": 100,
+          "width": 190,
+          "height": 80
+        },
+        "root/scr_main@0/n_rot": {
+          "x": 0,
+          "y": 0,
+          "width": 100,
+          "height": 50
+        },
+        "root/scr_main@0/n_scaled": {
+          "x": 0,
+          "y": 60,
+          "width": 100,
+          "height": 20
+        },
+        "root/scr_main@0/n_turned": {
+          "x": 150,
+          "y": 0,
+          "width": 40,
+          "height": 20
+        }
+      },
+      "worldBoxes": {
+        "root/scr_main@0/n_rot": [
+          [
+            {
+              "$approx": 132.3223304703363
+            },
+            {
+              "$approx": 71.96699141100893
+            }
+          ],
+          [
+            {
+              "$approx": 203.03300858899107
+            },
+            {
+              "$approx": 142.6776695296637
+            }
+          ],
+          [
+            {
+              "$approx": 167.6776695296637
+            },
+            {
+              "$approx": 178.03300858899107
+            }
+          ],
+          [
+            {
+              "$approx": 96.96699141100893
+            },
+            {
+              "$approx": 107.32233047033631
+            }
+          ]
+        ],
+        "root/scr_main@0/n_scaled": [
+          [0, 150],
+          [300, 150],
+          [300, 190],
+          [0, 190]
+        ],
+        "root/scr_main@0/n_turned": [
+          [250, 100],
+          [250, 140],
+          [230, 140],
+          [230, 100]
+        ]
+      },
+      "pick": [
+        {
+          "at": [150, 125],
+          "paths": ["root/scr_main@0/n_rot", "root/scr_main@0/n_group", "root/scr_main@0/n_root"]
+        },
+        {
+          "at": [195, 104],
+          "paths": ["root/scr_main@0/n_group", "root/scr_main@0/n_root"]
+        },
+        {
+          "at": [240, 130],
+          "paths": ["root/scr_main@0/n_turned", "root/scr_main@0/n_group", "root/scr_main@0/n_root"]
+        }
+      ]
+    }
+  ]
+}

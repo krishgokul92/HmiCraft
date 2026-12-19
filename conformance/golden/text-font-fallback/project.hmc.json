@@ -1,0 +1,19 @@
+{
+  "format": "hmicraft.project",
+  "formatVersion": 1,
+  "id": "prj_golden",
+  "name": "text-font-fallback",
+  "startScreen": "scr_main",
+  "locales": ["ja-JP"],
+  "defaultLocale": "ja-JP",
+  "themes": ["day"],
+  "defaultTheme": "day",
+  "deviceProfiles": [
+    { "id": "dev_golden", "name": "Golden", "width": 400, "height": 300, "class": "desktop" }
+  ],
+  "settings": {
+    "fontFallback": {
+      "ja-JP": ["HmcFallbackTest"]
+    }
+  }
+}

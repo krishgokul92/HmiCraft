@@ -1,0 +1,159 @@
+/* Learn panel (07 § 7.21) */
+.learn {
+  height: 100%;
+  overflow: auto;
+  padding: 8px 10px 12px;
+}
+
+.learn h2 {
+  margin: 2px 0 4px;
+  font-size: 13px;
+}
+
+.learn-header p {
+  margin: 0 0 6px;
+}
+
+.learn-lesson {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+
+.learn-lesson select {
+  flex: 1;
+  min-width: 0;
+}
+
+.learn-progress {
+  height: 6px;
+  margin: 6px 0 4px;
+  overflow: hidden;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.learn-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 200ms ease-out;
+}
+
+.learn-count {
+  color: var(--muted);
+}
+
+.learn-steps {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learn-steps > li {
+  border-top: 1px solid var(--border);
+}
+
+.learn-steps > li:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.learn-step-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 2px;
+  color: var(--text);
+  text-align: left;
+  background: none;
+  border-radius: 0;
+}
+
+.learn-steps > li.open > .learn-step-title {
+  font-weight: 600;
+}
+
+.learn-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+
+.learn-mark.done {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.learn-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.learn-body {
+  padding: 0 2px 10px 26px;
+}
+
+.learn-goal {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+
+.learn-instructions {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+
+.learn-instructions li + li {
+  margin-top: 4px;
+}
+
+.learn code {
+  padding: 0 3px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  background: var(--panel-2);
+  border-radius: 3px;
+}
+
+.learn-links,
+.learn-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.learn-nav {
+  justify-content: space-between;
+}
+
+.learn-status {
+  margin: 6px 0;
+  color: var(--muted);
+}
+
+.learn-status.done {
+  color: var(--text);
+}
+
+.learn-footer p {
+  margin: 6px 0;
+  line-height: 1.5;
+  color: var(--muted);
+}

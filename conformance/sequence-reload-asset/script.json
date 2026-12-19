@@ -1,0 +1,24 @@
+{
+  "steps": [100, 100, 100, 100],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 3,
+      "call": "reloadAsset",
+      "args": [
+        {
+          "id": "ast_trip",
+          "kind": "data",
+          "url": "assets/data/trip-v2.csv",
+          "meta": {
+            "format": "hmicraft.asset",
+            "formatVersion": 1,
+            "id": "ast_trip",
+            "kind": "data",
+            "columns": ["t", "v"]
+          }
+        }
+      ]
+    }
+  ]
+}

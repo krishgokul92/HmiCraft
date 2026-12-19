@@ -1,0 +1,138 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_r",
+        "type": "rect",
+        "name": "r",
+        "props": {
+          "x": 10,
+          "y": 20,
+          "width": 120,
+          "height": 120,
+          "fill": {
+            "type": "conic",
+            "center": [0.5, 0.5],
+            "startAngle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#E5484DFF"
+              },
+              {
+                "at": 0.33,
+                "color": "#FFC53DFF"
+              },
+              {
+                "at": 0.66,
+                "color": "#3D8BFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#E5484DFF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_e",
+        "type": "ellipse",
+        "name": "e",
+        "props": {
+          "x": 140,
+          "y": 20,
+          "width": 120,
+          "height": 120,
+          "fill": {
+            "type": "conic",
+            "center": [0.3, 0.6],
+            "startAngle": 90,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#FFFFFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#000000FF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_a",
+        "type": "arc",
+        "name": "a",
+        "props": {
+          "x": 270,
+          "y": 20,
+          "width": 120,
+          "height": 120,
+          "thickness": 18,
+          "color": {
+            "type": "conic",
+            "center": [0.5, 0.5],
+            "startAngle": -135,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#30A46CFF"
+              },
+              {
+                "at": 0.75,
+                "color": "#E5484DFF"
+              },
+              {
+                "at": 1,
+                "color": "#E5484DFF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_wide",
+        "type": "rect",
+        "name": "wide",
+        "props": {
+          "x": 10,
+          "y": 170,
+          "width": 380,
+          "height": 110,
+          "cornerRadius": 20,
+          "fill": {
+            "type": "conic",
+            "center": [0.5, 0.5],
+            "startAngle": 45,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#8E4EC6FF"
+              },
+              {
+                "at": 0.5,
+                "color": "#3D8BFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#8E4EC6FF"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 0.75,
+            "layer": "animation"
+          },
+          "x": {
+            "value": 55,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 0.25,
+            "layer": "authored"
+          },
+          "x": {
+            "value": 100,
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

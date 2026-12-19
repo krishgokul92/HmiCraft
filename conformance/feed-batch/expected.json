@@ -1,0 +1,31 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.gear": "D",
+        "data.v.rpm": 2400
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 0,
+      "level": "info",
+      "message": "Data feed \"v\" (ws://127.0.0.1:9100) connected"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "data.v.rpm:800->2400",
+      "docId": "scr_main"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "data.v.gear:P->D",
+      "docId": "scr_main"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.speed": 0
+      },
+      "feeds": [
+        {
+          "source": "v",
+          "url": "ws://127.0.0.1:9100",
+          "state": "open",
+          "received": 8,
+          "rejected": 0,
+          "sent": 0
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "warning",
+      "path": "data.v",
+      "code": "feed.invalidMessage"
+    },
+    {
+      "t": 10,
+      "kind": "warning",
+      "path": "data.v",
+      "code": "feed.invalidMessage"
+    },
+    {
+      "t": 10,
+      "kind": "warning",
+      "path": "data.v",
+      "code": "feed.invalidMessage"
+    },
+    {
+      "t": 10,
+      "kind": "warning",
+      "path": "data.v",
+      "code": "feed.invalidMessage"
+    },
+    {
+      "t": 10,
+      "kind": "warning",
+      "path": "data.v",
+      "code": "feed.invalidMessage"
+    },
+    {
+      "t": 10,
+      "kind": "warning",
+      "path": "data.v",
+      "code": "feed.invalidMessage"
+    },
+    {
+      "t": 10,
+      "kind": "warning",
+      "path": "data.v",
+      "code": "feed.invalidMessage"
+    }
+  ],
+  "logs": [
+    {
+      "t": 0,
+      "level": "info",
+      "message": "Data feed \"v\" (ws://127.0.0.1:9100) connected"
+    },
+    {
+      "t": 10,
+      "level": "warn",
+      "message": "Data feed \"v\": a message is not JSON; ignored"
+    },
+    {
+      "t": 10,
+      "level": "warn",
+      "message": "Data feed \"v\": a message is not a JSON object; ignored"
+    },
+    {
+      "t": 10,
+      "level": "warn",
+      "message": "Data feed \"v\": messages of type null are not understood; ignored"
+    },
+    {
+      "t": 10,
+      "level": "warn",
+      "message": "Data feed \"v\": messages of type \"ping\" are not understood; ignored"
+    },
+    {
+      "t": 10,
+      "level": "warn",
+      "message": "Data feed \"v\": a \"batch\" message has no \"items\" list; ignored"
+    },
+    {
+      "t": 10,
+      "level": "warn",
+      "message": "Data feed \"v\": an item has no \"path\"; ignored"
+    },
+    {
+      "t": 10,
+      "level": "warn",
+      "message": "Data feed \"v\": an item has no \"value\"; ignored"
+    }
+  ]
+}

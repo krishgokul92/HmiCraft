@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "05.5"],
+  "description": "setState switches a group: stateExited then stateEntered (phase 6), overrides apply",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

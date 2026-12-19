@@ -1,0 +1,44 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 1,
+            "layer": "state"
+          }
+        }
+      },
+      "states": {
+        "root/scr_main@0": {
+          "mode": "on"
+        }
+      }
+    }
+  ],
+  "traceKinds": ["state", "error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "state",
+      "path": "root/scr_main@0",
+      "group": "mode",
+      "state": "on"
+    }
+  ],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "exit off",
+      "docId": "scr_main"
+    },
+    {
+      "t": 10,
+      "level": "info",
+      "message": "enter on",
+      "docId": "scr_main"
+    }
+  ]
+}

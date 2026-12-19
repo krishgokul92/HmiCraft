@@ -1,0 +1,73 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "redraw3d": ["root/s3d_car@0"],
+      "view3d": {
+        "": {
+          "view": [
+            { "$approx": 1 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 1 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 1 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": -20 },
+            { "$approx": 1 }
+          ],
+          "projection": [
+            { "$approx": 0.25 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 0.3333333333333333 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": -0.0020002000200020002 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": 0 },
+            { "$approx": -1.0002000200020003 },
+            { "$approx": 1 }
+          ],
+          "viewport": { "x": 0, "y": 0, "width": 400, "height": 300 }
+        }
+      },
+      "pick3d": [
+        { "at": [220, 150], "paths": ["root/s3d_car@0/n_car"] },
+        { "at": [230, 150], "paths": [] }
+      ],
+      "backend": {
+        "viewport3d": [
+          {
+            "viewport": {
+              "$partial": true,
+              "editor": {
+                "camera": {
+                  "position": [0, 0, 20],
+                  "target": [0, 0, 0],
+                  "fov": 90,
+                  "orthoHeight": 6
+                },
+                "grid": false,
+                "axes": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

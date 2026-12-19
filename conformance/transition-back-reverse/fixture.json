@@ -1,0 +1,7 @@
+{
+  "sections": ["03.6", "05.8"],
+  "description": "back without a transition plays the push transition in reverse",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "back at t = 120; at t = 145 the reversed progress is 1 − 0.25 = 0.75: popped dx = 400 · 0.25 = 100, revealed dx = −400 · 0.75 = −300"
+}

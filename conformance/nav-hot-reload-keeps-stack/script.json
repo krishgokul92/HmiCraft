@@ -1,0 +1,26 @@
+{
+  "steps": [10, 10],
+  "inputs": [
+    {
+      "type": "keyDown",
+      "key": "n",
+      "t": 1
+    }
+  ],
+  "changes": [
+    {
+      "beforeStep": 2,
+      "change": {
+        "type": "docPatch",
+        "docId": "scr_b",
+        "ops": [
+          {
+            "op": "replace",
+            "path": "/root/children/0/props/text",
+            "value": "B2"
+          }
+        ]
+      }
+    }
+  ]
+}

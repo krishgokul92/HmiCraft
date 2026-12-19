@@ -1,0 +1,24 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_bad": {
+          "text": {
+            "value": "{n, plural, one {# track}} for you",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "warning",
+      "path": "root/scr_main@0/n_bad",
+      "code": "string.plural",
+      "prop": "text"
+    }
+  ]
+}

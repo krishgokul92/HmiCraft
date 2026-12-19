@@ -1,0 +1,56 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "overlays": [
+        {
+          "id": "tinted",
+          "component": "cmp_panel",
+          "path": "overlay:tinted"
+        },
+        {
+          "id": "tok",
+          "component": "cmp_panel",
+          "path": "overlay:tok"
+        }
+      ],
+      "backend": {
+        "rect": [
+          {},
+          {
+            "props": {
+              "fill": "#FF000080"
+            }
+          },
+          {
+            "props": {
+              "fill": "#00FF0040"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 3,
+      "overlays": [
+        {
+          "id": "bare",
+          "component": "cmp_panel",
+          "path": "overlay:bare"
+        }
+      ],
+      "backend": {
+        "rect": [{}]
+      }
+    },
+    {
+      "afterStep": 5,
+      "overlays": [],
+      "backend": {
+        "rect": [{}]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": []
+}

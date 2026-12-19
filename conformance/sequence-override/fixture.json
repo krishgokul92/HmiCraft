@@ -1,0 +1,7 @@
+{
+  "sections": ["05.9", "02.13"],
+  "description": "An override replaces a sequence until cleared; the sequence keeps running underneath",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "cleared in phase 4 of step 4: the override write shows the base (30), then the sequence moves to 40"
+}

@@ -1,0 +1,50 @@
+{
+  "inputs": [
+    {
+      "type": "keyDown",
+      "key": "1",
+      "t": 1
+    },
+    {
+      "type": "keyDown",
+      "key": "2",
+      "t": 11
+    },
+    {
+      "type": "keyDown",
+      "key": "Escape",
+      "t": 21
+    },
+    {
+      "type": "keyDown",
+      "key": "GoBack",
+      "t": 31
+    },
+    {
+      "type": "keyDown",
+      "key": "Escape",
+      "t": 41
+    },
+    {
+      "type": "keyDown",
+      "key": "1",
+      "t": 51
+    },
+    {
+      "type": "keyDown",
+      "key": "o",
+      "t": 61
+    },
+    {
+      "type": "keyDown",
+      "key": "Escape",
+      "t": 71
+    },
+    {
+      "type": "keyDown",
+      "key": "1",
+      "t": 81
+    }
+  ],
+  "steps": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]
+}

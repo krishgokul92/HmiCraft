@@ -1,0 +1,80 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_grid",
+        "type": "group",
+        "name": "grid",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "layout": "grid",
+          "gridColumns": ["50", "50", "50"]
+        },
+        "children": [
+          {
+            "id": "n_p1",
+            "type": "rect",
+            "name": "p1",
+            "props": { "width": "fill", "height": 20, "gridColumn": 2, "gridRow": 1 }
+          },
+          {
+            "id": "n_p2",
+            "type": "rect",
+            "name": "p2",
+            "props": { "width": "fill", "height": 20 }
+          },
+          {
+            "id": "n_p3",
+            "type": "rect",
+            "name": "p3",
+            "props": { "width": "fill", "height": 20, "gridColumnSpan": 2 }
+          },
+          {
+            "id": "n_p4",
+            "type": "rect",
+            "name": "p4",
+            "props": { "width": "fill", "height": 20, "gridRow": 3 }
+          },
+          {
+            "id": "n_p5",
+            "type": "rect",
+            "name": "p5",
+            "props": { "width": "fill", "height": 20, "gridColumn": 3 }
+          },
+          {
+            "id": "n_p6",
+            "type": "rect",
+            "name": "p6",
+            "props": { "width": "fill", "height": 20 }
+          },
+          {
+            "id": "n_p7",
+            "type": "rect",
+            "name": "p7",
+            "props": { "width": "fill", "height": "fill", "gridRowSpan": 2 }
+          },
+          {
+            "id": "n_p8",
+            "type": "rect",
+            "name": "p8",
+            "props": { "width": "fill", "height": 20 }
+          },
+          {
+            "id": "n_p9",
+            "type": "rect",
+            "name": "p9",
+            "props": { "width": 30, "height": 20, "gridColumn": 4, "gridRow": 1 }
+          }
+        ]
+      }
+    ]
+  }
+}

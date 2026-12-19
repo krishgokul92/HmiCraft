@@ -1,0 +1,57 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_btn",
+  "name": "Button",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 200, "height": 64 },
+    "children": [
+      {
+        "id": "n_bg",
+        "type": "rect",
+        "name": "bg",
+        "props": { "width": "fill", "height": "fill" }
+      },
+      {
+        "id": "n_left",
+        "type": "rect",
+        "name": "left",
+        "props": { "x": 10, "y": 10, "width": 20, "height": 20 }
+      },
+      {
+        "id": "n_dot",
+        "type": "rect",
+        "name": "dot",
+        "props": { "x": 180, "y": 10, "width": 10, "height": 44, "constraintH": "right", "constraintV": "bottom" }
+      },
+      {
+        "id": "n_bar",
+        "type": "rect",
+        "name": "bar",
+        "props": {
+          "x": 10,
+          "y": 50,
+          "width": 180,
+          "height": 4,
+          "constraintH": "leftRight",
+          "constraintV": "topBottom"
+        }
+      },
+      {
+        "id": "n_mid",
+        "type": "rect",
+        "name": "mid",
+        "props": { "x": 90, "y": 22, "width": 20, "height": 20, "constraintH": "center", "constraintV": "center" }
+      },
+      {
+        "id": "n_scaled",
+        "type": "rect",
+        "name": "scaled",
+        "props": { "x": 50, "height": 32, "constraintH": "scale", "constraintV": "scale" }
+      }
+    ]
+  }
+}

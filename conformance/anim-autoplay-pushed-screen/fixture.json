@@ -1,0 +1,7 @@
+{
+  "sections": ["05.1", "05.6", "05.8"],
+  "description": "A pushed screen's autoplay animation shows its τ = 0 values in the first frame",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "The screen is built at t = 10 (phase 2): τ = 0 → 0 in that frame, not the authored 0.25."
+}

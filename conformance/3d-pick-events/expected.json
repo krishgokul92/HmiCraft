@@ -1,0 +1,34 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 20,
+      "level": "info",
+      "message": "scene press car/DoorL",
+      "docId": "s3d_scene",
+      "nodeId": "n_scene"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "vp release car/DoorL 210,100",
+      "docId": "scr_main",
+      "nodeId": "n_vp"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "scene click DoorL 951 394",
+      "docId": "s3d_scene",
+      "nodeId": "n_scene"
+    },
+    {
+      "t": 50,
+      "level": "info",
+      "message": "vp release / 20,20",
+      "docId": "scr_main",
+      "nodeId": "n_vp"
+    }
+  ]
+}

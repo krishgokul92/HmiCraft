@@ -1,0 +1,6 @@
+{
+  "sections": ["08.5", "05.9"],
+  "description": "Feed items apply in arrival order; writes to one path in a step merge into one dataChanged",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

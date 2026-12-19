@@ -1,0 +1,6 @@
+{
+  "sections": ["08.5", "05.9"],
+  "description": "Connection changes are traced and logged; the feed status shows the state and the last error",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

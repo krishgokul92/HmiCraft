@@ -1,0 +1,38 @@
+{
+  "steps": [10, 100, 100],
+  "inputs": [
+    {
+      "type": "keyDown",
+      "key": "a",
+      "t": 5
+    }
+  ],
+  "changes": [
+    {
+      "beforeStep": 3,
+      "change": {
+        "type": "docPatch",
+        "docId": "s3d_car",
+        "ops": [
+          {
+            "op": "add",
+            "path": "/root/children/0/props/position",
+            "value": [1, 2, 3]
+          },
+          {
+            "op": "add",
+            "path": "/root/children/0",
+            "value": {
+              "id": "n_cam0",
+              "type": "camera",
+              "name": "cam0",
+              "props": {
+                "position": [0, 0, 5]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

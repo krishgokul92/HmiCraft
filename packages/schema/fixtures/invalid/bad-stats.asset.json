@@ -1,0 +1,7 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_sky",
+  "kind": "environment",
+  "stats": { "width": 0, "height": 512, "faces": 3, "levels": 2.5 }
+}

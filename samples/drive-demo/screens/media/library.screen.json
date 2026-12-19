@@ -1,0 +1,90 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_library",
+  "name": "Library",
+  "designSize": [1696, 1080],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": { "$token": "color.surface" }
+    },
+    "children": [
+      {
+        "id": "n_title",
+        "type": "text",
+        "name": "title",
+        "props": {
+          "x": 80,
+          "y": 48,
+          "text": { "$t": "media.title" },
+          "fontWeight": 600,
+          "fontSize": { "$token": "font.size.xl" },
+          "color": { "$token": "color.onSurface" }
+        }
+      },
+      {
+        "id": "n_count",
+        "type": "text",
+        "name": "count",
+        "props": {
+          "x": 80,
+          "y": 112,
+          "text": { "$bind": "t('media.trackCount', { n: count(data.media.tracks) })", "fallback": "" },
+          "fontSize": { "$token": "font.size.s" },
+          "color": { "$token": "color.onSurfaceMuted" }
+        }
+      },
+      {
+        "id": "n_scroller",
+        "type": "group",
+        "name": "scroller",
+        "props": { "x": 80, "y": 176, "width": 760, "height": 856, "constraintV": "topBottom", "clip": true },
+        "behaviors": {
+          "scrollable": { "axis": "y" }
+        },
+        "children": [
+          {
+            "id": "n_list",
+            "type": "repeater",
+            "name": "list",
+            "template": "cmp_stdListRow",
+            "itemParams": {
+              "title": { "$bind": "item.title", "fallback": "" },
+              "subtitle": { "$bind": "item.artist", "fallback": "" },
+              "value": { "$bind": "item.duration", "fallback": "" },
+              "selected": { "$bind": "index == data.media.currentIndex", "fallback": false }
+            },
+            "itemKey": "item.id",
+            "props": {
+              "width": 720,
+              "items": { "$bind": "data.media.tracks", "fallback": [] }
+            },
+            "triggers": [
+              {
+                "on": "activated",
+                "do": [
+                  {
+                    "action": "setData",
+                    "path": "data.media.currentIndex",
+                    "value": { "$bind": "event.index", "fallback": 0 }
+                  },
+                  {
+                    "action": "navigate",
+                    "to": "scr_nowPlaying",
+                    "params": {
+                      "index": { "$bind": "event.index", "fallback": 0 }
+                    },
+                    "transition": { "kind": "push", "durationMs": 350 }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

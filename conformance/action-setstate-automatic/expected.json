@@ -1,0 +1,28 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "states": {
+        "root/scr_main@0": {
+          "level": "low"
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "warning",
+      "path": "root/scr_main@0",
+      "code": "state.automatic"
+    }
+  ],
+  "logs": [
+    {
+      "t": 10,
+      "level": "warn",
+      "docId": "scr_main"
+    }
+  ]
+}

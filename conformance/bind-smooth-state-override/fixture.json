@@ -1,0 +1,7 @@
+{
+  "sections": ["02.3", "05.2", "03.4"],
+  "description": "smoothMs on the $bind of a state override eases its changes while that state is current",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "a at t = 25: x = 100; the override eases from 0 (57.8125, 87.5 after 25, 50 ms)."
+}

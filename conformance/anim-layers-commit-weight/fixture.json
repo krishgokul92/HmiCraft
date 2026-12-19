@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "fill: commit in a layer of weight 0.25 commits the mixed value, so nothing jumps",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "y: mix(authored 20, 100, 0.25) = 40 while it plays; at its end (t = 110) 40 is committed."
+}

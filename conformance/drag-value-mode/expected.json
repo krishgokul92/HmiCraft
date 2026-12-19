@@ -1,0 +1,32 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_slider": {
+          "value": {
+            "value": 75,
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "25",
+      "docId": "scr_main",
+      "nodeId": "n_slider"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "75",
+      "docId": "scr_main",
+      "nodeId": "n_slider"
+    }
+  ]
+}

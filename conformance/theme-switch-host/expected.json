@@ -1,0 +1,35 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 50,
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 100,
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 60,
+      "level": "info",
+      "message": "night",
+      "docId": "scr_main"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_d1",
+        "type": "text",
+        "name": "d1",
+        "props": {
+          "text": { "$bind": "formatNumber(1234567.891, 2)" }
+        }
+      },
+      {
+        "id": "n_d2",
+        "type": "text",
+        "name": "d2",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "formatNumber(0.5, 1)" }
+        }
+      },
+      {
+        "id": "n_d3",
+        "type": "text",
+        "name": "d3",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "formatNumber(1234.5, 1, false)" }
+        }
+      },
+      {
+        "id": "n_d4",
+        "type": "text",
+        "name": "d4",
+        "props": {
+          "y": 60,
+          "text": { "$bind": "formatTime(1700000000000, 'dddd, D. MMMM YYYY HH:mm')" }
+        }
+      },
+      {
+        "id": "n_d5",
+        "type": "text",
+        "name": "d5",
+        "props": {
+          "y": 80,
+          "text": { "$bind": "t('greet', {name: 'Ann'})" }
+        }
+      },
+      {
+        "id": "n_d6",
+        "type": "text",
+        "name": "d6",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "fixed(1.25, 1)" }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.7.5", "05.7.4"],
+  "description": "Focus navigation runs only when no keyDown trigger matched the key; Enter on the focused node raises press, release and click (node-local box center)",
+  "mode": "play",
+  "notes": "ArrowRight has a matching trigger: no navigation. Tab’s trigger has a false when: it does not match, so Tab navigates. Enter on b: press, release, click at (25, 25). A repeated Enter does nothing."
+}

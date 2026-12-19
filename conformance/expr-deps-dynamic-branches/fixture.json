@@ -1,0 +1,7 @@
+{
+  "sections": ["06.7", "06.5"],
+  "description": "dependencies are re-recorded on every evaluation: only the taken branch of ?: is a dependency (observed through random(), which counts evaluations)",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "text = str(random()) + ':' + (flag ? x : y). random() = mulberry32(FNV-1a('0|root/scr_main@0/n_t|text|0|<evaluations before>')). Step 2: y changes while flag is true (no re-evaluation). Step 3: x changes (2nd evaluation). Step 4: flag false (3rd). Step 5: x changes (not a dependency). Step 6: y changes (4th)."
+}

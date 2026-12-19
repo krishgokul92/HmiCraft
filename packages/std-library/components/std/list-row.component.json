@@ -1,0 +1,270 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdListRow",
+  "name": "ListRow",
+  "params": {
+    "title": { "type": "text", "default": "Title", "description": "Main text." },
+    "subtitle": { "type": "text", "default": "", "description": "Second line. Empty hides it." },
+    "value": { "type": "text", "default": "", "description": "Trailing value, e.g. a setting. Empty hides it." },
+    "icon": { "type": "assetRef", "default": null, "description": "Optional leading image." },
+    "showChevron": { "type": "boolean", "default": true, "description": "Shows the trailing arrow." },
+    "selected": { "type": "boolean", "default": false, "description": "Highlights the row." },
+    "divider": { "type": "boolean", "default": true, "description": "Shows the line under the row." },
+    "disabled": { "type": "boolean", "default": false, "description": "Dims the component and ignores input." }
+  },
+  "events": [
+    { "name": "activated" }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 720,
+      "height": 96,
+      "enabled": { "$bind": "!param.disabled" }
+    },
+    "behaviors": {
+      "pressable": {}
+    },
+    "triggers": [
+      {
+        "on": "click",
+        "do": [
+          { "action": "emit", "event": "activated" }
+        ]
+      }
+    ],
+    "children": [
+      {
+        "id": "n_selectedLayer",
+        "type": "rect",
+        "name": "selectedLayer",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "opacity": 0,
+          "fill": { "$token": "color.accentSubtle" }
+        }
+      },
+      {
+        "id": "n_pressLayer",
+        "type": "rect",
+        "name": "pressLayer",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "opacity": 0,
+          "fill": { "$token": "color.pressOverlay" }
+        }
+      },
+      {
+        "id": "n_indicator",
+        "type": "rect",
+        "name": "indicator",
+        "props": {
+          "y": 20,
+          "width": 6,
+          "height": 56,
+          "constraintV": "center",
+          "opacity": 0,
+          "fill": { "$token": "color.accent" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      },
+      {
+        "id": "n_content",
+        "type": "group",
+        "name": "content",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "layout": "stack",
+          "direction": "row",
+          "gap": { "$token": "space.m" },
+          "padding": [0, 24, 0, 32],
+          "alignItems": "center"
+        },
+        "children": [
+          {
+            "id": "n_icon",
+            "type": "image",
+            "name": "icon",
+            "props": {
+              "width": 40,
+              "height": 40,
+              "visible": { "$bind": "param.icon != null", "fallback": false },
+              "source": { "$bind": "param.icon" },
+              "fit": "contain",
+              "tint": { "$token": "color.onSurface" }
+            }
+          },
+          {
+            "id": "n_texts",
+            "type": "group",
+            "name": "texts",
+            "props": {
+              "width": "fill",
+              "layout": "stack",
+              "gap": { "$token": "space.xs" }
+            },
+            "children": [
+              {
+                "id": "n_title",
+                "type": "text",
+                "name": "title",
+                "props": {
+                  "width": "fill",
+                  "text": { "$bind": "param.title" },
+                  "fontWeight": 500,
+                  "fontSize": { "$token": "font.size.m" },
+                  "color": { "$token": "color.onSurface" },
+                  "wrap": "none",
+                  "overflow": "ellipsis"
+                }
+              },
+              {
+                "id": "n_subtitle",
+                "type": "text",
+                "name": "subtitle",
+                "props": {
+                  "width": "fill",
+                  "visible": { "$bind": "param.subtitle != ''", "fallback": false },
+                  "text": { "$bind": "param.subtitle" },
+                  "fontSize": { "$token": "font.size.s" },
+                  "color": { "$token": "color.onSurfaceMuted" },
+                  "wrap": "none",
+                  "overflow": "ellipsis"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n_value",
+            "type": "text",
+            "name": "value",
+            "props": {
+              "visible": { "$bind": "param.value != ''", "fallback": false },
+              "text": { "$bind": "param.value" },
+              "fontSize": { "$token": "font.size.s" },
+              "color": { "$token": "color.onSurfaceMuted" },
+              "wrap": "none"
+            }
+          },
+          {
+            "id": "n_chevron",
+            "type": "group",
+            "name": "chevron",
+            "props": {
+              "width": 24,
+              "height": 24,
+              "visible": { "$bind": "param.showChevron", "fallback": true }
+            },
+            "children": [
+              {
+                "id": "n_chevronUpper",
+                "type": "rect",
+                "name": "chevronUpper",
+                "props": {
+                  "x": 7.55,
+                  "y": 8.2,
+                  "width": 9.5,
+                  "height": 3,
+                  "rotation": 45,
+                  "fill": { "$token": "color.onSurfaceMuted" },
+                  "cornerRadius": { "$token": "radius.full" }
+                }
+              },
+              {
+                "id": "n_chevronLower",
+                "type": "rect",
+                "name": "chevronLower",
+                "props": {
+                  "x": 7.55,
+                  "y": 12.8,
+                  "width": 9.5,
+                  "height": 3,
+                  "rotation": -45,
+                  "fill": { "$token": "color.onSurfaceMuted" },
+                  "cornerRadius": { "$token": "radius.full" }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_divider",
+        "type": "rect",
+        "name": "divider",
+        "props": {
+          "x": 32,
+          "y": 94,
+          "width": 664,
+          "height": 2,
+          "constraintH": "leftRight",
+          "constraintV": "bottom",
+          "visible": { "$bind": "param.divider", "fallback": true },
+          "fill": { "$token": "color.divider" }
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_selection",
+      "name": "selection",
+      "initial": "unselected",
+      "states": [
+        { "name": "unselected" },
+        {
+          "name": "selected",
+          "overrides": [
+            { "target": "n_selectedLayer", "prop": "opacity", "value": 1 },
+            { "target": "n_indicator", "prop": "opacity", "value": 1 },
+            { "target": "n_title", "prop": "fontWeight", "value": 600 }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 180, "easing": "easeOutCubic" },
+      "auto": [
+        { "when": "param.selected", "state": "selected" }
+      ],
+      "autoElse": "unselected"
+    },
+    {
+      "id": "sg_interaction",
+      "name": "interaction",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "pressed",
+          "overrides": [
+            { "target": "n_pressLayer", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "disabled",
+          "overrides": [
+            {
+              "target": "n_root",
+              "prop": "opacity",
+              "value": { "$token": "opacity.disabled" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "pressed", "durationMs": 60, "easing": "easeOutQuad" }
+      ],
+      "auto": [
+        { "when": "param.disabled", "state": "disabled" },
+        { "when": "nodes.root.pressed", "state": "pressed" }
+      ],
+      "autoElse": "idle"
+    }
+  ]
+}

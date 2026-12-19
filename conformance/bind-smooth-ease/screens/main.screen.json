@@ -1,0 +1,39 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": {
+          "x": { "$bind": "data.v.x", "smoothMs": 100 },
+          "width": 10,
+          "height": 10
+        }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "setData", "path": "data.v.x", "value": 100 }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        { "action": "setData", "path": "data.v.x", "value": 0 }
+      ]
+    }
+  ]
+}

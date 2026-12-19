@@ -1,0 +1,83 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_one",
+        "type": "text",
+        "name": "one",
+        "props": {
+          "text": {
+            "$t": "media.tracks",
+            "args": { "n": 1 }
+          }
+        }
+      },
+      {
+        "id": "n_zero",
+        "type": "text",
+        "name": "zero",
+        "props": {
+          "y": 30,
+          "text": {
+            "$t": "media.tracks",
+            "args": { "n": 0 }
+          }
+        }
+      },
+      {
+        "id": "n_bound",
+        "type": "text",
+        "name": "bound",
+        "props": {
+          "y": 60,
+          "text": {
+            "$t": "media.tracks",
+            "args": {
+              "n": { "$bind": "data.m.count" }
+            }
+          }
+        }
+      },
+      {
+        "id": "n_expr",
+        "type": "text",
+        "name": "expr",
+        "props": {
+          "y": 90,
+          "text": { "$bind": "t('media.tracks', {n: 3})" }
+        }
+      },
+      {
+        "id": "n_frac",
+        "type": "text",
+        "name": "frac",
+        "props": {
+          "y": 120,
+          "text": {
+            "$t": "media.tracks",
+            "args": { "n": 1.5 }
+          }
+        }
+      },
+      {
+        "id": "n_fallback",
+        "type": "text",
+        "name": "fallback",
+        "props": {
+          "y": 150,
+          "text": {
+            "$t": "media.items",
+            "args": { "n": 21 }
+          }
+        }
+      }
+    ]
+  }
+}

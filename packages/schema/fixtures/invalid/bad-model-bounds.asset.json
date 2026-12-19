@@ -1,0 +1,7 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_car",
+  "kind": "model",
+  "stats": { "maxTextureSize": -1, "bounds": { "min": [0, 0], "max": [1, 1, 1] } }
+}

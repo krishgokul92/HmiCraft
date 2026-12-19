@@ -1,0 +1,65 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_grid",
+        "type": "group",
+        "name": "grid",
+        "props": {
+          "width": 400,
+          "height": 200,
+          "layout": "grid",
+          "gap": 10,
+          "padding": 10,
+          "gridColumns": ["100", "1fr", "auto", "2fr"],
+          "gridRows": ["auto", "1fr"]
+        },
+        "children": [
+          {
+            "id": "n_a",
+            "type": "rect",
+            "name": "a",
+            "props": { "width": 30, "height": 40 }
+          },
+          {
+            "id": "n_b",
+            "type": "text",
+            "name": "b",
+            "props": { "text": "ab", "fontSize": 20 }
+          },
+          {
+            "id": "n_c",
+            "type": "rect",
+            "name": "c",
+            "props": { "width": 70, "height": 30 }
+          },
+          {
+            "id": "n_d",
+            "type": "rect",
+            "name": "d",
+            "props": { "width": "fill", "height": "fill" }
+          },
+          {
+            "id": "n_e",
+            "type": "rect",
+            "name": "e",
+            "props": { "width": 20, "height": 20, "alignSelf": "center" }
+          },
+          {
+            "id": "n_f",
+            "type": "text",
+            "name": "f",
+            "props": { "alignSelf": "end", "text": "abc", "fontSize": 20 }
+          }
+        ]
+      }
+    ]
+  }
+}

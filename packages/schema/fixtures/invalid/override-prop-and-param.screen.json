@@ -1,0 +1,20 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_bad",
+  "name": "Bad",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "stateGroups": [
+    {
+      "id": "sg_mode",
+      "name": "mode",
+      "initial": "on",
+      "states": [
+        {
+          "name": "on",
+          "overrides": [{ "target": "n_root", "prop": "opacity", "param": "variant", "value": 1 }]
+        }
+      ]
+    }
+  ]
+}

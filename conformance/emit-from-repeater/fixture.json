@@ -1,0 +1,6 @@
+{
+  "sections": ["03.2"],
+  "description": "An event emitted in a repeater item reaches the repeater with item and index",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

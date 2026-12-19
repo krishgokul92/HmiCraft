@@ -1,0 +1,40 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_missing",
+        "type": "image",
+        "name": "missing",
+        "props": {
+          "x": 40,
+          "y": 40,
+          "width": 160,
+          "height": 120,
+          "source": "ast_gone"
+        }
+      },
+      {
+        "id": "n_ok",
+        "type": "image",
+        "name": "ok",
+        "props": {
+          "x": 220,
+          "y": 80,
+          "width": 128,
+          "height": 80,
+          "source": "ast_photo"
+        }
+      }
+    ]
+  }
+}

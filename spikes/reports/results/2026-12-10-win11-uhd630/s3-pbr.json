@@ -1,0 +1,108 @@
+{
+  "spike": "s3-pbr",
+  "env": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.35363.2 Chrome/156.0.8078.129 Safari/537.36 MSIX",
+    "gpuVendor": "Google Inc. (Intel)",
+    "gpuRenderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009BC4) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "devicePixelRatio": 1,
+    "screen": "1920x1080",
+    "hardwareConcurrency": 8,
+    "webgl2": true,
+    "maxTextureSize": 16384,
+    "maxSamples": 16,
+    "extensions": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_render_snorm",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "EXT_texture_norm16",
+      "KHR_parallel_shader_compile",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_blend_func_extended",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_provoking_vertex",
+      "WEBGL_stencil_texturing"
+    ],
+    "date": "2026-12-10T03:43:32.577Z"
+  },
+  "assets": {
+    "uniqueTriangles": 166564,
+    "renderedTriangles": 226096,
+    "glbBytes": 16606040,
+    "hdrBytes": 8388659
+  },
+  "transcoderTarget": "BC7",
+  "loadMs": {
+    "hdr": 323.005,
+    "pmrem": 185.99,
+    "glb": 397.165,
+    "firstFrameIncludingShaderCompile": 65.39
+  },
+  "materials": ["Paint", "Glass", "Tire", "Chrome"],
+  "textures": {
+    "Paint.map": "1024x1024 format 36492 mips 11",
+    "Paint.normalMap": "1024x1024 format 36492 mips 11",
+    "Tire.map": "1024x1024 format 36492 mips 11"
+  },
+  "clips": ["DoorsOpen"],
+  "renderInfo": {
+    "triangles": 226108,
+    "calls": 13,
+    "geometries": 6,
+    "textures": 5
+  },
+  "frames": {
+    "1920x1080": {
+      "n": 240,
+      "mean": 9.992,
+      "p50": 9.655,
+      "p95": 13.42,
+      "p99": 14.575,
+      "min": 8.41,
+      "max": 14.89,
+      "estFpsAtP95": 74.516
+    },
+    "960x540": {
+      "n": 240,
+      "mean": 4.817,
+      "p50": 4.8,
+      "p95": 5.4,
+      "p99": 5.665,
+      "min": 4.13,
+      "max": 5.815,
+      "estFpsAtP95": 185.185
+    },
+    "960x540 renderTarget MSAA4": {
+      "n": 240,
+      "mean": 5.849,
+      "p50": 5.8,
+      "p95": 6.425,
+      "p99": 7.205,
+      "min": 5.225,
+      "max": 7.655,
+      "estFpsAtP95": 155.642
+    }
+  },
+  "note": "Frame times are CPU+GPU (readPixels sync), MSAA canvas, ACES tone mapping, PMREM env + 1 directional light."
+}

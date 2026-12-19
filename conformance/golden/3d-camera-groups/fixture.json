@@ -1,0 +1,10 @@
+{
+  "sections": ["02.14.2", "02.14.1"],
+  "description": "orthographic camera (orthoHeight) next to a wide perspective camera; group3d position, rotation (XYZ degrees) and scale; a hidden part; a second model instance",
+  "tags": ["3d", "camera", "groups"],
+  "links": {
+    "assets/models/shapes.glb": "conformance/golden/_shared/models/shapes.glb",
+    "assets/models/spheres.glb": "conformance/golden/_shared/models/spheres.glb",
+    "assets/environments/studio.hdr": "samples/drive-demo/assets/environments/studio.hdr"
+  }
+}

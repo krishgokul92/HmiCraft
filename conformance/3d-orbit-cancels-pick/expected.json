@@ -1,0 +1,42 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 4,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": -7.071067811865475
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 7.0710678118654755
+              }
+            ],
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 20,
+      "level": "info",
+      "message": "press car/Body",
+      "docId": "s3d_scene",
+      "nodeId": "n_car"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "cancel car/",
+      "docId": "s3d_scene",
+      "nodeId": "n_car"
+    }
+  ]
+}

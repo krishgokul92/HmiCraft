@@ -1,0 +1,14 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_hug": { "x": 50, "y": 50, "width": 300, "height": 100 },
+        "root/scr_main@0/n_panel": { "x": 0, "y": 0, "width": 300, "height": 100 },
+        "root/scr_main@0/n_right": { "x": 250, "y": 10, "width": 40, "height": 20 },
+        "root/scr_main@0/n_stretch": { "x": 10, "y": 40, "width": 280, "height": 20 },
+        "root/scr_main@0/n_bottom": { "x": 10, "y": 70, "width": 20, "height": 20 }
+      }
+    }
+  ]
+}

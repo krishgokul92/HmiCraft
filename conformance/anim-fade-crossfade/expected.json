@@ -1,0 +1,60 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 0,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 10,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 130,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 4,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 200,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 5,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 130,
+            "layer": "animation"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

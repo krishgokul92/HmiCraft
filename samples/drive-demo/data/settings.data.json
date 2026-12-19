@@ -1,0 +1,11 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_settings",
+  "name": "settings",
+  "fields": {
+    "brightness": { "kind": "value", "type": "number", "value": 80 },
+    "units": { "kind": "value", "type": "string", "value": "kmh" },
+    "speedSource": { "kind": "value", "type": "string", "value": "sine" }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["06.5"],
+  "description": "math built-ins: rounding half away from zero, min/max/clamp, degrees for trigonometry, lerp on numbers and lists, mapRange with clamping, smoothstep, random() in [0, 1)",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

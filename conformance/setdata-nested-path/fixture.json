@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "06.7"],
+  "description": "setData to a path inside a list value; readers of that path update",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,78 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "values": {
+        "root/scr_main@0/n_t": {
+          "text": {
+            "value": "true/false",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_t": {
+          "text": {
+            "value": "false/false",
+            "layer": "authored"
+          }
+        }
+      },
+      "data": {
+        "data.v.doors.frontLeft": false
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_t": {
+          "text": {
+            "value": "false/true",
+            "layer": "authored"
+          }
+        }
+      },
+      "data": {
+        "data.v.doors": {
+          "frontLeft": false,
+          "lights": {
+            "low": true
+          }
+        },
+        "data.v.doors.lights.low": true
+      }
+    }
+  ],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "data.v.doors.frontLeft=false",
+      "docId": "scr_main"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "data.v.doors.lights.low=true",
+      "docId": "scr_main"
+    },
+    {
+      "t": 30,
+      "level": "error",
+      "docId": "scr_main"
+    }
+  ],
+  "trace": [
+    {
+      "t": 30,
+      "kind": "error",
+      "path": "root/scr_main@0",
+      "code": "data.write",
+      "prop": "triggers.2.do.0"
+    }
+  ],
+  "traceKinds": ["error"]
+}

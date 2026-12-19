@@ -1,0 +1,7 @@
+{
+  "sections": ["03.2", "02.6.11"],
+  "description": "Leaving a repeater item adds event.item and event.index",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Stack column: item 1 spans y 50–100"
+}

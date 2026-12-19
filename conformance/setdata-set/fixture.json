@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "05.9"],
+  "description": "setData set writes a value field; bindings and dataChanged follow",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

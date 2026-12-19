@@ -1,0 +1,43 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_btn",
+  "name": "Button",
+  "params": {
+    "label": { "type": "text", "default": "Button" },
+    "variant": {
+      "type": "enum",
+      "values": ["primary", "secondary"],
+      "default": "primary"
+    }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 200, "height": 64 },
+    "children": [
+      {
+        "id": "n_bg",
+        "type": "rect",
+        "name": "bg",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "fill": { "$bind": "param.variant == 'primary' ? '#3D8BFFFF' : '#DDDDDDFF'" }
+        }
+      },
+      {
+        "id": "n_label",
+        "type": "text",
+        "name": "label",
+        "props": {
+          "x": 10,
+          "y": 20,
+          "text": { "$bind": "param.label" },
+          "fontSize": 20
+        }
+      }
+    ]
+  }
+}

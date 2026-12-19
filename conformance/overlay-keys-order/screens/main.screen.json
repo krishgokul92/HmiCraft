@@ -1,0 +1,29 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "o",
+      "do": [
+        {
+          "action": "openOverlay",
+          "component": "cmp_dlg",
+          "id": "dlg",
+          "modal": false,
+          "transition": { "kind": "none" }
+        }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "z",
+      "do": [
+        { "action": "log", "message": "main key" }
+      ]
+    }
+  ]
+}

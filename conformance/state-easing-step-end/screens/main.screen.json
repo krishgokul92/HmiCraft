@@ -1,0 +1,52 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "opacity": 0 }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_mode",
+      "name": "mode",
+      "initial": "off",
+      "states": [
+        { "name": "off" },
+        {
+          "name": "on",
+          "overrides": [
+            { "target": "n_box", "prop": "opacity", "value": 1 }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 100, "easing": "stepEnd" }
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "setState", "group": "mode", "state": "on" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        { "action": "setState", "group": "mode", "state": "off" }
+      ]
+    }
+  ]
+}

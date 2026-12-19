@@ -1,0 +1,28 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.baseColor": {
+            "value": "#B01E23FF",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.baseColor": {
+            "value": "#0000FFFF",
+            "layer": "authored"
+          }
+        }
+      },
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

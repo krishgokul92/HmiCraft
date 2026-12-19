@@ -1,0 +1,83 @@
+{
+  "inputs": [
+    {
+      "type": "pointerDown",
+      "x": 160,
+      "y": 120,
+      "t": 0
+    },
+    {
+      "type": "pointerMove",
+      "x": 180,
+      "y": 120,
+      "t": 10
+    },
+    {
+      "type": "pointerMove",
+      "x": 205,
+      "y": 125,
+      "t": 20
+    },
+    {
+      "type": "pointerUp",
+      "x": 205,
+      "y": 125,
+      "t": 20
+    },
+    {
+      "type": "pointerDown",
+      "x": 150,
+      "y": 140,
+      "t": 101
+    },
+    {
+      "type": "pointerMove",
+      "x": 150,
+      "y": 125,
+      "t": 111
+    },
+    {
+      "type": "pointerUp",
+      "x": 152,
+      "y": 110,
+      "t": 121
+    },
+    {
+      "type": "pointerDown",
+      "x": 110,
+      "y": 120,
+      "t": 201
+    },
+    {
+      "type": "pointerMove",
+      "x": 125,
+      "y": 120,
+      "t": 301
+    },
+    {
+      "type": "pointerUp",
+      "x": 125,
+      "y": 120,
+      "t": 401
+    },
+    {
+      "type": "pointerDown",
+      "x": 110,
+      "y": 220,
+      "t": 501
+    },
+    {
+      "type": "pointerMove",
+      "x": 150,
+      "y": 220,
+      "t": 511
+    },
+    {
+      "type": "pointerUp",
+      "x": 150,
+      "y": 220,
+      "t": 521
+    }
+  ],
+  "steps": [100, 100, 100, 100, 100, 100]
+}

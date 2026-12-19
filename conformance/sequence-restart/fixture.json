@@ -1,0 +1,6 @@
+{
+  "sections": ["05.9", "05.3"],
+  "description": "control restart plays sequences from their start again",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

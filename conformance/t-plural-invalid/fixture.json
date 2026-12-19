@@ -1,0 +1,6 @@
+{
+  "sections": ["02.11", "05.14"],
+  "description": "a malformed plural block (here: no other case) is a string.plural warning; the template then only fills its {name} placeholders",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

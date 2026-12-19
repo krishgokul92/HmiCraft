@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["03.1", "02.8.1", "02.7", "05.7.1"],
+  "description": "Mouse pointers hover the nearest pressable under them: hoverLeave on the old one, then hoverEnter on the new one; the hover keeps its node while a button is down; touch pointers never hover; pointerLeave ends the hover",
+  "mode": "play",
+  "notes": "Step k handles the inputs in ((k−1)·10, k·10]. The touch tap on a gives a click but no hover. The mouse press on b starts on b, the move to a keeps b hovered, the release outside b gives release only and then hovers a."
+}

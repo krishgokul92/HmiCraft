@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3"],
+  "description": "log writes to the Console with level info (default) or warn",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

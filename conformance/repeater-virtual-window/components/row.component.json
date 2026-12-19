@@ -1,0 +1,15 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_row",
+  "name": "row",
+  "params": {
+    "i": { "type": "number", "default": 0 }
+  },
+  "root": {
+    "id": "n_rroot",
+    "type": "group",
+    "name": "rroot",
+    "props": { "width": "fill", "height": 40 }
+  }
+}

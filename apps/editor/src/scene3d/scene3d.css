@@ -1,0 +1,261 @@
+/* ---- 3D scene editor tab (07 § 7.14) ---- */
+.scene-host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  outline: none;
+  overflow: hidden;
+  background: var(--pasteboard);
+}
+
+.scene-host.recording {
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+
+.scene-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+}
+
+.scene-toolbar button {
+  padding: 2px 8px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+}
+
+.scene-toolbar button.on {
+  background: var(--accent-2);
+  border-color: var(--accent);
+}
+
+.scene-toolbar .sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 0 4px;
+  background: var(--border);
+}
+
+.scene-toolbar select {
+  max-width: 180px;
+}
+
+.scene-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.scene-area {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.scene-overlay {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.scene-notice {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--text);
+  background: #000a;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.scene-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 3px 8px;
+  color: var(--muted);
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.scene-stats .budget-ok {
+  color: #57ab5a;
+}
+
+.scene-stats .budget-near {
+  color: var(--warn);
+}
+
+.scene-stats .budget-over {
+  color: var(--danger);
+}
+
+.scene-stats .scene-hint {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* selection */
+.scene-overlay .sel-box {
+  fill: none;
+  stroke: var(--select);
+  stroke-width: 1.25;
+}
+
+.scene-overlay .sel-box.part {
+  stroke: #f0b429;
+  stroke-dasharray: 4 3;
+}
+
+/* gizmo */
+.gizmo .g-stroke {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.gizmo .g-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  cursor: grab;
+}
+
+.gizmo .g-x {
+  color: #e5534b;
+}
+
+.gizmo .g-y {
+  color: #57ab5a;
+}
+
+.gizmo .g-z {
+  color: #539bf5;
+}
+
+.gizmo .g-axis .g-stroke,
+.gizmo .g-ring .g-stroke {
+  stroke: currentColor;
+}
+
+.gizmo .g-tip {
+  fill: currentColor;
+  cursor: grab;
+}
+
+.gizmo .g-plane {
+  fill: currentColor;
+  fill-opacity: 0.25;
+  stroke: currentColor;
+  stroke-width: 1;
+  cursor: grab;
+}
+
+.gizmo .g-center {
+  fill: #ffffffcc;
+  stroke: #000a;
+  cursor: grab;
+}
+
+.gizmo .g-view-ring {
+  fill: none;
+  stroke: #ffffff88;
+  stroke-width: 2;
+  cursor: grab;
+}
+
+.gizmo :is(.g-axis, .g-ring, .g-plane):hover,
+.gizmo .active {
+  color: #f6d32d;
+}
+
+.gizmo .g-center:hover,
+.gizmo .g-center.active,
+.gizmo .g-view-ring:hover,
+.gizmo .g-view-ring.active {
+  stroke: #f6d32d;
+}
+
+/* view through camera */
+.aspect-frame .af-mask {
+  fill: #000;
+  fill-opacity: 0.45;
+  pointer-events: none;
+}
+
+.aspect-frame .af-border {
+  fill: none;
+  stroke: #f0b429;
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.aspect-frame .af-label {
+  fill: #f0b429;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+/* axis triad */
+.axis-triad .triad-bg {
+  fill: #0005;
+}
+
+.axis-triad .triad-axis {
+  cursor: pointer;
+}
+
+.axis-triad .g-x {
+  color: #e5534b;
+}
+
+.axis-triad .g-y {
+  color: #57ab5a;
+}
+
+.axis-triad .g-z {
+  color: #539bf5;
+}
+
+.axis-triad .g-stroke {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.axis-triad circle:not(.triad-bg) {
+  fill: currentColor;
+}
+
+.axis-triad text {
+  fill: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.axis-triad .away {
+  opacity: 0.55;
+}
+
+/* marquee (07 § 7.3) */
+.scene-overlay .scene-marquee {
+  fill: color-mix(in srgb, var(--select) 14%, transparent);
+  stroke: var(--select);
+  pointer-events: none;
+}

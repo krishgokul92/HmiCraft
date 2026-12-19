@@ -1,0 +1,7 @@
+{
+  "sections": ["05.7.3"],
+  "description": "bounce: inertia whose speed past the edge (× 0.55) is below 0.02 px/ms stops at the edge",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "v = (56 − 58)/50 = −0.04 (pointer at 58 at t = 60, interpolated). From 24 the edge (26.5) is reached at τ = −325·ln(1 − 2.5/13) ≈ 69.412 with speed 0.04·(1 − 2.5/13) ≈ 0.0323; damped (× 0.55) that is ≈ 0.0178 < 0.02, so it stops at the edge: 26.5 at t = 190, scrollEnd at t = 200."
+}

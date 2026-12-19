@@ -1,0 +1,152 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_nowPlaying",
+  "name": "Now Playing",
+  "designSize": [1696, 1080],
+  "params": {
+    "index": { "type": "integer", "default": 0 }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": { "$token": "color.surface" }
+    },
+    "children": [
+      {
+        "id": "n_title",
+        "type": "text",
+        "name": "title",
+        "props": {
+          "x": 80,
+          "y": 48,
+          "text": { "$t": "nowPlaying.title" },
+          "fontWeight": 600,
+          "fontSize": { "$token": "font.size.xl" },
+          "color": { "$token": "color.onSurface" }
+        }
+      },
+      {
+        "id": "n_art",
+        "type": "rect",
+        "name": "art",
+        "props": {
+          "x": 80,
+          "y": 176,
+          "width": 400,
+          "height": 400,
+          "fill": { "$token": "color.accentSubtle" },
+          "cornerRadius": { "$token": "radius.xl" }
+        }
+      },
+      {
+        "id": "n_trackTitle",
+        "type": "text",
+        "name": "trackTitle",
+        "props": {
+          "x": 560,
+          "y": 220,
+          "width": 1056,
+          "text": { "$bind": "at(data.media.tracks, param.index).title", "fallback": "—" },
+          "fontWeight": 600,
+          "fontSize": { "$token": "font.size.xl" },
+          "color": { "$token": "color.onSurface" }
+        }
+      },
+      {
+        "id": "n_artist",
+        "type": "text",
+        "name": "artist",
+        "props": {
+          "x": 560,
+          "y": 290,
+          "width": 1056,
+          "text": { "$bind": "at(data.media.tracks, param.index).artist", "fallback": "—" },
+          "fontSize": { "$token": "font.size.m" },
+          "color": { "$token": "color.onSurfaceMuted" }
+        }
+      },
+      {
+        "id": "n_progress",
+        "type": "instance",
+        "name": "progress",
+        "component": "cmp_stdProgressBar",
+        "params": {
+          "value": { "$bind": "data.media.progress", "fallback": 0 },
+          "min": 0,
+          "max": 1
+        },
+        "props": { "x": 560, "y": 420, "width": 960 }
+      },
+      {
+        "id": "n_play",
+        "type": "instance",
+        "name": "play",
+        "component": "cmp_stdIconButton",
+        "params": { "variant": "primary", "selected": true },
+        "props": { "x": 560, "y": 480 },
+        "triggers": [
+          {
+            "on": "activated",
+            "do": [
+              { "action": "cycleState", "group": "playback" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_playState",
+        "type": "text",
+        "name": "playState",
+        "props": {
+          "x": 660,
+          "y": 496,
+          "text": {
+            "$bind": "state.playback == 'playing' ? t('nowPlaying.playing') : t('nowPlaying.paused')",
+            "fallback": ""
+          },
+          "fontSize": { "$token": "font.size.m" },
+          "color": { "$token": "color.onSurfaceMuted" }
+        }
+      },
+      {
+        "id": "n_back",
+        "type": "instance",
+        "name": "back",
+        "component": "cmp_stdButton",
+        "params": {
+          "label": { "$t": "common.back" },
+          "variant": "ghost"
+        },
+        "props": { "x": 80, "y": 928 },
+        "triggers": [
+          {
+            "on": "activated",
+            "do": [
+              { "action": "back" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_playback",
+      "name": "playback",
+      "initial": "playing",
+      "states": [
+        { "name": "playing", "overrides": [] },
+        {
+          "name": "paused",
+          "overrides": [
+            { "target": "n_play", "param": "selected", "value": false },
+            { "target": "n_play", "param": "variant", "value": "secondary" }
+          ]
+        }
+      ]
+    }
+  ]
+}

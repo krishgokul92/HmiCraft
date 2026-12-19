@@ -1,0 +1,51 @@
+[package]
+name = "hmicraft-editor"
+version = "1.0.0"
+description = "HmiCraft editor desktop shell"
+license = "BUSL-1.1"
+repository = "https://github.com/krishgokul92/HmiCraft"
+edition = "2021"
+publish = false
+
+[lib]
+# The `_lib` suffix avoids a name clash with the binary on Windows (cargo#8519).
+name = "hmicraft_editor_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.0", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-opener = "2.7.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+notify = "8"
+trash = "5.4.0"
+dunce = "1.0.5"
+# On-device preview server (spec 08 § 8.4; axum per 09 § 9.1).
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws", "query"] }
+tokio = { version = "1", features = ["net", "fs", "io-util", "sync", "macros", "rt-multi-thread", "time"] }
+tokio-util = { version = "0.7", features = ["io"] }
+getrandom = "0.3"
+if-addrs = "0.16"
+qrcode = { version = "0.15", default-features = false, features = ["std", "svg"] }
+# The chat panel (spec 11 § 11.7): the API key in the system's credential store, HTTPS with the
+# system's TLS.
+keyring = "4.2.0"
+reqwest = { version = "0.13.5", default-features = false, features = ["native-tls", "stream", "system-proxy"] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio-tungstenite = "0.29"  # the version axum uses
+tower = { version = "0.5", features = ["util"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

@@ -1,0 +1,102 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_groups",
+  "name": "Groups",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "props": {
+      "envMap": "ast_studio",
+      "envIntensity": 0.6,
+      "background": "color",
+      "backgroundColor": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_rig",
+        "type": "group3d",
+        "name": "rig",
+        "props": {
+          "position": [0, 0, 0],
+          "rotation": [0, 35, 0],
+          "scale": [0.9, 0.9, 0.9]
+        },
+        "children": [
+          {
+            "id": "n_shapes",
+            "type": "model",
+            "name": "shapes",
+            "props": {
+              "asset": "ast_shapes",
+              "part.Pillar.visible": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_stack",
+        "type": "group3d",
+        "name": "stack",
+        "props": {
+          "position": [0, 1.6, -0.4],
+          "rotation": [20, 0, 10],
+          "scale": [0.35, 0.35, 0.35]
+        },
+        "children": [
+          {
+            "id": "n_spheres",
+            "type": "model",
+            "name": "spheres",
+            "props": {
+              "asset": "ast_spheres"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_ortho",
+        "type": "camera",
+        "name": "ortho",
+        "props": {
+          "position": [4, 4, 4],
+          "target": [0, 0.6, 0],
+          "fov": 35,
+          "projection": "orthographic",
+          "orthoHeight": 4.2
+        }
+      },
+      {
+        "id": "n_wide",
+        "type": "camera",
+        "name": "wide",
+        "props": {
+          "position": [2.6, 1.6, 3.4],
+          "target": [0, 0.6, 0],
+          "fov": 70
+        }
+      },
+      {
+        "id": "n_sun",
+        "type": "light",
+        "name": "sun",
+        "props": {
+          "kind": "directional",
+          "position": [0, 0.71, -0.71],
+          "rotation": [-95.6773, 23.9275, 26.341],
+          "intensity": 2
+        }
+      },
+      {
+        "id": "n_fill",
+        "type": "light",
+        "name": "fill",
+        "props": {
+          "kind": "ambient",
+          "intensity": 0.4
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_vp",
+        "type": "viewport3d",
+        "name": "vp",
+        "scene": "s3d_pan",
+        "props": { "width": 400, "height": 200 }
+      },
+      {
+        "id": "n_vp2",
+        "type": "viewport3d",
+        "name": "vp2",
+        "scene": "s3d_fixed",
+        "props": { "y": 200, "width": 200, "height": 100 }
+      },
+      {
+        "id": "n_btn",
+        "type": "rect",
+        "name": "btn",
+        "props": { "x": 300, "y": 250, "width": 50, "height": 50 },
+        "triggers": [
+          {
+            "on": "press",
+            "do": [
+              { "action": "log", "message": "press" }
+            ]
+          },
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "click" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

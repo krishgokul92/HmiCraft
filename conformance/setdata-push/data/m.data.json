@@ -1,0 +1,9 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_m",
+  "name": "m",
+  "fields": {
+    "list": { "kind": "value", "type": "list", "value": [1, 2] }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "steps": [10, 10, 10, 10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 3,
+      "call": "reloadAsset",
+      "args": [{ "id": "ast_car", "kind": "model", "url": "assets/broken.glb", "meta": {} }]
+    },
+    {
+      "beforeStep": 5,
+      "call": "reloadAsset",
+      "args": [
+        {
+          "id": "ast_car",
+          "kind": "model",
+          "url": "assets/car-fixed.glb",
+          "meta": {
+            "stats": {
+              "triangles": 5000,
+              "materials": ["Paint"],
+              "nodes": ["Body", "DoorL"],
+              "clips": ["DoorsOpen", "Wheels"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

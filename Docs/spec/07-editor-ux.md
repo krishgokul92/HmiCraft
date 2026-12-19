@@ -1,0 +1,394 @@
+# 7. Editor UX
+
+The editor is a single-window desktop app (Tauri). The user interface is English-only in v1. It has light and dark themes and follows the OS setting by default.
+
+## 7.1 Window layout
+
+```
+┌───────────────────────────────────────────────────────────────────────────────┐
+│ ◔ File Edit View Insert Arrange Project Play Tools Help   ● Project name   – □ ✕ │
+├───────────────────────────────────────────────────────────────────────────────┤
+│ tools │ Undo Redo Save │ Snap Grid      Theme Locale Device ⚙ │ ▯ ⇄ [Ask Claude] [▶ Play] │
+├──────────────┬───────────────────────────────────────────────┬────────────────┤
+│ Project      │  Tabs: Home.screen │ Button.component │ Car.scene3d  │ Inspector      │
+│  ▸ Screens   │ ┌───────────────────────────────────────────┐ │  Layout        │
+│  ▸ Components│ │                                           │ │  Transform     │
+│  ▸ 3D Scenes │ │            Canvas (design / play)         │ │  Appearance    │
+│  ▸ Data      │ │                                           │ │  Text          │
+│  ▸ Assets    │ │                                           │ │  Behaviors     │
+│  ▸ Themes    │ └───────────────────────────────────────────┘ │  Params        │
+│  ▸ Locales   │ ┌───────────────────────────────────────────┐ ├────────────────┤
+├──────────────┤ │ Timeline │ Assets                         │ │ Problems       │
+│ Layers       │ │                                           │ │ Console        │
+│ States, Data │ └───────────────────────────────────────────┘ │                │
+├──────────────┴───────────────────────────────────────────────┴────────────────┤
+│ Saved   0 errors · 0 warnings   Device                              x y   zoom │
+└───────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Title bar.** The page draws it: the logo, the menus, the project name (`●` in front while something is not saved) and the window's buttons. It moves the window; a double click maximizes it. On macOS the system keeps its own buttons on it.
+- **Menus.** *File* (New project, Open folder, Open recent with pictures, New window, Save, Show in the file manager, Import, Export, Close project, Exit), *Edit*, *View* (zoom, snapping, panels, appearance), *Insert* (shapes, new documents, the 3D library), *Arrange* (order, align; in a 3D scene its gizmos), *Project* (documents, tokens, strings, settings), *Play*, *Tools* (Claude, command palette, app settings) and *Help* (tutorial, shortcuts, credits, licenses, about). A menu entry, its command palette entry and its shortcut are the same command. `F10` goes to the menu bar; arrow keys, letters, `Enter` and `Esc` do the rest.
+- **Colors.** The editor has two themes that swap the same two colors, oxblood and lume: *Night* and *Day* ([§ 7.19](#719-app-settings)). Title bar and start page carry them. Panels and the area around the canvas stay nearly neutral, so the colors of a design can be judged. One action per view is lume: Play, or the button that ends a dialog.
+- The project's themes are independent of the editor's.
+- All panels are dockable. Users can drag, tab, float and close them, and the layout persists in `.hmicraft/workspace.json`. **View › Panels** brings a closed panel back where it was by default; **View › Reset panel layout** restores the default above.
+- Each document opens in a tab. The Layers, Inspector, States, Triggers and Timeline panels always show the **active tab's** document.
+- **Ask Claude** in the toolbar shows the Claude panel ([11 § 11.7](11-agent.md#117-chat-panel)), a tab beside the Inspector the first time. The plug button opens *Connect Claude* ([11 § 11.6](11-agent.md#116-dialog-and-setup)).
+- The status bar shows: save state, problem counts, the active device profile, and the cursor position in design px.
+
+## 7.2 Project lifecycle
+
+| Flow | Behavior |
+|---|---|
+| **Start page** | A sidebar leads to *Projects*, *Templates*, *Samples*, *3D library*, *Learn*, *Settings* and *About*. *Projects* has the recent projects as cards (a picture of the start screen, name, device, size, when it was opened), shown as pictures or as a list, with a search; a tile per template; and **Design with Claude**, which takes words or pictures. The ⋯ of a card pins it, shows or copies its folder, or takes it off the list (the folder stays). A project whose folder is gone stays as a dimmed card. |
+| **Recent projects** | The desktop app keeps the list in `~/.hmicraft/projects.json`, outside the app-data folder: Windows redirects that folder for a program started from a packaged app, so there would be two lists. Folders from such older lists are taken over, each once. Only the desktop shell writes the file, because it is also the list of folders that open without a folder dialog ([09 § 9.7](09-architecture.md#97-security)). Up to 50 projects; pinned ones are never dropped. With `HMICRAFT_HOME` set, the app keeps this list, the sample's copy and the Claude link's token in that folder (automated checks). |
+| **Thumbnail** | `.hmicraft/thumbnail.png` in the project (git-ignored): the start screen on the active device, at most 720 px long. Drawn off screen after a save, and after opening when there is none or files are newer; never during a Play run. An empty screen gets no picture; the card then shows a drawing of the device. |
+| **New project** | Name, template and folder in one dialog. The project's folder is made in the folder for new projects (first `Documents/HmiCraft`; *Change…* asks for another and is remembered). An existing folder is only taken when it is empty. Every template includes a device profile, day/night tokens, the standard component library, Inter font and en-US strings. **Empty** templates (*Cluster 1920×720*, *Center display 1920×1080*, *Phone 412×915*, *Machine panel 1024×600*, *Blank*) have one empty start screen; the dialog offers them as tiles. **Starters** are designed displays that work in Play from the start, with their own screens, data and tokens: *EV cluster* and *Sport cluster* 1920×720, *Center display* 1920×1080 (four pages behind a side bar), *Head-up display* 1280×480, *Motorcycle dash* 800×480, *E-bike display* 480×800, *Car companion app* 412×915, *Machine panel* 1024×600, *Smart thermostat* 480×480 (round) and *Charging station* 800×1280 (three screens). The *Templates* section of the start page shows only the starters, as a gallery of cards with a picture of their start screen, filtered by *All*, *Car*, *Two wheels* or *Home and industry*; a click on a card opens the dialog with the chosen starter, named after it. The empty templates stay under *New project* and the tiles of *Projects*. |
+| **Design with Claude** | Opens the New project dialog with the template the words point to. Once the project is open, the request goes to the Claude panel ([11 § 11.7](11-agent.md#117-chat-panel)); without an API key the panel asks for one and the words wait in its box. |
+| **Open sample** | (*Samples*, *Learn*) The bundled golden demo: the desktop app copies it once to the app-data folder `samples/DriveDemo` and later reopens that copy, so saved changes survive; deleting the folder restores the shipped demo. |
+| **About HmiCraft** | An oxblood side with the logo, version, copyright and license, beside four tabs. *About* is a fact sheet: the engine (Artz), what it runs on, where it deploys to, where projects live, when it uses the network, and the license (Business Source License 1.1, Apache 2.0 from 2030-12-19) with *Read the license*. *Credits* lists what HmiCraft is built from by layer: made for HmiCraft, inside Artz, the editor, Claude, type; every name there is in the license list. *Licenses* has HmiCraft's own license, a searchable list made from `THIRD_PARTY_NOTICES.md` and the full texts. *Shortcuts* lists the keys. Also in the Help menu. |
+| **Save** | `Ctrl+S` writes every dirty document (atomic writes, deterministic output, [04 § 4.4](04-project-format.md#44-serialization-rules)). The title bar shows `●` while anything is dirty. |
+| **Save mode** | Setting: *Manual* (default) or *Automatic*, which writes changed documents 2 s after the last edit |
+| **Autosave and recovery** | Every 30 s, dirty documents are written to `.hmicraft/autosave/` (not over the real files). On open, newer autosaves offer a choice, and stay on disk until it is made: **Restore** / **Discard** / **Compare** (P1: a unified diff of each autosaved document against the file on disk, with a picker between documents; a document with no file shows as wholly new). |
+| **External changes** | A file watcher reloads changed documents. Clean documents reload silently, with a toast. Dirty documents ask **Keep mine** / **Take disk version**. |
+| **Close** | Closing the project, opening another one and closing the window (by its button, `Alt+F4` or the task bar) ask about unsaved changes |
+| **Multiple projects** | One project per window. Several windows (P1): *File › New window* (`Ctrl+Shift+N`). A project already open in another window isn't opened twice: that window comes to the front. Closing the project or its window releases it. Device preview belongs to the window that started it. |
+
+## 7.3 Canvas (design mode)
+
+- **Device frame.** A screen always opens at the active device profile's size, also when it is shown as a page in a smaller navigator node: its children adapt through their constraints, as they do at runtime ([04 § 4.3](04-project-format.md)). The active device profile's frame is drawn on a neutral pasteboard. Components and scenes open on the pasteboard at their authored size.
+- **Tools.** Select (V), Rectangle (R), Ellipse (O), Arc (A), Text (T), Image (I, opens an image picker with **Import…**; a click places the image at its natural size, a drag sizes it to the dragged box), Group frame (F), Path (P, P1). Drawing creates the node in the selected container, or in the root.
+- **Selection.**
+  - Click selects the top-most node inside the current *scope*. Double-click enters a group, or edits text in place.
+  - A click counts where a node **draws**, not its whole box: ellipses, arcs and paths by their shape, a shape without fill only on its line, a group only where it fills, strokes or clips (it is reached through its children). The corners of a circle, the hole of a ring and the empty area of a group do not take a click from what lies below. (Prototypes at runtime keep the boxes of [05 § 5.7.1](05-runtime-semantics.md#571-hit-testing).)
+  - `Esc` selects the parent; `Ctrl+click` deep-selects; `Alt+click` selects the next node below the selected one at that point, round and round.
+  - The context menu starts with **Select layer**: everything under the pointer, every level, top-most first, then what only has its box there.
+  - Marquee drag; `Shift` adds or removes from the selection.
+- **Transform.** Resize handles (with `Shift` = keep aspect, `Alt` = from center), a rotation handle, and pivot drag (`Alt`+drag the pivot dot). Arrow keys nudge 1 px; `Shift`+arrow nudges 10 px.
+- **Snapping and guides.** Nodes snap to sibling edges and centers, parent edges and centers, the 8 px grid (toggle) and ruler guides. Equal-spacing hints appear. Hold `Ctrl` while dragging to disable snapping.
+- **Rulers** sit on the top and left; drag from them to create guides. Guides are stored per document under `editor`.
+- **Zoom and pan.** 10%–3,200%. The wheel zooms at the pointer (`Shift`+wheel scrolls sideways, `Alt`+wheel up and down); *Settings › Canvas* can make it scroll instead, as suits a touchpad. `Ctrl+wheel` or pinch always zooms; `Space`+drag or middle mouse pans. `Ctrl+0` fits the screen, `Ctrl+1` shows 100%, `Shift+2` zooms to the selection (also when it was moved off the screen), `Shift+1` shows everything in the document.
+- **Minimap.** The canvas is endless: layers may be parked anywhere around the screen. The lower right corner shows a map of all of it: the screen and every layer, also those outside it, drawn off screen a moment after each change, with the selection outlined and a frame around the part the canvas shows. The map takes in the view too, so the frame is always on it. A drag on the frame takes the view along, a click elsewhere goes there (both at the same zoom), the wheel over the map zooms around the middle of the view and a double-click shows everything; the map holds still while the pointer moves the view. Above it, while the pointer is on it, ⤢ shows everything (`Shift+1`) and × hides it; *View › Minimap* and *Settings › Canvas* show it again. A canvas smaller than 380 × 260 px has no map. The State map has the same map (§ 7.22).
+- **Shortcut tip.** One quiet line in the canvas's lower left corner, no box, with the tip that fits what you do: while drawing, *Drag to draw · V to select again*; with nothing selected, *Right-click to choose any layer here · Wheel zooms*; inside a group, *Esc goes back out*; with a group selected, *Double-click to go inside*; with an instance, *Double-click opens its component*; else *Alt+click selects what lies below · Shift+2 zooms to it*. Its × hides it; *Settings › Canvas* shows it again.
+- **Motion guides (P1, [05 § 5.4.6](05-runtime-semantics.md#546-motion-guides-p1)).** The canvas shows the line a selected node follows, with its start and direction. Dragging such a node moves it along the line (on a closed line past the start and on), arrow keys move it by pixels of the line, and the rotation handle turns it on top of the line's direction. *Arrange › Follow guide* makes the other selected nodes follow the one path in the selection, or else the last selected arc, ellipse or rectangle, from the place nearest to them. *Leave guide* lets a node go where it is.
+- **Layout feedback.** Stack containers show padding and gap overlays when selected. Dragging a child inside a stack reorders it; `Ctrl`+drag pulls it out.
+- **Instances.**
+  - Double-clicking an instance opens its component in a tab, scrolled to that node.
+  - The instance's context menu offers **Go to component**, **Swap component…** and **Detach** (P2).
+- **Context menu.** Cut/Copy/Paste/Duplicate, Group (`Ctrl+G`), Ungroup (`Ctrl+Shift+G`), **Create component from selection** (`Ctrl+Alt+K`), Wrap in stack, Follow guide, Leave guide, Bring forward/backward, Lock, Hide in editor, Copy path, Copy as JSON.
+- **Alignment bar** (multi-selection): align left/center/right/top/middle/bottom, distribute horizontally/vertically, match width/height.
+
+## 7.4 Layers panel
+
+- Tree of the active document. Rows show type icon, name, lock toggle and eye (design-time hide) toggle. Badges mark state overrides, bindings and triggers.
+- Drag to reorder or reparent. Double-click to rename; names are validated as identifiers and auto-suffixed when duplicated.
+- Instances, repeaters, navigator nodes and viewports show their source document's name, greyed and non-expandable.
+- Selection is synced with the canvas and Inspector.
+
+## 7.5 States panel
+
+- Lists the active document's state groups in **priority order**: lower rows win. Drag to reorder (or ↑/↓ from the keyboard).
+- Each group shows its states as chips. Group actions: **Add group**, **Add state**, rename, delete, set initial, edit transitions (default plus a from→to table), edit auto rules (expression editor per rule).
+- **Pinning and recording.**
+  - Clicking a state chip **pins** it, and the canvas shows that state.
+  - While a state is pinned, the canvas has a red border and a "● Recording: speedMode = warning" banner. **Every prop edit (and every instance or viewport param edit) becomes an override** of that state instead of changing the authored value. Literal override values can be edited in place in the panel. The panel works on screens, components and 3D scenes.
+  - Click the chip again, or press `Esc` twice, to unpin.
+- **Previewing transitions.** Alt-clicking another state (Alt+Enter on a focused chip) animates the transition from the pinned (or current) state on the canvas, with the group's transition (from→to rule, else the default). The canvas shows the target until Esc, another click, an edit or a new pin ends the preview; neither the document nor the pin changes.
+- Overrides are listed under each state as `node.prop = value` rows. They can be removed or edited there.
+- **On enter… / On exit…** creates the matching doc-level trigger and opens it in the Triggers panel.
+- **Map** opens the State map (§ 7.22) on this document's states.
+
+## 7.6 Inspector
+
+- **Sections**, shown when relevant for the selection: *Instance/Component params*, *Layout*, *Size & position* (with constraint widget), *Motion guide*, *Transform*, *Appearance* (fill/stroke/corners/shadow), *Text*, *Image*, *Arc*, *Behaviors*, *3D Transform*, *Material overrides*, *Parts*, *Camera*, *Light*, *Viewport*.
+- **Motion guide (P1).** A picker with the paths, arcs, ellipses and rectangles of the document. With a guide: progress, turning and side offset, and *Animate along the guide*, which adds an animation of `guideProgress` from 0 to 1 (looping on a closed line) and opens it in the Timeline.
+- **Paint fields** (fills, text and arc colors, paint tokens) have a paint editor: solid, linear, radial or conic (P1), with angle, center, radius and start angle, a stop list (color or color token, position) and a live preview; dragging in the preview moves the center or aims a linear gradient. Each committed change is one undo step.
+- **Value-kind badge.** Each field has a small badge: `•` literal, `◆` token, `文` translated, `ƒ` binding. Clicking it switches the kind:
+  - *Token*: a searchable token picker with swatches.
+  - *Translated*: a string-key picker with **New key…**, which adds the key to every locale file and pre-fills the default locale.
+  - *Binding*, and the binding presets: re-applying a binding replaces only its expression and keeps `fallback`, `smoothMs` and any other field. A **Smooth (ms)** field (P1) sets `smoothMs` where smoothing has an effect (interpolable props, state-override bindings); empty or 0 removes it.
+  - *Binding*: an inline code editor (CodeMirror 6) with syntax highlighting, autocomplete ([06 § 6.8](06-expressions.md#68-static-checking-in-the-editor)), an error underline and a live **current value** preview.
+- **Layer indicator.** A field whose effective value comes from a state override shows a colored bar with the state's name. In Play mode, it shows which layer currently supplies the value (Animation / State / Runtime / Authored / Default).
+- **Multi-selection** edits shared props. Mixed values show as `—`.
+- **Reset** (right-click → Reset to default) removes the prop from the document.
+- **Scrubbing.** Numeric fields can be dragged horizontally (`Shift` = ×10, `Alt` = ×0.1) and accept arithmetic (`120/2`).
+- **Behaviors section.** Add/remove `pressable`, `draggable`, `scrollable` and `focusable` (P1), each with a config form.
+
+## 7.7 Triggers panel
+
+- Shows the triggers of the selected node, or the document's triggers when nothing is selected (or via the "Document" toggle).
+- **Trigger card:**
+  - event dropdown: only valid events for the node, plus custom events of the instanced component,
+  - filter fields (path, key, group/state, timer, animation),
+  - optional **Condition** (expression),
+  - **Bubble** checkbox,
+  - the action list.
+- **Add action** (+) opens a grouped menu: *State*, *Navigation* (including `focus`), *Data*, *Animation*, *3D*, *Overlay*, *Theme & locale*, *Flow* (wait, if, timers, emit), *Debug*. `navigate`, `openOverlay`, `playAnimation` and `playClip` have an **Await** checkbox (P1) with a hint of what they wait for. Each action is a form with pickers:
+  - target node via a list that reaches into instances and viewports, or an **eyedropper** that picks on the 2D canvas (the deepest node the argument accepts, as a relative path through instances; a click inside a repeater item picks the repeater),
+  - screen/component pickers,
+  - data-path picker (tree),
+  - animation/clip pickers (read from the target document or the glTF stats).
+- Actions can be reordered by drag, disabled temporarily (stored as `"disabled": true` and skipped at runtime), duplicated, or copied between triggers.
+
+## 7.8 Timeline panel
+
+- Choose an animation of the active document, or **New animation**. Animation settings: duration, loop, repeat, autoplay, fill, and P1 fade in, fade out and layer.
+- **Layers (P1, [03 § 3.5](03-behavior-model.md#35-animations)).** The document's animation layers, the top one first: add, rename, move up and down, delete, blend mode, and weight, which can be a binding. The layer of the shown animation is marked. The canvas shows the keys of the animation alone; Play shows the blend.
+- Tracks are grouped by node. Keys show as diamonds; the playhead can be scrubbed; there are zoom and snapping (10 ms grid, other keys, playhead).
+- **Auto-key** (red record button): while on, editing a prop on the canvas or in the Inspector writes a key at the playhead. A key already at the playhead keeps its easing; resetting the prop removes that key. Auto-key takes precedence over state recording (§7.5) while both are on.
+- While an animation is shown in the Timeline, the canvas shows the document at the playhead; clearing the shown animation returns it to rest.
+- Renaming an animation updates the actions, `animationEnd` filters and `custom` transitions that name it, where the document they refer to can be resolved; validation reports the rest ([03 § 3.5](03-behavior-model.md#35-animations)). Deleting a node deletes its tracks and its state overrides in the same undo step ([03 § 3.4](03-behavior-model.md#34-state-groups)).
+- **Keys.** Select one or more keys to edit value and easing. The easing popover has presets and a cubic-bezier curve editor. Keys can be dragged, copy/pasted, and value-scaled.
+- **Transport:** play/pause/loop preview in the canvas. Scrubbing applies the animation in design mode ([05 § 5.16](05-runtime-semantics.md#516-design-mode)).
+- For 3D documents, tracks can target transform, material and part override props.
+
+## 7.9 Problems and linting
+
+The panel lists validation results ([04 § 4.6](04-project-format.md#46-validation)) plus lint rules, grouped by document. Each entry has a severity icon. Clicking one reveals its source: the offending node or field; an asset meta in the Assets panel; a string key in the string table; a token in the token editor; a data source in the Data panel; the matching Project settings tab for `project.hmc.json`; and, for a file with no document, the file in the file manager. Some offer a **quick fix**: *Create missing translation key*, *Remove dangling override*, *Re-link asset…*, *Rename duplicate*, for animations *Remove track*, *Sort keys*, *Remove duplicate key*, *Extend duration*, and for 3D *Limit to N px*, *Use the first camera*, *Add a camera to the scene*.
+
+| Lint rule | Default severity | Priority |
+|---|---|---|
+| Texture dimension > `maxTextureSize` (images after `maxSize`, a model's largest texture, environment maps per face) | warning | P0 |
+| Estimated texture memory > `textureMemoryMB` (sum of decoded asset sizes, RGBA8, with mips if enabled) | warning | P0 |
+| Triangles in the scenes of one screen > `maxTriangles` | warning | P0 |
+| More `viewport3d` nodes visible at once than `maxViewports3d` | warning | P0 |
+| CSV rows with the wrong cell count (`lint.csvBadRows`, on the asset meta) | warning | P1 |
+| Sequence column with non-number cells (`lint.sequenceNotNumeric`) | warning | P1 |
+| Sequence time column that goes back (`lint.sequenceTimeOrder`) | warning | P1 |
+| `castShadow` on a non-directional light (`lint.shadowLightKind`); a second shadow-casting light in one scene (`lint.shadowExtraLight`); shadow map larger than `maxTextureSize` (`lint.shadowMapTooLarge`) | warning | P1 |
+| A light casts shadows but no model does, or the reverse (`lint.shadowsUnused`); an orbiting camera without a target (`lint.orbitWithoutTarget`) | info | P1 |
+
+**How the 3D and texture budgets count a screen.** A screen is counted as if it were shown on the root navigator:
+
+- its own nodes, the components it places (recursively; a repeater counts once), and each viewport's scene;
+- for each navigator node, the worst of the screens it can show: its `initialScreen`, the screens that literal `navigate` actions with that host target (also through instance paths such as `n_inst/n_pages` from the document placing the instance, counted per placement), and, transitively, the screens those reach with host-less `navigate` actions.
+
+Content hidden by a literal `visible: false` counts toward neither triangles nor viewports, but its textures still count (they are loaded). Texture memory counts each asset once: images as RGBA8 after `maxSize`, ×4/3 with mipmaps; models by their `stats.textureMB`; environment maps by their `stats` (RGBA8 for every face, ×4/3 when the file stores mip levels); `assetRef` tokens as resolved in the default theme. Overlays and transitions are not counted. A screen shown in a navigator node is also checked on its own. The texture-memory warning is reported per screen. The texture-dimension warning is reported on the asset's meta (image, model or environment map); only images get *Limit to N px*. Metas without these stats are not checked.
+| A motion guide that is not visible (`lint.guideHidden`), or that moves with the node that follows it (`lint.guideCycle`): the node stays at its own place | warning | P1 |
+| Text smaller than 10 px on `embedded` profiles | warning | P0 |
+| Missing translation in a non-default locale | warning | P0 |
+| Unused asset / component / data source | info | P0 |
+| Text contrast below 4.5:1 against the nearest opaque background (per theme; `lint.lowTextContrast`). WCAG 2 relative luminance on sRGB. The background is found by walking up the tree through earlier siblings and group fills; translucent layers are blended in sRGB with opacity multiplied. Only authored values are checked, and nothing is reported when the background can't be known statically. | warning | P1 |
+| Pressable smaller than 48×48 dp on `android`/`web` profiles (`lint.smallTouchTarget`). Design px are density-independent, so 48 dp = 48 design px whatever the profile's `dpr`. | warning | P1 |
+| A state nothing can reach: no rule of an automatic group chooses it, or no trigger of a manual group sets it (`stateMap.unreachableState`, § 7.22) | info | P1 |
+| An automatic group with the same rules, read from data values only, as a group of another document (`stateMap.sameRules`, § 7.22): both work it out on their own | info | P1 |
+
+## 7.10 Data panel
+
+- Tree of all data sources. Each field shows its kind icon and type. In design mode the **design value** is shown and editable; in Play mode the **live value** is shown. Validation problems show under the selected source or field and as icons in the tree.
+- **Create** a source with **+ Source** (or the empty state's **+ Data source**, the Project panel's **+ Data**, or *New data source…* in the CSV binding panel). **Add field** takes a name, a kind (value, object, signal, sequence) and, for values, a type. Only numeric value fields change kind (value ↔ signal ↔ sequence); changing a value's type converts the value.
+- **Value fields** have an editor per type (number, integer, string, boolean, color, object entries, list), a **Writable** checkbox and a **Design** toggle with its own design value. Lists open a table editor: add, duplicate, move and delete rows; add, rename, retype and delete columns; **Paste rows…** (CSV or tab-separated with a header) and **Copy as CSV**; **Apply** writes the list as one undo step. Signals show only the parameters their wave uses. Every committed edit is one undo step.
+- Editing a field's definition opens a form: kind, type, value, signal parameters with a live sparkline. For sequences: CSV, column, time column (with its unit) or fixed rate, interpolation and loop, with a preview (samples, duration, sparkline), a time slider and **Use as design value**.
+- **Import CSV…** (also through the Assets panel's **Import…**) copies the file to `assets/data/`, warns about rows the player will skip, and opens a binding panel: every column with a sparkline and a guessed time column and unit. Choosing a target source and field names and **Create sequences** adds them in one undo step.
+- **Feeds (P1).** A source row has feed settings (URL, Enabled, Send writes). A badge shows that a feed is set; during Play it shows the live state and message counts.
+- **CAN signals (P1, [02 § 2.13.1](02-data-model.md#2131-can-signals-p1)).** **Import DBC…** reads a DBC file and opens a picker:
+  - the data source to import into (a new source named after the file, or an existing one);
+  - the file's messages, each with a checkbox for all its signals, and a search over signal names;
+  - the chosen message's signals: checkbox, bits, unit, the field it feeds and the field's type. The field name is a text box, filled from the signal's name (`VehSpd_Kph` → `vehSpdKph`). A field that already exists keeps its kind and value and takes the signal ("linked"). Signals that fields already read are checked.
+
+  **Import** brings the chosen messages and links in one undo step. Importing again updates the messages from the new file and keeps the links. Lines of the file that cannot be read are listed in the picker; nothing is imported from them. A source with a catalog shows a **CAN** badge with its message count, and its menu has **Remove CAN signals**. A field that reads a signal shows a **CAN** badge (its tooltip names the signal), and its form has a **CAN signal** choice (a signal of the source's catalog, or none).
+- **Play-mode overrides.** Each field has an **Override** toggle. Numbers get a slider (from min/max or a sensible range), booleans a switch, strings a text box. Overrides are runtime-only and never saved. **Clear all** removes them.
+- **Pause signals** freezes all simulated fields at their current values. It and **Clear all** appear only in Play.
+
+## 7.11 Assets panel and import
+
+- A grid of thumbnails with a filter by kind, search, and a size readout (file size and estimated GPU memory).
+- **Import.** Drag files onto the panel or canvas, or use **Import…**. Files are copied into `assets/<kind folder>/`, a meta file is created, and stats are computed.
+  - Dropping an image on the canvas creates an `image` node.
+  - **Import SVG as layers…** (P1) puts an SVG file into the open screen or component as nodes, in one group in the middle of the view (or over the whole screen, when the drawing has its size). What it looks like and how it is built are kept:
+    - Groups, with the names of the file (`id`, layer names of drawing programs) as identifiers; hidden layers stay, hidden. A nameless group around one layer is left out. Transforms go into the geometry, and every group is boxed around its content.
+    - `rect`, `circle` and `ellipse` become `rect` and `ellipse` nodes where those can draw them, every other shape a `path`; dashed strokes become separate strokes.
+    - Colors from attributes, `style` attributes and simple style sheets (tag, class and id selectors); linear and radial gradients with their exact direction and positions; opacity, `multiply`, `screen` and `plus-lighter` blending; blur; shadows of rectangles; a shadow without an offset as `glow`.
+    - Texts, one node per line, in the fonts the project has. Pictures inside the file (PNG, JPEG, WebP) become assets, also as the fill of a shape.
+    - Clip paths and masks that are one rectangle, rounded or not, or a circle, as a group with `clip`; a white mask with black shapes as holes.
+    - `use` and `symbol` are repeated in place.
+    - Not kept, each with a message: other clip paths, masks, patterns and filters, markers, focal points and slanted ovals of radial gradients, gradients on text, texts along a path, selectors with more than one part, pictures outside the file. Limits: 16 MB, 10,000 elements, 64 levels.
+  - Dropping a glTF on a scene creates a `model` node.
+  - Dropping a glTF on a screen offers **Create 3D scene with this model** (scene + camera + lights + viewport).
+- **Hot reload.** When an asset file changes on disk (e.g. re-exported from a design tool), thumbnails, canvas, scene tabs, Play mode and device preview refresh within 1 s; recomputed stats that differ are recorded as an undo step ("Update <file> stats").
+- **Re-link** replaces an asset's file and keeps its id, so references survive. A file of the same type replaces the old one in place; a file of another type is written next to it and the meta follows the new name (the old file stays, so undo works). Stats are refreshed; it is one undo step.
+- **Delete** asks first, listing the documents that use the asset; on save, the meta and the asset file go to the trash. Dropping a font, environment map or CSV on a canvas only imports it.
+- The **asset inspector** (beside the grid in the Assets panel) shows the meta fields ([02 § 2.12](02-data-model.md#212-assets)) and which documents use the asset. For models it lists materials, nodes, clips and triangle count; clicking a clip previews it on the model in a 3D scene that uses it (opening that scene's tab).
+
+## 7.12 Project panel
+
+Tree sections: *Screens* (the start screen is marked ★), *Components* (including the standard library folder), *3D Scenes*, *Data*, *Assets*, *Themes* (opens the token editor), *Locales* (opens the string table).
+
+Context menu actions: New, Rename (renames the file; for a data source it also renames `data.<name>` and rewrites its references), Duplicate (new ids), Delete (with a reference check listing users; for a data source, the documents that read `data.<name>`), Set as start screen, Reveal in file manager. **No dialog names anything:** *+ Screen*, *+ Component*, *+ 3D Scene*, *+ Data* and *Create component from selection* make the item at once with a free name ("New screen", "New screen 2"…), open it, and show its name in the panel as a selected field; typing replaces it, Enter keeps it, Escape keeps the free name. Rename (also a double click) edits the name the same way. Screens and components go into a subfolder when the name is typed as `folder/Name`; a plain name keeps the folder; the panel shows the folder as a muted prefix.
+
+**Project settings** (a dialog: *Project* menu and command palette *Project settings…*, *Themes…*, *Locales…*, *Device profiles…*, the ⚙ button next to the toolbar's device switcher, and *Themes…*/*Locales…* in the token editor and string table) has tabs for General (name, start screen), Themes (add as a copy of a chosen theme, remove, set default, `themeTransitionMs`), Locales (add, remove, set default, missing-translation counts), Page transitions (`settings.defaultPageTransition`) and Device profiles (active profile, size, `dpr`, class, budgets). Invalid input shows its reason inline and changes nothing; each committed edit is one undo step.
+
+## 7.13 Components
+
+- **Create.** Use *Create component from selection*. The selected nodes move into a new component whose root wraps them, and are replaced by an instance at the same position.
+- **Params.** In the component tab, the Inspector's *Component* section lists params and events; each default is edited with the field of its type.
+  - **Expose as param** (right-click any prop) creates a param with the current value as default and binds the prop to `param.<name>`.
+  - **Add event** declares a custom event.
+- **Instances.** Instances update live when the component changes. The Inspector's *Params* section shows the params, and each can be literal/token/translated/bound.
+- **Standard library.** Copied into each new project's `components/std/` as **ordinary, editable components**, built only from primitives, behaviors, states and tokens. Their designs are original. This is the canonical list:
+  - P0: Button, IconButton, Toggle, Checkbox, RadioGroup, SegmentedControl, Slider, ProgressBar, RadialGauge, ListRow, TabBar, ScrollView, Dialog, Toast. `TabBar` has an `orientation` param (`horizontal` by default, or `vertical`; a vertical instance needs an explicit size).
+  - P1: Stepper, Dropdown, Tooltip. Dropdown opens its option list as a centered modal overlay of itself (expressions can't read a node's screen position) and returns the choice through `overlayClosed`.
+
+- **3D library.** Ready 3D scenes and the models they use, added on request (*Insert › From the 3D library*, the menu next to *Import…*, the start page, or the command palette): the files go to `assets/`, the scene to `scenes/`, all in one undo step. Files the project already has are used again. With a screen or component open, a 3D view of the scene is placed on it (filling a screen that is still empty), with its params bound where the scene has a recording.
+  - *Driver assistance scene*: the own car from behind on a road that bends, four lane lines, the planned path, distance bars, warning waves and up to four other road users (car, van, truck, motorcycle, cyclist, pedestrian). Scene params drive all of it. It comes with a data source `drive`, a recorded minute (`sequence` fields, [02 § 2.13](02-data-model.md#213-data-sources)) that also holds speed, power and speed limit.
+  - *Car scene*: one car (sedan, SUV or sports car) on a floor that mirrors it, with params for color, turntable, camera, lights and indicators.
+  - The models are original and look like no real brand. `pnpm models` makes them by rule (`tools/models`): cars of about 45,000 triangles for close views and 13,000 for traffic, about 4 MB in all, loaded only when added.
+
+## 7.14 3D scene editor
+
+- Opens `*.scene3d.json` in a tab with a perspective viewport, a ground grid and axis gizmo. A scene is a root document only in the editor; Play always starts from a screen (a scene at the root logs `doc.unsupportedRoot`).
+- **Navigation.** Middle mouse or `Alt`+left mouse orbits; `Shift`+middle pans; wheel zooms; `F` frames the selection. **View through camera** (`Ctrl+Alt+C`) shows a scene camera's view, with a frame of the viewport's aspect ratio.
+- **Gizmos.** `W` move, `E` rotate, `R` scale; `Q` toggles local/world. Hold `Ctrl` to snap (0.1 m, 15°, 0.1×).
+- The Layers panel shows the scene tree. glTF-internal nodes appear as read-only children of `model` nodes and can be selected to create part overrides.
+- **Look** (on by default) previews the tone mapping, exposure and bloom of the first viewport that shows the scene. Shadows show whenever the scene has them on. Orbit behaviors run only in Play.
+- The Triggers panel works on scene nodes (no pointer events on cameras and lights). The Inspector's *Behaviors* section adds or removes `orbit` (cameras) and `pickable` (models).
+- Moving a node to another parent, and ungrouping, keep its world transform: literal `position`/`rotation`/`scale` and a camera's literal `target` are composed with the old and new parents' transforms, in one undo step. A node whose transform, or whose old or new parent's transform, is bound or a token keeps its props and moves with its new parent. State overrides and animation keys are not rewritten.
+- **Inspector.**
+  - Transform.
+  - *Materials*: one collapsible block per glTF material, with override fields; un-overridden fields show the glTF value greyed.
+  - *Parts* and *Clips*: the clip list has a preview play button; the preview loops until stopped.
+  - Camera and light props.
+  - Environment settings on the scene root.
+- The **stats bar** shows triangles, draw calls, texture MB and the budget status for the active device profile.
+- States, Triggers and Timeline work exactly as they do for 2D documents.
+
+## 7.15 Play mode
+
+- **Play** (`F5`) builds a bundle and runs the project from its **start screen** in the canvas area. **Play from here** (`Shift+F5`) starts at the active tab's screen instead; it is unavailable for component and scene tabs.
+- **Stop** with `F5` again or the toolbar ■. While the Play canvas has keyboard focus, all other keys, **including `Esc`**, go to the prototype, so hardware-back and key triggers can be tested.
+- **Toolbar:** pause, step one frame, restart, time scale (0.1×/0.25×/0.5×/1×/2×), device/theme/locale switchers (switching the device restarts), and toggles for **Show touches**, **Layout bounds** and **3D redraw flashes**.
+- **Live edit (P1):** split view with the design canvas on one side and Play on the other, switched by a *Live edit* toggle in the Play toolbar (off by default; toggling keeps the running session). Edits patch the running prototype ([08 § 8.3](08-preview-and-protocol.md#83-protocol)) under the hot-reload rules. The Inspector stays editable while playing; the picked node's live values move to a *Live values* tab. An Inspect pick selects the node in the design; a design selection is not highlighted in Play, because one design node can appear many times in a run.
+- **Inspector** becomes read-only and shows live displayed values with their layer indicator. Selecting on the Play canvas (with the **Inspect** toggle on) picks the node under the pointer.
+- **Console** shows timestamped events, trigger runs, actions, state changes, navigations, warnings and errors. It has filters by type and document. Clicking an entry selects the related node.
+- **Performance HUD** (toggle): fps, frame time p50/p95, draw calls, triangles, texture MB, and the number of active bindings.
+
+## 7.16 Token and string editors
+
+- **Token editor.** A table with one row per token and one column per theme. Color cells have swatches and pickers; alias cells link to the target token. Tokens can be added, renamed (references are updated project-wide) and grouped by prefix. A filter shows where a token is used.
+- **String table.** One row per key and one column per locale. Missing cells are highlighted. Supports search, **Copy key**, and CSV import/export for translators (P1).
+  - **CSV format:** RFC 4180, UTF-8 with BOM, CRLF; header `key,<project locales in order>`; keys sorted. `;` or tab is accepted as the delimiter when the header has no comma.
+  - **Import** shows counts, warnings and a Key / Locale / Now / Imported table before anything changes, then applies in one undo step. Empty cells never change anything (so export → import is a no-op). Unknown locale columns are ignored and reported; unknown keys are added to every locale (the CSV text where given, `""` elsewhere); rows with no, invalid or duplicate keys are skipped and reported.
+
+## 7.17 Undo and redo
+
+- There is **one undo stack per project**, covering all documents. Each entry has a label ("Move 3 nodes", "Change fill") and records which documents it touched.
+- Continuous gestures (drag, scrub, slider) produce one entry. Inspector edits coalesce while a field keeps focus.
+- Selection, zoom, panel layout and Play-mode actions are **not** undoable.
+- Limits: 1,000 entries or 200 MB of patch data, whichever comes first. Saving does not clear the history.
+- **Edit → History (P1)** lists the entries, oldest first, after a first row for the state when the project was opened (or the oldest state still in the 1,000-step history). Clicking an entry undoes or redoes one step at a time until the project is as it was right after that entry; undone entries are dimmed and can be clicked to redo.
+
+## 7.18 Keyboard shortcuts
+
+`Ctrl` means `Cmd` on macOS.
+
+| Action | Shortcut |
+|---|---|
+| Save / Save all | `Ctrl+S` |
+| Undo / Redo | `Ctrl+Z` / `Ctrl+Shift+Z` (also `Ctrl+Y`) |
+| Cut / Copy / Paste / Duplicate | `Ctrl+X` / `Ctrl+C` / `Ctrl+V` / `Ctrl+D` |
+| Paste in place | `Ctrl+Shift+V` |
+| Delete | `Delete` / `Backspace` |
+| Group / Ungroup | `Ctrl+G` / `Ctrl+Shift+G` |
+| Create component | `Ctrl+Alt+K` |
+| Bring forward / backward / to front / to back | `Ctrl+]` / `Ctrl+[` / `Ctrl+Shift+]` / `Ctrl+Shift+[` |
+| Lock / Hide in editor | `Ctrl+L` / `Ctrl+Shift+H` |
+| Tools | `V` `R` `O` `A` `T` `I` `F` `P` |
+| Zoom in / out / fit / 100% | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` / `Ctrl+1` |
+| Play from start screen / Play from here / Stop | `F5` / `Shift+F5` / `F5` (while playing) |
+| Quick open document | `Ctrl+P` |
+| Command palette | `Ctrl+Shift+P` |
+| New window | `Ctrl+Shift+N` |
+| Menu bar | `F10` |
+| App settings | `Ctrl+,` |
+| 3D gizmos | `W` `E` `R`, `Q` local/world, `F` frame |
+
+All commands are reachable from the command palette, which shows each command's shortcut. *Help › Keyboard shortcuts* lists them.
+
+## 7.19 App settings
+
+Stored per user, outside the project. Appearance, the folder for new projects and Claude's key are on the *Settings* page of the start page and in *Tools › Settings…* (`Ctrl+,`):
+
+- appearance (*Night* by default, *Day*, or like the system),
+- save mode,
+- autosave interval,
+- grid size,
+- nudge amounts,
+- the folder for new projects,
+- the Claude link's port, access and automatic start ([11 § 11.6](11-agent.md#116-dialog-and-setup)),
+- the Claude panel's model, effort, mode (*Ask* or *Build*), permissions, limit per message, and the month's estimated cost ([11 § 11.7](11-agent.md#117-chat-panel)); its API key is in the system's credential store instead,
+- the canvas: whether the wheel zooms, the shortcut tip and the minimap ([§7.3](#73-canvas-design-mode)),
+- device preview port and network interface ([08 § 8.4](08-preview-and-protocol.md#84-on-device-preview-p1)),
+- GPU power preference,
+- crash reports (off by default; P2).
+
+## 7.20 Accessibility of the editor
+
+- Every action is reachable by keyboard: panels cycle with `Ctrl+F6`, and trees and lists use arrow keys.
+- Visible focus rings; text contrast at least 4.5:1 in both editor themes.
+- UI scale follows the OS DPI, with an extra zoom setting (80%–150%).
+- Screen-reader labels on all toolbar and panel controls. Full screen-reader support for the canvas is P2.
+
+## 7.21 Onboarding
+
+- The **Open sample** project is the golden demo ([10 § 10.2](10-roadmap.md#102-golden-demo)).
+- **Learn panel (P1):** interactive lessons. The first is a 10-step tutorial that builds a mini version of the demo in an empty Center display project. Six more each start from a small working project of their own and change it in five steps: *States and triggers*, *Live data*, *Pages and navigation*, *Animation*, *Lists and components*, *Day, night and languages*. *Learn* on the start page makes the lesson's project and opens the panel beside it (*Help › Tutorial* opens the panel). Each step is ticked automatically from the project (a step that asks for a run by Play), with Back/Next, *Mark as done* and *Start over*; a picker switches lessons, and progress is kept per user and per lesson. The full walkthrough is `Docs/tutorial/drive-demo.md`.
+- Empty states for every panel explain what goes there and offer the primary action ("No states yet. Add a state group to make this screen react.").
+
+## 7.22 State map
+
+A tab beside the documents that draws the project's state machines as boxes and arrows, and edits them (P1). It is a view of the documents as they are: what it changes are the same state groups, rules and triggers the States and Triggers panels edit, so there is no other file format. It opens from **View › State map**, the command palette, and **Map** in the States panel (§ 7.5).
+
+- **Two scopes**, switched at the top: **Whole project** and **This document** (a document list next to it). The choice is kept on this computer. "This document" follows the active document.
+- **Whole project.** Each screen, 3D scene and linked component is a card with its state groups (states as chips, the start state outlined) and the triggers that reach other documents. Data values that triggers write and rules read sit between the cards (simulated ones are marked). Lines:
+  - **writes**: a trigger, or a state's on-enter/on-exit actions, writes a value (`setData`);
+  - **reads**: an automatic rule, a trigger condition, a `dataChanged` trigger, or an instance param bound to the value that the component's rules read (dashed);
+  - **sets state**: a trigger sets a state of another document through a `target` (bold);
+  - **opens**: a trigger opens a component as an overlay.
+
+  Cards are placed in columns by who drives whom. Links inside one document are left to "This document". Components placed in two or more places, and components nothing links to, are hidden unless **All components** is on.
+- **This document.** A frame per state group, in priority order, with its kind and change time.
+  - *Automatic groups:* the rules in order, then "otherwise", each with an arrow to the state it chooses; states in that order; then the on-enter and on-exit actions.
+  - *Manual groups:* the states in a row. An arrow between two states for a trigger that only acts in the first one (its condition says `state.<group> == '<name>'`, or it is that state's own on-enter trigger), labeled with its cause and any wait ("after 5 s"); `cycleState` draws an arrow from each state to the next. A trigger that acts from any state draws a short arrow from a small circle above the target state. Arrows from other documents name the document ("Vehicle: swatch1 · click").
+  - A state's box shows how many props it changes; a state nothing reaches has a dashed warning border.
+- **Selecting** a box or an arrow highlights its lines and shows it in the Inspector (while the map is in front): a data value's writers and readers; a group's rules, states and what sets it; a state's arrows and on-enter actions; a rule's expression and the values it reads; an arrow's triggers. Items there select further on the map; **Show in Triggers panel**, **Show in States panel** and **Show in Data panel** jump to where it is edited.
+- **Double-click** a card to show that document's states; a state to open the document on the canvas with the state pinned (§ 7.5); a data value to show the Data panel.
+- **View.** The wheel zooms at the pointer, as on the canvas (§ 7.3, same setting); dragging the background pans; `Shift+1` shows everything, `Shift+2` the selection, `Esc` clears it. Each scope keeps its own zoom while the editor is open; the first time, everything fits. The minimap of the canvas (§ 7.3) shows the groups and boxes of the whole map, with the same frame, drag, click, wheel and double-click.
+- **Problems** of the map join the Problems list (§ 7.9) as info: a state nothing reaches, and the same automatic rules worked out in two documents. A `setState` on an automatic group (already a warning) is drawn as a dashed warning line.
+- **Editing.** Every change is one undo step; a read-only project shows no handles. Handles (small circles) appear on hover at the right edge of what can be connected.
+  - **+ Group** (toolbar, "This document") adds a manual group with two states; **+ State** in a group's header, or a double-click on empty space in the group, adds a state with a free name (`state3`). New groups and states are named in place; `F2`, or a double-click on a group's name, renames; Enter keeps the name, Esc keeps the old one.
+  - **Arrows (manual groups).** Dragging from a state's handle to another state adds an arrow, at first "after 1 s". The Inspector sets what makes it happen: **Click or press** (a layer and a gesture), **Data** (a value changes), **Time** (seconds in the from-state), **Event** (an event an instance's component sends); and **From** (a state, or any state) and **To**. An arrow is one ordinary trigger: a pointer or event trigger on the layer, a `dataChanged` document trigger, or for time a `stateEntered` trigger that waits and then sets the state if the group is still in the from-state; arrows from a state carry `when: "state.<group> == '<from>'"`. The Inspector shows the trigger in words. Arrows made in the Triggers panel in another shape can be deleted on the map, and are edited in the Triggers panel.
+  - **Rules (automatic groups).** **+ Rule** adds a rule before "otherwise", `false` until its condition is typed (the condition gets the keyboard). Dragging a rule's handle to a state changes where it leads (also "otherwise"); dragging its number up or down changes the order. The Inspector edits the condition (with completion), the state, the order, and deletes.
+  - **Across documents** ("Whole project"). Dragging a group row's handle to a data value: each state of the group writes its name there on enter (`setData` with `event.state`; text values only). Dragging a data value's handle to a group: an automatic group gets a rule comparing the value with its current value; a manual group gets a `dataChanged` trigger that sets a state. Both are then edited like any rule or arrow.
+  - **Delete** removes the selected state (a group keeps at least one), group, rule, arrow, line or on-enter trigger. Lines that read a value come from rules and conditions: they change there.
+  - **Moving boxes.** Cards and data values, and the states of manual groups, can be dragged; the map keeps them there (in `.hmicraft/state-map.json`, next to the panel layout: editor-only, not part of the project). **Arrange** puts the boxes of the scope back in the automatic layout.
+- **While the prototype plays** (§ 7.15) the map shows the run, from Play's snapshots (`states` and `data`, 08 § 8.3, four times a second; the protocol and the engine are unchanged). A **Live** sign shows in the toolbar.
+  - The current state of every group is filled with the accent color, on cards and in frames. A document with several live instances (a component placed three times) says how many are in each state ("now in 2 of 3").
+  - A change between two snapshots flashes the arrow it took: the arrow from the state left, else the arrow from any state, and in automatic groups the rules that lead to the new state. A change faster than a snapshot can be missed.
+  - Data values show their current value.
+  - **Hold** keeps the picture while the prototype goes on; **Go on** follows it again.
+  - The Inspector says which state is current. While the map is in front it shows the map's selection, also during Play; the map can be edited during Play only with live edit (§ 7.15), and Play with live edit sits beside the map.
+
+## 7.23 CAN tab
+
+A panel beside the Inspector (P1, **View › Panels › CAN**) for the CAN signals of the project ([05 § 5.9.1](05-runtime-semantics.md#591-can-signals-p1)). When Play starts in a project with a CAN catalog, the tab is added if it was closed and comes to the front. Without a catalog it says so and offers **Import DBC…** (§ 7.10).
+
+- **A card per message** of every data source's catalog: name, id in hex, and below it the signals, each with its value and the field it feeds (`→ data.vehicle.speed`, or "not used"). The card's foot gives the last bytes, how often the message is sent (`100 ms`, or "on write" for a message the HMI sends only when it writes) and where its last frame came from.
+- **Outside Play** the cards list the catalog without values, and the tab says to press Play.
+- **During Play** values come from the bus log in Play's snapshots (four times a second, 08 § 8.3 `includeCan`). The editor decodes the frames with the project's catalog, the same way the player does.
+  - The **Simulated bus** switch in the toolbar, and a switch on each card, turn the simulated bus on or off for all messages or one. A message with a frame from elsewhere is off until it is switched on again.
+  - Clicking a signal's value edits it. Enter sends the message as a frame from elsewhere: its other signals keep their last values, and the message's simulation stops.
+  - **Replay log…** reads a recording, candump `.log` or Vector `.asc`, and plays it on the bus in Play's time, as frames from elsewhere: once or in a loop, at 1×, 2× or 5×. A line in the toolbar shows the file and **Stop**. Lines that cannot be read are skipped and counted.
+  - **Hold** keeps the picture while the prototype goes on; **Go on** follows it again.
+  - The **bus log** under the cards shows the newest frames: time, direction (`sim` simulated, `in` from elsewhere, `out` sent by the HMI), message and bytes. Frames of ids the catalog does not have are shown by id.
+- The tab only reads and plays: it never changes the project. Values sent from it last until Play stops.
+
+## 7.24 Deploy
+
+**File › Deploy** (P1, desktop app only) opens one dialog for every target, with the target chosen in the submenu: **QNX (cluster)…**, **Android (infotainment)…**, **Other platform…** and **Windows…**. Plan and reasons: [Docs/plans/deployment-and-can.md](../plans/deployment-and-can.md) § 3.
+
+- **Left:** the targets. **QNX — cluster**, **Android — infotainment** and **Other platform** make an *integration kit*: what a car's software team needs to build the HMI into its own program. **Windows — PC demo** makes a folder with HmiCraft Player and the project, as before.
+- **Right, for every target, Data package:** start screen, display (the device profile), theme, language, and **Pictures**: *Exact* keeps every pixel, *Compressed (ETC2)* lets pictures be compressed for the graphics chip.
+- **Right, for a kit:** what the kit's brief names for the target, and **Desk mode** (the app connects the project's data feeds). For **Other platform**, the system's **Name**, which names the brief's target and the folder the dialog suggests. Two cards show what the kit holds and what to say to a coding agent on the machine with the system's SDK.
+- **Right, for Windows:** **Start on the whole screen** and **Data feeds**, as before.
+- **Deploy to folder…** asks for a folder: an empty one, or one that holds an earlier deploy of the same kind. A kit's earlier `app/` stays, since it may hold a port, except `app/common/` (HmiCraft's settings and check code); `data/`, `include/`, `engine/` and the texts are replaced. The button is off where the app was built without the program or, for a kit, without the kits' engine source. While it works the dialog says *Packing the project…*, then *Writing the kit and drawing the reference frames…*.
+- **Done** shows the folder and how many files were written, the package's size, the contract (how many values, how many the HMI writes, how many come from CAN), how many reference frames were drawn, the pack's warnings, and **Show folder**.
+- Esc closes the dialog unless it is working. In the browser build the menu items are off: there is no program to draw the frames.

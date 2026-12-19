@@ -1,0 +1,29 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "designSize": [1000, 600],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_group",
+        "type": "group",
+        "name": "group",
+        "children": [
+          { "id": "n_a", "type": "rect", "name": "a" },
+          {
+            "id": "n_hidden",
+            "type": "rect",
+            "name": "hidden",
+            "props": { "x": 50, "y": 50, "width": 200, "height": 200 },
+            "editor": { "hidden": true }
+          }
+        ]
+      }
+    ]
+  }
+}

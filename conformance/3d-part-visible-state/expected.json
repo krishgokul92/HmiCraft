@@ -1,0 +1,37 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "part.DoorL.visible": {
+            "value": true,
+            "layer": "default"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "part.DoorL.visible": {
+            "value": false,
+            "layer": "state"
+          }
+        }
+      },
+      "backend": {
+        "model": [
+          {
+            "props": {
+              "part.DoorL.visible": false
+            }
+          }
+        ]
+      },
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

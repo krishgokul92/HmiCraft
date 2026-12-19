@@ -1,0 +1,60 @@
+{
+  "sections": ["03.4", "05.5", "02.2", "03.3"],
+  "description": "setState on a viewport's scene moves the camera position (vec3) over 600 ms easeInOutCubic",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Starts at t = 10 (steps are at most 100 ms). t = 160: easeInOutCubic(0.25) = 0.0625 → [0.625, 0, 9.375]; t = 310: 0.5 → [5, 0, 5]; t = 610: done.",
+  "backend": {
+    "models": {
+      "ast_car": {
+        "materials": [
+          {
+            "name": "Paint",
+            "baseColor": "#B01E23FF",
+            "metallic": 0.5,
+            "roughness": 0.25,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 1,
+            "alphaMode": "opaque"
+          },
+          {
+            "name": "Glass",
+            "baseColor": "#FFFFFFFF",
+            "metallic": 0,
+            "roughness": 0,
+            "emissive": "#000000FF",
+            "emissiveIntensity": 1,
+            "opacity": 0.25,
+            "alphaMode": "blend"
+          }
+        ],
+        "nodes": [
+          {
+            "name": "Body",
+            "parent": null
+          },
+          {
+            "name": "DoorL",
+            "parent": "Body"
+          },
+          {
+            "name": "DoorR",
+            "parent": "Body"
+          }
+        ],
+        "clips": [
+          {
+            "name": "DoorsOpen",
+            "durationMs": 1000
+          },
+          {
+            "name": "Wheels",
+            "durationMs": 400
+          }
+        ],
+        "triangles": 5000
+      }
+    }
+  }
+}

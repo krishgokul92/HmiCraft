@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.4.3"],
+  "description": "Grid placement: explicit cells first, then children fixed on one axis, then the rest fill the first free cells row by row; spans; implicit auto column and rows",
+  "mode": "design",
+  "notes": "p9 at column 4 adds an implicit auto column (30, its numeric width; p7 is fill and contributes 0). Explicit: p1 (2,1), p9 (4,1). One axis: p4 row 3 → column 1; p5 column 3 → row 1. Automatic: p2 → (1,1), p3 (2 columns) → row 2 columns 1–2, p6 → (3,2), p7 (2 rows) → (4,2), p8 → (2,3). Rows are implicit auto: 20 each (p7 spans two rows and is not counted)."
+}

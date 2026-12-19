@@ -1,0 +1,12 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 80,
+      "level": "info",
+      "message": "item 2",
+      "docId": "cmp_w"
+    }
+  ]
+}

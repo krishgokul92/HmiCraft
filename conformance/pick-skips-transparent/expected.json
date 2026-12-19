@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "pick": [
+        {
+          "at": [50, 50],
+          "paths": ["root/scr_main@0/n_a", "root/scr_main@0/n_root"]
+        }
+      ]
+    }
+  ]
+}

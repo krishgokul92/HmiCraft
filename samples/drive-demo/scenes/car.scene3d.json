@@ -1,0 +1,121 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_car",
+  "name": "Car",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "props": { "envMap": "ast_studioHdr", "background": "transparent", "shadowCatcher": 0.45 },
+    "children": [
+      {
+        "id": "n_car",
+        "type": "model",
+        "name": "car",
+        "props": { "asset": "ast_carGlb", "castShadow": true, "receiveShadow": true },
+        "triggers": [
+          {
+            "on": "click",
+            "when": "event.part == 'DoorL' || event.part == 'DoorR'",
+            "do": [
+              { "action": "setData", "path": "data.vehicle.doorsOpen", "op": "toggle" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "mainCam",
+        "props": { "position": [3.1, 1.45, 5], "fov": 35, "target": [0, 0.6, 0] },
+        "behaviors": {
+          "orbit": { "minDistance": 4, "maxDistance": 9, "minPolar": 35, "maxPolar": 85 }
+        }
+      },
+      {
+        "id": "n_sun",
+        "type": "light",
+        "name": "sun",
+        "props": {
+          "position": [0, 0.64, -0.77],
+          "rotation": [-99.1066, 20.7048, 22.2077],
+          "intensity": 2.5,
+          "castShadow": true
+        }
+      },
+      {
+        "id": "n_fill",
+        "type": "light",
+        "name": "fill",
+        "props": { "kind": "ambient", "intensity": 0.4 }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_view",
+      "name": "view",
+      "initial": "front",
+      "states": [
+        {
+          "name": "front",
+          "overrides": [
+            { "target": "n_cam", "prop": "position", "value": [3.1, 1.45, 5] }
+          ]
+        },
+        {
+          "name": "side",
+          "overrides": [
+            { "target": "n_cam", "prop": "position", "value": [5.6, 1.15, 0] }
+          ]
+        },
+        {
+          "name": "rear",
+          "overrides": [
+            { "target": "n_cam", "prop": "position", "value": [-3.1, 1.55, -5] }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 600, "easing": "easeInOutCubic" }
+    },
+    {
+      "id": "sg_paint",
+      "name": "paint",
+      "initial": "red",
+      "states": [
+        {
+          "name": "red",
+          "overrides": [
+            { "target": "n_car", "prop": "material.Paint.baseColor", "value": "#B01E23FF" }
+          ]
+        },
+        {
+          "name": "blue",
+          "overrides": [
+            { "target": "n_car", "prop": "material.Paint.baseColor", "value": "#1E3A5FFF" }
+          ]
+        },
+        {
+          "name": "silver",
+          "overrides": [
+            { "target": "n_car", "prop": "material.Paint.baseColor", "value": "#C8CCD0FF" }
+          ]
+        },
+        {
+          "name": "black",
+          "overrides": [
+            { "target": "n_car", "prop": "material.Paint.baseColor", "value": "#1C1C1EFF" }
+          ]
+        },
+        {
+          "name": "green",
+          "overrides": [
+            { "target": "n_car", "prop": "material.Paint.baseColor", "value": "#3F6B3AFF" }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 400, "easing": "easeInOutCubic" }
+    }
+  ]
+}

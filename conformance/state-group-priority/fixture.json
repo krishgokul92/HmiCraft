@@ -1,0 +1,6 @@
+{
+  "sections": ["03.4", "05.2"],
+  "description": "When groups override the same prop, the later group wins",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

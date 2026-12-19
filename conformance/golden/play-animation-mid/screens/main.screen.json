@@ -1,0 +1,118 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_track",
+        "type": "rect",
+        "name": "track",
+        "props": {
+          "x": 20,
+          "y": 130,
+          "width": 360,
+          "height": 4,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": {
+          "x": 20,
+          "y": 102,
+          "width": 60,
+          "height": 60,
+          "cornerRadius": 8,
+          "fill": "#3D8BFFFF"
+        }
+      },
+      {
+        "id": "n_fade",
+        "type": "ellipse",
+        "name": "fade",
+        "props": {
+          "x": 170,
+          "y": 200,
+          "width": 60,
+          "height": 60,
+          "fill": "#FFFFFFFF"
+        }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "move",
+      "durationMs": 1000,
+      "autoplay": true,
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            {
+              "t": 0,
+              "v": 20
+            },
+            {
+              "t": 1000,
+              "v": 320
+            }
+          ]
+        },
+        {
+          "target": "n_box",
+          "prop": "rotation",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0
+            },
+            {
+              "t": 1000,
+              "v": 180
+            }
+          ]
+        },
+        {
+          "target": "n_box",
+          "prop": "fill",
+          "keys": [
+            {
+              "t": 0,
+              "v": "#3D8BFFFF"
+            },
+            {
+              "t": 1000,
+              "v": "#FFC53DFF"
+            }
+          ]
+        },
+        {
+          "target": "n_fade",
+          "prop": "opacity",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1
+            },
+            {
+              "t": 1000,
+              "v": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

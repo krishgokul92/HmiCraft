@@ -1,0 +1,25 @@
+{
+  "steps": [10, 100, 50, 10],
+  "inputs": [
+    {
+      "type": "keyDown",
+      "key": "a",
+      "t": 1
+    }
+  ],
+  "changes": [
+    {
+      "beforeStep": 3,
+      "change": {
+        "type": "docPatch",
+        "docId": "scr_main",
+        "ops": [
+          {
+            "op": "remove",
+            "path": "/animations/0"
+          }
+        ]
+      }
+    }
+  ]
+}

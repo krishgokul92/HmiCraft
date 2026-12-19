@@ -1,0 +1,50 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": {
+          "x": { "$bind": "data.v.x", "smoothMs": 100 },
+          "width": 10,
+          "height": 10
+        }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "jump",
+      "durationMs": 50,
+      "fill": "release",
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 500 },
+            { "t": 50, "v": 500 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "setData", "path": "data.v.x", "value": 100 },
+        { "action": "playAnimation", "animation": "jump" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["05.7.3"],
+  "description": "Release velocity is averaged over the last 50 ms (position 50 ms before release interpolated)",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Window [30, 80]: the pointer was at 90 + (80 − 90)·30/40 = 82.5 at t = 30, so v = (20 − 82.5)/50 = −1.25 px/ms (scroll +1.25). τ = 100 after the release (t = 180): 70 + 1.25·325·(1 − e^(−100/325))."
+}

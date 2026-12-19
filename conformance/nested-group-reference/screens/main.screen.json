@@ -1,0 +1,54 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "designSize": [800, 500],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_panel",
+        "type": "group",
+        "name": "panel",
+        "props": { "width": 400, "height": 300, "constraintH": "leftRight", "constraintV": "topBottom" },
+        "children": [
+          {
+            "id": "n_right",
+            "type": "rect",
+            "name": "right",
+            "props": { "x": 350, "y": 10, "width": 40, "height": 20, "constraintH": "right" }
+          },
+          {
+            "id": "n_bottom",
+            "type": "rect",
+            "name": "bottom",
+            "props": { "x": 10, "y": 250, "width": 40, "height": 40, "constraintV": "bottom" }
+          },
+          {
+            "id": "n_scale",
+            "type": "rect",
+            "name": "scale",
+            "props": { "x": 100, "y": 150, "height": 60, "constraintH": "scale", "constraintV": "scale" }
+          },
+          {
+            "id": "n_inner",
+            "type": "group",
+            "name": "inner",
+            "props": { "x": 200, "y": 50, "width": 100, "height": 100, "constraintH": "center" },
+            "children": [
+              {
+                "id": "n_deep",
+                "type": "rect",
+                "name": "deep",
+                "props": { "x": 60, "y": 60, "width": 40, "height": 40, "constraintH": "right", "constraintV": "bottom" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

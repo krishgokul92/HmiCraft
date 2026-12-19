@@ -1,0 +1,76 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_dir",
+        "type": "viewport3d",
+        "name": "dir",
+        "scene": "s3d_lights",
+        "params": {
+          "dir": 2.5
+        },
+        "props": {
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 200
+        }
+      },
+      {
+        "id": "n_point",
+        "type": "viewport3d",
+        "name": "point",
+        "scene": "s3d_lights",
+        "params": {
+          "point": 1
+        },
+        "props": {
+          "x": 320,
+          "y": 0,
+          "width": 320,
+          "height": 200
+        }
+      },
+      {
+        "id": "n_spot",
+        "type": "viewport3d",
+        "name": "spot",
+        "scene": "s3d_lights",
+        "params": {
+          "spot": 2.5
+        },
+        "props": {
+          "x": 0,
+          "y": 200,
+          "width": 320,
+          "height": 200
+        }
+      },
+      {
+        "id": "n_amb",
+        "type": "viewport3d",
+        "name": "amb",
+        "scene": "s3d_lights",
+        "params": {
+          "amb": 1.5
+        },
+        "props": {
+          "x": 320,
+          "y": 200,
+          "width": 320,
+          "height": 200
+        }
+      }
+    ]
+  }
+}

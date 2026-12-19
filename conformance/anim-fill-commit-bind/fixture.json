@@ -1,0 +1,7 @@
+{
+  "sections": ["05.6", "05.2"],
+  "description": "fill commit skips props whose authored value is a $bind: they return to their binding",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "τ = 50: opacity 0.75, x = 10 + 90·0.5 = 55. End: x is committed (L2 = 100); opacity is bound (data.m.level = 0.25), so it returns to the binding."
+}

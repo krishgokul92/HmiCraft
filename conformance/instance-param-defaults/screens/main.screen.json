@@ -1,0 +1,32 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      { "id": "n_a", "type": "instance", "name": "a", "component": "cmp_btn" },
+      {
+        "id": "n_b",
+        "type": "instance",
+        "name": "b",
+        "component": "cmp_btn",
+        "params": { "label": "OK", "variant": "secondary" },
+        "props": { "y": 100 }
+      },
+      {
+        "id": "n_c",
+        "type": "instance",
+        "name": "c",
+        "component": "cmp_btn",
+        "params": {
+          "label": { "$t": "btn.save" }
+        },
+        "props": { "y": 200 }
+      }
+    ]
+  }
+}

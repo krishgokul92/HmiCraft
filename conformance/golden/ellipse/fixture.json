@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.5", "05.11"],
+  "description": "ellipse: circles and ellipses, fills (solid, translucent, gradient) and inside strokes",
+  "tags": ["2d", "ellipse"]
+}

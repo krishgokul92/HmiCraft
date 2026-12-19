@@ -1,0 +1,38 @@
+{
+  "steps": [10, 10, 10, 10],
+  "inputs": [
+    {
+      "type": "pointerDown",
+      "x": 150,
+      "y": 100,
+      "t": 0
+    },
+    {
+      "type": "pointerDown",
+      "x": 250,
+      "y": 100,
+      "t": 0,
+      "pointerId": 2
+    },
+    {
+      "type": "pointerMove",
+      "x": 350,
+      "y": 100,
+      "t": 15,
+      "pointerId": 2
+    },
+    {
+      "type": "pointerUp",
+      "x": 350,
+      "y": 100,
+      "t": 25,
+      "pointerId": 2
+    },
+    {
+      "type": "pointerUp",
+      "x": 150,
+      "y": 100,
+      "t": 35
+    }
+  ]
+}

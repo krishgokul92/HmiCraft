@@ -1,0 +1,56 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "designSize": [800, 500],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_outer",
+        "type": "group",
+        "name": "outer",
+        "props": { "width": "fill", "height": "fill" },
+        "children": [
+          {
+            "id": "n_inner",
+            "type": "group",
+            "name": "inner",
+            "props": { "y": 300, "width": "fill", "height": 100, "constraintV": "bottom" },
+            "children": [
+              {
+                "id": "n_right",
+                "type": "rect",
+                "name": "right",
+                "props": { "x": 760, "y": 10, "width": 40, "height": 20, "constraintH": "right" }
+              },
+              {
+                "id": "n_scale",
+                "type": "rect",
+                "name": "scale",
+                "props": { "x": 100, "y": 40, "width": 200, "height": 20, "constraintH": "scale" }
+              },
+              {
+                "id": "n_deep",
+                "type": "group",
+                "name": "deep",
+                "props": { "y": 70, "width": "fill", "height": 30 },
+                "children": [
+                  {
+                    "id": "n_tag",
+                    "type": "rect",
+                    "name": "tag",
+                    "props": { "x": 700, "height": 30, "constraintH": "right" }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

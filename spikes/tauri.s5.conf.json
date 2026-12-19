@@ -1,0 +1,6 @@
+{
+  "build": {
+    "devUrl": "http://localhost:5174/s5-webview.html",
+    "beforeDevCommand": ""
+  }
+}

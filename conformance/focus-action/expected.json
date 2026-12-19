@@ -1,0 +1,68 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 20,
+      "kind": "error",
+      "path": "root/scr_main@0/n_c",
+      "code": "action.target",
+      "prop": "triggers.0.do.2"
+    },
+    {
+      "t": 20,
+      "kind": "error",
+      "path": "root/scr_main@0/n_c",
+      "code": "action.invalid",
+      "prop": "triggers.0.do.3"
+    }
+  ],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "created",
+      "docId": "scr_main"
+    },
+    {
+      "t": 10,
+      "level": "info",
+      "message": "in b",
+      "docId": "scr_main",
+      "nodeId": "n_b"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "after focus",
+      "docId": "scr_main",
+      "nodeId": "n_c"
+    },
+    {
+      "t": 20,
+      "level": "error",
+      "docId": "scr_main",
+      "nodeId": "n_c"
+    },
+    {
+      "t": 20,
+      "level": "error",
+      "docId": "scr_main",
+      "nodeId": "n_c"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "out b",
+      "docId": "scr_main",
+      "nodeId": "n_b"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "in a",
+      "docId": "scr_main",
+      "nodeId": "n_a"
+    }
+  ]
+}

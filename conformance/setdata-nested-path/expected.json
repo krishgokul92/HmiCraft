@@ -1,0 +1,26 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_t": {
+          "text": {
+            "value": "true",
+            "layer": "authored"
+          }
+        }
+      },
+      "data": {
+        "data.m.list": [
+          {
+            "fav": false
+          },
+          {
+            "fav": true
+          }
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

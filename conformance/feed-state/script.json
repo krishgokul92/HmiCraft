@@ -1,0 +1,21 @@
+{
+  "steps": [10, 10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "feedState",
+      "args": ["ws://127.0.0.1:9100", "closed", "connection refused"]
+    },
+    {
+      "beforeStep": 3,
+      "call": "feedState",
+      "args": ["ws://127.0.0.1:9100", "connecting"]
+    },
+    {
+      "beforeStep": 3,
+      "call": "feedState",
+      "args": ["ws://127.0.0.1:9100", "open"]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["02.6.11", "05.1"],
+  "description": "virtualize (P1): scrolling moves the window in phase 8; items entering it are created (their created comes in phase 6 of the next step), items leaving it are destroyed and built fresh when they come back",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Rows of 50 px (no gap or padding), view 100 tall. At load the window is [−100, 200] → items 0–4 (created in step 1). The screen's created trigger scrolls to 1000 in step 1: window [900, 1200] → items 18–24 plus item 0 (kept), built in phase 8 of step 1, created in step 2. Item 2 is pressed-state-free; its counter state is lost when it leaves. In step 2 a second trigger scrolls back to 0: items 1–4 are built fresh (created again in step 3)."
+}

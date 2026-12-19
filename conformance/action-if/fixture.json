@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3"],
+  "description": "if runs then or else depending on when (event in scope)",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

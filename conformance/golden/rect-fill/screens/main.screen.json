@@ -1,0 +1,123 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_default",
+        "type": "rect",
+        "name": "default",
+        "props": {
+          "x": 20,
+          "y": 20
+        }
+      },
+      {
+        "id": "n_red",
+        "type": "rect",
+        "name": "red",
+        "props": {
+          "x": 140,
+          "y": 20,
+          "width": 110,
+          "height": 70,
+          "fill": "#E5484DFF"
+        }
+      },
+      {
+        "id": "n_wide",
+        "type": "rect",
+        "name": "wide",
+        "props": {
+          "x": 270,
+          "y": 20,
+          "width": 110,
+          "height": 30,
+          "fill": "#3D8BFFFF"
+        }
+      },
+      {
+        "id": "n_tall",
+        "type": "rect",
+        "name": "tall",
+        "props": {
+          "x": 270,
+          "y": 60,
+          "width": 30,
+          "height": 110,
+          "fill": "#30A46CFF"
+        }
+      },
+      {
+        "id": "n_under",
+        "type": "rect",
+        "name": "under",
+        "props": {
+          "x": 20,
+          "y": 150,
+          "width": 200,
+          "height": 120,
+          "fill": "#FFC53DFF"
+        }
+      },
+      {
+        "id": "n_half",
+        "type": "rect",
+        "name": "half",
+        "props": {
+          "x": 70,
+          "y": 180,
+          "width": 200,
+          "height": 60,
+          "fill": "#8E4EC680"
+        }
+      },
+      {
+        "id": "n_quarter",
+        "type": "rect",
+        "name": "quarter",
+        "props": {
+          "x": 120,
+          "y": 130,
+          "width": 60,
+          "height": 160,
+          "fill": "#FFFFFF40"
+        }
+      },
+      {
+        "id": "n_nofill",
+        "type": "rect",
+        "name": "nofill",
+        "props": {
+          "x": 320,
+          "y": 190,
+          "width": 60,
+          "height": 60,
+          "fill": null,
+          "stroke": "#FFFFFFFF",
+          "strokeWidth": 2
+        }
+      },
+      {
+        "id": "n_subpx",
+        "type": "rect",
+        "name": "subpx",
+        "props": {
+          "x": 310.5,
+          "y": 120.25,
+          "width": 50.5,
+          "height": 40.5,
+          "fill": "#E54D2EFF"
+        }
+      }
+    ]
+  }
+}

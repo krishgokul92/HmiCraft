@@ -1,0 +1,27 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "worldBoxes": {
+        "root/scr_main@0/n_dot": [
+          [100, 40],
+          [120, 40],
+          [120, 60],
+          [100, 60]
+        ]
+      }
+    },
+    {
+      "afterStep": 2,
+      "worldBoxes": {
+        "root/scr_main@0/n_dot": [
+          [300, 40],
+          [320, 40],
+          [320, 60],
+          [300, 60]
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["02.13", "03.3", "05.9"],
+  "description": "setData on value fields nested in object fields (two levels); dataChanged reports the written path to an ancestor filter; an object field itself is not writable",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "doors (object) holds frontLeft (boolean true) and lights (object) holding low (boolean false). Key a toggles data.v.doors.frontLeft → false; key b sets data.v.doors.lights.low = true; key c writes the object field data.v.doors itself, which is refused (only value fields are writable) and changes nothing. The dataChanged trigger filters on data.v.doors and logs the written path and value."
+}

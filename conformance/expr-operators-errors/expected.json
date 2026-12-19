@@ -1,0 +1,209 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_r1": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r2": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r3": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r4": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r5": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r6": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r7": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r8": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r9": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r10": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r11": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r12": {
+          "text": {
+            "value": "ERR",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r13": {
+          "text": {
+            "value": "",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r14": {
+          "text": {
+            "value": "",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r15": {
+          "text": {
+            "value": "",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r16": {
+          "text": {
+            "value": "",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r17": {
+          "text": {
+            "value": "",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r18": {
+          "text": {
+            "value": "1",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_r19": {
+          "text": {
+            "value": "2",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_r1",
+      "code": "expr.divideByZero",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_r2",
+      "code": "expr.divideByZero",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_r3",
+      "code": "expr.type",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_r4",
+      "code": "expr.type",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_r5",
+      "code": "expr.type",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_r6",
+      "code": "expr.type",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_r7",
+      "code": "expr.type",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_r8",
+      "code": "expr.type",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_r9",
+      "code": "expr.index",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_r10",
+      "code": "expr.type",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_r11",
+      "code": "expr.type",
+      "prop": "text"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_r12",
+      "code": "expr.type",
+      "prop": "text"
+    }
+  ]
+}

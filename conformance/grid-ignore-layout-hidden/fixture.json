@@ -1,0 +1,6 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.4.3", "05.4"],
+  "description": "In a grid, ignoreLayout children are placed by x/y and take no cell; invisible children are excluded and take no cell",
+  "mode": "design"
+}

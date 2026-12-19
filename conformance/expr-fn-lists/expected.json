@@ -1,0 +1,148 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_q1": {
+          "text": {
+            "value": "3",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q2": {
+          "text": {
+            "value": "3",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q3": {
+          "text": {
+            "value": "",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q4": {
+          "text": {
+            "value": "",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q5": {
+          "text": {
+            "value": "5",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q6": {
+          "text": {
+            "value": "[2,3]",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q7": {
+          "text": {
+            "value": "[2,3]",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q8": {
+          "text": {
+            "value": "1",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q9": {
+          "text": {
+            "value": "-1",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q10": {
+          "text": {
+            "value": "6.5",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q11": {
+          "text": {
+            "value": "2.5",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q12": {
+          "text": {
+            "value": "1",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q13": {
+          "text": {
+            "value": "d",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q14": {
+          "text": {
+            "value": "",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q15": {
+          "text": {
+            "value": "true",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q16": {
+          "text": {
+            "value": "false",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q17": {
+          "text": {
+            "value": "[0,1,2]",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q18": {
+          "text": {
+            "value": "[]",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q19": {
+          "text": {
+            "value": "3",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q20": {
+          "text": {
+            "value": "",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q21": {
+          "text": {
+            "value": "0",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q22": {
+          "text": {
+            "value": "7",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q23": {
+          "text": {
+            "value": "1",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "trace": []
+}

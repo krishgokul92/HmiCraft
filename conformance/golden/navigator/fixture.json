@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.12", "05.8"],
+  "description": "navigator shows its initial screen at the host size, clipped to the host box by default",
+  "tags": ["2d", "navigator"]
+}

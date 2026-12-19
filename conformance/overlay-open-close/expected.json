@@ -1,0 +1,49 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "overlays": [
+        {
+          "id": "dlg",
+          "component": "cmp_dlg",
+          "path": "overlay:dlg"
+        }
+      ]
+    },
+    {
+      "afterStep": 2,
+      "overlays": []
+    }
+  ],
+  "traceKinds": ["nav", "error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "nav",
+      "path": "overlay:dlg",
+      "name": "openOverlay",
+      "value": "dlg"
+    },
+    {
+      "t": 20,
+      "kind": "nav",
+      "path": "overlay:dlg",
+      "name": "closeOverlay",
+      "value": "dlg"
+    }
+  ],
+  "logs": [
+    {
+      "t": 20,
+      "level": "info",
+      "message": "dlg key",
+      "docId": "cmp_dlg"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "dlg:yes",
+      "docId": "scr_main"
+    }
+  ]
+}

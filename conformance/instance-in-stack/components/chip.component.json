@@ -1,0 +1,32 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_chip",
+  "name": "Chip",
+  "params": {
+    "text": { "type": "string", "default": "abc" }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "layout": "stack", "direction": "row", "gap": 5, "padding": 5 },
+    "children": [
+      {
+        "id": "n_icon",
+        "type": "rect",
+        "name": "icon",
+        "props": { "width": 20, "height": 20 }
+      },
+      {
+        "id": "n_text",
+        "type": "text",
+        "name": "text",
+        "props": {
+          "text": { "$bind": "param.text" },
+          "fontSize": 20
+        }
+      }
+    ]
+  }
+}

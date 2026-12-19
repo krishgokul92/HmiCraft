@@ -1,0 +1,30 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_missing",
+        "type": "rect",
+        "name": "missing",
+        "props": {
+          "fill": { "$token": "color.nope" }
+        }
+      },
+      {
+        "id": "n_cycle",
+        "type": "rect",
+        "name": "cycle",
+        "props": {
+          "y": 200,
+          "fill": { "$token": "loop.a" }
+        }
+      }
+    ]
+  }
+}

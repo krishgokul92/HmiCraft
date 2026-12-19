@@ -1,0 +1,10 @@
+{
+  "sections": ["02.11", "05.4.4"],
+  "description": "per-locale font fallback (P1): in ja-JP, characters Inter lacks come from the locale's fallback font (HmcFallbackTest, a generated CC0 test font with block 日 本 中 文 and a boxed A) before the platform; Latin stays in the node's family; measuring and wrapping agree; the atlas path (tabular) falls back too",
+  "tags": ["2d", "text", "font", "P1"],
+  "locale": "ja-JP",
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2",
+    "assets/fonts/HmcFallbackTest.ttf": "conformance/golden/_shared/fonts/HmcFallbackTest.ttf"
+  }
+}

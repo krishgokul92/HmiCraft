@@ -1,0 +1,11 @@
+{
+  "steps": [10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "pinState",
+      "args": ["root/s3d_car@0", "paint", "blue"]
+    }
+  ]
+}

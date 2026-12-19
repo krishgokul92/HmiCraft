@@ -1,0 +1,18 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_main@0"]
+        },
+        {
+          "host": "root/scr_main@0/n_host",
+          "stack": ["root/scr_main@0/n_host/scr_a@0"]
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

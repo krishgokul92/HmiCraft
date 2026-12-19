@@ -1,0 +1,48 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_list": {
+          "x": 0,
+          "y": 0,
+          "width": 300,
+          "height": 140
+        },
+        "root/scr_main@0/n_list[0]/n_root": {
+          "x": 0,
+          "y": 0,
+          "width": 300,
+          "height": 40
+        },
+        "root/scr_main@0/n_list[2]/n_root": {
+          "x": 0,
+          "y": 100,
+          "width": 300,
+          "height": 40
+        },
+        "root/scr_main@0/n_list[3]/n_root": null
+      },
+      "values": {
+        "root/scr_main@0/n_list[0]/n_title": {
+          "text": {
+            "value": "Title",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_list[2]/n_title": {
+          "text": {
+            "value": "Title",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_list[1]/n_bg": {
+          "fill": {
+            "value": "#00000000",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

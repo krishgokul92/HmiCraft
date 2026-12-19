@@ -1,0 +1,20 @@
+{
+  "name": "@hmicraft/runtime-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What HmiCraft's players share: the Player and drawing interfaces, a stand-in drawing for tests, data, easing, path and 3D helpers, and the behavior-test runner",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./conformance": "./src/conformance-run.ts",
+    "./test-utils": "./src/test-utils.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hmicraft/expr": "workspace:*",
+    "@hmicraft/schema": "workspace:*"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "layout": {
+        "root/scr_main@0/n_list": {
+          "x": 0,
+          "y": 30,
+          "width": 300,
+          "height": 5000
+        },
+        "root/scr_main@0/n_list[0]/n_rroot": {
+          "x": 5,
+          "y": 5,
+          "width": 290,
+          "height": 40
+        },
+        "root/scr_main@0/n_list[1]/n_rroot": {
+          "x": 5,
+          "y": 55,
+          "width": 290,
+          "height": 40
+        },
+        "root/scr_main@0/n_list[7]/n_rroot": {
+          "x": 5,
+          "y": 355,
+          "width": 290,
+          "height": 40
+        },
+        "root/scr_main@0/n_list[8]/n_rroot": null,
+        "root/scr_main@0/n_list[99]/n_rroot": null,
+        "root/scr_main@0/n_all[2]/n_rroot": {
+          "x": 0,
+          "y": 80,
+          "width": 60,
+          "height": 40
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_max": {
+          "text": {
+            "value": "4830",
+            "layer": "authored"
+          }
+        }
+      },
+      "worldBoxes": {
+        "root/scr_main@0/n_list[7]/n_rroot": [
+          [5, 405],
+          [295, 405],
+          [295, 445],
+          [5, 445]
+        ]
+      }
+    }
+  ]
+}

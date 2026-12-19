@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "05.13", "03.7"],
+  "description": "opening an overlay with the same id replaces the awaited one: its wait ends without overlayClosed, in phase 3 of the next step",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

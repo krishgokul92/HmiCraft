@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "A non-interpolable prop holds a key value until the next key",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Strings do not interpolate: τ = 50 (eased progress 0.5 < 1) still shows \"A\"; τ = 150 shows \"B\" (1 character × 11 px wide)."
+}

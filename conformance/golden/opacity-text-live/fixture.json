@@ -1,0 +1,13 @@
+{
+  "sections": ["02.6.1", "05.11"],
+  "description": "texts that change many times a second and then stop, inside groups that are shown, hidden by opacity 0, half transparent, faded out and faded in: the inherited opacity holds when a text leaves its own render group",
+  "tags": ["2d", "text"],
+  "mode": "play",
+  "steps": [
+    100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+    100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+    100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+    100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+    100, 100, 100, 100
+  ]
+}

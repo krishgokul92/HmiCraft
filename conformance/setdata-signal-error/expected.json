@@ -1,0 +1,33 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "data": {
+        "data.m.s": 3
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "error",
+      "path": "root/scr_main@0",
+      "code": "data.write",
+      "prop": "triggers.0.do.0"
+    }
+  ],
+  "logs": [
+    {
+      "t": 10,
+      "level": "error",
+      "docId": "scr_main"
+    },
+    {
+      "t": 10,
+      "level": "info",
+      "message": "after",
+      "docId": "scr_main"
+    }
+  ]
+}

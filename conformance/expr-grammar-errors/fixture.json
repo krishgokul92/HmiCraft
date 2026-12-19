@@ -1,0 +1,7 @@
+{
+  "sections": ["06.1", "05.14"],
+  "description": "syntax errors (method calls, bad numbers, unterminated strings, trailing commas, bad escapes) and the 4,096-character and 64-level limits are binding errors",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "e12 is 4,097 characters, e17 exactly 4,096. e13 nests 100 parentheses (limit 64), e14 30."
+}

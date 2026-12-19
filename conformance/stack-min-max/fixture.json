@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.2"],
+  "description": "minWidth/maxWidth and minHeight/maxHeight bound flex results and fixed sizes",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

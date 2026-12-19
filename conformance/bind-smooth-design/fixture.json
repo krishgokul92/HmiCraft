@@ -1,0 +1,6 @@
+{
+  "sections": ["02.3", "05.16"],
+  "description": "design mode does not smooth: a changed design value shows at once",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

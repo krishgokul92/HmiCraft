@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.1", "05.4.2"],
+  "description": "a fill group on a stack's cross axis is stretched; its reference size is the stack's reference size minus the padding (actual 1000 − 20 = 980, reference 800 − 20 = 780)",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,41 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          {
+            "clip": "DoorsOpen",
+            "timeMs": 0,
+            "weight": 1,
+            "finished": false
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "error",
+      "path": "root/scr_main@0",
+      "code": "model.unknownClip",
+      "prop": "triggers.0.do.0"
+    },
+    {
+      "t": 10,
+      "kind": "error",
+      "path": "root/scr_main@0",
+      "code": "action.target",
+      "prop": "triggers.0.do.1"
+    },
+    {
+      "t": 10,
+      "kind": "error",
+      "path": "root/scr_main@0",
+      "code": "action.target",
+      "prop": "triggers.0.do.2"
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

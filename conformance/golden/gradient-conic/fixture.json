@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.2"],
+  "description": "conic gradients (P1): start angle, multiple stops, on a rect, an ellipse and an arc",
+  "tags": ["2d", "paint", "gradient", "P1"]
+}

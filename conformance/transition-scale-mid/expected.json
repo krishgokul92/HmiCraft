@@ -1,0 +1,50 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "worldBoxes": {
+        "root/scr_b@1/n_root": [
+          [
+            {
+              "$approx": 8
+            },
+            {
+              "$approx": 6
+            }
+          ],
+          [
+            {
+              "$approx": 392
+            },
+            {
+              "$approx": 6
+            }
+          ],
+          [
+            {
+              "$approx": 392
+            },
+            {
+              "$approx": 294
+            }
+          ],
+          [
+            {
+              "$approx": 8
+            },
+            {
+              "$approx": 294
+            }
+          ]
+        ],
+        "root/scr_main@0/n_root": [
+          [0, 0],
+          [400, 0],
+          [400, 300],
+          [0, 300]
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

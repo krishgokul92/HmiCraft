@@ -1,0 +1,44 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "designSize": [1250, 750],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_right",
+        "type": "rect",
+        "name": "right",
+        "props": { "x": 1000, "width": 200, "constraintH": "right" }
+      },
+      {
+        "id": "n_stretch",
+        "type": "rect",
+        "name": "stretch",
+        "props": { "x": 50, "y": 150, "width": 1100, "constraintH": "leftRight" }
+      },
+      {
+        "id": "n_scale",
+        "type": "rect",
+        "name": "scale",
+        "props": { "x": 500, "y": 300, "width": 250, "height": 150, "constraintH": "scale", "constraintV": "scale" }
+      },
+      {
+        "id": "n_bottom",
+        "type": "rect",
+        "name": "bottom",
+        "props": { "y": 650, "constraintV": "bottom" }
+      },
+      {
+        "id": "n_centerV",
+        "type": "rect",
+        "name": "centerV",
+        "props": { "y": 300, "width": 10, "height": 10, "constraintV": "center" }
+      }
+    ]
+  }
+}

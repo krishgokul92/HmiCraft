@@ -1,0 +1,257 @@
+/* File › Deploy (07 § 7.24): targets on the left, the options and what is written on the right. */
+.modal.deploy-dialog {
+  width: min(980px, 94vw);
+  max-height: 92vh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.deploy-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.deploy-head h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.deploy-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+.deploy-targets {
+  flex: 0 0 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 8px;
+  border-right: 1px solid var(--border);
+}
+
+.deploy-target {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.deploy-target.apart {
+  margin-top: 10px;
+}
+
+.deploy-target:hover:not(:disabled) {
+  background: var(--btn);
+}
+
+.deploy-target.selected {
+  background: var(--btn);
+  border-color: var(--accent);
+}
+
+.deploy-target b {
+  display: block;
+  font-size: 13px;
+}
+
+.deploy-target .muted {
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.deploy-mark {
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.deploy-target.selected .deploy-mark {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.deploy-main {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.deploy-main h3,
+.deploy-card h3 {
+  margin: 0 0 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.deploy-main p {
+  margin: 0 0 6px;
+}
+
+.deploy-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.deploy-grid label,
+.deploy-name {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.deploy-grid select,
+.deploy-name input {
+  min-width: 0;
+  color: var(--text);
+}
+
+.deploy-name {
+  grid-template-columns: 96px minmax(0, 1fr);
+  margin-bottom: 8px;
+}
+
+.deploy-field {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.deploy-seg {
+  display: inline-flex;
+  justify-self: start;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.deploy-seg button {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.deploy-seg button.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.deploy-needs {
+  line-height: 1.45;
+}
+
+.deploy-cards {
+  display: flex;
+  gap: 14px;
+}
+
+.deploy-card {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--panel-2);
+}
+
+.deploy-tree {
+  font-family: ui-monospace, monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.deploy-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  padding-left: 14px;
+}
+
+.deploy-row > span:first-child {
+  white-space: pre;
+}
+
+.deploy-row.wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.deploy-row .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deploy-say {
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: var(--bg);
+  font-style: italic;
+}
+
+.deploy-done code {
+  word-break: break-all;
+}
+
+.deploy-checks,
+.deploy-warnings {
+  margin: 6px 0 10px;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+
+.deploy-warnings {
+  color: var(--warn);
+}
+
+.deploy-foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  margin: 0;
+  align-items: center;
+}
+
+.deploy-foot > .muted {
+  flex: 1;
+  margin-right: 8px;
+}
+
+.deploy-main label.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}

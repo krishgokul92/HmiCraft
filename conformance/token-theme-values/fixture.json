@@ -1,0 +1,7 @@
+{
+  "sections": ["02.10", "05.2"],
+  "description": "tokens resolve values[theme], then value, following aliases",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "theme": "night"
+}

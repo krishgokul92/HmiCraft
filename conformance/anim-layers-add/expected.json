@@ -1,0 +1,62 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 0,
+            "layer": "animation"
+          },
+          "opacity": {
+            "value": 0.75,
+            "layer": "animation"
+          },
+          "fill": {
+            "value": "#FFFFFFFF",
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 60,
+            "layer": "animation"
+          },
+          "opacity": {
+            "value": 1,
+            "layer": "animation"
+          },
+          "fill": {
+            "value": "#FFFFFFFF",
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 100,
+            "layer": "runtime"
+          },
+          "opacity": {
+            "value": 0.75,
+            "layer": "authored"
+          },
+          "fill": {
+            "value": "#000000FF",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

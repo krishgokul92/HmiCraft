@@ -1,0 +1,15 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_sim",
+  "name": "sim",
+  "fields": {
+    "v": {
+      "kind": "signal",
+      "wave": "triangle",
+      "min": 10,
+      "max": 99,
+      "periodMs": 12000
+    }
+  }
+}

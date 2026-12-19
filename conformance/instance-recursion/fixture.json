@@ -1,0 +1,6 @@
+{
+  "sections": ["02.9", "05.14"],
+  "description": "direct and indirect component recursion become placeholders (hugging the authored size) plus a trace",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

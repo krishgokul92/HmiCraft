@@ -1,0 +1,6 @@
+{
+  "sections": ["06.1", "06.2"],
+  "description": "number, string (both quotes, every escape), list and object literals; member and index postfix",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,20 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "error",
+      "path": "root/scr_main@0",
+      "code": "state.unknownGroup",
+      "prop": "triggers.0.do.0"
+    }
+  ],
+  "logs": [
+    {
+      "t": 10,
+      "level": "error",
+      "docId": "scr_main"
+    }
+  ]
+}

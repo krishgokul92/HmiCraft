@@ -1,0 +1,44 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "worldBoxes": {
+        "overlay:dlg/n_droot": [
+          [
+            {
+              "$approx": 152
+            },
+            {
+              "$approx": 126
+            }
+          ],
+          [
+            {
+              "$approx": 248
+            },
+            {
+              "$approx": 126
+            }
+          ],
+          [
+            {
+              "$approx": 248
+            },
+            {
+              "$approx": 174
+            }
+          ],
+          [
+            {
+              "$approx": 152
+            },
+            {
+              "$approx": 174
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

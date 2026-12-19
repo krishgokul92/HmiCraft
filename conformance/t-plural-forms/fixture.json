@@ -1,0 +1,8 @@
+{
+  "sections": ["02.11", "06.5", "05.15"],
+  "description": "plural forms pick the CLDR category of the locale whose strings table supplied the template (exact =n cases first); # shows the number",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "locale": "ru-RU",
+  "notes": "ru-RU: 1 → one, 21 → one, 3 → few, 1.5 → other. media.items exists only in en-US (the default locale), so 21 uses the English rules: other."
+}

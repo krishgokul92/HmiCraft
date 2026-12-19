@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.1", "05.11"],
+  "description": "isolate (P1): a 50 % group without isolate shows its overlapping children through each other, with isolate it fades as one layer; a multiply group multiplies each child into the background, an isolated one composites its children first (a blurred shadow inside is not cut off)",
+  "tags": ["2d", "opacity", "blend", "isolate", "P1"]
+}

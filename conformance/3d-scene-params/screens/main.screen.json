@@ -1,0 +1,28 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_vpA",
+        "type": "viewport3d",
+        "name": "vpA",
+        "scene": "s3d_car",
+        "props": { "width": 400, "height": 200 }
+      },
+      {
+        "id": "n_vpB",
+        "type": "viewport3d",
+        "name": "vpB",
+        "scene": "s3d_car",
+        "params": { "paint": "#00FF00FF" },
+        "props": { "y": 200, "width": 400, "height": 100 }
+      }
+    ]
+  }
+}

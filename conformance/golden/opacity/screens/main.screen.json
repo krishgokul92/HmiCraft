@@ -1,0 +1,170 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_bg1",
+        "type": "rect",
+        "name": "bg1",
+        "props": {
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 150,
+          "fill": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#FFFFFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#3D8BFFFF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_o100",
+        "type": "rect",
+        "name": "o100",
+        "props": {
+          "x": 20,
+          "y": 20,
+          "width": 70,
+          "height": 110,
+          "fill": "#E5484DFF"
+        }
+      },
+      {
+        "id": "n_o50",
+        "type": "rect",
+        "name": "o50",
+        "props": {
+          "x": 110,
+          "y": 20,
+          "width": 70,
+          "height": 110,
+          "fill": "#E5484DFF",
+          "opacity": 0.5
+        }
+      },
+      {
+        "id": "n_o25",
+        "type": "rect",
+        "name": "o25",
+        "props": {
+          "x": 200,
+          "y": 20,
+          "width": 70,
+          "height": 110,
+          "fill": "#E5484DFF",
+          "opacity": 0.25
+        }
+      },
+      {
+        "id": "n_o0",
+        "type": "rect",
+        "name": "o0",
+        "props": {
+          "x": 290,
+          "y": 20,
+          "width": 70,
+          "height": 110,
+          "fill": "#E5484DFF",
+          "opacity": 0
+        }
+      },
+      {
+        "id": "n_g",
+        "type": "group",
+        "name": "g",
+        "props": {
+          "x": 20,
+          "y": 165,
+          "opacity": 0.5
+        },
+        "children": [
+          {
+            "id": "n_ga",
+            "type": "rect",
+            "name": "ga",
+            "props": {
+              "width": 120,
+              "height": 110,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_gb",
+            "type": "rect",
+            "name": "gb",
+            "props": {
+              "x": 60,
+              "y": 30,
+              "width": 120,
+              "height": 80,
+              "fill": "#FFC53DFF"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_nest",
+        "type": "group",
+        "name": "nest",
+        "props": {
+          "x": 220,
+          "y": 165,
+          "opacity": 0.5
+        },
+        "children": [
+          {
+            "id": "n_n1",
+            "type": "group",
+            "name": "n1",
+            "props": {
+              "opacity": 0.5
+            },
+            "children": [
+              {
+                "id": "n_nr",
+                "type": "rect",
+                "name": "nr",
+                "props": {
+                  "width": 160,
+                  "height": 110,
+                  "fill": "#FFFFFFFF"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n_nt",
+            "type": "rect",
+            "name": "nt",
+            "props": {
+              "x": 20,
+              "y": 20,
+              "width": 60,
+              "height": 60,
+              "fill": "#FFFFFFFF"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

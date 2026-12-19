@@ -1,0 +1,80 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": {
+        "$token": "color.surface"
+      }
+    },
+    "children": [
+      {
+        "id": "n_card",
+        "type": "rect",
+        "name": "card",
+        "props": {
+          "x": 40,
+          "y": 40,
+          "width": 320,
+          "height": 140,
+          "fill": {
+            "$token": "color.card"
+          },
+          "cornerRadius": {
+            "$token": "radius.card"
+          }
+        }
+      },
+      {
+        "id": "n_acc",
+        "type": "rect",
+        "name": "acc",
+        "props": {
+          "x": 60,
+          "y": 60,
+          "width": 120,
+          "height": 100,
+          "cornerRadius": {
+            "$token": "radius.card"
+          },
+          "fill": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": {
+                  "$token": "color.accent"
+                }
+              },
+              {
+                "at": 1,
+                "color": "#E5484DFF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_ring",
+        "type": "arc",
+        "name": "ring",
+        "props": {
+          "x": 220,
+          "y": 60,
+          "width": 100,
+          "height": 100,
+          "color": {
+            "$token": "color.accent"
+          },
+          "thickness": 10
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["03.2"],
+  "description": "Events bubble out of a component instance to the instance node in the parent document",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

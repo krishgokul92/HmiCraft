@@ -1,0 +1,90 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": {
+          "x": { "$bind": "data.v.x", "smoothMs": 100 },
+          "width": 10,
+          "height": 10
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_mode",
+      "name": "mode",
+      "initial": "free",
+      "states": [
+        { "name": "free" },
+        {
+          "name": "pinned",
+          "overrides": [
+            { "target": "n_box", "prop": "x", "value": 200 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "setData", "path": "data.v.x", "value": 100 }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "s",
+      "do": [
+        { "action": "setState", "group": "mode", "state": "pinned" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "c",
+      "do": [
+        { "action": "setData", "path": "data.v.x", "value": 50 }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "d",
+      "do": [
+        { "action": "setState", "group": "mode", "state": "free" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "p",
+      "do": [
+        { "action": "setProperty", "target": "n_box", "prop": "x", "value": 300 }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "r",
+      "do": [
+        { "action": "resetProperty", "target": "n_box", "prop": "x" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "e",
+      "do": [
+        { "action": "setData", "path": "data.v.x", "value": 100 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "rootInstancePath": null
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "error",
+      "code": "doc.unsupportedRoot"
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

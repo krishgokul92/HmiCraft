@@ -1,0 +1,274 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdRadialGauge",
+  "name": "RadialGauge",
+  "params": {
+    "value": { "type": "number", "default": 80, "description": "Current value, between min and max." },
+    "min": { "type": "number", "default": 0, "description": "Value at the start of the scale." },
+    "max": { "type": "number", "default": 240, "description": "Value at the end of the scale." },
+    "warnAt": {
+      "type": "number",
+      "default": 200,
+      "description": "From this value on, the gauge shows the warning color."
+    },
+    "label": { "type": "text", "default": "Speed", "description": "Caption under the scale." },
+    "unit": { "type": "text", "default": "km/h", "description": "Unit under the value." },
+    "decimals": { "type": "integer", "default": 0, "description": "Decimals of the value text." }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 360, "height": 360 },
+    "children": [
+      {
+        "id": "n_zone",
+        "type": "arc",
+        "name": "zone",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "visible": { "$bind": "param.warnAt < param.max", "fallback": true },
+          "startAngle": { "$bind": "mapRange(param.warnAt, param.min, param.max, -135, 135, true)", "fallback": 90 },
+          "thickness": 6,
+          "color": { "$token": "color.warning" }
+        }
+      },
+      {
+        "id": "n_track",
+        "type": "arc",
+        "name": "track",
+        "props": {
+          "x": 16,
+          "y": 16,
+          "width": 328,
+          "height": 328,
+          "constraintH": "scale",
+          "constraintV": "scale",
+          "thickness": 22,
+          "color": { "$token": "color.track" },
+          "cap": "round"
+        }
+      },
+      {
+        "id": "n_valueArc",
+        "type": "arc",
+        "name": "valueArc",
+        "props": {
+          "x": 16,
+          "y": 16,
+          "width": 328,
+          "height": 328,
+          "constraintH": "scale",
+          "constraintV": "scale",
+          "endAngle": { "$bind": "mapRange(param.value, param.min, param.max, -135, 135, true)", "fallback": -45 },
+          "thickness": 22,
+          "color": { "$token": "color.accent" },
+          "cap": "round"
+        }
+      },
+      {
+        "id": "n_tick0",
+        "type": "rect",
+        "name": "tick0",
+        "props": {
+          "x": 178,
+          "y": 48,
+          "width": 4,
+          "height": 12,
+          "constraintH": "scale",
+          "constraintV": "scale",
+          "rotation": -135,
+          "pivotY": 11,
+          "fill": { "$token": "color.outline" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      },
+      {
+        "id": "n_tick1",
+        "type": "rect",
+        "name": "tick1",
+        "props": {
+          "x": 178,
+          "y": 48,
+          "width": 4,
+          "height": 12,
+          "constraintH": "scale",
+          "constraintV": "scale",
+          "rotation": -90,
+          "pivotY": 11,
+          "fill": { "$token": "color.outline" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      },
+      {
+        "id": "n_tick2",
+        "type": "rect",
+        "name": "tick2",
+        "props": {
+          "x": 178,
+          "y": 48,
+          "width": 4,
+          "height": 12,
+          "constraintH": "scale",
+          "constraintV": "scale",
+          "rotation": -45,
+          "pivotY": 11,
+          "fill": { "$token": "color.outline" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      },
+      {
+        "id": "n_tick3",
+        "type": "rect",
+        "name": "tick3",
+        "props": {
+          "x": 178,
+          "y": 48,
+          "width": 4,
+          "height": 12,
+          "constraintH": "scale",
+          "constraintV": "scale",
+          "pivotY": 11,
+          "fill": { "$token": "color.outline" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      },
+      {
+        "id": "n_tick4",
+        "type": "rect",
+        "name": "tick4",
+        "props": {
+          "x": 178,
+          "y": 48,
+          "width": 4,
+          "height": 12,
+          "constraintH": "scale",
+          "constraintV": "scale",
+          "rotation": 45,
+          "pivotY": 11,
+          "fill": { "$token": "color.outline" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      },
+      {
+        "id": "n_tick5",
+        "type": "rect",
+        "name": "tick5",
+        "props": {
+          "x": 178,
+          "y": 48,
+          "width": 4,
+          "height": 12,
+          "constraintH": "scale",
+          "constraintV": "scale",
+          "rotation": 90,
+          "pivotY": 11,
+          "fill": { "$token": "color.outline" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      },
+      {
+        "id": "n_tick6",
+        "type": "rect",
+        "name": "tick6",
+        "props": {
+          "x": 178,
+          "y": 48,
+          "width": 4,
+          "height": 12,
+          "constraintH": "scale",
+          "constraintV": "scale",
+          "rotation": 135,
+          "pivotY": 11,
+          "fill": { "$token": "color.outline" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      },
+      {
+        "id": "n_valueText",
+        "type": "text",
+        "name": "valueText",
+        "props": {
+          "x": 30,
+          "y": 116,
+          "width": 300,
+          "constraintH": "scale",
+          "constraintV": "scale",
+          "text": { "$bind": "formatNumber(param.value, param.decimals)", "fallback": "80" },
+          "fontWeight": 300,
+          "fontSize": { "$token": "font.size.display" },
+          "color": { "$token": "color.onSurface" },
+          "alignH": "center",
+          "wrap": "none"
+        }
+      },
+      {
+        "id": "n_unitText",
+        "type": "text",
+        "name": "unitText",
+        "props": {
+          "x": 30,
+          "y": 206,
+          "width": 300,
+          "constraintH": "scale",
+          "constraintV": "scale",
+          "text": { "$bind": "param.unit" },
+          "fontSize": { "$token": "font.size.s" },
+          "color": { "$token": "color.onSurfaceMuted" },
+          "alignH": "center",
+          "wrap": "none"
+        }
+      },
+      {
+        "id": "n_labelText",
+        "type": "text",
+        "name": "labelText",
+        "props": {
+          "x": 30,
+          "y": 300,
+          "width": 300,
+          "constraintH": "scale",
+          "constraintV": "scale",
+          "text": { "$bind": "param.label" },
+          "fontWeight": 600,
+          "fontSize": { "$token": "font.size.s" },
+          "color": { "$token": "color.onSurfaceMuted" },
+          "alignH": "center",
+          "wrap": "none"
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_level",
+      "name": "level",
+      "initial": "normal",
+      "states": [
+        { "name": "normal" },
+        {
+          "name": "warning",
+          "overrides": [
+            {
+              "target": "n_valueArc",
+              "prop": "color",
+              "value": { "$token": "color.warning" }
+            },
+            {
+              "target": "n_valueText",
+              "prop": "color",
+              "value": { "$token": "color.warning" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 250, "easing": "easeOutCubic" },
+      "auto": [
+        { "when": "param.value >= param.warnAt", "state": "warning" }
+      ],
+      "autoElse": "normal"
+    }
+  ]
+}

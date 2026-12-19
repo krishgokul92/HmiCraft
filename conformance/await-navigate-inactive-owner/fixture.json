@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.13", "05.1", "05.8"],
+  "description": "a screen that pushes another with await becomes inactive when the transition ends: the rest of its list waits like a wait and runs when the screen is shown again",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Push at t = 10 (no transition) ends in phase 7; pageShown at t = 20 ends the wait, but scr_main is inactive. back at t = 30 reactivates it: the rest of the list runs in phase 3 of that step."
+}

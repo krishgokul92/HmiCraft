@@ -1,0 +1,9 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "trip": { "kind": "sequence", "source": "ast_trip", "column": "speed", "timeColumn": "t_ms" }
+  }
+}

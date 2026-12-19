@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.13", "05.6"],
+  "description": "await on playAnimation holds the rest of the list until the animation ends; it resumes in phase 3 right after animationEnd",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Plays at t = 10, ends at t = 110 (phase 7); animationEnd and then the rest of the list run at t = 120."
+}

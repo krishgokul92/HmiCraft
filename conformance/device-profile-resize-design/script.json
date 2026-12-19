@@ -1,0 +1,19 @@
+{
+  "steps": [16, 16, 16],
+  "inputs": [],
+  "calls": [
+    { "beforeStep": 1, "call": "pinState", "args": ["root/scr_main@0", "mode", "busy"] },
+    {
+      "beforeStep": 2,
+      "call": "setDeviceProfile",
+      "args": [
+        { "id": "dev_wide", "name": "Wide", "width": 800, "height": 400, "class": "embedded" }
+      ]
+    },
+    {
+      "beforeStep": 3,
+      "call": "setDeviceProfile",
+      "args": [{ "id": "dev_bad", "name": "Bad", "width": 0, "height": 400, "class": "embedded" }]
+    }
+  ]
+}

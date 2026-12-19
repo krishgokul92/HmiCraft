@@ -1,0 +1,13 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "scene ready",
+      "docId": "scr_main",
+      "nodeId": "n_vp"
+    }
+  ]
+}

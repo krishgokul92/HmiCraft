@@ -1,0 +1,274 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#10151CFF"
+    },
+    "children": [
+      {
+        "id": "n_shown",
+        "type": "group",
+        "name": "shown",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "width": 180,
+          "height": 90,
+          "fill": "#2A3A50FF",
+          "opacity": 1
+        },
+        "children": [
+          {
+            "id": "n_t1",
+            "type": "text",
+            "name": "plain",
+            "props": {
+              "x": 10,
+              "y": 8,
+              "text": {
+                "$bind": "fixed(min(data.sim.v, 40), 0) + ' kW'"
+              },
+              "fontSize": 28,
+              "color": "#FFFFFFFF"
+            }
+          },
+          {
+            "id": "n_t2",
+            "type": "text",
+            "name": "tabular",
+            "props": {
+              "x": 10,
+              "y": 48,
+              "text": {
+                "$bind": "fixed(min(data.sim.v, 40), 0) + ' kW'"
+              },
+              "fontSize": 28,
+              "color": "#FFFFFFFF",
+              "tabularNumbers": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_hidden",
+        "type": "group",
+        "name": "hidden",
+        "props": {
+          "x": 210,
+          "y": 10,
+          "width": 180,
+          "height": 90,
+          "fill": "#2A3A50FF",
+          "opacity": 0
+        },
+        "children": [
+          {
+            "id": "n_t3",
+            "type": "text",
+            "name": "plain2",
+            "props": {
+              "x": 10,
+              "y": 8,
+              "text": {
+                "$bind": "fixed(min(data.sim.v, 40), 0) + ' kW'"
+              },
+              "fontSize": 28,
+              "color": "#FFFFFFFF"
+            }
+          },
+          {
+            "id": "n_t4",
+            "type": "text",
+            "name": "tabular2",
+            "props": {
+              "x": 10,
+              "y": 48,
+              "text": {
+                "$bind": "fixed(min(data.sim.v, 40), 0) + ' kW'"
+              },
+              "fontSize": 28,
+              "color": "#FFFFFFFF",
+              "tabularNumbers": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_half",
+        "type": "group",
+        "name": "half",
+        "props": {
+          "x": 10,
+          "y": 110,
+          "width": 180,
+          "height": 90,
+          "fill": "#2A3A50FF",
+          "opacity": 0.5
+        },
+        "children": [
+          {
+            "id": "n_t5",
+            "type": "text",
+            "name": "plain3",
+            "props": {
+              "x": 10,
+              "y": 8,
+              "text": {
+                "$bind": "fixed(min(data.sim.v, 40), 0) + ' kW'"
+              },
+              "fontSize": 28,
+              "color": "#FFFFFFFF"
+            }
+          },
+          {
+            "id": "n_t6",
+            "type": "text",
+            "name": "tabular3",
+            "props": {
+              "x": 10,
+              "y": 48,
+              "text": {
+                "$bind": "fixed(min(data.sim.v, 40), 0) + ' kW'"
+              },
+              "fontSize": 28,
+              "color": "#FFFFFFFF",
+              "tabularNumbers": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_fades",
+        "type": "group",
+        "name": "fadesOut",
+        "props": {
+          "x": 210,
+          "y": 110,
+          "width": 180,
+          "height": 90,
+          "fill": "#2A3A50FF",
+          "opacity": 1
+        },
+        "children": [
+          {
+            "id": "n_t7",
+            "type": "text",
+            "name": "plain4",
+            "props": {
+              "x": 10,
+              "y": 8,
+              "text": {
+                "$bind": "fixed(min(data.sim.v, 40), 0) + ' kW'"
+              },
+              "fontSize": 28,
+              "color": "#FFFFFFFF"
+            }
+          },
+          {
+            "id": "n_t8",
+            "type": "text",
+            "name": "tabular4",
+            "props": {
+              "x": 10,
+              "y": 48,
+              "text": {
+                "$bind": "fixed(min(data.sim.v, 40), 0) + ' kW'"
+              },
+              "fontSize": 28,
+              "color": "#FFFFFFFF",
+              "tabularNumbers": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_back",
+        "type": "group",
+        "name": "comesBack",
+        "props": {
+          "x": 10,
+          "y": 210,
+          "width": 180,
+          "height": 90,
+          "fill": "#2A3A50FF",
+          "opacity": 0
+        },
+        "children": [
+          {
+            "id": "n_t9",
+            "type": "text",
+            "name": "plain5",
+            "props": {
+              "x": 10,
+              "y": 8,
+              "text": {
+                "$bind": "fixed(min(data.sim.v, 40), 0) + ' kW'"
+              },
+              "fontSize": 28,
+              "color": "#FFFFFFFF"
+            }
+          },
+          {
+            "id": "n_t10",
+            "type": "text",
+            "name": "tabular5",
+            "props": {
+              "x": 10,
+              "y": 48,
+              "text": {
+                "$bind": "fixed(min(data.sim.v, 40), 0) + ' kW'"
+              },
+              "fontSize": 28,
+              "color": "#FFFFFFFF",
+              "tabularNumbers": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_1",
+      "name": "late",
+      "initial": "a",
+      "states": [
+        {
+          "name": "a",
+          "overrides": []
+        },
+        {
+          "name": "b",
+          "overrides": [
+            {
+              "target": "n_fades",
+              "prop": "opacity",
+              "value": 0
+            },
+            {
+              "target": "n_back",
+              "prop": "opacity",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "transition": {
+        "durationMs": 200
+      },
+      "auto": [
+        {
+          "when": "time.ms > 2500",
+          "state": "b"
+        }
+      ],
+      "autoElse": "a"
+    }
+  ]
+}

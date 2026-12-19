@@ -1,0 +1,261 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_tracks",
+        "type": "group",
+        "name": "tracks",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "width": 380,
+          "height": 130,
+          "layout": "grid",
+          "gap": 6,
+          "padding": 8,
+          "gridColumns": ["60", "1fr", "auto", "2fr"],
+          "gridRows": ["auto", "1fr"],
+          "fill": "#2F3540FF",
+          "cornerRadius": 6
+        },
+        "children": [
+          {
+            "id": "n_r1",
+            "type": "rect",
+            "name": "r1",
+            "props": {
+              "width": 40,
+              "height": 30,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_r2",
+            "type": "rect",
+            "name": "r2",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "fill": "#FFC53DFF",
+              "cornerRadius": 4
+            }
+          },
+          {
+            "id": "n_r3",
+            "type": "rect",
+            "name": "r3",
+            "props": {
+              "width": 50,
+              "height": 24,
+              "fill": "#30A46CFF",
+              "alignSelf": "center"
+            }
+          },
+          {
+            "id": "n_r4",
+            "type": "rect",
+            "name": "r4",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "fill": "#3E63DDFF"
+            }
+          },
+          {
+            "id": "n_r5",
+            "type": "rect",
+            "name": "r5",
+            "props": {
+              "width": 20,
+              "height": 20,
+              "fill": "#8E4EC6FF",
+              "alignSelf": "center"
+            }
+          },
+          {
+            "id": "n_r6",
+            "type": "rect",
+            "name": "r6",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "fill": "#F76B15FF",
+              "gridColumnSpan": 2
+            }
+          },
+          {
+            "id": "n_r7",
+            "type": "rect",
+            "name": "r7",
+            "props": {
+              "width": 30,
+              "height": 30,
+              "fill": "#12A594FF",
+              "alignSelf": "end"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_auto",
+        "type": "group",
+        "name": "auto",
+        "props": {
+          "x": 10,
+          "y": 150,
+          "layout": "grid",
+          "gap": 4,
+          "padding": 4,
+          "gridColumns": ["36", "36", "36", "36"],
+          "fill": "#2F3540FF"
+        },
+        "children": [
+          {
+            "id": "n_r8",
+            "type": "rect",
+            "name": "r8",
+            "props": {
+              "width": "fill",
+              "height": 24,
+              "fill": "#E5484DFF",
+              "gridColumn": 3,
+              "gridRow": 1
+            }
+          },
+          {
+            "id": "n_r9",
+            "type": "rect",
+            "name": "r9",
+            "props": {
+              "width": "fill",
+              "height": 24,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_r10",
+            "type": "rect",
+            "name": "r10",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "fill": "#30A46CFF",
+              "gridRowSpan": 2
+            }
+          },
+          {
+            "id": "n_r11",
+            "type": "rect",
+            "name": "r11",
+            "props": {
+              "width": "fill",
+              "height": 24,
+              "fill": "#3E63DDFF",
+              "gridColumnSpan": 2
+            }
+          },
+          {
+            "id": "n_r12",
+            "type": "rect",
+            "name": "r12",
+            "props": {
+              "width": "fill",
+              "height": 24,
+              "fill": "#8E4EC6FF"
+            }
+          },
+          {
+            "id": "n_r13",
+            "type": "rect",
+            "name": "r13",
+            "props": {
+              "width": "fill",
+              "height": 24,
+              "fill": "#F76B15FF"
+            }
+          },
+          {
+            "id": "n_r14",
+            "type": "rect",
+            "name": "r14",
+            "props": {
+              "width": "fill",
+              "height": 24,
+              "fill": "#12A594FF",
+              "gridColumnSpan": 3
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_hug",
+        "type": "group",
+        "name": "hug",
+        "props": {
+          "x": 200,
+          "y": 150,
+          "layout": "grid",
+          "gap": 6,
+          "padding": 6,
+          "gridColumns": ["1fr", "2fr", "auto"],
+          "gridRows": ["40", "auto"],
+          "fill": "#2F3540FF",
+          "cornerRadius": 6
+        },
+        "children": [
+          {
+            "id": "n_r15",
+            "type": "rect",
+            "name": "r15",
+            "props": {
+              "width": 40,
+              "height": "fill",
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_r16",
+            "type": "rect",
+            "name": "r16",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "fill": "#3E63DDFF"
+            }
+          },
+          {
+            "id": "n_r17",
+            "type": "rect",
+            "name": "r17",
+            "props": {
+              "width": 30,
+              "height": 30,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_r18",
+            "type": "rect",
+            "name": "r18",
+            "props": {
+              "width": "fill",
+              "height": 50,
+              "fill": "#E5484DFF",
+              "gridColumnSpan": 3
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

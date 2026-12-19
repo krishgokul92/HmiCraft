@@ -1,0 +1,31 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "width": 50, "height": 50 }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "navigate", "to": "scr_nope", "await": true },
+        { "action": "playAnimation", "animation": "nope", "await": true },
+        { "action": "openOverlay", "component": "cmp_nope", "await": true },
+        { "action": "log", "message": "went on" }
+      ]
+    }
+  ]
+}

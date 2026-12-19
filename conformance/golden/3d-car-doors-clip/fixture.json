@@ -1,0 +1,11 @@
+{
+  "sections": ["03.3", "05.12"],
+  "description": "Play mode: playClip DoorsOpen on created; after 1.2 s of virtual time the doors rest fully open (clampWhenFinished)",
+  "tags": ["3d", "car", "clip", "play"],
+  "links": {
+    "assets/models/car.glb": "samples/drive-demo/assets/models/car.glb",
+    "assets/environments/studio.hdr": "samples/drive-demo/assets/environments/studio.hdr"
+  },
+  "mode": "play",
+  "steps": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+}

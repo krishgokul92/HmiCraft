@@ -1,0 +1,226 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdButton",
+  "name": "Button",
+  "params": {
+    "label": { "type": "text", "default": "Button", "description": "Text on the button." },
+    "icon": { "type": "assetRef", "default": null, "description": "Optional image shown before the label." },
+    "variant": {
+      "type": "enum",
+      "values": ["primary", "secondary", "ghost", "danger"],
+      "default": "primary",
+      "description": "Visual emphasis."
+    },
+    "disabled": { "type": "boolean", "default": false, "description": "Dims the component and ignores input." }
+  },
+  "events": [
+    { "name": "activated" }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 240,
+      "height": 72,
+      "enabled": { "$bind": "!param.disabled" }
+    },
+    "behaviors": {
+      "pressable": {}
+    },
+    "triggers": [
+      {
+        "on": "click",
+        "do": [
+          { "action": "emit", "event": "activated" }
+        ]
+      }
+    ],
+    "children": [
+      {
+        "id": "n_body",
+        "type": "group",
+        "name": "body",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "fill": { "$token": "color.accent" },
+          "cornerRadius": { "$token": "radius.m" }
+        },
+        "children": [
+          {
+            "id": "n_pressLayer",
+            "type": "rect",
+            "name": "pressLayer",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "opacity": 0,
+              "fill": { "$token": "color.pressOverlay" },
+              "cornerRadius": { "$token": "radius.m" }
+            }
+          },
+          {
+            "id": "n_content",
+            "type": "group",
+            "name": "content",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "layout": "stack",
+              "direction": "row",
+              "gap": { "$token": "space.s" },
+              "padding": [0, 24, 0, 24],
+              "alignItems": "center",
+              "justifyContent": "center"
+            },
+            "children": [
+              {
+                "id": "n_icon",
+                "type": "image",
+                "name": "icon",
+                "props": {
+                  "width": 32,
+                  "height": 32,
+                  "visible": { "$bind": "param.icon != null", "fallback": false },
+                  "source": { "$bind": "param.icon" },
+                  "fit": "contain",
+                  "tint": { "$token": "color.onAccent" }
+                }
+              },
+              {
+                "id": "n_label",
+                "type": "text",
+                "name": "label",
+                "props": {
+                  "shrink": 1,
+                  "text": { "$bind": "param.label" },
+                  "fontWeight": 600,
+                  "fontSize": { "$token": "font.size.m" },
+                  "color": { "$token": "color.onAccent" },
+                  "wrap": "none",
+                  "overflow": "ellipsis"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_variant",
+      "name": "variant",
+      "initial": "primary",
+      "states": [
+        { "name": "primary" },
+        {
+          "name": "secondary",
+          "overrides": [
+            {
+              "target": "n_body",
+              "prop": "fill",
+              "value": { "$token": "color.surfaceRaised" }
+            },
+            {
+              "target": "n_body",
+              "prop": "stroke",
+              "value": { "$token": "color.outline" }
+            },
+            { "target": "n_body", "prop": "strokeWidth", "value": 2 },
+            {
+              "target": "n_label",
+              "prop": "color",
+              "value": { "$token": "color.onSurface" }
+            },
+            {
+              "target": "n_icon",
+              "prop": "tint",
+              "value": { "$token": "color.onSurface" }
+            }
+          ]
+        },
+        {
+          "name": "ghost",
+          "overrides": [
+            { "target": "n_body", "prop": "fill", "value": null },
+            {
+              "target": "n_label",
+              "prop": "color",
+              "value": { "$token": "color.accent" }
+            },
+            {
+              "target": "n_icon",
+              "prop": "tint",
+              "value": { "$token": "color.accent" }
+            }
+          ]
+        },
+        {
+          "name": "danger",
+          "overrides": [
+            {
+              "target": "n_body",
+              "prop": "fill",
+              "value": { "$token": "color.danger" }
+            },
+            {
+              "target": "n_label",
+              "prop": "color",
+              "value": { "$token": "color.onDanger" }
+            },
+            {
+              "target": "n_icon",
+              "prop": "tint",
+              "value": { "$token": "color.onDanger" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 120, "easing": "easeOutCubic" },
+      "auto": [
+        { "when": "param.variant == 'secondary'", "state": "secondary" },
+        { "when": "param.variant == 'ghost'", "state": "ghost" },
+        { "when": "param.variant == 'danger'", "state": "danger" }
+      ],
+      "autoElse": "primary"
+    },
+    {
+      "id": "sg_interaction",
+      "name": "interaction",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "pressed",
+          "overrides": [
+            { "target": "n_body", "prop": "scaleX", "value": 0.97 },
+            { "target": "n_body", "prop": "scaleY", "value": 0.97 },
+            { "target": "n_pressLayer", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "disabled",
+          "overrides": [
+            {
+              "target": "n_root",
+              "prop": "opacity",
+              "value": { "$token": "opacity.disabled" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "pressed", "durationMs": 60, "easing": "easeOutQuad" }
+      ],
+      "auto": [
+        { "when": "param.disabled", "state": "disabled" },
+        { "when": "nodes.root.pressed", "state": "pressed" }
+      ],
+      "autoElse": "idle"
+    }
+  ]
+}

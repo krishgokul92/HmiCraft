@@ -1,0 +1,34 @@
+{
+  "steps": [100, 100, 100, 100, 100, 100, 100],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 3,
+      "call": "control",
+      "args": [
+        {
+          "type": "pause"
+        }
+      ]
+    },
+    {
+      "beforeStep": 5,
+      "call": "control",
+      "args": [
+        {
+          "type": "resume"
+        }
+      ]
+    },
+    {
+      "beforeStep": 6,
+      "call": "control",
+      "args": [
+        {
+          "type": "timeScale",
+          "value": 0.5
+        }
+      ]
+    }
+  ]
+}

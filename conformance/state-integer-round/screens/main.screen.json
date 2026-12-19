@@ -1,0 +1,44 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_t",
+        "type": "text",
+        "name": "t",
+        "props": { "text": "x" }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_w",
+      "name": "w",
+      "initial": "normal",
+      "states": [
+        { "name": "normal" },
+        {
+          "name": "bold",
+          "overrides": [
+            { "target": "n_t", "prop": "fontWeight", "value": 700 }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 100, "easing": "linear" }
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        { "action": "setState", "group": "w", "state": "bold" }
+      ]
+    }
+  ]
+}

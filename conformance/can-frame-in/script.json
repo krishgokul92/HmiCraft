@@ -1,0 +1,21 @@
+{
+  "steps": [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 3,
+      "call": "canFrame",
+      "args": [
+        {
+          "id": 291,
+          "data": "e80303"
+        }
+      ]
+    },
+    {
+      "beforeStep": 13,
+      "call": "canSimulate",
+      "args": ["v", "Status", true]
+    }
+  ]
+}

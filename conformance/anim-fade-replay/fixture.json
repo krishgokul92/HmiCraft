@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "Played again with fadeInMs, the old run goes on below the new one until that has faded in",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "First run: holds 100 from τ = 100 on. Second start at t = 120 (τ 0, share 0): 100. t = 170: new run at 50, share 0.5, over the old 100: 75. t = 220: new run at 100 with full share."
+}

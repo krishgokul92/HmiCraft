@@ -1,0 +1,260 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_w100",
+        "type": "text",
+        "name": "w100",
+        "props": {
+          "x": 16,
+          "y": 12,
+          "text": "Weight 100 Aa",
+          "fontSize": 16,
+          "fontWeight": 100,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_w200",
+        "type": "text",
+        "name": "w200",
+        "props": {
+          "x": 16,
+          "y": 34,
+          "text": "Weight 200 Aa",
+          "fontSize": 16,
+          "fontWeight": 200,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_w300",
+        "type": "text",
+        "name": "w300",
+        "props": {
+          "x": 16,
+          "y": 56,
+          "text": "Weight 300 Aa",
+          "fontSize": 16,
+          "fontWeight": 300,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_w400",
+        "type": "text",
+        "name": "w400",
+        "props": {
+          "x": 16,
+          "y": 78,
+          "text": "Weight 400 Aa",
+          "fontSize": 16,
+          "fontWeight": 400,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_w500",
+        "type": "text",
+        "name": "w500",
+        "props": {
+          "x": 16,
+          "y": 100,
+          "text": "Weight 500 Aa",
+          "fontSize": 16,
+          "fontWeight": 500,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_w600",
+        "type": "text",
+        "name": "w600",
+        "props": {
+          "x": 16,
+          "y": 122,
+          "text": "Weight 600 Aa",
+          "fontSize": 16,
+          "fontWeight": 600,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_w700",
+        "type": "text",
+        "name": "w700",
+        "props": {
+          "x": 16,
+          "y": 144,
+          "text": "Weight 700 Aa",
+          "fontSize": 16,
+          "fontWeight": 700,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_w800",
+        "type": "text",
+        "name": "w800",
+        "props": {
+          "x": 16,
+          "y": 166,
+          "text": "Weight 800 Aa",
+          "fontSize": 16,
+          "fontWeight": 800,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_w900",
+        "type": "text",
+        "name": "w900",
+        "props": {
+          "x": 16,
+          "y": 188,
+          "text": "Weight 900 Aa",
+          "fontSize": 16,
+          "fontWeight": 900,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_s10",
+        "type": "text",
+        "name": "s10",
+        "props": {
+          "x": 200,
+          "y": 12,
+          "text": "Size 10",
+          "fontSize": 10,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_s14",
+        "type": "text",
+        "name": "s14",
+        "props": {
+          "x": 200,
+          "y": 28,
+          "text": "Size 14",
+          "fontSize": 14,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_s24",
+        "type": "text",
+        "name": "s24",
+        "props": {
+          "x": 200,
+          "y": 48,
+          "text": "Size 24",
+          "fontSize": 24,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_s40",
+        "type": "text",
+        "name": "s40",
+        "props": {
+          "x": 200,
+          "y": 78,
+          "text": "Size 40",
+          "fontSize": 40,
+          "fontWeight": 700,
+          "color": "#3D8BFFFF"
+        }
+      },
+      {
+        "id": "n_it",
+        "type": "text",
+        "name": "it",
+        "props": {
+          "x": 200,
+          "y": 130,
+          "text": "Italic text",
+          "fontSize": 18,
+          "fontStyle": "italic",
+          "color": "#FFC53DFF"
+        }
+      },
+      {
+        "id": "n_ls",
+        "type": "text",
+        "name": "ls",
+        "props": {
+          "x": 200,
+          "y": 156,
+          "text": "SPACED OUT",
+          "fontSize": 14,
+          "letterSpacing": 4,
+          "fontWeight": 600,
+          "color": "#30A46CFF"
+        }
+      },
+      {
+        "id": "n_lh",
+        "type": "text",
+        "name": "lh",
+        "props": {
+          "x": 200,
+          "y": 182,
+          "width": 180,
+          "text": "Line height 1.8 spreads these lines apart",
+          "fontSize": 13,
+          "lineHeight": 1.8,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_al",
+        "type": "text",
+        "name": "al",
+        "props": {
+          "x": 16,
+          "y": 214,
+          "text": "Half-transparent",
+          "fontSize": 20,
+          "color": "#FFFFFF80"
+        }
+      },
+      {
+        "id": "n_tn",
+        "type": "text",
+        "name": "tn",
+        "props": {
+          "x": 16,
+          "y": 244,
+          "text": "0123456789 1111",
+          "fontSize": 18,
+          "tabularNumbers": true,
+          "color": "#E5484DFF"
+        }
+      },
+      {
+        "id": "n_pn",
+        "type": "text",
+        "name": "pn",
+        "props": {
+          "x": 16,
+          "y": 270,
+          "text": "0123456789 1111",
+          "fontSize": 18,
+          "color": "#E5484DFF"
+        }
+      }
+    ]
+  }
+}

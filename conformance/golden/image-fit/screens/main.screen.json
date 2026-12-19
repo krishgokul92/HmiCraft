@@ -1,0 +1,254 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_bw0",
+        "type": "rect",
+        "name": "bw0",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "width": 88,
+          "height": 50,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bw1",
+        "type": "rect",
+        "name": "bw1",
+        "props": {
+          "x": 106,
+          "y": 10,
+          "width": 88,
+          "height": 50,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bw2",
+        "type": "rect",
+        "name": "bw2",
+        "props": {
+          "x": 202,
+          "y": 10,
+          "width": 88,
+          "height": 50,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bw3",
+        "type": "rect",
+        "name": "bw3",
+        "props": {
+          "x": 298,
+          "y": 10,
+          "width": 88,
+          "height": 50,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bt0",
+        "type": "rect",
+        "name": "bt0",
+        "props": {
+          "x": 10,
+          "y": 80,
+          "width": 50,
+          "height": 110,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bt1",
+        "type": "rect",
+        "name": "bt1",
+        "props": {
+          "x": 106,
+          "y": 80,
+          "width": 50,
+          "height": 110,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bt2",
+        "type": "rect",
+        "name": "bt2",
+        "props": {
+          "x": 202,
+          "y": 80,
+          "width": 50,
+          "height": 110,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bt3",
+        "type": "rect",
+        "name": "bt3",
+        "props": {
+          "x": 298,
+          "y": 80,
+          "width": 50,
+          "height": 110,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_wstretch",
+        "type": "image",
+        "name": "wstretch",
+        "props": {
+          "source": "ast_photo",
+          "x": 10,
+          "y": 10,
+          "width": 88,
+          "height": 50,
+          "fit": "stretch"
+        }
+      },
+      {
+        "id": "n_wcontain",
+        "type": "image",
+        "name": "wcontain",
+        "props": {
+          "source": "ast_photo",
+          "x": 106,
+          "y": 10,
+          "width": 88,
+          "height": 50,
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "n_wcover",
+        "type": "image",
+        "name": "wcover",
+        "props": {
+          "source": "ast_photo",
+          "x": 202,
+          "y": 10,
+          "width": 88,
+          "height": 50,
+          "fit": "cover"
+        }
+      },
+      {
+        "id": "n_wnone",
+        "type": "image",
+        "name": "wnone",
+        "props": {
+          "source": "ast_photo",
+          "x": 298,
+          "y": 10,
+          "width": 88,
+          "height": 50,
+          "fit": "none"
+        }
+      },
+      {
+        "id": "n_tstretch",
+        "type": "image",
+        "name": "tstretch",
+        "props": {
+          "source": "ast_photo",
+          "x": 10,
+          "y": 80,
+          "width": 50,
+          "height": 110,
+          "fit": "stretch"
+        }
+      },
+      {
+        "id": "n_tcontain",
+        "type": "image",
+        "name": "tcontain",
+        "props": {
+          "source": "ast_photo",
+          "x": 106,
+          "y": 80,
+          "width": 50,
+          "height": 110,
+          "fit": "contain"
+        }
+      },
+      {
+        "id": "n_tcover",
+        "type": "image",
+        "name": "tcover",
+        "props": {
+          "source": "ast_photo",
+          "x": 202,
+          "y": 80,
+          "width": 50,
+          "height": 110,
+          "fit": "cover"
+        }
+      },
+      {
+        "id": "n_tnone",
+        "type": "image",
+        "name": "tnone",
+        "props": {
+          "source": "ast_photo",
+          "x": 298,
+          "y": 80,
+          "width": 50,
+          "height": 110,
+          "fit": "none"
+        }
+      },
+      {
+        "id": "n_natural",
+        "type": "image",
+        "name": "natural",
+        "props": {
+          "source": "ast_photo",
+          "x": 10,
+          "y": 210,
+          "width": 64,
+          "height": 40
+        }
+      },
+      {
+        "id": "n_tint",
+        "type": "image",
+        "name": "tint",
+        "props": {
+          "source": "ast_photo",
+          "x": 90,
+          "y": 210,
+          "width": 128,
+          "height": 80,
+          "tint": "#FF8080FF"
+        }
+      },
+      {
+        "id": "n_tintA",
+        "type": "image",
+        "name": "tintA",
+        "props": {
+          "source": "ast_photo",
+          "x": 230,
+          "y": 210,
+          "width": 128,
+          "height": 80,
+          "tint": "#FFFFFF80"
+        }
+      }
+    ]
+  }
+}

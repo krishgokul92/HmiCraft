@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "overlays": []
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 30,
+      "level": "info",
+      "message": "dlg:",
+      "docId": "scr_main"
+    }
+  ]
+}

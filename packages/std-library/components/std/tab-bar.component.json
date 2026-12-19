@@ -1,0 +1,568 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdTabBar",
+  "name": "TabBar",
+  "params": {
+    "tab1": { "type": "text", "default": "Home", "description": "Label of tab 1. Empty hides the tab." },
+    "tab2": { "type": "text", "default": "Media", "description": "Label of tab 2. Empty hides the tab." },
+    "tab3": { "type": "text", "default": "Phone", "description": "Label of tab 3. Empty hides the tab." },
+    "tab4": { "type": "text", "default": "Settings", "description": "Label of tab 4. Empty hides the tab." },
+    "icon1": { "type": "assetRef", "default": null, "description": "Optional image above label 1." },
+    "icon2": { "type": "assetRef", "default": null, "description": "Optional image above label 2." },
+    "icon3": { "type": "assetRef", "default": null, "description": "Optional image above label 3." },
+    "icon4": { "type": "assetRef", "default": null, "description": "Optional image above label 4." },
+    "orientation": {
+      "type": "enum",
+      "values": ["horizontal", "vertical"],
+      "default": "horizontal",
+      "description": "horizontal: a row of tabs along the bottom or top edge. vertical: a column on the left edge; give the instance a size, e.g. 224 × 1080."
+    },
+    "selectedIndex": { "type": "integer", "default": 0, "description": "Starting tab, 0-based." }
+  },
+  "events": [
+    {
+      "name": "changed",
+      "args": {
+        "index": { "type": "integer" }
+      }
+    }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 960,
+      "height": 96,
+      "fill": { "$token": "color.surfaceRaised" }
+    },
+    "children": [
+      {
+        "id": "n_divider",
+        "type": "rect",
+        "name": "divider",
+        "props": {
+          "width": "fill",
+          "height": 2,
+          "fill": { "$token": "color.divider" }
+        }
+      },
+      {
+        "id": "n_tabs",
+        "type": "group",
+        "name": "tabs",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "layout": "stack",
+          "direction": "row",
+          "gap": { "$token": "space.xs" },
+          "padding": { "$token": "space.s" }
+        },
+        "children": [
+          {
+            "id": "n_tab1",
+            "type": "group",
+            "name": "tab1",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "visible": { "$bind": "param.tab1 != ''", "fallback": true },
+              "layout": "stack",
+              "gap": { "$token": "space.xs" },
+              "alignItems": "center",
+              "justifyContent": "center"
+            },
+            "behaviors": {
+              "pressable": {}
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "setState", "group": "local", "state": "tab1" },
+                  {
+                    "action": "emit",
+                    "event": "changed",
+                    "args": { "index": 0 }
+                  }
+                ]
+              }
+            ],
+            "children": [
+              {
+                "id": "n_icon1",
+                "type": "image",
+                "name": "icon1",
+                "props": {
+                  "width": 36,
+                  "height": 36,
+                  "visible": { "$bind": "param.icon1 != null", "fallback": false },
+                  "source": { "$bind": "param.icon1" },
+                  "fit": "contain",
+                  "tint": { "$token": "color.onSurfaceMuted" }
+                }
+              },
+              {
+                "id": "n_label1",
+                "type": "text",
+                "name": "label1",
+                "props": {
+                  "text": { "$bind": "param.tab1" },
+                  "fontWeight": 600,
+                  "fontSize": { "$token": "font.size.s" },
+                  "color": { "$token": "color.onSurfaceMuted" },
+                  "wrap": "none",
+                  "overflow": "ellipsis"
+                }
+              },
+              {
+                "id": "n_marker1",
+                "type": "rect",
+                "name": "marker1",
+                "props": {
+                  "width": 40,
+                  "height": 4,
+                  "scaleX": 0.4,
+                  "opacity": 0,
+                  "fill": { "$token": "color.accent" },
+                  "cornerRadius": { "$token": "radius.full" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "n_tab2",
+            "type": "group",
+            "name": "tab2",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "visible": { "$bind": "param.tab2 != ''", "fallback": true },
+              "layout": "stack",
+              "gap": { "$token": "space.xs" },
+              "alignItems": "center",
+              "justifyContent": "center"
+            },
+            "behaviors": {
+              "pressable": {}
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "setState", "group": "local", "state": "tab2" },
+                  {
+                    "action": "emit",
+                    "event": "changed",
+                    "args": { "index": 1 }
+                  }
+                ]
+              }
+            ],
+            "children": [
+              {
+                "id": "n_icon2",
+                "type": "image",
+                "name": "icon2",
+                "props": {
+                  "width": 36,
+                  "height": 36,
+                  "visible": { "$bind": "param.icon2 != null", "fallback": false },
+                  "source": { "$bind": "param.icon2" },
+                  "fit": "contain",
+                  "tint": { "$token": "color.onSurfaceMuted" }
+                }
+              },
+              {
+                "id": "n_label2",
+                "type": "text",
+                "name": "label2",
+                "props": {
+                  "text": { "$bind": "param.tab2" },
+                  "fontWeight": 600,
+                  "fontSize": { "$token": "font.size.s" },
+                  "color": { "$token": "color.onSurfaceMuted" },
+                  "wrap": "none",
+                  "overflow": "ellipsis"
+                }
+              },
+              {
+                "id": "n_marker2",
+                "type": "rect",
+                "name": "marker2",
+                "props": {
+                  "width": 40,
+                  "height": 4,
+                  "scaleX": 0.4,
+                  "opacity": 0,
+                  "fill": { "$token": "color.accent" },
+                  "cornerRadius": { "$token": "radius.full" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "n_tab3",
+            "type": "group",
+            "name": "tab3",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "visible": { "$bind": "param.tab3 != ''", "fallback": true },
+              "layout": "stack",
+              "gap": { "$token": "space.xs" },
+              "alignItems": "center",
+              "justifyContent": "center"
+            },
+            "behaviors": {
+              "pressable": {}
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "setState", "group": "local", "state": "tab3" },
+                  {
+                    "action": "emit",
+                    "event": "changed",
+                    "args": { "index": 2 }
+                  }
+                ]
+              }
+            ],
+            "children": [
+              {
+                "id": "n_icon3",
+                "type": "image",
+                "name": "icon3",
+                "props": {
+                  "width": 36,
+                  "height": 36,
+                  "visible": { "$bind": "param.icon3 != null", "fallback": false },
+                  "source": { "$bind": "param.icon3" },
+                  "fit": "contain",
+                  "tint": { "$token": "color.onSurfaceMuted" }
+                }
+              },
+              {
+                "id": "n_label3",
+                "type": "text",
+                "name": "label3",
+                "props": {
+                  "text": { "$bind": "param.tab3" },
+                  "fontWeight": 600,
+                  "fontSize": { "$token": "font.size.s" },
+                  "color": { "$token": "color.onSurfaceMuted" },
+                  "wrap": "none",
+                  "overflow": "ellipsis"
+                }
+              },
+              {
+                "id": "n_marker3",
+                "type": "rect",
+                "name": "marker3",
+                "props": {
+                  "width": 40,
+                  "height": 4,
+                  "scaleX": 0.4,
+                  "opacity": 0,
+                  "fill": { "$token": "color.accent" },
+                  "cornerRadius": { "$token": "radius.full" }
+                }
+              }
+            ]
+          },
+          {
+            "id": "n_tab4",
+            "type": "group",
+            "name": "tab4",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "visible": { "$bind": "param.tab4 != ''", "fallback": true },
+              "layout": "stack",
+              "gap": { "$token": "space.xs" },
+              "alignItems": "center",
+              "justifyContent": "center"
+            },
+            "behaviors": {
+              "pressable": {}
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "setState", "group": "local", "state": "tab4" },
+                  {
+                    "action": "emit",
+                    "event": "changed",
+                    "args": { "index": 3 }
+                  }
+                ]
+              }
+            ],
+            "children": [
+              {
+                "id": "n_icon4",
+                "type": "image",
+                "name": "icon4",
+                "props": {
+                  "width": 36,
+                  "height": 36,
+                  "visible": { "$bind": "param.icon4 != null", "fallback": false },
+                  "source": { "$bind": "param.icon4" },
+                  "fit": "contain",
+                  "tint": { "$token": "color.onSurfaceMuted" }
+                }
+              },
+              {
+                "id": "n_label4",
+                "type": "text",
+                "name": "label4",
+                "props": {
+                  "text": { "$bind": "param.tab4" },
+                  "fontWeight": 600,
+                  "fontSize": { "$token": "font.size.s" },
+                  "color": { "$token": "color.onSurfaceMuted" },
+                  "wrap": "none",
+                  "overflow": "ellipsis"
+                }
+              },
+              {
+                "id": "n_marker4",
+                "type": "rect",
+                "name": "marker4",
+                "props": {
+                  "width": 40,
+                  "height": 4,
+                  "scaleX": 0.4,
+                  "opacity": 0,
+                  "fill": { "$token": "color.accent" },
+                  "cornerRadius": { "$token": "radius.full" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_orientation",
+      "name": "orientation",
+      "initial": "horizontal",
+      "states": [
+        { "name": "horizontal" },
+        {
+          "name": "vertical",
+          "overrides": [
+            { "target": "n_divider", "prop": "x", "value": 958 },
+            { "target": "n_divider", "prop": "width", "value": 2 },
+            { "target": "n_divider", "prop": "height", "value": "fill" },
+            { "target": "n_divider", "prop": "constraintH", "value": "right" },
+            { "target": "n_tabs", "prop": "direction", "value": "column" },
+            {
+              "target": "n_tabs",
+              "prop": "gap",
+              "value": { "$token": "space.s" }
+            },
+            {
+              "target": "n_tabs",
+              "prop": "padding",
+              "value": { "$token": "space.m" }
+            },
+            { "target": "n_tab1", "prop": "height", "value": 112 },
+            { "target": "n_tab2", "prop": "height", "value": 112 },
+            { "target": "n_tab3", "prop": "height", "value": 112 },
+            { "target": "n_tab4", "prop": "height", "value": 112 },
+            { "target": "n_marker1", "prop": "ignoreLayout", "value": true },
+            { "target": "n_marker1", "prop": "y", "value": 32 },
+            { "target": "n_marker1", "prop": "width", "value": 6 },
+            { "target": "n_marker1", "prop": "height", "value": 48 },
+            { "target": "n_marker1", "prop": "pivotX", "value": 0 },
+            { "target": "n_marker2", "prop": "ignoreLayout", "value": true },
+            { "target": "n_marker2", "prop": "y", "value": 32 },
+            { "target": "n_marker2", "prop": "width", "value": 6 },
+            { "target": "n_marker2", "prop": "height", "value": 48 },
+            { "target": "n_marker2", "prop": "pivotX", "value": 0 },
+            { "target": "n_marker3", "prop": "ignoreLayout", "value": true },
+            { "target": "n_marker3", "prop": "y", "value": 32 },
+            { "target": "n_marker3", "prop": "width", "value": 6 },
+            { "target": "n_marker3", "prop": "height", "value": 48 },
+            { "target": "n_marker3", "prop": "pivotX", "value": 0 },
+            { "target": "n_marker4", "prop": "ignoreLayout", "value": true },
+            { "target": "n_marker4", "prop": "y", "value": 32 },
+            { "target": "n_marker4", "prop": "width", "value": 6 },
+            { "target": "n_marker4", "prop": "height", "value": 48 },
+            { "target": "n_marker4", "prop": "pivotX", "value": 0 }
+          ]
+        }
+      ],
+      "auto": [
+        { "when": "param.orientation == 'vertical'", "state": "vertical" }
+      ],
+      "autoElse": "horizontal"
+    },
+    {
+      "id": "sg_local",
+      "name": "local",
+      "initial": "inherit",
+      "states": [
+        { "name": "inherit" },
+        { "name": "tab1" },
+        { "name": "tab2" },
+        { "name": "tab3" },
+        { "name": "tab4" }
+      ]
+    },
+    {
+      "id": "sg_selection",
+      "name": "selection",
+      "initial": "none",
+      "states": [
+        { "name": "none" },
+        {
+          "name": "tab1",
+          "overrides": [
+            {
+              "target": "n_icon1",
+              "prop": "tint",
+              "value": { "$token": "color.accent" }
+            },
+            {
+              "target": "n_label1",
+              "prop": "color",
+              "value": { "$token": "color.accent" }
+            },
+            { "target": "n_marker1", "prop": "scaleX", "value": 1 },
+            { "target": "n_marker1", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "tab2",
+          "overrides": [
+            {
+              "target": "n_icon2",
+              "prop": "tint",
+              "value": { "$token": "color.accent" }
+            },
+            {
+              "target": "n_label2",
+              "prop": "color",
+              "value": { "$token": "color.accent" }
+            },
+            { "target": "n_marker2", "prop": "scaleX", "value": 1 },
+            { "target": "n_marker2", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "tab3",
+          "overrides": [
+            {
+              "target": "n_icon3",
+              "prop": "tint",
+              "value": { "$token": "color.accent" }
+            },
+            {
+              "target": "n_label3",
+              "prop": "color",
+              "value": { "$token": "color.accent" }
+            },
+            { "target": "n_marker3", "prop": "scaleX", "value": 1 },
+            { "target": "n_marker3", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "tab4",
+          "overrides": [
+            {
+              "target": "n_icon4",
+              "prop": "tint",
+              "value": { "$token": "color.accent" }
+            },
+            {
+              "target": "n_label4",
+              "prop": "color",
+              "value": { "$token": "color.accent" }
+            },
+            { "target": "n_marker4", "prop": "scaleX", "value": 1 },
+            { "target": "n_marker4", "prop": "opacity", "value": 1 }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 200, "easing": "easeOutCubic" },
+      "auto": [
+        {
+          "when": "state.local == 'tab1' || (state.local == 'inherit' && param.selectedIndex == 0)",
+          "state": "tab1"
+        },
+        {
+          "when": "state.local == 'tab2' || (state.local == 'inherit' && param.selectedIndex == 1)",
+          "state": "tab2"
+        },
+        {
+          "when": "state.local == 'tab3' || (state.local == 'inherit' && param.selectedIndex == 2)",
+          "state": "tab3"
+        },
+        {
+          "when": "state.local == 'tab4' || (state.local == 'inherit' && param.selectedIndex == 3)",
+          "state": "tab4"
+        }
+      ],
+      "autoElse": "none"
+    },
+    {
+      "id": "sg_interaction",
+      "name": "interaction",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "pressed1",
+          "overrides": [
+            { "target": "n_tab1", "prop": "scaleX", "value": 0.94 },
+            { "target": "n_tab1", "prop": "scaleY", "value": 0.94 }
+          ]
+        },
+        {
+          "name": "pressed2",
+          "overrides": [
+            { "target": "n_tab2", "prop": "scaleX", "value": 0.94 },
+            { "target": "n_tab2", "prop": "scaleY", "value": 0.94 }
+          ]
+        },
+        {
+          "name": "pressed3",
+          "overrides": [
+            { "target": "n_tab3", "prop": "scaleX", "value": 0.94 },
+            { "target": "n_tab3", "prop": "scaleY", "value": 0.94 }
+          ]
+        },
+        {
+          "name": "pressed4",
+          "overrides": [
+            { "target": "n_tab4", "prop": "scaleX", "value": 0.94 },
+            { "target": "n_tab4", "prop": "scaleY", "value": 0.94 }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "pressed1", "durationMs": 60, "easing": "easeOutQuad" },
+        { "from": "*", "to": "pressed2", "durationMs": 60, "easing": "easeOutQuad" },
+        { "from": "*", "to": "pressed3", "durationMs": 60, "easing": "easeOutQuad" },
+        { "from": "*", "to": "pressed4", "durationMs": 60, "easing": "easeOutQuad" }
+      ],
+      "auto": [
+        { "when": "nodes.tab1.pressed", "state": "pressed1" },
+        { "when": "nodes.tab2.pressed", "state": "pressed2" },
+        { "when": "nodes.tab3.pressed", "state": "pressed3" },
+        { "when": "nodes.tab4.pressed", "state": "pressed4" }
+      ],
+      "autoElse": "idle"
+    }
+  ]
+}

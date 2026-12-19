@@ -1,0 +1,103 @@
+/* Corners / insets fields and the nine-slice editor (ui/SidesField.tsx). */
+.sides-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.sides-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sides-head > .field,
+.sides-head > .field-label {
+  flex: 1;
+}
+
+.sides-field.split .sides-head > .field-label {
+  min-height: 24px;
+  line-height: 24px;
+}
+
+.sides-toggle {
+  font-size: 10px;
+  padding: 0 4px;
+  min-width: 22px;
+}
+
+.sides-toggle.on {
+  color: var(--accent);
+}
+
+.sides-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 6px;
+  padding-left: 8px;
+}
+
+.sides-grid .field-label {
+  flex: 0 0 auto;
+  min-width: 48px;
+}
+
+.nine-slice {
+  flex: 1;
+  min-width: 0;
+}
+
+.slice-editor {
+  display: block;
+  margin: 4px 0 2px 8px;
+  background: repeating-conic-gradient(var(--panel-2) 0% 25%, var(--panel) 0% 50%) 0 0 / 12px 12px;
+  border: 1px solid var(--border);
+  touch-action: none;
+}
+
+.slice-center {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  pointer-events: none;
+}
+
+.slice-line {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
+.slice-hit {
+  stroke: transparent;
+  stroke-width: 9;
+}
+
+.slice-hit.h {
+  cursor: ns-resize;
+}
+
+.slice-hit.v {
+  cursor: ew-resize;
+}
+
+.behavior-props {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--border);
+}
+
+.field-control.nine-slice-toggle > input {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+/* Tall fields keep their value-kind badge and reset button on the first line. */
+.prop-row:has(> .nine-slice),
+.prop-row:has(> .sides-field.split) {
+  align-items: flex-start;
+}
+
+.prop-row:has(> .nine-slice) > .vk,
+.prop-row:has(> .sides-field.split) > .vk {
+  margin-top: 5px;
+}

@@ -1,0 +1,59 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_panel",
+  "name": "Panel",
+  "params": {
+    "title": { "type": "string", "default": "T" },
+    "count": { "type": "number", "default": 0 }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 300, "height": 80 },
+    "children": [
+      {
+        "id": "n_title",
+        "type": "text",
+        "name": "title",
+        "props": {
+          "text": { "$bind": "param.title + ':' + state.mode + ':' + state.level" }
+        }
+      },
+      {
+        "id": "n_inner",
+        "type": "instance",
+        "name": "inner",
+        "component": "cmp_label",
+        "params": {
+          "text": { "$bind": "param.title + '!'" }
+        },
+        "props": { "y": 40 }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_mode",
+      "name": "mode",
+      "initial": "off",
+      "states": [
+        { "name": "off" },
+        { "name": "on" }
+      ]
+    },
+    {
+      "id": "sg_level",
+      "name": "level",
+      "initial": "low",
+      "states": [
+        { "name": "low" },
+        { "name": "high" }
+      ],
+      "auto": [
+        { "when": "param.count > 2", "state": "high" }
+      ]
+    }
+  ]
+}

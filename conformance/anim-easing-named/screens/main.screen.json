@@ -1,0 +1,409 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_linear",
+        "type": "rect",
+        "name": "linear",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInSine",
+        "type": "rect",
+        "name": "easeInSine",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeOutSine",
+        "type": "rect",
+        "name": "easeOutSine",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInOutSine",
+        "type": "rect",
+        "name": "easeInOutSine",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInQuad",
+        "type": "rect",
+        "name": "easeInQuad",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeOutQuad",
+        "type": "rect",
+        "name": "easeOutQuad",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInOutQuad",
+        "type": "rect",
+        "name": "easeInOutQuad",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInCubic",
+        "type": "rect",
+        "name": "easeInCubic",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeOutCubic",
+        "type": "rect",
+        "name": "easeOutCubic",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInOutCubic",
+        "type": "rect",
+        "name": "easeInOutCubic",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInQuart",
+        "type": "rect",
+        "name": "easeInQuart",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeOutQuart",
+        "type": "rect",
+        "name": "easeOutQuart",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInOutQuart",
+        "type": "rect",
+        "name": "easeInOutQuart",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInExpo",
+        "type": "rect",
+        "name": "easeInExpo",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeOutExpo",
+        "type": "rect",
+        "name": "easeOutExpo",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInOutExpo",
+        "type": "rect",
+        "name": "easeInOutExpo",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInBack",
+        "type": "rect",
+        "name": "easeInBack",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeOutBack",
+        "type": "rect",
+        "name": "easeOutBack",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInOutBack",
+        "type": "rect",
+        "name": "easeInOutBack",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInElastic",
+        "type": "rect",
+        "name": "easeInElastic",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeOutElastic",
+        "type": "rect",
+        "name": "easeOutElastic",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInOutElastic",
+        "type": "rect",
+        "name": "easeInOutElastic",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInBounce",
+        "type": "rect",
+        "name": "easeInBounce",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeOutBounce",
+        "type": "rect",
+        "name": "easeOutBounce",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_easeInOutBounce",
+        "type": "rect",
+        "name": "easeInOutBounce",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_stepStart",
+        "type": "rect",
+        "name": "stepStart",
+        "props": { "width": 10, "height": 10 }
+      },
+      {
+        "id": "n_stepEnd",
+        "type": "rect",
+        "name": "stepEnd",
+        "props": { "width": 10, "height": 10 }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "all",
+      "durationMs": 100,
+      "fill": "release",
+      "tracks": [
+        {
+          "target": "n_linear",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "linear" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInSine",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInSine" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeOutSine",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeOutSine" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInOutSine",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInOutSine" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInQuad",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInQuad" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeOutQuad",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeOutQuad" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInOutQuad",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInOutQuad" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInCubic",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInCubic" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeOutCubic",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeOutCubic" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInOutCubic",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInOutCubic" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInQuart",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInQuart" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeOutQuart",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeOutQuart" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInOutQuart",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInOutQuart" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInExpo",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInExpo" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeOutExpo",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeOutExpo" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInOutExpo",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInOutExpo" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInBack",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInBack" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeOutBack",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeOutBack" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInOutBack",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInOutBack" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInElastic",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInElastic" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeOutElastic",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeOutElastic" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInOutElastic",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInOutElastic" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInBounce",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInBounce" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeOutBounce",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeOutBounce" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_easeInOutBounce",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "easeInOutBounce" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_stepStart",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "stepStart" },
+            { "t": 100, "v": 100 }
+          ]
+        },
+        {
+          "target": "n_stepEnd",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0, "easing": "stepEnd" },
+            { "t": 100, "v": 100 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "all" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_card",
+  "name": "Card",
+  "params": {
+    "action": { "type": "text", "default": "Go" }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 400, "height": 200 },
+    "children": [
+      {
+        "id": "n_frame",
+        "type": "rect",
+        "name": "frame",
+        "props": { "width": "fill", "height": "fill" }
+      },
+      {
+        "id": "n_ok",
+        "type": "instance",
+        "name": "ok",
+        "component": "cmp_btn",
+        "params": {
+          "label": { "$bind": "param.action" }
+        },
+        "props": { "x": 100, "y": 100 }
+      }
+    ]
+  }
+}

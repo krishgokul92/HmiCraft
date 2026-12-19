@@ -1,0 +1,24 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "overlays": [
+        {
+          "id": "dlg",
+          "component": "cmp_dlg",
+          "path": "overlay:dlg"
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 20,
+      "level": "info",
+      "message": "below",
+      "docId": "scr_main",
+      "nodeId": "n_below"
+    }
+  ]
+}

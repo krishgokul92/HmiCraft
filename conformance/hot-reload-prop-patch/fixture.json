@@ -1,0 +1,6 @@
+{
+  "sections": ["08.3", "05.2", "05.4.1"],
+  "description": "a docPatch on a prop updates the live instance in place; layout follows",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

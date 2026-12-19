@@ -1,0 +1,7 @@
+{
+  "sections": ["02.14.3", "05.7.2"],
+  "description": "Mouse pan: with enablePan, a secondary-button drag, or a primary drag with Shift held at the down, pans the camera and its target 1:1 in the view plane (no inertia); without enablePan a secondary drag does nothing, and secondary buttons never press",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "World units per px at the target: 2·10·tan(22.5°)/200 = 0.0414213562373095. Right-drag (+50, +20) → x −50·k, y +20·k; Shift-drag (0, +50) → y + 50·k."
+}

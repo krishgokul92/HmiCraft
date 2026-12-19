@@ -1,0 +1,9 @@
+{
+  "sections": ["02.12", "02.14.1", "05.12"],
+  "description": "an OpenEXR environment (P1, ZIP-compressed half floats) lights and backs a scene exactly like the same sky as Radiance .hdr: top row .hdr, bottom row .exr; left the spheres looking −Z (blue horizon marker), right looking +X towards the sun",
+  "tags": ["3d", "environment", "exr"],
+  "links": {
+    "assets/models/spheres.glb": "conformance/golden/_shared/models/spheres.glb"
+  },
+  "csp": true
+}

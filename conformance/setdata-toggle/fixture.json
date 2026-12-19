@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3"],
+  "description": "setData toggle flips a boolean",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

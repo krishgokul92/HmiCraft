@@ -1,0 +1,7 @@
+{
+  "sections": ["06.5", "02.11"],
+  "description": "text built-ins: str, fixed, formatNumber (en-US separators), pad, format, upper/lower, len, substr, contains, join, t() with arguments, formatTime and formatDuration",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "1700000000000 ms = 2023-11-14T22:13:20Z (a Tuesday); the runner fixes the UTC offset at 0 (05 § 5.15)."
+}

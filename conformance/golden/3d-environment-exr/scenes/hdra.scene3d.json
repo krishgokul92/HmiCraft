@@ -1,0 +1,26 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_hdra",
+  "name": "hdra",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "props": { "envMap": "ast_skyhdr", "background": "environment" },
+    "children": [
+      {
+        "id": "n_spheres",
+        "type": "model",
+        "name": "spheres",
+        "props": { "asset": "ast_spheres" }
+      },
+      {
+        "id": "n_main",
+        "type": "camera",
+        "name": "main",
+        "props": { "position": [0, 1, 6.2], "fov": 40, "target": [0, 1, 0] }
+      }
+    ]
+  }
+}

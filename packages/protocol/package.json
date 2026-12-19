@@ -1,0 +1,17 @@
+{
+  "name": "@hmicraft/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Editor↔player protocol (08 § 8.3): message types, codecs, endpoints, patch batching",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hmicraft/schema": "workspace:*"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["05.5"],
+  "description": "Setting a group to its current state does nothing and raises no events",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

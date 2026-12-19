@@ -1,0 +1,6 @@
+{
+  "sections": ["08.5", "05.9"],
+  "description": "Messages that are not JSON objects of a known type are ignored, with one warning per kind of problem",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

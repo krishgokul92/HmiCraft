@@ -1,0 +1,229 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdDialog",
+  "name": "Dialog",
+  "params": {
+    "title": { "type": "text", "default": "Title", "description": "Heading of the dialog." },
+    "message": { "type": "text", "default": "Message", "description": "Body text." },
+    "confirmLabel": { "type": "text", "default": "OK", "description": "Label of the main button." },
+    "cancelLabel": {
+      "type": "text",
+      "default": "Cancel",
+      "description": "Label of the second button. Empty hides it."
+    },
+    "tone": {
+      "type": "enum",
+      "values": ["default", "danger"],
+      "default": "default",
+      "description": "danger colors the main button for destructive actions."
+    }
+  },
+  "events": [
+    { "name": "confirmed" },
+    { "name": "cancelled" }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 720,
+      "layout": "stack",
+      "gap": { "$token": "space.l" },
+      "padding": [40, 40, 32, 40],
+      "fill": { "$token": "color.surfaceRaised" },
+      "stroke": { "$token": "color.divider" },
+      "strokeWidth": 2,
+      "cornerRadius": { "$token": "radius.xl" }
+    },
+    "children": [
+      {
+        "id": "n_title",
+        "type": "text",
+        "name": "title",
+        "props": {
+          "width": "fill",
+          "text": { "$bind": "param.title" },
+          "fontWeight": 600,
+          "fontSize": { "$token": "font.size.l" },
+          "color": { "$token": "color.onSurface" }
+        }
+      },
+      {
+        "id": "n_message",
+        "type": "text",
+        "name": "message",
+        "props": {
+          "width": "fill",
+          "text": { "$bind": "param.message" },
+          "fontSize": { "$token": "font.size.m" },
+          "lineHeight": 1.4,
+          "color": { "$token": "color.onSurfaceMuted" }
+        }
+      },
+      {
+        "id": "n_actions",
+        "type": "group",
+        "name": "actions",
+        "props": {
+          "width": "fill",
+          "layout": "stack",
+          "direction": "row",
+          "gap": { "$token": "space.m" },
+          "padding": [16, 0, 0, 0],
+          "justifyContent": "end"
+        },
+        "children": [
+          {
+            "id": "n_cancel",
+            "type": "group",
+            "name": "cancel",
+            "props": {
+              "height": 72,
+              "minWidth": 180,
+              "visible": { "$bind": "param.cancelLabel != ''", "fallback": true },
+              "layout": "stack",
+              "direction": "row",
+              "padding": [0, 32, 0, 32],
+              "alignItems": "center",
+              "justifyContent": "center",
+              "stroke": { "$token": "color.outline" },
+              "strokeWidth": 2,
+              "cornerRadius": { "$token": "radius.m" }
+            },
+            "behaviors": {
+              "pressable": {}
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "emit", "event": "cancelled" },
+                  { "action": "closeOverlay", "id": "self", "result": "cancel" }
+                ]
+              }
+            ],
+            "children": [
+              {
+                "id": "n_cancelText",
+                "type": "text",
+                "name": "cancelText",
+                "props": {
+                  "text": { "$bind": "param.cancelLabel" },
+                  "fontWeight": 600,
+                  "fontSize": { "$token": "font.size.m" },
+                  "color": { "$token": "color.onSurface" },
+                  "wrap": "none"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n_confirm",
+            "type": "group",
+            "name": "confirm",
+            "props": {
+              "height": 72,
+              "minWidth": 180,
+              "layout": "stack",
+              "direction": "row",
+              "padding": [0, 32, 0, 32],
+              "alignItems": "center",
+              "justifyContent": "center",
+              "fill": { "$token": "color.accent" },
+              "cornerRadius": { "$token": "radius.m" }
+            },
+            "behaviors": {
+              "pressable": {}
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "emit", "event": "confirmed" },
+                  { "action": "closeOverlay", "id": "self", "result": "confirm" }
+                ]
+              }
+            ],
+            "children": [
+              {
+                "id": "n_confirmText",
+                "type": "text",
+                "name": "confirmText",
+                "props": {
+                  "text": { "$bind": "param.confirmLabel" },
+                  "fontWeight": 600,
+                  "fontSize": { "$token": "font.size.m" },
+                  "color": { "$token": "color.onAccent" },
+                  "wrap": "none"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_tone",
+      "name": "tone",
+      "initial": "default",
+      "states": [
+        { "name": "default" },
+        {
+          "name": "danger",
+          "overrides": [
+            {
+              "target": "n_confirm",
+              "prop": "fill",
+              "value": { "$token": "color.danger" }
+            },
+            {
+              "target": "n_confirmText",
+              "prop": "color",
+              "value": { "$token": "color.onDanger" }
+            }
+          ]
+        }
+      ],
+      "auto": [
+        { "when": "param.tone == 'danger'", "state": "danger" }
+      ],
+      "autoElse": "default"
+    },
+    {
+      "id": "sg_interaction",
+      "name": "interaction",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "cancelPressed",
+          "overrides": [
+            { "target": "n_cancel", "prop": "scaleX", "value": 0.96 },
+            { "target": "n_cancel", "prop": "scaleY", "value": 0.96 }
+          ]
+        },
+        {
+          "name": "confirmPressed",
+          "overrides": [
+            { "target": "n_confirm", "prop": "scaleX", "value": 0.96 },
+            { "target": "n_confirm", "prop": "scaleY", "value": 0.96 }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "cancelPressed", "durationMs": 60, "easing": "easeOutQuad" },
+        { "from": "*", "to": "confirmPressed", "durationMs": 60, "easing": "easeOutQuad" }
+      ],
+      "auto": [
+        { "when": "nodes.cancel.pressed", "state": "cancelPressed" },
+        { "when": "nodes.confirm.pressed", "state": "confirmPressed" }
+      ],
+      "autoElse": "idle"
+    }
+  ]
+}

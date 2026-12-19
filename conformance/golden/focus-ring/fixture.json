@@ -1,0 +1,17 @@
+{
+  "sections": ["05.7.5", "02.8.4", "02.10"],
+  "description": "Play mode: the focus ring around the focused node (Tab: the rotated rect has the lowest order), styled by the focus.ring tokens, following its corner radius and rotation, drawn above an overlapping sibling",
+  "tags": ["2d", "play", "focus"],
+  "mode": "play",
+  "steps": [16, 16, 16],
+  "inputs": [
+    {
+      "beforeStep": 1,
+      "event": {
+        "type": "keyDown",
+        "key": "Tab",
+        "t": 1
+      }
+    }
+  ]
+}

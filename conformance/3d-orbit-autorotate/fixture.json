@@ -1,0 +1,7 @@
+{
+  "sections": ["02.14.3", "05.3"],
+  "description": "autoRotateSpeed s turns the azimuth by −6·s degrees per second of virtual time; nothing turns while paused",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Speed 10: −60°/s, −6° per 100 ms step: −18° after three steps; paused, step 4 adds nothing."
+}

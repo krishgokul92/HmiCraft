@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3"],
+  "description": "setData removeAt removes the element at index value",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

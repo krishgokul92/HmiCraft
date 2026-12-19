@@ -1,0 +1,60 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_scene",
+  "name": "Scene",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "children": [
+      {
+        "id": "n_car",
+        "type": "model",
+        "name": "car",
+        "props": { "asset": "ast_car" },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'click ' + str(event.part)" }
+              },
+              {
+                "action": "if",
+                "when": "event.part == 'DoorL'",
+                "then": [
+                  { "action": "setProperty", "target": "n_car", "prop": "part.DoorL.visible", "value": false }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_ghost",
+        "type": "model",
+        "name": "ghost",
+        "props": { "position": [0, 0, 5], "visible": false, "asset": "ast_car" },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'ghost'" }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "cam",
+        "props": { "position": [0, 0, 10], "target": [0, 0, 0] }
+      }
+    ]
+  }
+}

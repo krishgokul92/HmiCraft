@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmicraft:schema:screen:1",
+  "title": "ScreenDocument",
+  "description": "screens/**/*.screen.json (02 § 2.1, 04 § 4.3.2)",
+  "type": "object",
+  "required": ["format", "formatVersion", "id", "name", "root"],
+  "properties": {
+    "format": { "const": "hmicraft.screen" },
+    "formatVersion": { "const": 1 },
+    "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/ScreenId" },
+    "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" },
+    "designSize": {
+      "description": "The size the screen was laid out at; default = the active device profile",
+      "type": "array",
+      "items": { "type": "number", "exclusiveMinimum": 0 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "params": { "$ref": "urn:hmicraft:schema:common:1#/$defs/ParamDecls" },
+    "root": {
+      "description": "Always a group",
+      "$ref": "urn:hmicraft:schema:node:1#/$defs/GroupNode"
+    },
+    "stateGroups": { "$ref": "urn:hmicraft:schema:logic:1#/$defs/StateGroups" },
+    "animations": { "$ref": "urn:hmicraft:schema:logic:1#/$defs/Animations" },
+    "animationLayers": { "$ref": "urn:hmicraft:schema:logic:1#/$defs/AnimationLayers" },
+    "triggers": { "$ref": "urn:hmicraft:schema:logic:1#/$defs/Triggers" },
+    "editor": { "$ref": "urn:hmicraft:schema:common:1#/$defs/EditorDocMeta" }
+  },
+  "additionalProperties": false
+}

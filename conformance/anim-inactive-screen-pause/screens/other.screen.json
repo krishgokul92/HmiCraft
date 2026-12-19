@@ -1,0 +1,16 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_other",
+  "name": "other",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        { "action": "back" }
+      ]
+    }
+  ]
+}

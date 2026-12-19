@@ -1,0 +1,21 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "overlays": [
+        {
+          "id": "dlg",
+          "component": "cmp_dlg",
+          "path": "overlay:dlg"
+        }
+      ],
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_main@0", "root/scr_b@1"]
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

@@ -1,0 +1,31 @@
+{
+  "inputs": [
+    {
+      "type": "keyDown",
+      "key": "ArrowRight",
+      "t": 1
+    },
+    {
+      "type": "keyDown",
+      "key": "Tab",
+      "t": 11
+    },
+    {
+      "type": "keyDown",
+      "key": "ArrowDown",
+      "t": 21
+    },
+    {
+      "type": "keyDown",
+      "key": "Enter",
+      "t": 31
+    },
+    {
+      "type": "keyDown",
+      "key": "Enter",
+      "t": 41,
+      "repeat": true
+    }
+  ],
+  "steps": [10, 10, 10, 10, 10]
+}

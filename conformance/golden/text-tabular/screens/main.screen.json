@@ -1,0 +1,167 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "fill": "#1B1F27FF" },
+    "children": [
+      {
+        "id": "n_hP",
+        "type": "text",
+        "name": "hP",
+        "props": { "x": 20, "y": 12, "text": "proportional", "fontSize": 14, "color": "#8B93A3FF" }
+      },
+      {
+        "id": "n_hT",
+        "type": "text",
+        "name": "hT",
+        "props": { "x": 220, "y": 12, "text": "tabular", "fontSize": 14, "color": "#8B93A3FF" }
+      },
+      {
+        "id": "n_n00",
+        "type": "text",
+        "name": "n00",
+        "props": {
+          "x": 20,
+          "y": 40,
+          "width": 160,
+          "text": "111.1",
+          "fontSize": 28,
+          "color": "#FFFFFFFF",
+          "alignH": "right"
+        }
+      },
+      {
+        "id": "n_n01",
+        "type": "text",
+        "name": "n01",
+        "props": {
+          "x": 220,
+          "y": 40,
+          "width": 160,
+          "text": "111.1",
+          "fontSize": 28,
+          "color": "#FFFFFFFF",
+          "alignH": "right",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_n10",
+        "type": "text",
+        "name": "n10",
+        "props": {
+          "x": 20,
+          "y": 76,
+          "width": 160,
+          "text": "888.8",
+          "fontSize": 28,
+          "color": "#FFFFFFFF",
+          "alignH": "right"
+        }
+      },
+      {
+        "id": "n_n11",
+        "type": "text",
+        "name": "n11",
+        "props": {
+          "x": 220,
+          "y": 76,
+          "width": 160,
+          "text": "888.8",
+          "fontSize": 28,
+          "color": "#FFFFFFFF",
+          "alignH": "right",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_n20",
+        "type": "text",
+        "name": "n20",
+        "props": {
+          "x": 20,
+          "y": 112,
+          "width": 160,
+          "text": "147.0",
+          "fontSize": 28,
+          "color": "#FFFFFFFF",
+          "alignH": "right"
+        }
+      },
+      {
+        "id": "n_n21",
+        "type": "text",
+        "name": "n21",
+        "props": {
+          "x": 220,
+          "y": 112,
+          "width": 160,
+          "text": "147.0",
+          "fontSize": 28,
+          "color": "#FFFFFFFF",
+          "alignH": "right",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_n30",
+        "type": "text",
+        "name": "n30",
+        "props": {
+          "x": 20,
+          "y": 148,
+          "width": 160,
+          "text": "90.5",
+          "fontSize": 28,
+          "color": "#FFFFFFFF",
+          "alignH": "right"
+        }
+      },
+      {
+        "id": "n_n31",
+        "type": "text",
+        "name": "n31",
+        "props": {
+          "x": 220,
+          "y": 148,
+          "width": 160,
+          "text": "90.5",
+          "fontSize": 28,
+          "color": "#FFFFFFFF",
+          "alignH": "right",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_bar",
+        "type": "rect",
+        "name": "bar",
+        "props": { "y": 190, "width": 400, "height": 1, "fill": "#3A404CFF" }
+      },
+      {
+        "id": "n_clockP",
+        "type": "text",
+        "name": "clockP",
+        "props": { "x": 20, "y": 205, "text": "12:01:11", "fontSize": 36, "color": "#FFC53DFF" }
+      },
+      {
+        "id": "n_clockT",
+        "type": "text",
+        "name": "clockT",
+        "props": {
+          "x": 220,
+          "y": 205,
+          "text": "12:01:11",
+          "fontSize": 36,
+          "color": "#FFC53DFF",
+          "tabularNumbers": true
+        }
+      }
+    ]
+  }
+}

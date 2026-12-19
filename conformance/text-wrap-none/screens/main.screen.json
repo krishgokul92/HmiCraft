@@ -1,0 +1,19 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_none",
+        "type": "text",
+        "name": "none",
+        "props": { "width": 120, "text": "one two three four", "fontSize": 20, "wrap": "none" }
+      }
+    ]
+  }
+}

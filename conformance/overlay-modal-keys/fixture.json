@@ -1,0 +1,6 @@
+{
+  "sections": ["05.7.4", "03.7"],
+  "description": "A modal overlay receives keys exclusively",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

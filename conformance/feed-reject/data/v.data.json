@@ -1,0 +1,24 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "speed": { "kind": "value", "type": "number", "value": 0 },
+    "doors": {
+      "kind": "object",
+      "fields": {
+        "fl": { "kind": "value", "type": "boolean", "value": false }
+      }
+    },
+    "tracks": {
+      "kind": "value",
+      "type": "list",
+      "value": [
+        { "title": "a" }
+      ]
+    },
+    "s": { "kind": "signal", "wave": "constant", "min": 1 }
+  },
+  "feed": { "url": "ws://127.0.0.1:9100", "enabled": true }
+}

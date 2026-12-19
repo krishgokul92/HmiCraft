@@ -1,0 +1,28 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_grad": {
+          "fill": {
+            "value": {
+              "type": "linear",
+              "angle": 90,
+              "stops": [
+                {
+                  "at": 0,
+                  "color": "#112233FF"
+                },
+                {
+                  "at": 1,
+                  "color": "#000000FF"
+                }
+              ]
+            },
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

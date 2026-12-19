@@ -1,0 +1,9 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_fallback",
+  "kind": "font",
+  "family": "HmcFallbackTest",
+  "weight": 400,
+  "style": "normal"
+}

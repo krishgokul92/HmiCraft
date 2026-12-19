@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.4.3"],
+  "description": "Grid children stretch to their cell by default (numeric sizes are kept, at the start); alignSelf start/center/end aligns them in the cell; min/max clamp first",
+  "mode": "design",
+  "notes": "Cells are 100 × 100. d: fill clamped to maxWidth 60, centered: x = 300 + 20. f: stretched to 100, minHeight 120 wins. g: hug group of its child (5 + 30, 5 + 20) = 35 × 25, centered: 200 + 32.5, 100 + 37.5."
+}

@@ -1,0 +1,168 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_start",
+        "type": "group",
+        "name": "start",
+        "props": { "width": 250, "height": 50, "layout": "stack", "direction": "row" },
+        "children": [
+          {
+            "id": "n_startA",
+            "type": "rect",
+            "name": "startA",
+            "props": { "width": 50, "height": 50 }
+          },
+          {
+            "id": "n_startB",
+            "type": "rect",
+            "name": "startB",
+            "props": { "width": 50, "height": 50 }
+          }
+        ]
+      },
+      {
+        "id": "n_center",
+        "type": "group",
+        "name": "center",
+        "props": {
+          "y": 60,
+          "width": 250,
+          "height": 50,
+          "layout": "stack",
+          "direction": "row",
+          "justifyContent": "center"
+        },
+        "children": [
+          {
+            "id": "n_centerA",
+            "type": "rect",
+            "name": "centerA",
+            "props": { "width": 50, "height": 50 }
+          },
+          {
+            "id": "n_centerB",
+            "type": "rect",
+            "name": "centerB",
+            "props": { "width": 50, "height": 50 }
+          }
+        ]
+      },
+      {
+        "id": "n_end",
+        "type": "group",
+        "name": "end",
+        "props": {
+          "y": 120,
+          "width": 250,
+          "height": 50,
+          "layout": "stack",
+          "direction": "row",
+          "justifyContent": "end"
+        },
+        "children": [
+          {
+            "id": "n_endA",
+            "type": "rect",
+            "name": "endA",
+            "props": { "width": 50, "height": 50 }
+          },
+          {
+            "id": "n_endB",
+            "type": "rect",
+            "name": "endB",
+            "props": { "width": 50, "height": 50 }
+          }
+        ]
+      },
+      {
+        "id": "n_spaceBetween",
+        "type": "group",
+        "name": "spaceBetween",
+        "props": {
+          "y": 180,
+          "width": 250,
+          "height": 50,
+          "layout": "stack",
+          "direction": "row",
+          "justifyContent": "spaceBetween"
+        },
+        "children": [
+          {
+            "id": "n_spaceBetweenA",
+            "type": "rect",
+            "name": "spaceBetweenA",
+            "props": { "width": 50, "height": 50 }
+          },
+          {
+            "id": "n_spaceBetweenB",
+            "type": "rect",
+            "name": "spaceBetweenB",
+            "props": { "width": 50, "height": 50 }
+          }
+        ]
+      },
+      {
+        "id": "n_spaceAround",
+        "type": "group",
+        "name": "spaceAround",
+        "props": {
+          "y": 240,
+          "width": 250,
+          "height": 50,
+          "layout": "stack",
+          "direction": "row",
+          "justifyContent": "spaceAround"
+        },
+        "children": [
+          {
+            "id": "n_spaceAroundA",
+            "type": "rect",
+            "name": "spaceAroundA",
+            "props": { "width": 50, "height": 50 }
+          },
+          {
+            "id": "n_spaceAroundB",
+            "type": "rect",
+            "name": "spaceAroundB",
+            "props": { "width": 50, "height": 50 }
+          }
+        ]
+      },
+      {
+        "id": "n_spaceEvenly",
+        "type": "group",
+        "name": "spaceEvenly",
+        "props": {
+          "y": 300,
+          "width": 250,
+          "height": 50,
+          "layout": "stack",
+          "direction": "row",
+          "justifyContent": "spaceEvenly"
+        },
+        "children": [
+          {
+            "id": "n_spaceEvenlyA",
+            "type": "rect",
+            "name": "spaceEvenlyA",
+            "props": { "width": 50, "height": 50 }
+          },
+          {
+            "id": "n_spaceEvenlyB",
+            "type": "rect",
+            "name": "spaceEvenlyB",
+            "props": { "width": 50, "height": 50 }
+          }
+        ]
+      }
+    ]
+  }
+}

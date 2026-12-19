@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.7.5", "05.13", "03.3"],
+  "description": "The focus action moves focus and queues focusOut/focusIn for phase 6; a target that is not focusable or is disabled fails",
+  "mode": "play",
+  "notes": "created (phase 6 of step 1) runs focus b: focusIn b is dispatched in the next phase-6 round of the same step. A click on c focuses a. Then focus on the plain rect fails (action.target), on the disabled focusable (action.invalid)."
+}

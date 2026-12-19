@@ -1,0 +1,13 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_m",
+  "name": "m",
+  "fields": {
+    "cfg": {
+      "kind": "value",
+      "type": "object",
+      "value": { "label": "wide", "w": 120 }
+    }
+  }
+}

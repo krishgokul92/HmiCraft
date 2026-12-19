@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.6", "05.11"],
+  "description": "arc: default gauge, sweeps (clockwise, counter-clockwise, full ring), thickness, butt and round caps, gradient color",
+  "tags": ["2d", "arc"]
+}

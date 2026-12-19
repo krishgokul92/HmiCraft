@@ -1,0 +1,43 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_handle": {
+          "x": {
+            "value": 20,
+            "layer": "runtime"
+          },
+          "y": {
+            "value": 5,
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "dragStart 10,0",
+      "docId": "scr_main",
+      "nodeId": "n_handle"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "drag 20,5",
+      "docId": "scr_main",
+      "nodeId": "n_handle"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "dragEnd 20,5",
+      "docId": "scr_main",
+      "nodeId": "n_handle"
+    }
+  ]
+}

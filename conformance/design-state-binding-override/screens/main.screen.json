@@ -1,0 +1,38 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "height": 40 }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_look",
+      "name": "look",
+      "initial": "wide",
+      "states": [
+        {
+          "name": "wide",
+          "overrides": [
+            {
+              "target": "n_box",
+              "prop": "height",
+              "value": { "$bind": "self.width / 2" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

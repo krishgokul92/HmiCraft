@@ -1,0 +1,6 @@
+{
+  "sections": ["06.5", "05.15"],
+  "description": "random(): one mulberry32 draw seeded by FNV-1a of seed|path|site|call index|evaluation count",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

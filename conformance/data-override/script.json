@@ -1,0 +1,16 @@
+{
+  "steps": [10, 10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "setDataOverride",
+      "args": ["data.v.gear", "R"]
+    },
+    {
+      "beforeStep": 3,
+      "call": "setDataOverride",
+      "args": ["data.v.gear", null]
+    }
+  ]
+}

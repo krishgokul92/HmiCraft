@@ -1,0 +1,28 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_p",
+        "type": "instance",
+        "name": "p",
+        "component": "cmp_panel",
+        "params": { "title": "P", "count": 5 }
+      },
+      {
+        "id": "n_q",
+        "type": "instance",
+        "name": "q",
+        "component": "cmp_panel",
+        "params": { "count": 1 },
+        "props": { "y": 100 }
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "visible": {
+            "value": true,
+            "layer": "state"
+          },
+          "opacity": {
+            "value": 0.5,
+            "layer": "state"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "visible": {
+            "value": false,
+            "layer": "state"
+          },
+          "opacity": {
+            "value": 0,
+            "layer": "state"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 4,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "visible": {
+            "value": true,
+            "layer": "default"
+          },
+          "opacity": {
+            "value": 0,
+            "layer": "default"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

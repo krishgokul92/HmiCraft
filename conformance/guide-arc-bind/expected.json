@@ -1,0 +1,83 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "worldBoxes": {
+        "root/scr_main@0/n_dot": [
+          [
+            {
+              "$approx": 95
+            },
+            {
+              "$approx": 5
+            }
+          ],
+          [
+            {
+              "$approx": 105
+            },
+            {
+              "$approx": 5
+            }
+          ],
+          [
+            {
+              "$approx": 105
+            },
+            {
+              "$approx": 15
+            }
+          ],
+          [
+            {
+              "$approx": 95
+            },
+            {
+              "$approx": 15
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "afterStep": 2,
+      "worldBoxes": {
+        "root/scr_main@0/n_dot": [
+          [
+            {
+              "$approx": 185
+            },
+            {
+              "$approx": 95
+            }
+          ],
+          [
+            {
+              "$approx": 195
+            },
+            {
+              "$approx": 95
+            }
+          ],
+          [
+            {
+              "$approx": 195
+            },
+            {
+              "$approx": 105
+            }
+          ],
+          [
+            {
+              "$approx": 185
+            },
+            {
+              "$approx": 105
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

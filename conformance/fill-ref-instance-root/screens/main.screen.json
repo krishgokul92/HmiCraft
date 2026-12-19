@@ -1,0 +1,22 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "designSize": [800, 500],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      { "id": "n_bar", "type": "instance", "name": "bar", "component": "cmp_bar" },
+      {
+        "id": "n_scaled",
+        "type": "instance",
+        "name": "scaled",
+        "component": "cmp_bar",
+        "props": { "x": 80, "y": 100, "width": 500, "constraintH": "scale" }
+      }
+    ]
+  }
+}

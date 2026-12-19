@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "05.6", "03.1"],
+  "description": "playAnimation target plays an animation of an instance's document; animationEnd goes to that document",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

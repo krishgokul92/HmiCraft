@@ -1,0 +1,27 @@
+// The program's icon and version, as Windows shows them.
+#include <winver.h>
+
+1 ICON "../../../apps/editor/src-tauri/icons/icon.ico"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 0,6,0,0
+PRODUCTVERSION 0,6,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "HmiCraft Player"
+      VALUE "ProductName", "HmiCraft"
+      VALUE "FileVersion", "0.6.0"
+      VALUE "ProductVersion", "0.6.0"
+      VALUE "OriginalFilename", "HmiCraftPlayer.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

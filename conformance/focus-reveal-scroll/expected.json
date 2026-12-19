@@ -1,0 +1,40 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_list": {
+          "scrollY": {
+            "value": 0,
+            "layer": "default"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 4,
+      "values": {
+        "root/scr_main@0/n_list": {
+          "scrollY": {
+            "value": {
+              "$approx": 7.0187507643203615
+            },
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 8,
+      "values": {
+        "root/scr_main@0/n_list": {
+          "scrollY": {
+            "value": 20,
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

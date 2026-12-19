@@ -1,0 +1,6 @@
+{
+  "sections": ["03.2", "03.1"],
+  "description": "stateEntered triggers with group and state filters",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,112 @@
+/* Menus of the app shell (07 § 7.1). */
+.app-menu {
+  position: absolute;
+  z-index: 130;
+  min-width: 220px;
+  margin: 0;
+  padding: 5px;
+  font-size: 13px;
+  color: var(--text);
+  list-style: none;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: none;
+  box-shadow: var(--shadow);
+}
+
+.app-menu > li {
+  position: relative;
+}
+
+.app-menu.submenu {
+  top: -6px;
+  left: 100%;
+}
+
+.app-menu.submenu.flip {
+  right: 100%;
+  left: auto;
+}
+
+.app-menu.below {
+  top: calc(100% + 4px);
+  right: 0;
+}
+
+.app-menu button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 28px;
+  padding: 3px 9px;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  background: none;
+  border-radius: 4px;
+}
+
+.app-menu button:hover:not(:disabled) {
+  filter: none;
+}
+
+.app-menu button:focus:not(:disabled),
+.app-menu button.open {
+  color: var(--on-accent);
+  background: var(--accent);
+  outline: none;
+}
+
+.app-menu button:disabled {
+  opacity: 0.45;
+}
+
+.app-menu .title {
+  flex: 1;
+}
+
+.app-menu .mark {
+  display: grid;
+  place-items: center;
+  width: 14px;
+}
+
+.app-menu .shortcut {
+  margin-left: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.app-menu button:focus .shortcut,
+.app-menu button.open .shortcut {
+  color: inherit;
+}
+
+.app-menu .separator {
+  height: 1px;
+  margin: 5px 6px;
+  background: var(--border);
+}
+
+.app-menu .menu-picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 30px;
+  overflow: hidden;
+  background: var(--page-mat);
+  border-radius: 3px;
+}
+
+.app-menu .menu-picture img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.menu-button {
+  position: relative;
+  display: inline-flex;
+}

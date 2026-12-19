@@ -1,0 +1,38 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_t",
+        "type": "text",
+        "name": "t",
+        "props": {
+          "text": { "$t": "hi" }
+        }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        { "action": "setLocale", "locale": "de-DE" }
+      ]
+    },
+    {
+      "on": "localeChanged",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "event.locale" }
+        }
+      ]
+    }
+  ]
+}

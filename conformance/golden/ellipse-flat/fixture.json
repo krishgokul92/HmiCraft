@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.5", "05.11"],
+  "description": "ellipses much longer than high: filled, with a thick outline inside their edge, blurred and glowing, turned; nothing may be open along their long axis, and the outline keeps its width at the ends",
+  "tags": ["2d", "ellipse", "blur"]
+}

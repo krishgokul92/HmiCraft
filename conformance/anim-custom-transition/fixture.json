@@ -1,0 +1,7 @@
+{
+  "sections": ["03.6", "05.8", "05.6"],
+  "description": "custom: outAnimation and inAnimation of the two screen documents drive the transition",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "No durationMs: the transition lasts as long as the longer animation (200 ms). Elapsed e = t − 10: e = 50 → out 0.5, in 0.25; e = 150 → out holds 0, in 0.75; e = 200 → done, both released (default 1)."
+}

@@ -1,0 +1,30 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_list",
+        "type": "group",
+        "name": "list",
+        "props": { "layout": "stack", "gap": 10 },
+        "children": [
+          { "id": "n_btn", "type": "instance", "name": "btn", "component": "cmp_btn" },
+          { "id": "n_chip", "type": "instance", "name": "chip", "component": "cmp_chip" },
+          {
+            "id": "n_chip2",
+            "type": "instance",
+            "name": "chip2",
+            "component": "cmp_chip",
+            "params": { "text": "abcdef" }
+          }
+        ]
+      }
+    ]
+  }
+}

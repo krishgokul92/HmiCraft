@@ -1,0 +1,25 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_host",
+        "type": "navigator",
+        "name": "host",
+        "props": { "x": 100, "y": 50, "width": 400, "height": 300, "initialScreen": "scr_inner" }
+      },
+      {
+        "id": "n_fill",
+        "type": "navigator",
+        "name": "fill",
+        "props": { "y": 400, "height": 200, "initialScreen": "scr_inner" }
+      }
+    ]
+  }
+}

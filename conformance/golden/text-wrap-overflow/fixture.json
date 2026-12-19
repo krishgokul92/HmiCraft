@@ -1,0 +1,8 @@
+{
+  "sections": ["02.6.9", "05.4.4"],
+  "description": "text wrap none/word, overflow visible/clip/ellipsis/shrink, maxLines, a word longer than the box, hard line breaks",
+  "tags": ["2d", "text"],
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2"
+  }
+}

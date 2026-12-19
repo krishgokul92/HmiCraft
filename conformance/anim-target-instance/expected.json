@@ -1,0 +1,35 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_card/n_shape": {
+          "opacity": {
+            "value": 0.5,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_card/n_shape": {
+          "opacity": {
+            "value": 1,
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 120,
+      "level": "info",
+      "message": "end blink false",
+      "docId": "cmp_card"
+    }
+  ]
+}

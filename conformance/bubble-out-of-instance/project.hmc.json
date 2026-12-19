@@ -1,0 +1,14 @@
+{
+  "format": "hmicraft.project",
+  "formatVersion": 1,
+  "id": "prj_conformance",
+  "name": "Conformance",
+  "startScreen": "scr_main",
+  "locales": ["en-US"],
+  "defaultLocale": "en-US",
+  "themes": ["day"],
+  "defaultTheme": "day",
+  "deviceProfiles": [
+    { "id": "dev_target", "name": "Target", "width": 400, "height": 300, "class": "desktop" }
+  ]
+}

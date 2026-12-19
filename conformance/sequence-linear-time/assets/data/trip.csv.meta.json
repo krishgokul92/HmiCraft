@@ -1,0 +1,12 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_trip",
+  "kind": "data",
+  "columns": ["t_ms", "speed"],
+  "stats": {
+    "rows": 4,
+    "numeric": ["t_ms", "speed"],
+    "ascending": ["t_ms"]
+  }
+}

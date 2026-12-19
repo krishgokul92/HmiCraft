@@ -1,0 +1,148 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_road",
+  "name": "Road",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "props": {
+      "background": "transparent"
+    },
+    "children": [
+      {
+        "id": "n_link0",
+        "type": "group3d",
+        "name": "link0",
+        "props": {},
+        "children": [
+          {
+            "id": "n_road0",
+            "type": "model",
+            "name": "road0",
+            "props": {
+              "asset": "ast_road",
+              "part.LeftSolid.visible": false,
+              "part.RightDash.visible": false,
+              "material.Road.baseColor": "#22303FFF",
+              "material.Path.baseColor": "#39C8FFFF",
+              "material.LineLeft.emissive": "#FFC940FF",
+              "material.LineRight.emissive": "#FFFFFFFF",
+              "material.LineFarLeft.emissive": "#FF5A4CFF",
+              "material.LineFarRight.emissive": "#4CE08AFF"
+            }
+          },
+          {
+            "id": "n_link1",
+            "type": "group3d",
+            "name": "link1",
+            "props": {
+              "position": [0, 0, 8],
+              "rotation": [0, 9, 0]
+            },
+            "children": [
+              {
+                "id": "n_road1",
+                "type": "model",
+                "name": "road1",
+                "props": {
+                  "asset": "ast_road",
+                  "part.LeftSolid.visible": false,
+                  "part.RightDash.visible": false,
+                  "material.Road.baseColor": "#22303FFF",
+                  "material.Path.baseColor": "#39C8FFFF",
+                  "material.LineLeft.emissive": "#FFC940FF",
+                  "material.LineRight.emissive": "#FFFFFFFF",
+                  "material.LineFarLeft.emissive": "#FF5A4CFF",
+                  "material.LineFarRight.emissive": "#4CE08AFF"
+                }
+              },
+              {
+                "id": "n_mark",
+                "type": "model",
+                "name": "bar",
+                "props": {
+                  "asset": "ast_marks",
+                  "position": [0, 0, 4],
+                  "material.Bar.baseColor": "#FFFFFFFF",
+                  "part.Wave.visible": false,
+                  "part.Bracket.visible": false
+                }
+              },
+              {
+                "id": "n_link2",
+                "type": "group3d",
+                "name": "link2",
+                "props": {
+                  "position": [0, 0, 8],
+                  "rotation": [0, 9, 0]
+                },
+                "children": [
+                  {
+                    "id": "n_road2",
+                    "type": "model",
+                    "name": "road2",
+                    "props": {
+                      "asset": "ast_road",
+                      "part.LeftSolid.visible": false,
+                      "part.RightDash.visible": false,
+                      "material.Road.baseColor": "#22303FFF",
+                      "material.Path.baseColor": "#39C8FFFF",
+                      "material.LineLeft.emissive": "#FFC940FF",
+                      "material.LineRight.emissive": "#FFFFFFFF",
+                      "material.LineFarLeft.emissive": "#FF5A4CFF",
+                      "material.LineFarRight.emissive": "#4CE08AFF"
+                    }
+                  },
+                  {
+                    "id": "n_car",
+                    "type": "model",
+                    "name": "car",
+                    "props": {
+                      "asset": "ast_compact",
+                      "position": [0, 0, 3],
+                      "material.Paint.baseColor": "#B3202AFF"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_amb",
+        "type": "light",
+        "name": "ambient",
+        "props": {
+          "kind": "ambient",
+          "intensity": 1.2
+        }
+      },
+      {
+        "id": "n_key",
+        "type": "light",
+        "name": "key",
+        "props": {
+          "kind": "directional",
+          "position": [0, 0.64, -0.77],
+          "rotation": [-99.1066, 20.7048, 22.2077],
+          "intensity": 2
+        }
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "camera",
+        "props": {
+          "position": [0, 9, -9],
+          "target": [1.5, 0, 9],
+          "fov": 40,
+          "near": 0.5,
+          "far": 80
+        }
+      }
+    ]
+  }
+}

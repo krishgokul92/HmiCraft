@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.4.3", "05.4.2"],
+  "description": "A hugging grid sizes fr tracks so they keep their proportions and fit their content; inside a stack it is measured like any leaf",
+  "mode": "design",
+  "notes": "One fr = max(44 / 1, 22 / 2) = 44: columns 44, 88 and auto 30. Width 5 + 44 + 10 + 88 + 10 + 30 + 5 = 192, height 5 + 40 + 5 = 50. The stack puts the 50 × 10 rect below it."
+}

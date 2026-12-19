@@ -1,0 +1,226 @@
+/* Data panel authoring (07 § 7.10): forms, problems, list and object value editors. */
+.data-panel.data-empty {
+  display: block;
+  overflow-y: auto;
+}
+
+.data-empty-body {
+  padding: 0 10px 10px;
+}
+
+.data-empty-body > p {
+  margin: 0 0 8px;
+}
+
+/* The tree takes the room the form leaves, and always shows a few rows. */
+.data-panel:not(.data-empty) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.data-panel:not(.data-empty) > .panel-toolbar {
+  flex: none;
+}
+
+.data-panel:not(.data-empty) > .data-tree {
+  flex: 1 1 0;
+  min-height: 88px;
+}
+
+.data-panel:not(.data-empty) > .field-editor {
+  flex: 0 1 auto;
+  max-height: 65%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.signal-preview .sparkline,
+.sequence-preview .sparkline {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+.data-panel .field-editor .behavior-head {
+  gap: 6px;
+}
+
+.data-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
+
+.data-control > input:not([type='checkbox']):not([type='color']),
+.data-control > select {
+  flex: 1 1 80px;
+  min-width: 0;
+}
+
+.data-control .num {
+  max-width: 110px;
+}
+
+.data-inline {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.data-color {
+  display: inline-flex;
+  flex: 1 1 auto;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
+
+.data-color input[type='color'] {
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border);
+}
+
+.data-color input:not([type='color']) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.add-field {
+  margin: 6px 0;
+  padding: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.data-problems {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+}
+
+.data-problems li {
+  margin: 2px 0;
+}
+
+.data-problems .sev-error,
+.data-issue.sev-error {
+  color: var(--danger);
+}
+
+.data-problems .sev-warning,
+.data-issue.sev-warning {
+  color: var(--warn);
+}
+
+.data-issue {
+  margin-left: 4px;
+  font-size: 11px;
+}
+
+.signal-preview {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0;
+}
+
+.object-value {
+  display: grid;
+  flex: 1 1 100%;
+  gap: 3px;
+}
+
+.object-entry {
+  display: grid;
+  grid-template-columns: minmax(50px, 1fr) 64px minmax(60px, 1.4fr) auto;
+  gap: 4px;
+  align-items: center;
+}
+
+.object-entry input,
+.object-entry select {
+  min-width: 0;
+}
+
+/* The list items dialog */
+.modal.list-editor {
+  display: grid;
+  grid-template-rows: auto auto auto auto auto auto 1fr auto;
+  width: min(1000px, 94vw);
+  max-height: 88vh;
+}
+
+.list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.list-kind {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.list-paste textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+}
+
+.list-table {
+  min-height: 120px;
+  margin-bottom: 10px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.list-head {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.grid-table .list-head input {
+  flex: none;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.list-head select {
+  flex: none;
+  width: 84px;
+  font-weight: 400;
+}
+
+.list-cell {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.list-cell .swatch {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+.list-row-actions {
+  white-space: nowrap;
+}

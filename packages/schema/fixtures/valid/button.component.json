@@ -1,0 +1,53 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_button",
+  "name": "Button",
+  "params": {
+    "label": { "type": "text", "default": "Button" },
+    "icon": { "type": "assetRef", "default": null },
+    "variant": { "type": "enum", "values": ["primary", "secondary", "ghost"], "default": "primary" }
+  },
+  "events": [{ "name": "activated", "args": { "index": { "type": "integer" } } }],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 200,
+      "height": 64,
+      "fill": { "$token": "color.accent" },
+      "cornerRadius": 12
+    },
+    "triggers": [
+      { "on": "click", "do": [{ "action": "emit", "event": "activated", "args": { "index": 0 } }] }
+    ],
+    "children": [
+      {
+        "id": "n_label",
+        "type": "text",
+        "name": "label",
+        "props": {
+          "width": "fill",
+          "text": { "$bind": "param.label" },
+          "alignH": "center",
+          "alignV": "middle"
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_press",
+      "name": "press",
+      "initial": "up",
+      "states": [
+        { "name": "up" },
+        { "name": "down", "overrides": [{ "target": "n_root", "prop": "scaleX", "value": 0.96 }] }
+      ],
+      "auto": [{ "when": "nodes.root.pressed", "state": "down" }]
+    }
+  ],
+  "animations": [],
+  "triggers": []
+}

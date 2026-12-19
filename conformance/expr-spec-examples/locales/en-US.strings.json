@@ -1,0 +1,6 @@
+{
+  "format": "hmicraft.strings",
+  "formatVersion": 1,
+  "locale": "en-US",
+  "strings": { "media.trackCount": "{n} tracks", "media.nothingPlaying": "Nothing playing" }
+}

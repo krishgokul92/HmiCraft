@@ -1,0 +1,45 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "fill": "#1B1F27FF" },
+    "children": [
+      {
+        "id": "n_back",
+        "type": "rect",
+        "name": "back",
+        "props": {
+          "width": 640,
+          "height": 360,
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              { "at": 0, "color": "#0E2A47FF" },
+              { "at": 1, "color": "#05070AFF" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_shapes",
+        "type": "viewport3d",
+        "name": "shapes",
+        "scene": "s3d_shapes",
+        "props": { "width": 320 }
+      },
+      {
+        "id": "n_car",
+        "type": "viewport3d",
+        "name": "car",
+        "scene": "s3d_car",
+        "props": { "x": 320, "width": 320, "transparent": true }
+      }
+    ]
+  }
+}

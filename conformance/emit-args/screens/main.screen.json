@@ -1,0 +1,30 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_pick",
+        "type": "instance",
+        "name": "pick",
+        "component": "cmp_pick",
+        "triggers": [
+          {
+            "on": "picked",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "str(event.value)" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

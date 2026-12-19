@@ -1,0 +1,36 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_lamp",
+  "name": "lamp",
+  "root": {
+    "id": "n_lroot",
+    "type": "group",
+    "name": "lroot",
+    "props": { "width": 50, "height": 50 },
+    "children": [
+      {
+        "id": "n_bulb",
+        "type": "rect",
+        "name": "bulb",
+        "props": { "width": 50, "height": 50, "opacity": 0 }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_light",
+      "name": "light",
+      "initial": "off",
+      "states": [
+        { "name": "off" },
+        {
+          "name": "on",
+          "overrides": [
+            { "target": "n_bulb", "prop": "opacity", "value": 1 }
+          ]
+        }
+      ]
+    }
+  ]
+}

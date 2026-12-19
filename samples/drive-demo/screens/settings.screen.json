@@ -1,0 +1,280 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_settings",
+  "name": "Settings",
+  "designSize": [1696, 1080],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": { "$token": "color.surface" }
+    },
+    "children": [
+      {
+        "id": "n_title",
+        "type": "text",
+        "name": "title",
+        "props": {
+          "x": 80,
+          "y": 48,
+          "text": { "$t": "settings.title" },
+          "fontWeight": 600,
+          "fontSize": { "$token": "font.size.xl" },
+          "color": { "$token": "color.onSurface" }
+        }
+      },
+      {
+        "id": "n_form",
+        "type": "group",
+        "name": "form",
+        "props": {
+          "x": 80,
+          "y": 176,
+          "layout": "stack",
+          "gap": { "$token": "space.xl" }
+        },
+        "children": [
+          {
+            "id": "n_language",
+            "type": "group",
+            "name": "language",
+            "props": {
+              "layout": "stack",
+              "direction": "row",
+              "gap": { "$token": "space.l" },
+              "alignItems": "center"
+            },
+            "children": [
+              {
+                "id": "n_languageLabel",
+                "type": "text",
+                "name": "languageLabel",
+                "props": {
+                  "width": 280,
+                  "text": { "$t": "settings.language" },
+                  "fontSize": { "$token": "font.size.m" },
+                  "color": { "$token": "color.onSurfaceMuted" }
+                }
+              },
+              {
+                "id": "n_languageControl",
+                "type": "instance",
+                "name": "languageControl",
+                "component": "cmp_stdSegmentedControl",
+                "params": {
+                  "segment1": "English",
+                  "segment2": "Deutsch",
+                  "segment3": "",
+                  "selectedIndex": { "$bind": "locale == 'de-DE' ? 1 : 0", "fallback": 0 }
+                },
+                "triggers": [
+                  {
+                    "on": "changed",
+                    "do": [
+                      {
+                        "action": "if",
+                        "when": "event.index == 1",
+                        "then": [
+                          { "action": "setLocale", "locale": "de-DE" }
+                        ],
+                        "else": [
+                          { "action": "setLocale", "locale": "en-US" }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n_brightness",
+            "type": "group",
+            "name": "brightness",
+            "props": {
+              "layout": "stack",
+              "direction": "row",
+              "gap": { "$token": "space.l" },
+              "alignItems": "center"
+            },
+            "children": [
+              {
+                "id": "n_brightnessLabel",
+                "type": "text",
+                "name": "brightnessLabel",
+                "props": {
+                  "width": 280,
+                  "text": { "$t": "settings.brightness" },
+                  "fontSize": { "$token": "font.size.m" },
+                  "color": { "$token": "color.onSurfaceMuted" }
+                }
+              },
+              {
+                "id": "n_brightnessControl",
+                "type": "instance",
+                "name": "brightnessControl",
+                "component": "cmp_stdSlider",
+                "params": {
+                  "value": { "$bind": "data.settings.brightness", "fallback": 80 },
+                  "min": 10,
+                  "max": 100,
+                  "step": 1
+                },
+                "triggers": [
+                  {
+                    "on": "valueChanged",
+                    "do": [
+                      {
+                        "action": "setData",
+                        "path": "data.settings.brightness",
+                        "value": { "$bind": "event.value", "fallback": 80 }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n_units",
+            "type": "group",
+            "name": "units",
+            "props": {
+              "layout": "stack",
+              "direction": "row",
+              "gap": { "$token": "space.l" },
+              "alignItems": "center"
+            },
+            "children": [
+              {
+                "id": "n_unitsLabel",
+                "type": "text",
+                "name": "unitsLabel",
+                "props": {
+                  "width": 280,
+                  "text": { "$t": "settings.units" },
+                  "fontSize": { "$token": "font.size.m" },
+                  "color": { "$token": "color.onSurfaceMuted" }
+                }
+              },
+              {
+                "id": "n_unitsControl",
+                "type": "instance",
+                "name": "unitsControl",
+                "component": "cmp_stdSegmentedControl",
+                "params": {
+                  "segment1": { "$t": "units.kmh" },
+                  "segment2": { "$t": "units.mph" },
+                  "segment3": "",
+                  "selectedIndex": { "$bind": "data.settings.units == 'mph' ? 1 : 0", "fallback": 0 }
+                },
+                "triggers": [
+                  {
+                    "on": "changed",
+                    "do": [
+                      {
+                        "action": "setData",
+                        "path": "data.settings.units",
+                        "value": { "$bind": "event.index == 1 ? 'mph' : 'kmh'", "fallback": "kmh" }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n_speedSource",
+            "type": "group",
+            "name": "speedSource",
+            "props": {
+              "layout": "stack",
+              "direction": "row",
+              "gap": { "$token": "space.l" },
+              "alignItems": "center"
+            },
+            "children": [
+              {
+                "id": "n_speedSourceLabel",
+                "type": "text",
+                "name": "speedSourceLabel",
+                "props": {
+                  "width": 280,
+                  "text": { "$t": "settings.speedSource" },
+                  "fontSize": { "$token": "font.size.m" },
+                  "color": { "$token": "color.onSurfaceMuted" }
+                }
+              },
+              {
+                "id": "n_speedSourceControl",
+                "type": "instance",
+                "name": "speedSourceControl",
+                "component": "cmp_stdSegmentedControl",
+                "params": {
+                  "segment1": { "$t": "settings.speedSine" },
+                  "segment2": { "$t": "settings.speedCycle" },
+                  "segment3": "",
+                  "selectedIndex": { "$bind": "data.settings.speedSource == 'cycle' ? 1 : 0", "fallback": 0 }
+                },
+                "triggers": [
+                  {
+                    "on": "changed",
+                    "do": [
+                      {
+                        "action": "setData",
+                        "path": "data.settings.speedSource",
+                        "value": { "$bind": "event.index == 1 ? 'cycle' : 'sine'", "fallback": "sine" }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_reset",
+        "type": "instance",
+        "name": "reset",
+        "component": "cmp_stdButton",
+        "params": {
+          "label": { "$t": "settings.reset" },
+          "variant": "danger"
+        },
+        "props": { "x": 80, "y": 928, "width": 360 },
+        "triggers": [
+          {
+            "on": "activated",
+            "do": [
+              {
+                "action": "openOverlay",
+                "component": "cmp_stdDialog",
+                "params": {
+                  "title": { "$t": "settings.resetTitle" },
+                  "message": { "$t": "settings.resetMessage" },
+                  "confirmLabel": { "$t": "settings.resetConfirm" },
+                  "cancelLabel": { "$t": "common.cancel" },
+                  "tone": "danger"
+                },
+                "id": "resetDialog"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "overlayClosed",
+      "when": "event.id == 'resetDialog' && event.result == 'confirm'",
+      "do": [
+        { "action": "setData", "path": "data.settings.brightness", "value": 80 },
+        { "action": "setData", "path": "data.settings.units", "value": "kmh" }
+      ]
+    }
+  ]
+}

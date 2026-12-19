@@ -1,0 +1,291 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_t1",
+        "type": "text",
+        "name": "t1",
+        "props": {
+          "text": { "$bind": "!0" }
+        }
+      },
+      {
+        "id": "n_t2",
+        "type": "text",
+        "name": "t2",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "!''" }
+        }
+      },
+      {
+        "id": "n_t3",
+        "type": "text",
+        "name": "t3",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "!null" }
+        }
+      },
+      {
+        "id": "n_t4",
+        "type": "text",
+        "name": "t4",
+        "props": {
+          "y": 60,
+          "text": { "$bind": "!'0'" }
+        }
+      },
+      {
+        "id": "n_t5",
+        "type": "text",
+        "name": "t5",
+        "props": {
+          "y": 80,
+          "text": { "$bind": "![]" }
+        }
+      },
+      {
+        "id": "n_t6",
+        "type": "text",
+        "name": "t6",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "!{}" }
+        }
+      },
+      {
+        "id": "n_t7",
+        "type": "text",
+        "name": "t7",
+        "props": {
+          "y": 120,
+          "text": { "$bind": "!-1" }
+        }
+      },
+      {
+        "id": "n_t8",
+        "type": "text",
+        "name": "t8",
+        "props": {
+          "y": 140,
+          "text": { "$bind": "!0.0001" }
+        }
+      },
+      {
+        "id": "n_t9",
+        "type": "text",
+        "name": "t9",
+        "props": {
+          "y": 160,
+          "text": { "$bind": "1 && 'x'" }
+        }
+      },
+      {
+        "id": "n_t10",
+        "type": "text",
+        "name": "t10",
+        "props": {
+          "y": 180,
+          "text": { "$bind": "0 || ''" }
+        }
+      },
+      {
+        "id": "n_t11",
+        "type": "text",
+        "name": "t11",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "'a' || 0" }
+        }
+      },
+      {
+        "id": "n_t12",
+        "type": "text",
+        "name": "t12",
+        "props": {
+          "y": 220,
+          "text": { "$bind": "null && 1" }
+        }
+      },
+      {
+        "id": "n_t13",
+        "type": "text",
+        "name": "t13",
+        "props": {
+          "y": 240,
+          "text": { "$bind": "'' ?? 'd'" }
+        }
+      },
+      {
+        "id": "n_t14",
+        "type": "text",
+        "name": "t14",
+        "props": {
+          "y": 260,
+          "text": { "$bind": "0 ?? 5" }
+        }
+      },
+      {
+        "id": "n_t15",
+        "type": "text",
+        "name": "t15",
+        "props": {
+          "y": 280,
+          "text": { "$bind": "false ?? true" }
+        }
+      },
+      {
+        "id": "n_t16",
+        "type": "text",
+        "name": "t16",
+        "props": {
+          "y": 300,
+          "text": { "$bind": "false && 1 / 0 == 1" }
+        }
+      },
+      {
+        "id": "n_t17",
+        "type": "text",
+        "name": "t17",
+        "props": {
+          "y": 320,
+          "text": { "$bind": "true || 1 / 0 == 1" }
+        }
+      },
+      {
+        "id": "n_t18",
+        "type": "text",
+        "name": "t18",
+        "props": {
+          "y": 340,
+          "text": { "$bind": "true ? 'yes' : 1 / 0" }
+        }
+      },
+      {
+        "id": "n_t19",
+        "type": "text",
+        "name": "t19",
+        "props": {
+          "y": 360,
+          "text": { "$bind": "'' ? 'T' : 'F'" }
+        }
+      },
+      {
+        "id": "n_t20",
+        "type": "text",
+        "name": "t20",
+        "props": {
+          "y": 380,
+          "text": { "$bind": "[] ? 'T' : 'F'" }
+        }
+      },
+      {
+        "id": "n_t21",
+        "type": "text",
+        "name": "t21",
+        "props": {
+          "y": 400,
+          "text": { "$bind": "typeOf(1)" }
+        }
+      },
+      {
+        "id": "n_t22",
+        "type": "text",
+        "name": "t22",
+        "props": {
+          "y": 420,
+          "text": { "$bind": "typeOf('s')" }
+        }
+      },
+      {
+        "id": "n_t23",
+        "type": "text",
+        "name": "t23",
+        "props": {
+          "y": 440,
+          "text": { "$bind": "typeOf(true)" }
+        }
+      },
+      {
+        "id": "n_t24",
+        "type": "text",
+        "name": "t24",
+        "props": {
+          "y": 460,
+          "text": { "$bind": "typeOf(null)" }
+        }
+      },
+      {
+        "id": "n_t25",
+        "type": "text",
+        "name": "t25",
+        "props": {
+          "y": 480,
+          "text": { "$bind": "typeOf([1, 2, 3])" }
+        }
+      },
+      {
+        "id": "n_t26",
+        "type": "text",
+        "name": "t26",
+        "props": {
+          "y": 500,
+          "text": { "$bind": "typeOf({a: 1})" }
+        }
+      },
+      {
+        "id": "n_t27",
+        "type": "text",
+        "name": "t27",
+        "props": {
+          "y": 520,
+          "text": { "$bind": "typeOf(rgba(255, 0, 0))" }
+        }
+      },
+      {
+        "id": "n_t28",
+        "type": "text",
+        "name": "t28",
+        "props": {
+          "y": 540,
+          "text": { "$bind": "len('😀')" }
+        }
+      },
+      {
+        "id": "n_t29",
+        "type": "text",
+        "name": "t29",
+        "props": {
+          "y": 560,
+          "text": { "$bind": "substr('a😀b', 1, 2)" }
+        }
+      },
+      {
+        "id": "n_t30",
+        "type": "text",
+        "name": "t30",
+        "props": {
+          "y": 580,
+          "text": { "$bind": "'😀' > '￿'" }
+        }
+      },
+      {
+        "id": "n_t31",
+        "type": "text",
+        "name": "t31",
+        "props": {
+          "y": 600,
+          "text": { "$bind": "sqrt(-1) ? \"T\" : \"F\"" }
+        }
+      }
+    ]
+  }
+}

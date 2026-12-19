@@ -1,0 +1,115 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_a": {
+          "width": {
+            "value": 120,
+            "layer": "authored"
+          },
+          "height": {
+            "value": "fill",
+            "layer": "authored"
+          },
+          "visible": {
+            "value": true,
+            "layer": "authored"
+          },
+          "fill": {
+            "value": "#AABBCCFF",
+            "layer": "authored"
+          },
+          "cornerRadius": {
+            "value": 4,
+            "layer": "authored"
+          },
+          "rotation": {
+            "value": 1.5,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_b": {
+          "width": {
+            "value": 77,
+            "layer": "authored"
+          },
+          "visible": {
+            "value": false,
+            "layer": "authored"
+          },
+          "fill": {
+            "value": "#AABBCCFF",
+            "layer": "authored"
+          },
+          "stroke": {
+            "value": "#ABCDEF80",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_c": {
+          "fill": {
+            "value": "#00FF00FF",
+            "layer": "authored"
+          },
+          "width": {
+            "value": 100,
+            "layer": "default"
+          },
+          "scaleX": {
+            "value": 1,
+            "layer": "default"
+          }
+        },
+        "root/scr_main@0/n_t": {
+          "text": {
+            "value": "[1.5,true]",
+            "layer": "authored"
+          },
+          "fontWeight": {
+            "value": 700,
+            "layer": "authored"
+          },
+          "alignH": {
+            "value": "center",
+            "layer": "authored"
+          },
+          "maxLines": {
+            "value": 2,
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_b",
+      "code": "expr.assign",
+      "prop": "width"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_c",
+      "code": "expr.assign",
+      "prop": "width"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_c",
+      "code": "expr.assign",
+      "prop": "scaleX"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_c",
+      "code": "expr.assign",
+      "prop": "fill"
+    }
+  ]
+}

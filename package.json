@@ -1,0 +1,58 @@
+{
+  "name": "hmicraft",
+  "version": "1.0.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "description": "HmiCraft: an editor for prototyping automotive and embedded HMIs",
+  "homepage": "https://github.com/krishgokul92/HmiCraft#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krishgokul92/HmiCraft.git"
+  },
+  "bugs": {
+    "url": "https://github.com/krishgokul92/HmiCraft/issues"
+  },
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter ./packages/** run build && pnpm --filter @hmicraft/editor run build",
+    "typecheck": "pnpm -r run typecheck && pnpm run typecheck:golden",
+    "typecheck:golden": "tsc -p tools/golden && tsc -p tools/golden/page && tsc -p tools/acceptance && tsc -p tools/perf && tsc -p tools/models && tsc -p native/tools",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "codegen": "pnpm --filter @hmicraft/schema run codegen",
+    "dev": "pnpm --filter @hmicraft/editor run dev",
+    "spikes": "pnpm --filter @hmicraft/spikes run dev",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test",
+    "licenses:check": "node scripts/check-licenses.mjs",
+    "licenses:check:rust": "node scripts/check-licenses.mjs --rust",
+    "notices": "node scripts/third-party-notices.mjs",
+    "notices:check": "node scripts/third-party-notices.mjs --check",
+    "golden": "node --experimental-strip-types tools/golden/run.ts",
+    "golden:update": "node --experimental-strip-types tools/golden/run.ts --update",
+    "perf": "node --experimental-strip-types tools/perf/run.ts",
+    "perf:ci": "node --experimental-strip-types tools/perf/run.ts --ci",
+    "models": "node --experimental-strip-types tools/models/make.ts",
+    "assets:demo": "pnpm --filter @hmicraft/schema exec tsx ../../samples/tools/make-demo-assets.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.4",
+    "@types/pngjs": "6.0.5",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

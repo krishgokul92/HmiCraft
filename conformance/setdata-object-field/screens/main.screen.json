@@ -1,0 +1,58 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_t",
+        "type": "text",
+        "name": "t",
+        "props": {
+          "text": { "$bind": "str(data.v.doors.frontLeft) + '/' + str(data.v.doors.lights.low)" }
+        }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "setData", "path": "data.v.doors.frontLeft", "op": "toggle" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        { "action": "setData", "path": "data.v.doors.lights.low", "value": true }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "c",
+      "do": [
+        {
+          "action": "setData",
+          "path": "data.v.doors",
+          "value": {}
+        }
+      ]
+    },
+    {
+      "on": "dataChanged",
+      "path": "data.v.doors",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "event.path + '=' + str(event.value)" }
+        }
+      ]
+    }
+  ]
+}

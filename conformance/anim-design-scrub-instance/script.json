@@ -1,0 +1,16 @@
+{
+  "steps": [16, 16],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 1,
+      "call": "scrubAnimation",
+      "args": ["root/scr_main@0/n_card", "blink", 25]
+    },
+    {
+      "beforeStep": 2,
+      "call": "scrubAnimation",
+      "args": ["root/scr_main@0/n_card", "blink", null]
+    }
+  ]
+}

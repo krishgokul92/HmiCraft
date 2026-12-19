@@ -1,0 +1,6 @@
+{
+  "sections": ["08.3"],
+  "description": "resetRoot shows one screen on the root navigator at once (no page events)",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

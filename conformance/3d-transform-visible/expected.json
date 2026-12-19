@@ -1,0 +1,82 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "bounds3d": {
+        "root/s3d_car@0/n_car": {
+          "min": [
+            {
+              "$approx": -0.5
+            },
+            {
+              "$approx": -0.5
+            },
+            {
+              "$approx": -1.5
+            }
+          ],
+          "max": [
+            {
+              "$approx": 0.5
+            },
+            {
+              "$approx": 0.5
+            },
+            {
+              "$approx": -0.5
+            }
+          ]
+        },
+        "root/s3d_car@0/n_scene": {
+          "min": [
+            {
+              "$approx": -0.5
+            },
+            {
+              "$approx": -0.5
+            },
+            {
+              "$approx": -1.5
+            }
+          ],
+          "max": [
+            {
+              "$approx": 0.5
+            },
+            {
+              "$approx": 0.5
+            },
+            {
+              "$approx": -0.5
+            }
+          ]
+        }
+      },
+      "backend": {
+        "group3d": [
+          {
+            "transform3d": {
+              "position": [0, 0, 0],
+              "rotation": [0, 90, 0],
+              "scale": [1, 1, 1]
+            }
+          }
+        ],
+        "model": [
+          {
+            "transform3d": {
+              "position": [1, 0, 0],
+              "rotation": [0, 0, 0],
+              "scale": [1, 1, 1]
+            },
+            "visible": true
+          },
+          {
+            "visible": false
+          }
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

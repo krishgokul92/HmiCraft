@@ -1,0 +1,7 @@
+{
+  "sections": ["02.6.1", "05.4.6"],
+  "description": "A node follows a path by length, turned with it or not, with a side offset; its layout box stays",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "The line is 300 long: 200 right, then 100 down, from (100, 100). 0.5 → 150 px → (250, 100). 0.75 → 225 px → (300, 125), turned 90°. Offset 10 at 0.5 → right of the direction, down: (250, 110). 1.5 on an open line → its end (300, 200)."
+}

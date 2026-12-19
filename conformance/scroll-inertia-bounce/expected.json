@@ -1,0 +1,75 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_view": {
+          "scrollY": {
+            "value": 50,
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 4,
+      "values": {
+        "root/scr_main@0/n_view": {
+          "scrollY": {
+            "value": {
+              "$approx": 193.46503134617092
+            },
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 6,
+      "values": {
+        "root/scr_main@0/n_view": {
+          "scrollY": {
+            "value": {
+              "$approx": 249.25299135268722
+            },
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 11,
+      "values": {
+        "root/scr_main@0/n_view": {
+          "scrollY": {
+            "value": {
+              "$approx": 207.9676116609434
+            },
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 14,
+      "values": {
+        "root/scr_main@0/n_view": {
+          "scrollY": {
+            "value": 200,
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 1140,
+      "level": "info",
+      "message": "end 200",
+      "docId": "scr_main",
+      "nodeId": "n_view"
+    }
+  ]
+}

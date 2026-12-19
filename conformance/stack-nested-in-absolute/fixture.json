@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.2", "05.4.1"],
+  "description": "a stack placed by absolute constraints (leftRight, right); its children follow its actual size",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "states": {
+        "root/scr_main@0/n_vp": {
+          "view": "rear"
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

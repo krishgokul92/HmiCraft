@@ -1,0 +1,48 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_vehicle",
+  "name": "vehicle",
+  "fields": {
+    "speed": {
+      "kind": "signal",
+      "type": "number",
+      "wave": "sine",
+      "min": 0,
+      "max": 180,
+      "periodMs": 20000,
+      "designValue": 88
+    },
+    "rpm": {
+      "kind": "signal",
+      "wave": "randomWalk",
+      "min": 800,
+      "max": 6500,
+      "stepPerSec": 1500,
+      "seed": 7,
+      "integer": true
+    },
+    "gear": { "kind": "value", "type": "string", "value": "D" },
+    "odometer": { "kind": "value", "type": "integer", "value": 12034, "writable": false },
+    "ambient": { "kind": "value", "type": "color", "value": "#3D8BFFFF" },
+    "tracks": {
+      "kind": "value",
+      "type": "list",
+      "value": [{ "title": "Song", "durationMs": 215000 }]
+    },
+    "doors": {
+      "kind": "object",
+      "fields": { "frontLeft": { "kind": "value", "type": "boolean", "value": false } }
+    },
+    "trip": {
+      "kind": "sequence",
+      "type": "number",
+      "source": "ast_tripCsv",
+      "column": "speed",
+      "timeColumn": "t_ms",
+      "loop": true,
+      "interpolate": "step"
+    }
+  },
+  "feed": { "url": "ws://127.0.0.1:9100", "enabled": false, "sendWrites": true }
+}

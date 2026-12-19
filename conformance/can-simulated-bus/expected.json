@@ -1,0 +1,67 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "data": {
+        "data.v.speed": 1,
+        "data.v.gear": "N",
+        "data.v.plain": 5
+      },
+      "can": {
+        "frames": [
+          {
+            "t": 10,
+            "dir": "sim",
+            "id": 291,
+            "data": "0a0002"
+          }
+        ],
+        "simulated": {
+          "v.Status": true
+        }
+      }
+    },
+    {
+      "afterStep": 9,
+      "data": {
+        "data.v.speed": 1
+      }
+    },
+    {
+      "afterStep": 10,
+      "data": {
+        "data.v.speed": 10
+      }
+    },
+    {
+      "afterStep": 20,
+      "data": {
+        "data.v.speed": 20
+      },
+      "can": {
+        "frames": [
+          {
+            "t": 10,
+            "dir": "sim",
+            "id": 291,
+            "data": "0a0002"
+          },
+          {
+            "t": 100,
+            "dir": "sim",
+            "id": 291,
+            "data": "640002"
+          },
+          {
+            "t": 200,
+            "dir": "sim",
+            "id": 291,
+            "data": "c80002"
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [],
+  "traceKinds": ["data"]
+}

@@ -1,0 +1,214 @@
+{
+  "spike": "s1-shared-context",
+  "env": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.35363.2 Chrome/156.0.8078.129 Safari/537.36 MSIX",
+    "gpuVendor": "Google Inc. (Intel)",
+    "gpuRenderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009BC4) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "devicePixelRatio": 1,
+    "screen": "1920x1080",
+    "hardwareConcurrency": 8,
+    "webgl2": true,
+    "maxTextureSize": 16384,
+    "maxSamples": 16,
+    "extensions": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_render_snorm",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "EXT_texture_norm16",
+      "KHR_parallel_shader_compile",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_blend_func_extended",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_provoking_vertex",
+      "WEBGL_stencil_texturing"
+    ],
+    "date": "2026-12-10T03:33:04.004Z"
+  },
+  "canvas": "1280x720",
+  "viewportSize": "480x270 (cost), MSAA 4x render targets",
+  "layering": {
+    "belowOutsideViewport": {
+      "at": [150, 120],
+      "expect": [255, 0, 0, 255],
+      "got": [255, 0, 0, 255],
+      "pass": true
+    },
+    "viewportOverBelow": {
+      "at": [210, 160],
+      "expect": [0, 255, 0, 255],
+      "got": [0, 255, 0, 255],
+      "pass": true
+    },
+    "viewportCenterBox": {
+      "at": [360, 270],
+      "expect": [0, 0, 255, 255],
+      "got": [0, 0, 255, 255],
+      "pass": true
+    },
+    "viewportTopLeftMarker": {
+      "at": [247, 190],
+      "expect": [255, 255, 0, 255],
+      "got": [255, 255, 0, 255],
+      "pass": true
+    },
+    "aboveOverViewport": {
+      "at": [480, 360],
+      "expect": [255, 255, 255, 255],
+      "got": [255, 255, 255, 255],
+      "pass": true
+    },
+    "background": {
+      "at": [900, 600],
+      "expect": [16, 20, 24, 255],
+      "got": [16, 20, 24, 255],
+      "pass": true
+    }
+  },
+  "layeringPass": true,
+  "leaks": {
+    "threeToPixiDifferingPixels": 0,
+    "pixiToThreeDifferingPixels": 0
+  },
+  "leaksPass": true,
+  "cost": {
+    "syncOnly": {
+      "n": 150,
+      "mean": 0.454,
+      "p50": 0.37,
+      "p95": 0.775,
+      "p99": 1.91,
+      "min": 0.32,
+      "max": 1.94
+    },
+    "twoDOnly": {
+      "n": 150,
+      "mean": 2.308,
+      "p50": 2.25,
+      "p95": 2.625,
+      "p99": 3.165,
+      "min": 2.085,
+      "max": 3.345
+    },
+    "viewports1": {
+      "threeOnly": {
+        "n": 150,
+        "mean": 2.244,
+        "p50": 2.19,
+        "p95": 2.585,
+        "p99": 2.775,
+        "min": 2.02,
+        "max": 2.8
+      },
+      "composite": {
+        "n": 150,
+        "mean": 3.873,
+        "p50": 3.83,
+        "p95": 4.31,
+        "p99": 4.6,
+        "min": 3.58,
+        "max": 4.665
+      },
+      "fallbackA": {
+        "n": 150,
+        "mean": 2.777,
+        "p50": 2.725,
+        "p95": 3.095,
+        "p99": 3.37,
+        "min": 2.495,
+        "max": 3.4
+      },
+      "overheadPerViewportMs": -0.24,
+      "fallbackAOverheadPerViewportMs": -1.345
+    },
+    "viewports2": {
+      "threeOnly": {
+        "n": 150,
+        "mean": 3.133,
+        "p50": 2.965,
+        "p95": 3.57,
+        "p99": 5.895,
+        "min": 2.675,
+        "max": 17.45
+      },
+      "composite": {
+        "n": 150,
+        "mean": 4.723,
+        "p50": 4.695,
+        "p95": 5.22,
+        "p99": 5.475,
+        "min": 4.325,
+        "max": 5.675
+      },
+      "fallbackA": {
+        "n": 150,
+        "mean": 3.362,
+        "p50": 3.335,
+        "p95": 3.72,
+        "p99": 4.16,
+        "min": 2.955,
+        "max": 4.255
+      },
+      "overheadPerViewportMs": -0.075,
+      "fallbackAOverheadPerViewportMs": -0.755
+    },
+    "viewports4": {
+      "threeOnly": {
+        "n": 150,
+        "mean": 3.863,
+        "p50": 3.815,
+        "p95": 4.445,
+        "p99": 4.65,
+        "min": 3.365,
+        "max": 4.86
+      },
+      "composite": {
+        "n": 150,
+        "mean": 5.187,
+        "p50": 5.12,
+        "p95": 5.8,
+        "p99": 6.46,
+        "min": 4.585,
+        "max": 6.8
+      },
+      "fallbackA": {
+        "n": 150,
+        "mean": 4.673,
+        "p50": 4.59,
+        "p95": 5.47,
+        "p99": 7.66,
+        "min": 3.98,
+        "max": 8.115
+      },
+      "overheadPerViewportMs": -0.144,
+      "fallbackAOverheadPerViewportMs": -0.276
+    }
+  },
+  "marginal": {
+    "threeOnlyPerViewportMs": 0.542,
+    "compositePerViewportMs": 0.43,
+    "fallbackAPerViewportMs": 0.622
+  },
+  "note": "Times are CPU+GPU per frame (readPixels sync). overhead = (composite − 2D frame − (3D frame − sync)) / k. marginal = slope from 1 to 4 viewports."
+}

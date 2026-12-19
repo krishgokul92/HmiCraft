@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.1", "05.11"],
+  "description": "opacity multiplies down the tree; overlapping children of a translucent group show through each other (no isolate); opacity 0 keeps nothing visible",
+  "tags": ["2d", "opacity"]
+}

@@ -1,0 +1,19 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_vehicle",
+  "name": "vehicle",
+  "fields": {
+    "speed": { "kind": "signal", "wave": "sine", "min": 0, "max": 180, "periodMs": 20000 },
+    "rpm": { "kind": "signal", "wave": "saw", "min": 0, "max": 5, "integer": true },
+    "level": { "kind": "signal", "wave": "square" },
+    "gear": { "kind": "value", "type": "string", "value": "D" },
+    "temp": { "kind": "value", "type": "number", "value": 18, "designValue": 21.5 },
+    "doors": {
+      "kind": "object",
+      "fields": {
+        "frontLeft": { "kind": "value", "type": "boolean", "value": true }
+      }
+    }
+  }
+}

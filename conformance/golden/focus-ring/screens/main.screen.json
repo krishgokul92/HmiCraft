@@ -1,0 +1,107 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_row",
+        "type": "group",
+        "name": "row",
+        "props": {
+          "x": 40,
+          "y": 60,
+          "width": 320,
+          "height": 60
+        },
+        "children": [
+          {
+            "id": "n_one",
+            "type": "rect",
+            "name": "one",
+            "props": {
+              "x": 0,
+              "y": 0,
+              "width": 90,
+              "height": 60,
+              "fill": "#3E63DDFF",
+              "cornerRadius": 8
+            },
+            "behaviors": {
+              "focusable": {}
+            }
+          },
+          {
+            "id": "n_two",
+            "type": "rect",
+            "name": "two",
+            "props": {
+              "x": 115,
+              "y": 0,
+              "width": 90,
+              "height": 60,
+              "fill": "#30A46CFF",
+              "cornerRadius": [16, 4, 16, 4]
+            },
+            "behaviors": {
+              "focusable": {}
+            }
+          },
+          {
+            "id": "n_three",
+            "type": "rect",
+            "name": "three",
+            "props": {
+              "x": 230,
+              "y": 0,
+              "width": 90,
+              "height": 60,
+              "fill": "#8E4EC6FF"
+            },
+            "behaviors": {
+              "focusable": {}
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_tilt",
+        "type": "rect",
+        "name": "tilt",
+        "props": {
+          "x": 150,
+          "y": 180,
+          "width": 100,
+          "height": 50,
+          "rotation": 12,
+          "fill": "#F76B15FF",
+          "cornerRadius": 10
+        },
+        "behaviors": {
+          "focusable": {
+            "order": -1
+          }
+        }
+      },
+      {
+        "id": "n_r19",
+        "type": "rect",
+        "name": "r19",
+        "props": {
+          "x": 130,
+          "y": 190,
+          "width": 40,
+          "height": 40,
+          "fill": "#FFFFFF66"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,559 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_color",
+        "type": "viewport3d",
+        "name": "color",
+        "scene": "s3d_bgcolor",
+        "props": {
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 200
+        }
+      },
+      {
+        "id": "n_env",
+        "type": "viewport3d",
+        "name": "env",
+        "scene": "s3d_bgenv",
+        "props": {
+          "x": 320,
+          "y": 0,
+          "width": 320,
+          "height": 200
+        }
+      },
+      {
+        "id": "n_blur",
+        "type": "viewport3d",
+        "name": "blur",
+        "scene": "s3d_bgblur",
+        "props": {
+          "x": 0,
+          "y": 200,
+          "width": 320,
+          "height": 200
+        }
+      },
+      {
+        "id": "n_checker",
+        "type": "group",
+        "name": "checker",
+        "props": {
+          "x": 320,
+          "y": 200,
+          "width": 320,
+          "height": 200,
+          "clip": true
+        },
+        "children": [
+          {
+            "id": "n_ck0",
+            "type": "rect",
+            "name": "ck0",
+            "props": {
+              "x": 0,
+              "y": 0,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck1",
+            "type": "rect",
+            "name": "ck1",
+            "props": {
+              "x": 40,
+              "y": 0,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck2",
+            "type": "rect",
+            "name": "ck2",
+            "props": {
+              "x": 80,
+              "y": 0,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck3",
+            "type": "rect",
+            "name": "ck3",
+            "props": {
+              "x": 120,
+              "y": 0,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck4",
+            "type": "rect",
+            "name": "ck4",
+            "props": {
+              "x": 160,
+              "y": 0,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck5",
+            "type": "rect",
+            "name": "ck5",
+            "props": {
+              "x": 200,
+              "y": 0,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck6",
+            "type": "rect",
+            "name": "ck6",
+            "props": {
+              "x": 240,
+              "y": 0,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck7",
+            "type": "rect",
+            "name": "ck7",
+            "props": {
+              "x": 280,
+              "y": 0,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck8",
+            "type": "rect",
+            "name": "ck8",
+            "props": {
+              "x": 0,
+              "y": 40,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck9",
+            "type": "rect",
+            "name": "ck9",
+            "props": {
+              "x": 40,
+              "y": 40,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck10",
+            "type": "rect",
+            "name": "ck10",
+            "props": {
+              "x": 80,
+              "y": 40,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck11",
+            "type": "rect",
+            "name": "ck11",
+            "props": {
+              "x": 120,
+              "y": 40,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck12",
+            "type": "rect",
+            "name": "ck12",
+            "props": {
+              "x": 160,
+              "y": 40,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck13",
+            "type": "rect",
+            "name": "ck13",
+            "props": {
+              "x": 200,
+              "y": 40,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck14",
+            "type": "rect",
+            "name": "ck14",
+            "props": {
+              "x": 240,
+              "y": 40,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck15",
+            "type": "rect",
+            "name": "ck15",
+            "props": {
+              "x": 280,
+              "y": 40,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck16",
+            "type": "rect",
+            "name": "ck16",
+            "props": {
+              "x": 0,
+              "y": 80,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck17",
+            "type": "rect",
+            "name": "ck17",
+            "props": {
+              "x": 40,
+              "y": 80,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck18",
+            "type": "rect",
+            "name": "ck18",
+            "props": {
+              "x": 80,
+              "y": 80,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck19",
+            "type": "rect",
+            "name": "ck19",
+            "props": {
+              "x": 120,
+              "y": 80,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck20",
+            "type": "rect",
+            "name": "ck20",
+            "props": {
+              "x": 160,
+              "y": 80,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck21",
+            "type": "rect",
+            "name": "ck21",
+            "props": {
+              "x": 200,
+              "y": 80,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck22",
+            "type": "rect",
+            "name": "ck22",
+            "props": {
+              "x": 240,
+              "y": 80,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck23",
+            "type": "rect",
+            "name": "ck23",
+            "props": {
+              "x": 280,
+              "y": 80,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck24",
+            "type": "rect",
+            "name": "ck24",
+            "props": {
+              "x": 0,
+              "y": 120,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck25",
+            "type": "rect",
+            "name": "ck25",
+            "props": {
+              "x": 40,
+              "y": 120,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck26",
+            "type": "rect",
+            "name": "ck26",
+            "props": {
+              "x": 80,
+              "y": 120,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck27",
+            "type": "rect",
+            "name": "ck27",
+            "props": {
+              "x": 120,
+              "y": 120,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck28",
+            "type": "rect",
+            "name": "ck28",
+            "props": {
+              "x": 160,
+              "y": 120,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck29",
+            "type": "rect",
+            "name": "ck29",
+            "props": {
+              "x": 200,
+              "y": 120,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck30",
+            "type": "rect",
+            "name": "ck30",
+            "props": {
+              "x": 240,
+              "y": 120,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck31",
+            "type": "rect",
+            "name": "ck31",
+            "props": {
+              "x": 280,
+              "y": 120,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck32",
+            "type": "rect",
+            "name": "ck32",
+            "props": {
+              "x": 0,
+              "y": 160,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck33",
+            "type": "rect",
+            "name": "ck33",
+            "props": {
+              "x": 40,
+              "y": 160,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck34",
+            "type": "rect",
+            "name": "ck34",
+            "props": {
+              "x": 80,
+              "y": 160,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck35",
+            "type": "rect",
+            "name": "ck35",
+            "props": {
+              "x": 120,
+              "y": 160,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck36",
+            "type": "rect",
+            "name": "ck36",
+            "props": {
+              "x": 160,
+              "y": 160,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck37",
+            "type": "rect",
+            "name": "ck37",
+            "props": {
+              "x": 200,
+              "y": 160,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          },
+          {
+            "id": "n_ck38",
+            "type": "rect",
+            "name": "ck38",
+            "props": {
+              "x": 240,
+              "y": 160,
+              "width": 40,
+              "height": 40,
+              "fill": "#E6E8EBFF"
+            }
+          },
+          {
+            "id": "n_ck39",
+            "type": "rect",
+            "name": "ck39",
+            "props": {
+              "x": 280,
+              "y": 160,
+              "width": 40,
+              "height": 40,
+              "fill": "#8A909AFF"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_clear",
+        "type": "viewport3d",
+        "name": "clear",
+        "scene": "s3d_bgcolor",
+        "props": {
+          "x": 320,
+          "y": 200,
+          "width": 320,
+          "height": 200,
+          "transparent": true
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "animations": [
+    {
+      "name": "out",
+      "durationMs": 100,
+      "tracks": [
+        {
+          "target": "n_root",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 1 },
+            { "t": 100, "v": 0 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        {
+          "action": "navigate",
+          "to": "scr_detail",
+          "transition": { "kind": "custom", "outAnimation": "out", "inAnimation": "in" }
+        }
+      ]
+    }
+  ]
+}

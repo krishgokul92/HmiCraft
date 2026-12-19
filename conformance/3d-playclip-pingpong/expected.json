@@ -1,0 +1,44 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 4,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          {
+            "clip": "Wheels",
+            "timeMs": 300,
+            "weight": 1,
+            "finished": false
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 6,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          {
+            "clip": "Wheels",
+            "timeMs": 300,
+            "weight": 1,
+            "finished": false
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 9,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          {
+            "clip": "Wheels",
+            "timeMs": 0,
+            "weight": 1,
+            "finished": false
+          }
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

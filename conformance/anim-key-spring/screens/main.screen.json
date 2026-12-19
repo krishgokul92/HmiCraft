@@ -1,0 +1,50 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "width": 10, "height": 10 }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "bounce",
+      "durationMs": 200,
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "easing": {
+                "spring": { "stiffness": 400, "damping": 10, "mass": 1 }
+              }
+            },
+            { "t": 200, "v": 100 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "bounce" }
+      ]
+    }
+  ]
+}

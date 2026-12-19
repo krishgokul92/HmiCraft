@@ -1,0 +1,17 @@
+{
+  "steps": [10, 50, 100, 10],
+  "inputs": [
+    {
+      "type": "keyDown",
+      "key": "a",
+      "t": 1
+    }
+  ],
+  "calls": [
+    {
+      "beforeStep": 4,
+      "call": "setTheme",
+      "args": ["night"]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["05.9"],
+  "description": "triangle: min + (max − min)·(1 − |2p − 1|)",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

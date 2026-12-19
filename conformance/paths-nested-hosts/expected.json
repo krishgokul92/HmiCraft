@@ -1,0 +1,46 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_host/scr_library@0/n_list[1]/n_title": {
+          "text": {
+            "value": "B",
+            "layer": "authored"
+          }
+        }
+      },
+      "layout": {
+        "root/scr_main@0/n_host/scr_library@0/n_list[1]/n_icon/n_shape": {
+          "x": 0,
+          "y": 0,
+          "width": 20,
+          "height": 20
+        }
+      },
+      "worldBoxes": {
+        "root/scr_main@0/n_host/scr_library@0/n_list[1]/n_icon/n_shape": [
+          [280, 60],
+          [300, 60],
+          [300, 80],
+          [280, 80]
+        ]
+      },
+      "pick": [
+        {
+          "at": [285, 65],
+          "paths": [
+            "root/scr_main@0/n_host/scr_library@0/n_list[1]/n_icon/n_shape",
+            "root/scr_main@0/n_host/scr_library@0/n_list[1]/n_icon/n_root",
+            "root/scr_main@0/n_host/scr_library@0/n_list[1]/n_icon",
+            "root/scr_main@0/n_host/scr_library@0/n_list[1]/n_root",
+            "root/scr_main@0/n_host/scr_library@0/n_list",
+            "root/scr_main@0/n_host/scr_library@0/n_root",
+            "root/scr_main@0/n_host",
+            "root/scr_main@0/n_root"
+          ]
+        }
+      ]
+    }
+  ]
+}

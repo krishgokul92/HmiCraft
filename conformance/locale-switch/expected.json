@@ -1,0 +1,35 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "values": {
+        "root/scr_main@0/n_t": {
+          "text": {
+            "value": "Hello",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_t": {
+          "text": {
+            "value": "Hallo",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "de-DE",
+      "docId": "scr_main"
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_hS",
+        "type": "text",
+        "name": "hS",
+        "props": {
+          "x": 20,
+          "y": 12,
+          "text": "tabular, solid",
+          "fontSize": 14,
+          "color": "#8B93A3FF"
+        }
+      },
+      {
+        "id": "n_hG",
+        "type": "text",
+        "name": "hG",
+        "props": {
+          "x": 220,
+          "y": 12,
+          "text": "tabular, gradient",
+          "fontSize": 14,
+          "color": "#8B93A3FF"
+        }
+      },
+      {
+        "id": "n_s0",
+        "type": "text",
+        "name": "s0",
+        "props": {
+          "x": 20,
+          "y": 40,
+          "width": 160,
+          "text": "111.1",
+          "fontSize": 28,
+          "color": "#FFFFFFFF",
+          "alignH": "right",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_g0",
+        "type": "text",
+        "name": "g0",
+        "props": {
+          "x": 220,
+          "y": 40,
+          "width": 160,
+          "text": "111.1",
+          "fontSize": 28,
+          "color": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#3D8BFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#FFC53DFF"
+              }
+            ]
+          },
+          "alignH": "right",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_s1",
+        "type": "text",
+        "name": "s1",
+        "props": {
+          "x": 20,
+          "y": 76,
+          "width": 160,
+          "text": "888.8",
+          "fontSize": 28,
+          "color": "#FFFFFFFF",
+          "alignH": "right",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_g1",
+        "type": "text",
+        "name": "g1",
+        "props": {
+          "x": 220,
+          "y": 76,
+          "width": 160,
+          "text": "888.8",
+          "fontSize": 28,
+          "color": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#3D8BFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#FFC53DFF"
+              }
+            ]
+          },
+          "alignH": "right",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_s2",
+        "type": "text",
+        "name": "s2",
+        "props": {
+          "x": 20,
+          "y": 112,
+          "width": 160,
+          "text": "147.0",
+          "fontSize": 28,
+          "color": "#FFFFFFFF",
+          "alignH": "right",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_g2",
+        "type": "text",
+        "name": "g2",
+        "props": {
+          "x": 220,
+          "y": 112,
+          "width": 160,
+          "text": "147.0",
+          "fontSize": 28,
+          "color": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#3D8BFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#FFC53DFF"
+              }
+            ]
+          },
+          "alignH": "right",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_s3",
+        "type": "text",
+        "name": "s3",
+        "props": {
+          "x": 20,
+          "y": 148,
+          "width": 160,
+          "text": "90.5",
+          "fontSize": 28,
+          "color": "#FFFFFFFF",
+          "alignH": "right",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_g3",
+        "type": "text",
+        "name": "g3",
+        "props": {
+          "x": 220,
+          "y": 148,
+          "width": 160,
+          "text": "90.5",
+          "fontSize": 28,
+          "color": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#3D8BFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#FFC53DFF"
+              }
+            ]
+          },
+          "alignH": "right",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_bar",
+        "type": "rect",
+        "name": "bar",
+        "props": {
+          "y": 190,
+          "width": 400,
+          "height": 1,
+          "fill": "#3A404CFF"
+        }
+      },
+      {
+        "id": "n_box0",
+        "type": "group",
+        "name": "box0",
+        "props": {
+          "x": 20,
+          "y": 204,
+          "layout": "stack",
+          "direction": "row",
+          "padding": 4,
+          "fill": "#2F3540FF"
+        },
+        "children": [
+          {
+            "id": "n_clock0",
+            "type": "text",
+            "name": "clock0",
+            "props": {
+              "text": "12:01:11",
+              "fontSize": 36,
+              "color": {
+                "type": "linear",
+                "angle": 0,
+                "stops": [
+                  {
+                    "at": 0,
+                    "color": "#3D8BFFFF"
+                  },
+                  {
+                    "at": 1,
+                    "color": "#FFC53DFF"
+                  }
+                ]
+              },
+              "tabularNumbers": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_box1",
+        "type": "group",
+        "name": "box1",
+        "props": {
+          "x": 210,
+          "y": 204,
+          "layout": "stack",
+          "direction": "row",
+          "padding": 4,
+          "fill": "#2F3540FF"
+        },
+        "children": [
+          {
+            "id": "n_clock1",
+            "type": "text",
+            "name": "clock1",
+            "props": {
+              "text": "18:58:08",
+              "fontSize": 36,
+              "color": {
+                "type": "linear",
+                "angle": 0,
+                "stops": [
+                  {
+                    "at": 0,
+                    "color": "#3D8BFFFF"
+                  },
+                  {
+                    "at": 1,
+                    "color": "#FFC53DFF"
+                  }
+                ]
+              },
+              "tabularNumbers": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_multi",
+        "type": "text",
+        "name": "multi",
+        "props": {
+          "x": 20,
+          "y": 258,
+          "width": 360,
+          "text": "1.11 km  10:01\n88.8 km  18:58",
+          "fontSize": 16,
+          "lineHeight": 1.1,
+          "alignH": "center",
+          "color": {
+            "type": "linear",
+            "angle": 45,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#3D8BFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#FFC53DFF"
+              }
+            ]
+          },
+          "tabularNumbers": true
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "part.DoorL.position": {
+            "value": [0, 0, 0],
+            "layer": "default"
+          },
+          "part.DoorL.rotation": {
+            "value": [0, 0, 0],
+            "layer": "default"
+          },
+          "part.DoorL.scale": {
+            "value": [1, 1, 1],
+            "layer": "default"
+          },
+          "part.DoorR.visible": {
+            "value": true,
+            "layer": "default"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "part.DoorL.position": {
+            "value": [0.25, 0, 0],
+            "layer": "state"
+          },
+          "part.DoorL.rotation": {
+            "value": [0, 30, 0],
+            "layer": "state"
+          },
+          "part.DoorL.scale": {
+            "value": [1.5, 1.5, 1.5],
+            "layer": "state"
+          },
+          "part.DoorR.visible": {
+            "value": false,
+            "layer": "state"
+          }
+        }
+      },
+      "backend": {
+        "model": [
+          {
+            "props": {
+              "part.DoorL.position": [0.25, 0, 0],
+              "part.DoorL.rotation": [0, 30, 0],
+              "part.DoorL.scale": [1.5, 1.5, 1.5],
+              "part.DoorR.visible": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 4,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "part.DoorL.position": {
+            "value": [0.5, 0, 0],
+            "layer": "state"
+          },
+          "part.DoorL.rotation": {
+            "value": [0, 60, 0],
+            "layer": "state"
+          },
+          "part.DoorL.scale": {
+            "value": [2, 2, 2],
+            "layer": "state"
+          }
+        }
+      },
+      "backend": {
+        "model": [
+          {
+            "props": {
+              "part.DoorL.position": [0.5, 0, 0],
+              "part.DoorL.rotation": [0, 60, 0],
+              "part.DoorL.scale": [2, 2, 2]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

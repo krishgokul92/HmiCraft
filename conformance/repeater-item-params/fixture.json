@@ -1,0 +1,6 @@
+{
+  "sections": ["02.6.11", "06.4"],
+  "description": "itemParams are evaluated per item with item and index in scope, in the repeater's scope",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

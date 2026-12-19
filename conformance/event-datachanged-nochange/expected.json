@@ -1,0 +1,5 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["data", "error", "warning"],
+  "logs": []
+}

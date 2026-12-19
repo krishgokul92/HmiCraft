@@ -1,0 +1,60 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "values": {
+        "root/scr_main@0/n_env": {
+          "text": {
+            "value": "night de-DE 1000x600 dev_target desktop",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_param": {
+          "text": {
+            "value": "Home idle 0",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_nodes": {
+          "text": {
+            "value": "w=0",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_t": {
+          "text": {
+            "value": "3 Titel",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_half": {
+          "width": {
+            "value": 150,
+            "layer": "authored"
+          },
+          "height": {
+            "value": 10,
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_nodes": {
+          "text": {
+            "value": "w=300",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_half": {
+          "height": {
+            "value": 15,
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

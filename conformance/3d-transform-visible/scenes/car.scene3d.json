@@ -1,0 +1,39 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_car",
+  "name": "Car",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "children": [
+      {
+        "id": "n_rig",
+        "type": "group3d",
+        "name": "rig",
+        "props": { "rotation": [0, 90, 0] },
+        "children": [
+          {
+            "id": "n_car",
+            "type": "model",
+            "name": "car",
+            "props": { "position": [1, 0, 0], "asset": "ast_car" }
+          }
+        ]
+      },
+      {
+        "id": "n_hidden",
+        "type": "model",
+        "name": "hidden",
+        "props": { "visible": false, "asset": "ast_car" }
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "cam",
+        "props": { "position": [0, 0, 10], "target": [0, 0, 0] }
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "//": "Tests run on Node with the headless runtime backend: Node types for fixture files.",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"]
+  },
+  "include": ["src"],
+  "exclude": []
+}

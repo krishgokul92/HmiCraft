@@ -1,0 +1,28 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_card",
+        "type": "instance",
+        "name": "card",
+        "component": "cmp_card",
+        "params": { "action": "Save" },
+        "props": { "x": 50 }
+      },
+      {
+        "id": "n_plain",
+        "type": "instance",
+        "name": "plain",
+        "component": "cmp_card",
+        "props": { "y": 300 }
+      }
+    ]
+  }
+}

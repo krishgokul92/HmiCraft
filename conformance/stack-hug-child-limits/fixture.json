@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.2"],
+  "description": "a stack that hugs is as large as its children within their min and max sizes, also when its other axis is fixed (the hug height counts the child's minHeight 41, not its height 29; the hug width the child's maxWidth 60, not its width 90)",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,183 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_r1",
+        "type": "text",
+        "name": "r1",
+        "props": {
+          "text": { "$bind": "1 / 0", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_r2",
+        "type": "text",
+        "name": "r2",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "5 % 0", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_r3",
+        "type": "text",
+        "name": "r3",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "1 < 'a'", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_r4",
+        "type": "text",
+        "name": "r4",
+        "props": {
+          "y": 60,
+          "text": { "$bind": "[1] == [1]", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_r5",
+        "type": "text",
+        "name": "r5",
+        "props": {
+          "y": 80,
+          "text": { "$bind": "{a: 1} != {a: 1}", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_r6",
+        "type": "text",
+        "name": "r6",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "null + 1", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_r7",
+        "type": "text",
+        "name": "r7",
+        "props": {
+          "y": 120,
+          "text": { "$bind": "null < 1", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_r8",
+        "type": "text",
+        "name": "r8",
+        "props": {
+          "y": 140,
+          "text": { "$bind": "-'a'", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_r9",
+        "type": "text",
+        "name": "r9",
+        "props": {
+          "y": 160,
+          "text": { "$bind": "[1, 2][0.5]", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_r10",
+        "type": "text",
+        "name": "r10",
+        "props": {
+          "y": 180,
+          "text": { "$bind": "'a' * 2", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_r11",
+        "type": "text",
+        "name": "r11",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "true + 1", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_r12",
+        "type": "text",
+        "name": "r12",
+        "props": {
+          "y": 220,
+          "text": { "$bind": "1 - null", "fallback": "ERR" }
+        }
+      },
+      {
+        "id": "n_r13",
+        "type": "text",
+        "name": "r13",
+        "props": {
+          "y": 240,
+          "text": { "$bind": "[1, 2][5]" }
+        }
+      },
+      {
+        "id": "n_r14",
+        "type": "text",
+        "name": "r14",
+        "props": {
+          "y": 260,
+          "text": { "$bind": "{a: 1}.b" }
+        }
+      },
+      {
+        "id": "n_r15",
+        "type": "text",
+        "name": "r15",
+        "props": {
+          "y": 280,
+          "text": { "$bind": "null.b" }
+        }
+      },
+      {
+        "id": "n_r16",
+        "type": "text",
+        "name": "r16",
+        "props": {
+          "y": 300,
+          "text": { "$bind": "{a: null}.a.b.c" }
+        }
+      },
+      {
+        "id": "n_r17",
+        "type": "text",
+        "name": "r17",
+        "props": {
+          "y": 320,
+          "text": { "$bind": "[1, 2][-1]" }
+        }
+      },
+      {
+        "id": "n_r18",
+        "type": "text",
+        "name": "r18",
+        "props": {
+          "y": 340,
+          "text": { "$bind": "{a: 1}['a']" }
+        }
+      },
+      {
+        "id": "n_r19",
+        "type": "text",
+        "name": "r19",
+        "props": {
+          "y": 360,
+          "text": { "$bind": "[1, 2][1.0]" }
+        }
+      }
+    ]
+  }
+}

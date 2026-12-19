@@ -1,0 +1,179 @@
+/* Paint editor (02 § 2.6.2): solid/gradient fields in the Inspector and the token editor. */
+.prop-row:has(> .paint-field) {
+  align-items: flex-start;
+}
+
+.paint-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.paint-head {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.paint-head > .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.paint-mode {
+  flex: 0 0 74px;
+}
+
+/* A checkerboard under translucent colors. */
+.checker {
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #c8c8c8 25%, transparent 25%),
+    linear-gradient(-45deg, #c8c8c8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #c8c8c8 75%),
+    linear-gradient(-45deg, transparent 75%, #c8c8c8 75%);
+  background-position:
+    0 0,
+    0 4px,
+    4px -4px,
+    -4px 0;
+  background-size: 8px 8px;
+}
+
+.paint-swatch {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.paint-swatch > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.paint-summary {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paint-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 6px;
+  padding: 6px;
+  background: var(--panel-2);
+  border-radius: 4px;
+}
+
+.paint-preview {
+  position: relative;
+  align-self: center;
+  overflow: hidden;
+  cursor: crosshair;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  touch-action: none;
+}
+
+.paint-preview-fill {
+  position: absolute;
+  inset: 0;
+}
+
+.paint-center {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  outline: 1px solid #000;
+  transform: translate(-50%, -50%);
+}
+
+.paint-geometry .field-label {
+  flex-basis: 70px;
+}
+
+.paint-ramp {
+  position: relative;
+  height: 16px;
+  margin: 4px 7px 8px;
+  cursor: copy;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  touch-action: none;
+}
+
+.paint-ramp-fill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.paint-stop {
+  position: absolute;
+  top: 9px;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  cursor: ew-resize;
+  border: 2px solid #fff;
+  border-radius: 2px;
+  outline: 1px solid #000;
+  transform: translateX(-50%);
+}
+
+.paint-stop.selected {
+  outline: 2px solid var(--accent);
+}
+
+.paint-stops {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paint-stop-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 1px 2px;
+  border-radius: 3px;
+}
+
+.paint-stop-row.selected {
+  background: var(--accent-2);
+}
+
+.paint-stop-row input[type='color'] {
+  flex: 0 0 26px;
+  height: 22px;
+  padding: 0;
+}
+
+.paint-stop-row .hex {
+  flex: 1 1 74px;
+  width: 74px;
+  min-width: 64px;
+}
+
+.paint-stop-row select {
+  flex: 1;
+  min-width: 0;
+}
+
+.paint-stop-row .paint-pos {
+  flex: 0 0 36px;
+  width: 36px;
+}

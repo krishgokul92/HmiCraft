@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmicraft:schema:component:1",
+  "title": "ComponentDocument",
+  "description": "components/**/*.component.json (02 § 2.9)",
+  "type": "object",
+  "required": ["format", "formatVersion", "id", "name", "root"],
+  "properties": {
+    "format": { "const": "hmicraft.component" },
+    "formatVersion": { "const": 1 },
+    "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/ComponentId" },
+    "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" },
+    "params": { "$ref": "urn:hmicraft:schema:common:1#/$defs/ParamDecls" },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "urn:hmicraft:schema:common:1#/$defs/EventDecl" }
+    },
+    "root": {
+      "description": "Always a group",
+      "$ref": "urn:hmicraft:schema:node:1#/$defs/GroupNode"
+    },
+    "stateGroups": { "$ref": "urn:hmicraft:schema:logic:1#/$defs/StateGroups" },
+    "animations": { "$ref": "urn:hmicraft:schema:logic:1#/$defs/Animations" },
+    "animationLayers": { "$ref": "urn:hmicraft:schema:logic:1#/$defs/AnimationLayers" },
+    "triggers": { "$ref": "urn:hmicraft:schema:logic:1#/$defs/Triggers" },
+    "editor": { "$ref": "urn:hmicraft:schema:common:1#/$defs/EditorDocMeta" }
+  },
+  "additionalProperties": false
+}

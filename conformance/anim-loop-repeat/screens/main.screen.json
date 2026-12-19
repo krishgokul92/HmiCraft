@@ -1,0 +1,56 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "width": 50, "height": 50, "opacity": 0.25 }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "fade",
+      "durationMs": 100,
+      "loop": "loop",
+      "repeat": 2,
+      "fill": "release",
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 100, "v": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "fade" }
+      ]
+    },
+    {
+      "on": "animationEnd",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "'end ' + event.animation + ' ' + str(event.stopped)" }
+        }
+      ]
+    }
+  ]
+}

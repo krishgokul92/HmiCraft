@@ -1,0 +1,24 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_row",
+  "name": "Row",
+  "params": {
+    "selected": { "type": "boolean", "default": false }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_label",
+        "type": "text",
+        "name": "label",
+        "props": {
+          "text": { "$bind": "param.selected ? 'selected' : 'idle'" }
+        }
+      }
+    ]
+  }
+}

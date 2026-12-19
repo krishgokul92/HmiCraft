@@ -1,0 +1,214 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdToast",
+  "name": "Toast",
+  "params": {
+    "message": { "type": "text", "default": "Saved", "description": "Text of the toast." },
+    "actionLabel": { "type": "text", "default": "", "description": "Label of the trailing action. Empty hides it." },
+    "tone": {
+      "type": "enum",
+      "values": ["info", "success", "warning", "danger"],
+      "default": "info",
+      "description": "Color of the status dot."
+    }
+  },
+  "events": [
+    { "name": "actionActivated" }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 640,
+      "height": 88,
+      "layout": "stack",
+      "direction": "row",
+      "gap": { "$token": "space.m" },
+      "padding": [0, 12, 0, 28],
+      "alignItems": "center",
+      "fill": { "$token": "color.surfaceRaised" },
+      "stroke": { "$token": "color.divider" },
+      "strokeWidth": 2,
+      "cornerRadius": { "$token": "radius.l" }
+    },
+    "children": [
+      {
+        "id": "n_status",
+        "type": "ellipse",
+        "name": "status",
+        "props": {
+          "width": 16,
+          "height": 16,
+          "fill": { "$token": "color.accent" }
+        }
+      },
+      {
+        "id": "n_message",
+        "type": "text",
+        "name": "message",
+        "props": {
+          "width": "fill",
+          "text": { "$bind": "param.message" },
+          "fontSize": { "$token": "font.size.m" },
+          "color": { "$token": "color.onSurface" },
+          "wrap": "none",
+          "overflow": "ellipsis"
+        }
+      },
+      {
+        "id": "n_action",
+        "type": "group",
+        "name": "action",
+        "props": {
+          "height": 64,
+          "minWidth": 96,
+          "visible": { "$bind": "param.actionLabel != ''", "fallback": false },
+          "layout": "stack",
+          "direction": "row",
+          "padding": [0, 20, 0, 20],
+          "alignItems": "center",
+          "justifyContent": "center",
+          "cornerRadius": { "$token": "radius.s" }
+        },
+        "behaviors": {
+          "pressable": {}
+        },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              { "action": "emit", "event": "actionActivated" },
+              { "action": "closeOverlay", "id": "self", "result": "action" }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "id": "n_actionText",
+            "type": "text",
+            "name": "actionText",
+            "props": {
+              "text": { "$bind": "param.actionLabel" },
+              "fontWeight": 600,
+              "fontSize": { "$token": "font.size.m" },
+              "color": { "$token": "color.accent" },
+              "wrap": "none"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_tone",
+      "name": "tone",
+      "initial": "info",
+      "states": [
+        { "name": "info" },
+        {
+          "name": "success",
+          "overrides": [
+            {
+              "target": "n_status",
+              "prop": "fill",
+              "value": { "$token": "color.success" }
+            }
+          ]
+        },
+        {
+          "name": "warning",
+          "overrides": [
+            {
+              "target": "n_status",
+              "prop": "fill",
+              "value": { "$token": "color.warning" }
+            }
+          ]
+        },
+        {
+          "name": "danger",
+          "overrides": [
+            {
+              "target": "n_status",
+              "prop": "fill",
+              "value": { "$token": "color.danger" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 200, "easing": "easeOutCubic" },
+      "auto": [
+        { "when": "param.tone == 'success'", "state": "success" },
+        { "when": "param.tone == 'warning'", "state": "warning" },
+        { "when": "param.tone == 'danger'", "state": "danger" }
+      ],
+      "autoElse": "info"
+    },
+    {
+      "id": "sg_interaction",
+      "name": "interaction",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "pressed",
+          "overrides": [
+            { "target": "n_action", "prop": "scaleX", "value": 0.94 },
+            { "target": "n_action", "prop": "scaleY", "value": 0.94 },
+            { "target": "n_actionText", "prop": "opacity", "value": 0.7 }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "pressed", "durationMs": 60, "easing": "easeOutQuad" }
+      ],
+      "auto": [
+        { "when": "nodes.action.pressed", "state": "pressed" }
+      ],
+      "autoElse": "idle"
+    }
+  ],
+  "animations": [
+    {
+      "name": "pulse",
+      "durationMs": 900,
+      "loop": "loop",
+      "repeat": 3,
+      "autoplay": true,
+      "fill": "release",
+      "tracks": [
+        {
+          "target": "n_status",
+          "prop": "scaleX",
+          "keys": [
+            { "t": 0, "v": 1, "easing": "easeOutCubic" },
+            { "t": 300, "v": 1.6, "easing": "easeInOutCubic" },
+            { "t": 900, "v": 1 }
+          ]
+        },
+        {
+          "target": "n_status",
+          "prop": "scaleY",
+          "keys": [
+            { "t": 0, "v": 1, "easing": "easeOutCubic" },
+            { "t": 300, "v": 1.6, "easing": "easeInOutCubic" },
+            { "t": 900, "v": 1 }
+          ]
+        },
+        {
+          "target": "n_status",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 1, "easing": "easeOutCubic" },
+            { "t": 300, "v": 0.55, "easing": "easeInOutCubic" },
+            { "t": 900, "v": 1 }
+          ]
+        }
+      ]
+    }
+  ]
+}

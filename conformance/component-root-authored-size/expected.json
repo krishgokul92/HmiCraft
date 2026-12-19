@@ -1,0 +1,28 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "rootInstancePath": "root/cmp_card@0",
+      "layout": {
+        "root/cmp_card@0/n_root": {
+          "x": 0,
+          "y": 0,
+          "width": 300,
+          "height": 200
+        },
+        "root/cmp_card@0/n_badge": {
+          "x": 250,
+          "y": 10,
+          "width": 40,
+          "height": 40
+        },
+        "root/cmp_card@0/n_footer": {
+          "x": 0,
+          "y": 180,
+          "width": 300,
+          "height": 20
+        }
+      }
+    }
+  ]
+}

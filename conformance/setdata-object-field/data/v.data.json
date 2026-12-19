@@ -1,0 +1,20 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "doors": {
+      "kind": "object",
+      "fields": {
+        "frontLeft": { "kind": "value", "type": "boolean", "value": true },
+        "lights": {
+          "kind": "object",
+          "fields": {
+            "low": { "kind": "value", "type": "boolean", "value": false }
+          }
+        }
+      }
+    }
+  }
+}

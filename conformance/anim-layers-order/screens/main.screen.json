@@ -1,0 +1,103 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "x": 10, "width": 50, "height": 50 }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "high",
+      "durationMs": 1000,
+      "layer": "high",
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 200 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "low",
+      "durationMs": 1000,
+      "layer": "low",
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 100 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "base",
+      "durationMs": 1000,
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 50 }
+          ]
+        }
+      ]
+    }
+  ],
+  "animationLayers": [
+    { "name": "low" },
+    { "name": "high" }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "high" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        { "action": "playAnimation", "animation": "low" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "c",
+      "do": [
+        { "action": "playAnimation", "animation": "base" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "d",
+      "do": [
+        { "action": "stopAnimation", "animation": "high", "fill": "release" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "e",
+      "do": [
+        { "action": "stopAnimation", "animation": "low", "fill": "release" }
+      ]
+    }
+  ]
+}

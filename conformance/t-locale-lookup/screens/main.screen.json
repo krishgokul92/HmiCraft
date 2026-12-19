@@ -1,0 +1,52 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_title",
+        "type": "text",
+        "name": "title",
+        "props": {
+          "text": { "$t": "home.title" },
+          "fontSize": 20
+        }
+      },
+      {
+        "id": "n_subtitle",
+        "type": "text",
+        "name": "subtitle",
+        "props": {
+          "y": 40,
+          "text": { "$t": "home.subtitle" }
+        }
+      },
+      {
+        "id": "n_count",
+        "type": "text",
+        "name": "count",
+        "props": {
+          "y": 80,
+          "text": {
+            "$t": "media.count",
+            "args": { "n": 12 }
+          }
+        }
+      },
+      {
+        "id": "n_missing",
+        "type": "text",
+        "name": "missing",
+        "props": {
+          "y": 120,
+          "text": { "$t": "home.nope" }
+        }
+      }
+    ]
+  }
+}

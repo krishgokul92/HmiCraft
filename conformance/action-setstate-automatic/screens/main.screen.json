@@ -1,0 +1,30 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "stateGroups": [
+    {
+      "id": "sg_level",
+      "name": "level",
+      "initial": "low",
+      "states": [
+        { "name": "low" },
+        { "name": "high" }
+      ],
+      "auto": [
+        { "when": "data.m.v > 5", "state": "high" }
+      ],
+      "autoElse": "low"
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        { "action": "setState", "group": "level", "state": "high" }
+      ]
+    }
+  ]
+}

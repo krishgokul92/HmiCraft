@@ -1,0 +1,50 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "error",
+      "path": "root/scr_main@0",
+      "code": "nav.unknownScreen",
+      "prop": "triggers.0.do.0"
+    },
+    {
+      "t": 10,
+      "kind": "error",
+      "path": "root/scr_main@0",
+      "code": "anim.unknown",
+      "prop": "triggers.0.do.1"
+    },
+    {
+      "t": 10,
+      "kind": "error",
+      "path": "root/scr_main@0",
+      "code": "overlay.unknownComponent",
+      "prop": "triggers.0.do.2"
+    }
+  ],
+  "logs": [
+    {
+      "t": 10,
+      "level": "error",
+      "docId": "scr_main"
+    },
+    {
+      "t": 10,
+      "level": "error",
+      "docId": "scr_main"
+    },
+    {
+      "t": 10,
+      "level": "error",
+      "docId": "scr_main"
+    },
+    {
+      "t": 10,
+      "level": "info",
+      "message": "went on",
+      "docId": "scr_main"
+    }
+  ]
+}

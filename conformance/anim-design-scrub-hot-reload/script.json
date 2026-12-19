@@ -1,0 +1,27 @@
+{
+  "steps": [16, 16],
+  "inputs": [],
+  "changes": [
+    {
+      "beforeStep": 2,
+      "change": {
+        "type": "docPatch",
+        "docId": "scr_main",
+        "ops": [
+          {
+            "op": "replace",
+            "path": "/animations/0/tracks/0/keys/1/v",
+            "value": 0.5
+          }
+        ]
+      }
+    }
+  ],
+  "calls": [
+    {
+      "beforeStep": 1,
+      "call": "scrubAnimation",
+      "args": ["root/scr_main@0", "fade", 50]
+    }
+  ]
+}

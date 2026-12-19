@@ -1,0 +1,6 @@
+{
+  "sections": ["02.6.12", "05.17", "05.4.1"],
+  "description": "a navigator node's screen takes the host's size as its root size; children adjust against its designSize",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,10 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "x": { "kind": "value", "type": "number", "value": 1 }
+  },
+  "feed": { "url": "ws://127.0.0.1:9100", "enabled": false, "sendWrites": true }
+}

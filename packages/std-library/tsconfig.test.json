@@ -1,0 +1,10 @@
+{
+  "//": "Tests run on Node: same strict settings, plus Node types (component files on disk), and the DOM library for the types of WebAssembly (the engine's logic).",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["src"],
+  "exclude": []
+}

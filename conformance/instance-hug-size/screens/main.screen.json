@@ -1,0 +1,20 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_btn",
+        "type": "instance",
+        "name": "btn",
+        "component": "cmp_btn",
+        "props": { "x": 30, "y": 40 }
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "width": 50, "height": 50, "opacity": 0.75, "fill": "#000000FF" }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "base",
+      "durationMs": 100,
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 100, "v": 100 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shake",
+      "durationMs": 100,
+      "layer": "shake",
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 5 },
+            { "t": 100, "v": 15 }
+          ]
+        },
+        {
+          "target": "n_box",
+          "prop": "opacity",
+          "keys": [
+            { "t": 0, "v": 0.25 },
+            { "t": 50, "v": 0.75 }
+          ]
+        },
+        {
+          "target": "n_box",
+          "prop": "fill",
+          "keys": [
+            { "t": 0, "v": "#FFFFFFFF" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "drift",
+      "durationMs": 100,
+      "layer": "drift",
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 100, "v": 20 }
+          ]
+        }
+      ]
+    }
+  ],
+  "animationLayers": [
+    { "name": "shake", "blend": "add" },
+    { "name": "drift", "blend": "add", "weight": 0.5 }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "base" },
+        { "action": "playAnimation", "animation": "shake" },
+        { "action": "playAnimation", "animation": "drift" }
+      ]
+    }
+  ]
+}

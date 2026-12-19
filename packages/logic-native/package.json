@@ -1,0 +1,24 @@
+{
+  "name": "@hmicraft/logic-native",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The player logic of the native C++ engine as WebAssembly, behind today's Player interface (Docs/plans/native-engine.md, stage 7)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./files": "./src/files.ts",
+    "./node": "./src/node.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hmicraft/deploy": "workspace:*",
+    "@hmicraft/runtime-core": "workspace:*",
+    "@hmicraft/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@hmicraft/expr": "workspace:*"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "steps": [10, 10],
+  "inputs": [],
+  "changes": [
+    {
+      "beforeStep": 2,
+      "change": {
+        "type": "docRemove",
+        "docId": "s3d_car"
+      }
+    }
+  ]
+}

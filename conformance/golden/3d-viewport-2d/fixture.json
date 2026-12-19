@@ -1,0 +1,10 @@
+{
+  "sections": ["09.4", "05.12", "02.6.13", "05.11"],
+  "description": "viewports composite in 2D paint order: a transparent viewport over a 2D backdrop with 2D content drawn on top of it; a half-resolution, non-antialiased viewport with opacity inside a rounded clip",
+  "tags": ["3d", "compositing", "car"],
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2",
+    "assets/models/car.glb": "samples/drive-demo/assets/models/car.glb",
+    "assets/environments/studio.hdr": "samples/drive-demo/assets/environments/studio.hdr"
+  }
+}

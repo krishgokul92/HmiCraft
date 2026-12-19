@@ -1,0 +1,15 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_carGlb",
+  "kind": "model",
+  "stats": {
+    "triangles": 49018,
+    "materials": ["Paint", "Glass", "Tire", "Chrome", "Trim", "Interior", "HeadLight", "TailLight", "Shadow"],
+    "nodes": ["Car", "Body", "Interior", "DoorL", "DoorR", "WheelFL", "WheelFR", "WheelRL", "WheelRR", "Shadow"],
+    "clips": ["DoorsOpen"],
+    "textureMB": 0.5,
+    "maxTextureSize": 256,
+    "bounds": { "min": [-1.45, 0, -2.95], "max": [1.45, 1.461, 2.95] }
+  }
+}

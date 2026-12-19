@@ -1,0 +1,48 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "x": 5, "width": 10, "height": 10 }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_mode",
+      "name": "mode",
+      "initial": "follow",
+      "states": [
+        {
+          "name": "follow",
+          "overrides": [
+            {
+              "target": "n_box",
+              "prop": "x",
+              "value": { "$bind": "data.v.x", "smoothMs": 100 }
+            }
+          ]
+        },
+        { "name": "rest" }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "setData", "path": "data.v.x", "value": 100 }
+      ]
+    }
+  ]
+}

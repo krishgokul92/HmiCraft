@@ -1,0 +1,72 @@
+{
+  "bad-node-id.screen.json": [{ "code": "schema.pattern", "path": "/root/children/0/id" }],
+  "unknown-prop.screen.json": [
+    {
+      "code": "schema.unknownProp",
+      "path": "/root/children/0/props/fontSize",
+      "severity": "warning"
+    }
+  ],
+  "wrong-size.screen.json": [
+    { "code": "schema.invalidValue", "path": "/root/children/0/props/width" }
+  ],
+  "bad-enum.screen.json": [{ "code": "schema.enum", "path": "/root/children/0/props/constraintH" }],
+  "out-of-range.screen.json": [
+    { "code": "schema.range", "path": "/root/children/0/props/fontWeight" },
+    { "code": "schema.range", "path": "/root/children/0/props/opacity" }
+  ],
+  "unknown-node-type.screen.json": [
+    { "code": "schema.unknownNodeType", "path": "/root/children/0/type" }
+  ],
+  "unknown-action.screen.json": [
+    { "code": "schema.unknownAction", "path": "/triggers/0/do/0/action" }
+  ],
+  "bad-bind.screen.json": [{ "code": "schema.type", "path": "/root/props/opacity/$bind" }],
+  "missing-initial-screen.screen.json": [
+    { "code": "schema.required", "path": "/root/children/0/props/initialScreen" }
+  ],
+  "duplicate-node.screen.json": [
+    { "code": "semantic.duplicateNodeId", "path": "/root/children/1/id" },
+    { "code": "semantic.duplicateNodeName", "path": "/root/children/1/name" }
+  ],
+  "unknown-state.screen.json": [
+    { "code": "ref.unknownState", "path": "/stateGroups/0/initial" },
+    { "code": "ref.unknownState", "path": "/stateGroups/0/transitions/0/to" }
+  ],
+  "draggable-axis.screen.json": [
+    { "code": "semantic.invalidBehaviorConfig", "path": "/root/behaviors/draggable/axis" }
+  ],
+  "override-prop-and-param.screen.json": [
+    { "code": "schema.invalidValue", "path": "/stateGroups/0/states/0/overrides/0" }
+  ],
+  "missing-root.component.json": [{ "code": "schema.required", "path": "/root" }],
+  "bad-color.tokens.json": [{ "code": "schema.pattern", "path": "/tokens/color.bad/value" }],
+  "bad-token-name.tokens.json": [{ "code": "schema.invalidKey", "path": "/tokens/color..x" }],
+  "token-without-value.tokens.json": [
+    { "code": "schema.required", "path": "/tokens/radius.s/value" }
+  ],
+  "newer-version.project.json": [{ "code": "format.unsupportedVersion", "path": "/formatVersion" }],
+  "unknown-key.project.json": [
+    { "code": "schema.unknownKey", "path": "/colour", "severity": "warning" }
+  ],
+  "unknown-format.json": [{ "code": "format.unknown", "path": "/format" }],
+  "value-type-mismatch.data.json": [
+    { "code": "schema.type", "path": "/fields/speed/value" },
+    { "code": "schema.enum", "path": "/fields/noise/wave" }
+  ],
+  "unknown-asset-kind.asset.json": [{ "code": "schema.unknownVariant", "path": "/kind" }],
+  "bad-stats.asset.json": [
+    { "code": "schema.range", "path": "/stats/width" },
+    { "code": "schema.enum", "path": "/stats/faces" },
+    { "code": "schema.type", "path": "/stats/levels" }
+  ],
+  "bad-model-bounds.asset.json": [
+    { "code": "schema.range", "path": "/stats/maxTextureSize" },
+    { "code": "schema.count", "path": "/stats/bounds/min" }
+  ],
+  "bad-data-stats.asset.json": [
+    { "code": "schema.range", "path": "/stats/rows" },
+    { "code": "schema.required", "path": "/stats/ascending" },
+    { "code": "schema.range", "path": "/stats/badRows" }
+  ]
+}

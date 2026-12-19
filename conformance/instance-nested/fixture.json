@@ -1,0 +1,6 @@
+{
+  "sections": ["02.9", "05.1", "05.17"],
+  "description": "nested instances: params pass down through param.*, paths name each instance node",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

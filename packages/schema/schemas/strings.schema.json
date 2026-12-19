@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmicraft:schema:strings:1",
+  "title": "StringsDocument",
+  "description": "locales/<locale>.strings.json (02 § 2.11). {name} placeholders are filled from $t.args or t().",
+  "type": "object",
+  "required": ["format", "formatVersion", "locale", "strings"],
+  "properties": {
+    "format": { "const": "hmicraft.strings" },
+    "formatVersion": { "const": 1 },
+    "locale": { "$ref": "urn:hmicraft:schema:common:1#/$defs/LocaleCode" },
+    "strings": {
+      "type": "object",
+      "propertyNames": { "$ref": "urn:hmicraft:schema:common:1#/$defs/StringKey" },
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

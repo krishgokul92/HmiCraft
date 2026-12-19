@@ -1,0 +1,58 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_t": {
+          "text": {
+            "value": "D",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_t": {
+          "text": {
+            "value": "R",
+            "layer": "authored"
+          }
+        }
+      },
+      "data": {
+        "data.v.gear": "R"
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_t": {
+          "text": {
+            "value": "D",
+            "layer": "authored"
+          }
+        }
+      },
+      "data": {
+        "data.v.gear": "D"
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 20,
+      "level": "info",
+      "message": "D>R",
+      "docId": "scr_main"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "R>D",
+      "docId": "scr_main"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "sections": ["02.11", "05.10"],
+  "description": "switching the locale in Play mode re-resolves plural forms with the new locale; a changed count re-selects the case",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "locale": "en-US",
+  "notes": "en-US: 1 track, 21 tracks. setLocale de-DE: 21 Titel. count = 0: Keine Titel."
+}

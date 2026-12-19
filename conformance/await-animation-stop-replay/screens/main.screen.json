@@ -1,0 +1,71 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "width": 50, "height": 50 }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "spin",
+      "durationMs": 100,
+      "loop": "loop",
+      "fill": "release",
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "rotation",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 100, "v": 360 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "spin", "await": true },
+        { "action": "log", "message": "a done" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        { "action": "playAnimation", "animation": "spin", "await": true },
+        { "action": "log", "message": "b done" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "s",
+      "do": [
+        { "action": "stopAnimation", "animation": "spin" }
+      ]
+    },
+    {
+      "on": "animationEnd",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "'end ' + str(event.stopped)" }
+        }
+      ]
+    }
+  ]
+}

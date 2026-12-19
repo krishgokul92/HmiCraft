@@ -1,0 +1,6 @@
+{
+  "sections": ["02.6.11", "05.16", "02.13"],
+  "description": "a repeater instantiates its template per item of a design-data list, as a stack column by default",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

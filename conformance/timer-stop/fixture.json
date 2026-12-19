@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3"],
+  "description": "stopTimer cancels a running timer",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

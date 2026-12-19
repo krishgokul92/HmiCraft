@@ -1,0 +1,67 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_strip",
+        "type": "group",
+        "name": "strip",
+        "props": { "width": 200, "height": 100 },
+        "behaviors": {
+          "scrollable": { "axis": "x", "inertia": false }
+        },
+        "children": [
+          {
+            "id": "n_wide",
+            "type": "rect",
+            "name": "wide",
+            "props": { "width": 600 }
+          },
+          {
+            "id": "n_btn",
+            "type": "rect",
+            "name": "btn",
+            "triggers": [
+              {
+                "on": "press",
+                "do": [
+                  { "action": "log", "message": "press" }
+                ]
+              },
+              {
+                "on": "release",
+                "do": [
+                  { "action": "log", "message": "release" }
+                ]
+              },
+              {
+                "on": "click",
+                "do": [
+                  { "action": "log", "message": "click" }
+                ]
+              },
+              {
+                "on": "cancel",
+                "do": [
+                  { "action": "log", "message": "cancel" }
+                ]
+              },
+              {
+                "on": "longPress",
+                "do": [
+                  { "action": "log", "message": "longPress" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

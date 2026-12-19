@@ -1,0 +1,46 @@
+{
+  "inputs": [],
+  "steps": [16, 16, 16],
+  "changes": [
+    {
+      "beforeStep": 2,
+      "change": {
+        "type": "docPatch",
+        "docId": "scr_main",
+        "ops": [
+          {
+            "op": "replace",
+            "path": "/root/children/0/props/gridColumns",
+            "value": ["100"]
+          }
+        ]
+      }
+    },
+    {
+      "beforeStep": 3,
+      "change": {
+        "type": "docPatch",
+        "docId": "scr_main",
+        "ops": [
+          {
+            "op": "remove",
+            "path": "/root/children/0/children/1"
+          },
+          {
+            "op": "add",
+            "path": "/root/children/0/children/0",
+            "value": {
+              "id": "n_b",
+              "type": "rect",
+              "name": "b",
+              "props": {
+                "width": "fill",
+                "height": 20
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

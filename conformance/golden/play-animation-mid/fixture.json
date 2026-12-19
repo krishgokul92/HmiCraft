@@ -1,0 +1,7 @@
+{
+  "sections": ["05.6", "05.3", "05.11"],
+  "description": "Play mode: an autoplay animation captured mid-way after stepping virtual time (position, rotation, opacity, OKLab color interpolation)",
+  "tags": ["2d", "play", "animation"],
+  "mode": "play",
+  "steps": [100, 100, 100, 100]
+}

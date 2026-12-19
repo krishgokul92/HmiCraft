@@ -1,0 +1,35 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_host",
+        "type": "navigator",
+        "name": "host",
+        "props": { "width": 200, "height": 100, "initialScreen": "scr_a" }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        {
+          "action": "navigate",
+          "to": "scr_b",
+          "host": "n_host",
+          "transition": { "kind": "fade", "durationMs": 100 },
+          "await": true
+        },
+        { "action": "log", "message": "navigated" }
+      ]
+    }
+  ]
+}

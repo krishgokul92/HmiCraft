@@ -1,0 +1,6 @@
+{
+  "sections": ["02.13", "05.16", "06.4", "06.6"],
+  "description": "bindings read design values: designValue, else value, signals (min + max) / 2 (integer rounds)",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

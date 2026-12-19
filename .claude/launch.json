@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "spikes",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "spikes"],
+      "port": 5174
+    },
+    {
+      "name": "editor-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "apps/editor"],
+      "port": 1420
+    },
+    {
+      "name": "player-harness",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "apps/player"],
+      "port": 5176
+    }
+  ]
+}

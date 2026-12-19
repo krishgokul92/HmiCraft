@@ -1,0 +1,77 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_main@0", "root/scr_c@1"]
+        },
+        {
+          "host": "root/scr_main@0/n_host",
+          "stack": ["root/scr_main@0/n_host/scr_a@0", "root/scr_main@0/n_host/scr_b@1"]
+        }
+      ]
+    },
+    {
+      "afterStep": 3,
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_main@0"]
+        },
+        {
+          "host": "root/scr_main@0/n_host",
+          "stack": ["root/scr_main@0/n_host/scr_a@0", "root/scr_main@0/n_host/scr_b@1"]
+        }
+      ]
+    },
+    {
+      "afterStep": 4,
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_main@0"]
+        },
+        {
+          "host": "root/scr_main@0/n_host",
+          "stack": ["root/scr_main@0/n_host/scr_a@0"]
+        }
+      ]
+    },
+    {
+      "afterStep": 5,
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_main@0"]
+        },
+        {
+          "host": "root/scr_main@0/n_host",
+          "stack": ["root/scr_main@0/n_host/scr_a@0"]
+        }
+      ]
+    },
+    {
+      "afterStep": 11,
+      "navigators": [
+        {
+          "host": "root",
+          "stack": ["root/scr_main@0"]
+        },
+        {
+          "host": "root/scr_main@0/n_host",
+          "stack": ["root/scr_main@0/n_host/scr_a@0", "root/scr_main@0/n_host/scr_b@1"]
+        }
+      ],
+      "overlays": [
+        {
+          "id": "dlg",
+          "component": "cmp_dialog",
+          "path": "overlay:dlg"
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "03.3", "05.5"],
+  "description": "setProperty with a spring transition: the spring sets the duration and may overshoot",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Spring k = 300, c = 20, m = 1 (default; ζ ≈ 0.577): duration 712 ms. From 0 at t = 10. t = 60: ≈ 26.03; t = 110 (the authored 100 ms are over, still moving): ≈ 68.57; t = 210: 1 − y(0.2 s) > 1, an overshoot ≈ 109.93; t = 760: 100. Steps are at most 100 ms (05 § 5.3)."
+}

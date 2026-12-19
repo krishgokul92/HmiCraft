@@ -1,0 +1,10 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_logo",
+  "kind": "image",
+  "mipmaps": true,
+  "maxSize": 2048,
+  "premultiplied": true,
+  "stats": { "width": 1024, "height": 512 }
+}

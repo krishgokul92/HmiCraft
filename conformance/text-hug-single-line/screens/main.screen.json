@@ -1,0 +1,37 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_hello",
+        "type": "text",
+        "name": "hello",
+        "props": { "x": 10, "y": 20, "text": "Hello", "fontSize": 20 }
+      },
+      {
+        "id": "n_spaced",
+        "type": "text",
+        "name": "spaced",
+        "props": { "x": 10, "y": 60, "text": "Hello", "fontSize": 20, "letterSpacing": 1 }
+      },
+      {
+        "id": "n_tall",
+        "type": "text",
+        "name": "tall",
+        "props": { "x": 10, "y": 100, "text": "Hi there", "fontSize": 20, "lineHeight": 1.5 }
+      },
+      {
+        "id": "n_words",
+        "type": "text",
+        "name": "words",
+        "props": { "x": 10, "y": 200, "text": "one two three four", "fontSize": 20 }
+      }
+    ]
+  }
+}

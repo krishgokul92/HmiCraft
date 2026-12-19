@@ -1,0 +1,37 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "states": {
+        "root/scr_main@0": {
+          "level": "low"
+        }
+      }
+    },
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "opacity": {
+            "value": 1,
+            "layer": "state"
+          }
+        }
+      },
+      "states": {
+        "root/scr_main@0": {
+          "level": "high"
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "enter high",
+      "docId": "scr_main"
+    }
+  ]
+}

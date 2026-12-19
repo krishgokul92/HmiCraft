@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.6"],
+  "description": "from: a number starts at that timeline position",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Starts at position 40 → 0.4; 25 ms later position 65 → 0.65."
+}

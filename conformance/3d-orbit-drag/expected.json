@@ -1,0 +1,73 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "redraw3d": ["root/scr_main@0/n_vp"],
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": -7.071067811865475
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 7.0710678118654755
+              }
+            ],
+            "layer": "runtime"
+          },
+          "target": {
+            "value": [0, 0, 0],
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": -10
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 0
+              }
+            ],
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 5,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": -7.071067811865475
+              },
+              {
+                "$approx": 7.0710678118654755
+              },
+              {
+                "$approx": 0
+              }
+            ],
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

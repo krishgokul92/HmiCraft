@@ -1,0 +1,7 @@
+{
+  "sections": ["02.8.2"],
+  "description": "Move mode with bounds parent keeps the node inside its parent",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "x = 0 + 300, clamped to 200 − 50 = 150"
+}

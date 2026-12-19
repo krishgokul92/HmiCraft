@@ -1,0 +1,95 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#5B6270FF"
+    },
+    "children": [
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "props": {
+          "x": 30,
+          "y": 40,
+          "width": 90,
+          "height": 70,
+          "fill": "#FFFFFFFF",
+          "cornerRadius": 10,
+          "shadow": {
+            "color": "#000000A0",
+            "offsetX": 0,
+            "offsetY": 8,
+            "blur": 16,
+            "spread": 0
+          }
+        }
+      },
+      {
+        "id": "n_b",
+        "type": "rect",
+        "name": "b",
+        "props": {
+          "x": 160,
+          "y": 40,
+          "width": 90,
+          "height": 70,
+          "fill": "#3D8BFFFF",
+          "shadow": {
+            "color": "#3D8BFFFF",
+            "offsetX": 0,
+            "offsetY": 0,
+            "blur": 24,
+            "spread": 4
+          }
+        }
+      },
+      {
+        "id": "n_c",
+        "type": "rect",
+        "name": "c",
+        "props": {
+          "x": 290,
+          "y": 40,
+          "width": 80,
+          "height": 70,
+          "fill": "#FFC53DFF",
+          "cornerRadius": 35,
+          "shadow": {
+            "color": "#00000080",
+            "offsetX": 10,
+            "offsetY": 10,
+            "blur": 0,
+            "spread": 0
+          }
+        }
+      },
+      {
+        "id": "n_d",
+        "type": "rect",
+        "name": "d",
+        "props": {
+          "x": 60,
+          "y": 170,
+          "width": 280,
+          "height": 80,
+          "fill": "#2A2F38FF",
+          "cornerRadius": 16,
+          "shadow": {
+            "color": "#E5484DC0",
+            "offsetX": -6,
+            "offsetY": 6,
+            "blur": 8,
+            "spread": -2
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_all",
+        "type": "text",
+        "name": "all",
+        "props": {
+          "text": { "$bind": "str(data.m.list)" }
+        }
+      },
+      {
+        "id": "n_one",
+        "type": "text",
+        "name": "one",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "str(data.m.list[1].v)" }
+        }
+      },
+      {
+        "id": "n_cnt",
+        "type": "text",
+        "name": "cnt",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "count(data.m.list)" }
+        }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        {
+          "action": "setData",
+          "path": { "$bind": "'data.m.list.' + 1 + '.v'" },
+          "value": 20
+        }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        {
+          "action": "setData",
+          "path": "data.m.list",
+          "value": [
+            { "v": 5 },
+            { "v": 6 },
+            { "v": 7 }
+          ]
+        }
+      ]
+    }
+  ]
+}

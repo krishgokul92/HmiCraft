@@ -1,0 +1,7 @@
+{
+  "sections": ["05.2", "05.6"],
+  "description": "Two animations on one prop: the most recently started wins; when it ends the other shows again",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "first from t = 10, second from t = 20. second wins while it runs (200, then 250 at τ = 25); it ends at t = 70 and first shows again at τ = 60 → 60; first ends at t = 110 → authored 5."
+}

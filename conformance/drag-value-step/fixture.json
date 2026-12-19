@@ -1,0 +1,7 @@
+{
+  "sections": ["02.8.2"],
+  "description": "Value mode with step rounds to multiples of step from min",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "local 47 → 23.5 → round(2.35) · 10 = 20; local 155 → 77.5 → round(7.75) · 10 = 80"
+}

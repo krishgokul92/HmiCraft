@@ -1,0 +1,32 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_a",
+  "name": "a",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_go",
+        "type": "rect",
+        "name": "go",
+        "props": { "width": 50, "height": 50 },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              {
+                "action": "navigate",
+                "to": "scr_b",
+                "host": "root",
+                "transition": { "kind": "none" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdToggle",
+  "name": "Toggle",
+  "params": {
+    "on": {
+      "type": "boolean",
+      "default": false,
+      "description": "Starting value. A tap flips it and raises changed."
+    },
+    "disabled": { "type": "boolean", "default": false, "description": "Dims the component and ignores input." }
+  },
+  "events": [
+    {
+      "name": "changed",
+      "args": {
+        "on": { "type": "boolean" }
+      }
+    }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 112,
+      "height": 64,
+      "enabled": { "$bind": "!param.disabled" }
+    },
+    "behaviors": {
+      "pressable": {}
+    },
+    "triggers": [
+      {
+        "on": "click",
+        "do": [
+          {
+            "action": "setState",
+            "group": "local",
+            "state": { "$bind": "state.value == 'on' ? 'off' : 'on'" }
+          },
+          {
+            "action": "emit",
+            "event": "changed",
+            "args": {
+              "on": { "$bind": "state.local == 'on'" }
+            }
+          }
+        ]
+      }
+    ],
+    "children": [
+      {
+        "id": "n_track",
+        "type": "rect",
+        "name": "track",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "fill": { "$token": "color.track" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      },
+      {
+        "id": "n_knob",
+        "type": "ellipse",
+        "name": "knob",
+        "props": {
+          "x": 8,
+          "y": 8,
+          "width": 48,
+          "height": 48,
+          "fill": { "$token": "color.onSurfaceMuted" }
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_local",
+      "name": "local",
+      "initial": "inherit",
+      "states": [
+        { "name": "inherit" },
+        { "name": "off" },
+        { "name": "on" }
+      ]
+    },
+    {
+      "id": "sg_value",
+      "name": "value",
+      "initial": "off",
+      "states": [
+        { "name": "off" },
+        {
+          "name": "on",
+          "overrides": [
+            {
+              "target": "n_track",
+              "prop": "fill",
+              "value": { "$token": "color.accent" }
+            },
+            {
+              "target": "n_knob",
+              "prop": "x",
+              "value": { "$bind": "parent.layoutWidth - self.layoutWidth - 8", "fallback": 56 }
+            },
+            {
+              "target": "n_knob",
+              "prop": "fill",
+              "value": { "$token": "color.onAccent" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 220, "easing": "easeInOutCubic" },
+      "auto": [
+        { "when": "state.local == 'on' || (state.local == 'inherit' && param.on)", "state": "on" }
+      ],
+      "autoElse": "off"
+    },
+    {
+      "id": "sg_interaction",
+      "name": "interaction",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "pressed",
+          "overrides": [
+            { "target": "n_knob", "prop": "scaleX", "value": 0.88 },
+            { "target": "n_knob", "prop": "scaleY", "value": 0.88 }
+          ]
+        },
+        {
+          "name": "disabled",
+          "overrides": [
+            {
+              "target": "n_root",
+              "prop": "opacity",
+              "value": { "$token": "opacity.disabled" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "pressed", "durationMs": 60, "easing": "easeOutQuad" }
+      ],
+      "auto": [
+        { "when": "param.disabled", "state": "disabled" },
+        { "when": "nodes.root.pressed", "state": "pressed" }
+      ],
+      "autoElse": "idle"
+    }
+  ]
+}

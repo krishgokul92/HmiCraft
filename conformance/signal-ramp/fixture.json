@@ -1,0 +1,6 @@
+{
+  "sections": ["05.9"],
+  "description": "ramp runs once: min + (max − min)·clamp(t/periodMs, 0, 1)",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

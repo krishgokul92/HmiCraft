@@ -1,0 +1,33 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning", "event"],
+  "trace": [
+    {
+      "t": 20,
+      "kind": "event",
+      "path": "root/scr_main@0/n_vp/n_car",
+      "name": "press"
+    },
+    {
+      "t": 30,
+      "kind": "event",
+      "path": "root/scr_main@0/n_vp/n_car",
+      "name": "release"
+    },
+    {
+      "t": 30,
+      "kind": "event",
+      "path": "root/scr_main@0/n_vp/n_car",
+      "name": "click"
+    }
+  ],
+  "logs": [
+    {
+      "t": 30,
+      "level": "info",
+      "message": "rig click car/",
+      "docId": "s3d_scene",
+      "nodeId": "n_rig"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["05.13"],
+  "description": "navigate to a screen that does not exist logs an error",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

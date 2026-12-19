@@ -1,0 +1,22 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_scene",
+  "name": "Scene",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "children": [
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "cam",
+        "props": { "position": [0, 0, 10], "target": [0, 0, 0] },
+        "behaviors": {
+          "orbit": { "autoRotateSpeed": 10 }
+        }
+      }
+    ]
+  }
+}

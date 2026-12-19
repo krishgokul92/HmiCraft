@@ -1,0 +1,7 @@
+{
+  "sections": ["05.7.1", "02.14.3", "03.2"],
+  "description": "A press trigger on a 3D group makes the models below it pickable; the nearest model under the pointer is the hit, so a model that is not pickable blocks the one behind",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "car2 (3, 0, 0) is seen at x = 272.42640687119285; the wall (2.1, 0, 3), not pickable, is in front of it (the ray to car2 crosses z = 3.5 at x = 1.95, inside the wall's 1.6…2.6). A tap at the centre hits car: the rig's click trigger runs, part null (no part geometry). Picking sees the scene as last drawn, so the taps start after the first frame."
+}

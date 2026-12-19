@@ -1,0 +1,49 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_panel": {
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 100
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_panel": {
+          "width": {
+            "value": 400,
+            "layer": "authored"
+          },
+          "fill": {
+            "value": "#0B0E13FF",
+            "layer": "authored"
+          },
+          "cornerRadius": {
+            "value": 12,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_accent": {
+          "fill": {
+            "value": "#3D8BFFFF",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_link": {
+          "fill": {
+            "value": "#3D8BFFFF",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_brand": {
+          "fill": {
+            "value": "#222222FF",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

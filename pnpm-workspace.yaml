@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+  - spikes
+
+autoInstallPeers: true
+engineStrict: true
+
+# pnpm blocks dependency install scripts by default. Allow only the ones we need.
+allowBuilds:
+  esbuild: true

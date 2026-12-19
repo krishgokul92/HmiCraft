@@ -1,0 +1,8 @@
+{
+  "sections": ["05.16", "05.12", "05.4.1"],
+  "description": "setDeviceProfile resizes the root scene view in place: it redraws, and getView3d/pick3d follow the new aspect ratio; the editor camera and aids are kept",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "rootDocId": "s3d_car",
+  "notes": "Editor camera orthoHeight 6 at (0, 0, 20). At 800 × 300 the view is 6 m tall and 16 m wide (OrthographicCamera(-8, 8, 3, -3)): projection[0] = 2 / 16 = 0.125, still 50 px per meter around the center (400, 150): (420, 150) hits the unit cube, (430, 150) misses."
+}

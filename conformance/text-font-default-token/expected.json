@@ -1,0 +1,21 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_default": {
+          "fontFamily": {
+            "value": "Roboto",
+            "layer": "default"
+          }
+        },
+        "root/scr_main@0/n_explicit": {
+          "fontFamily": {
+            "value": "Inter Display",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

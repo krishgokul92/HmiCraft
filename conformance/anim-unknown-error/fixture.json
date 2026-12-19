@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "05.13"],
+  "description": "playAnimation of an unknown animation logs anim.unknown; the action list continues",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

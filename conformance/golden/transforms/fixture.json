@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.1", "05.4.1"],
+  "description": "rotation (clockwise degrees), scale, pivots, mirrored (negative) scale and nested transforms; layout ignores transforms",
+  "tags": ["2d", "transform"]
+}

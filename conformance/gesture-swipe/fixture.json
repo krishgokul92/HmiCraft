@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.7.2", "02.8.1", "03.1"],
+  "description": "A pressable with swipe: true receives swipe {direction, velocity} after release, instead of click, when the unclaimed gesture passed the slop and the release velocity along its dominant axis exceeds 0.5 px/ms",
+  "mode": "play",
+  "notes": "Flick 1: 40 px right in 20 ms → 2 px/ms, released outside the box: release, swipe right 2. Flick 2: 30 px up in 20 ms (window covers the whole gesture) → swipe up 1.5. Drag 3: 15 px in 200 ms (last 50 ms still) → 0: release, click. A pressable without swipe never swipes (drag 4 on plain: click)."
+}

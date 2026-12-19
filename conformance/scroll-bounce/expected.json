@@ -1,0 +1,51 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_view": {
+          "scrollY": {
+            "value": {
+              "$approx": -21.568627450980394
+            },
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 4,
+      "values": {
+        "root/scr_main@0/n_view": {
+          "scrollY": {
+            "value": {
+              "$approx": -2.696078431372549
+            },
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 6,
+      "values": {
+        "root/scr_main@0/n_view": {
+          "scrollY": {
+            "value": 0,
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 430,
+      "level": "info",
+      "message": "end 0",
+      "docId": "scr_main",
+      "nodeId": "n_view"
+    }
+  ]
+}

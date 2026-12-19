@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "An override layer of weight 0.25 moves the value below it a quarter of the way",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "x: mix(100, 200, 0.25) = 125; y has no animation below, so mix(authored 20, 100, 0.25) = 40. Stopping the layer's animation with release shows what is below again."
+}

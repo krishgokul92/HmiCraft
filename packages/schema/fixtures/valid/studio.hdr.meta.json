@@ -1,0 +1,8 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_studio",
+  "kind": "environment",
+  "mapping": "equirect",
+  "stats": { "width": 2048, "height": 1024 }
+}

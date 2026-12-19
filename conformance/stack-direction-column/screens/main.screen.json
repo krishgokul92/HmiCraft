@@ -1,0 +1,34 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "designSize": [800, 500],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_stack",
+        "type": "group",
+        "name": "stack",
+        "props": { "x": 10, "y": 20, "width": 300, "height": 200, "layout": "stack" },
+        "children": [
+          {
+            "id": "n_a",
+            "type": "rect",
+            "name": "a",
+            "props": { "x": 99, "y": 99, "width": 50, "height": 40, "constraintH": "right", "constraintV": "bottom" }
+          },
+          {
+            "id": "n_b",
+            "type": "rect",
+            "name": "b",
+            "props": { "width": 60, "height": 30 }
+          }
+        ]
+      }
+    ]
+  }
+}

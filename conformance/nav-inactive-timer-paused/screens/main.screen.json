@@ -1,0 +1,36 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "startTimer", "name": "t1", "delayMs": 100 }
+      ]
+    },
+    {
+      "on": "timer",
+      "timer": "t1",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "'tick ' + str(time.ms)" }
+        }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "n",
+      "do": [
+        {
+          "action": "navigate",
+          "to": "scr_b",
+          "transition": { "kind": "none" }
+        }
+      ]
+    }
+  ]
+}

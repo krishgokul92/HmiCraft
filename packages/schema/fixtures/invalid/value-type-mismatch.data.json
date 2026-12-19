@@ -1,0 +1,10 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_bad",
+  "name": "bad",
+  "fields": {
+    "speed": { "kind": "value", "type": "number", "value": "fast" },
+    "noise": { "kind": "signal", "wave": "noise" }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "a": { "kind": "sequence", "source": "ast_trip", "column": "v", "timeColumn": "t" },
+    "b": { "kind": "sequence", "source": "ast_trip", "column": "v", "timeColumn": "t", "designValue": 5 }
+  }
+}

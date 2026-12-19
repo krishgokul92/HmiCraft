@@ -1,0 +1,100 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          {
+            "clip": "DoorsOpen",
+            "timeMs": 0,
+            "weight": 1,
+            "finished": false
+          }
+        ]
+      },
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 2,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          {
+            "clip": "DoorsOpen",
+            "timeMs": 100,
+            "weight": 1,
+            "finished": false
+          }
+        ]
+      },
+      "backend": {
+        "model": [
+          {
+            "clips": [
+              {
+                "clip": "DoorsOpen",
+                "timeMs": 100,
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 6,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          {
+            "clip": "DoorsOpen",
+            "timeMs": 500,
+            "weight": 1,
+            "finished": false
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 11,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          {
+            "clip": "DoorsOpen",
+            "timeMs": 1000,
+            "weight": 1,
+            "finished": true
+          }
+        ]
+      },
+      "backend": {
+        "model": [
+          {
+            "clips": [
+              {
+                "clip": "DoorsOpen",
+                "timeMs": 1000,
+                "weight": 1
+              }
+            ]
+          }
+        ]
+      },
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 12,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          {
+            "clip": "DoorsOpen",
+            "timeMs": 1000,
+            "weight": 1,
+            "finished": true
+          }
+        ]
+      },
+      "redraw3d": []
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

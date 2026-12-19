@@ -1,0 +1,6 @@
+{
+  "sections": ["03.2", "05.14"],
+  "description": "A when expression in error logs an error and the trigger does not run",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

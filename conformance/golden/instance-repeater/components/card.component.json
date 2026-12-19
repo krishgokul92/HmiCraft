@@ -1,0 +1,74 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_card",
+  "name": "Card",
+  "params": {
+    "title": {
+      "type": "string",
+      "default": "Card"
+    },
+    "accent": {
+      "type": "color",
+      "default": "#3D8BFFFF"
+    }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 170,
+      "height": 56,
+      "fill": "#2F3540FF",
+      "cornerRadius": 10
+    },
+    "children": [
+      {
+        "id": "n_bar",
+        "type": "rect",
+        "name": "bar",
+        "props": {
+          "x": 0,
+          "y": 0,
+          "width": 8,
+          "height": 56,
+          "constraintV": "topBottom",
+          "fill": {
+            "$bind": "param.accent"
+          }
+        }
+      },
+      {
+        "id": "n_title",
+        "type": "text",
+        "name": "title",
+        "props": {
+          "x": 20,
+          "y": 18,
+          "text": {
+            "$bind": "param.title"
+          },
+          "fontSize": 15,
+          "fontWeight": 600,
+          "color": "#E6E8EBFF"
+        }
+      },
+      {
+        "id": "n_dot",
+        "type": "ellipse",
+        "name": "dot",
+        "props": {
+          "x": 140,
+          "y": 18,
+          "width": 20,
+          "height": 20,
+          "constraintH": "right",
+          "fill": {
+            "$bind": "param.accent"
+          }
+        }
+      }
+    ]
+  }
+}

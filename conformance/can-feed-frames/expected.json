@@ -1,0 +1,29 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "data": {
+        "data.v.gear": "N"
+      }
+    },
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.speed": 100,
+        "data.v.gear": "D"
+      },
+      "can": {
+        "frames": [
+          {
+            "t": 20,
+            "dir": "in",
+            "id": 291,
+            "data": "e80303"
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [],
+  "traceKinds": ["dropped"]
+}

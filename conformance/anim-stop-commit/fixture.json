@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.6"],
+  "description": "stopAnimation commits the current values (animation fill) and queues animationEnd {stopped: true}",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Stopped at t = 60 in phase 2: the value at τ = 50 (0.5) is committed to L2. animationEnd in phase 3 of the next step (t = 70)."
+}

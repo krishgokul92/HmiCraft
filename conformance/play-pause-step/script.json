@@ -1,0 +1,25 @@
+{
+  "steps": [50, 50, 50],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "control",
+      "args": [
+        {
+          "type": "pause"
+        }
+      ]
+    },
+    {
+      "beforeStep": 3,
+      "call": "control",
+      "args": [
+        {
+          "type": "step",
+          "dtMs": 30
+        }
+      ]
+    }
+  ]
+}

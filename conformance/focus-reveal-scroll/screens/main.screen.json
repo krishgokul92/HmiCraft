@@ -1,0 +1,69 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_list",
+        "type": "group",
+        "name": "list",
+        "props": { "width": 100, "height": 100, "layout": "stack" },
+        "behaviors": {
+          "scrollable": { "axis": "y" }
+        },
+        "children": [
+          {
+            "id": "n_i0",
+            "type": "rect",
+            "name": "i0",
+            "props": { "height": 40 },
+            "behaviors": {
+              "focusable": {}
+            }
+          },
+          {
+            "id": "n_i1",
+            "type": "rect",
+            "name": "i1",
+            "props": { "height": 40 },
+            "behaviors": {
+              "focusable": {}
+            }
+          },
+          {
+            "id": "n_i2",
+            "type": "rect",
+            "name": "i2",
+            "props": { "height": 40 },
+            "behaviors": {
+              "focusable": {}
+            }
+          },
+          {
+            "id": "n_i3",
+            "type": "rect",
+            "name": "i3",
+            "props": { "height": 40 },
+            "behaviors": {
+              "focusable": {}
+            }
+          },
+          {
+            "id": "n_i4",
+            "type": "rect",
+            "name": "i4",
+            "props": { "height": 40 },
+            "behaviors": {
+              "focusable": {}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["03.6", "05.8"],
+  "description": "cover: incoming slides over a static outgoing",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Linear, 100 ms from t = 10: k = 0.5 at t = 60 (screen 400 × 300)"
+}

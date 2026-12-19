@@ -1,0 +1,38 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "data": {
+        "data.v.s": 20
+      }
+    },
+    {
+      "afterStep": 3,
+      "data": {
+        "data.v.s": 40
+      }
+    },
+    {
+      "afterStep": 5,
+      "data": {
+        "data.v.s": 50
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "warning",
+      "path": "data.v.s",
+      "code": "data.sequenceSkipped"
+    }
+  ],
+  "logs": [
+    {
+      "t": 0,
+      "level": "warn",
+      "message": "Sequence data.v.s: skipped 2 with a bad row or cell and 1 going back in time"
+    }
+  ]
+}

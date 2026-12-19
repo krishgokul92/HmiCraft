@@ -1,0 +1,329 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdStepper",
+  "name": "Stepper",
+  "params": {
+    "value": { "type": "number", "default": 0, "description": "Starting value, between min and max." },
+    "min": { "type": "number", "default": 0, "description": "Lowest value; − is disabled there." },
+    "max": { "type": "number", "default": 10, "description": "Highest value; + is disabled there." },
+    "step": { "type": "number", "default": 1, "description": "Amount each tap adds or removes." },
+    "decimals": { "type": "integer", "default": 0, "description": "Digits shown after the decimal separator." },
+    "unit": { "type": "text", "default": "", "description": "Text after the value, e.g. °C. Empty shows none." },
+    "disabled": { "type": "boolean", "default": false, "description": "Dims the component and ignores input." }
+  },
+  "events": [
+    {
+      "name": "valueChanged",
+      "args": {
+        "value": { "type": "number" }
+      }
+    }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 320,
+      "height": 72,
+      "enabled": { "$bind": "!param.disabled" }
+    },
+    "children": [
+      {
+        "id": "n_frame",
+        "type": "rect",
+        "name": "frame",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "hitTest": "never",
+          "fill": { "$token": "color.surfaceRaised" },
+          "stroke": { "$token": "color.outline" },
+          "strokeWidth": 2,
+          "cornerRadius": { "$token": "radius.m" },
+          "value": { "$bind": "clamp((param.value - param.min) / (param.max - param.min), 0, 1)", "fallback": 0 }
+        },
+        "behaviors": {
+          "draggable": { "mode": "value", "axis": "x", "min": 0, "max": 1 }
+        }
+      },
+      {
+        "id": "n_minus",
+        "type": "group",
+        "name": "minus",
+        "props": { "width": 72, "height": 72, "constraintV": "topBottom" },
+        "behaviors": {
+          "pressable": {}
+        },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              {
+                "action": "setProperty",
+                "target": "n_frame",
+                "prop": "value",
+                "value": {
+                  "$bind": "(max(param.min, round((param.min + (nodes.frame.value ?? 0) * (param.max - param.min)) - param.step, 6)) - param.min) / (param.max - param.min)"
+                }
+              },
+              {
+                "action": "emit",
+                "event": "valueChanged",
+                "args": {
+                  "value": {
+                    "$bind": "max(param.min, round((param.min + (nodes.frame.value ?? 0) * (param.max - param.min)) - param.step, 6))"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "id": "n_minusPress",
+            "type": "rect",
+            "name": "minusPress",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "opacity": 0,
+              "fill": { "$token": "color.pressOverlay" },
+              "cornerRadius": { "$token": "radius.m" }
+            }
+          },
+          {
+            "id": "n_minusBar",
+            "type": "rect",
+            "name": "minusBar",
+            "props": {
+              "x": 24,
+              "y": 34,
+              "width": 24,
+              "height": 4,
+              "constraintV": "center",
+              "fill": { "$token": "color.onSurface" },
+              "cornerRadius": { "$token": "radius.full" }
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_value",
+        "type": "text",
+        "name": "value",
+        "props": {
+          "x": 72,
+          "width": 176,
+          "height": 72,
+          "constraintH": "leftRight",
+          "constraintV": "topBottom",
+          "text": {
+            "$bind": "formatNumber((param.min + (nodes.frame.value ?? 0) * (param.max - param.min)), param.decimals, false) + (param.unit == '' ? '' : ' ' + param.unit)"
+          },
+          "fontWeight": 600,
+          "fontSize": { "$token": "font.size.m" },
+          "color": { "$token": "color.onSurface" },
+          "alignH": "center",
+          "alignV": "middle",
+          "wrap": "none",
+          "overflow": "ellipsis",
+          "tabularNumbers": true
+        }
+      },
+      {
+        "id": "n_plus",
+        "type": "group",
+        "name": "plus",
+        "props": { "x": 248, "width": 72, "height": 72, "constraintH": "right", "constraintV": "topBottom" },
+        "behaviors": {
+          "pressable": {}
+        },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              {
+                "action": "setProperty",
+                "target": "n_frame",
+                "prop": "value",
+                "value": {
+                  "$bind": "(min(param.max, round((param.min + (nodes.frame.value ?? 0) * (param.max - param.min)) + param.step, 6)) - param.min) / (param.max - param.min)"
+                }
+              },
+              {
+                "action": "emit",
+                "event": "valueChanged",
+                "args": {
+                  "value": {
+                    "$bind": "min(param.max, round((param.min + (nodes.frame.value ?? 0) * (param.max - param.min)) + param.step, 6))"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "id": "n_plusPress",
+            "type": "rect",
+            "name": "plusPress",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "opacity": 0,
+              "fill": { "$token": "color.pressOverlay" },
+              "cornerRadius": { "$token": "radius.m" }
+            }
+          },
+          {
+            "id": "n_plusBarH",
+            "type": "rect",
+            "name": "plusBarH",
+            "props": {
+              "x": 24,
+              "y": 34,
+              "width": 24,
+              "height": 4,
+              "constraintV": "center",
+              "fill": { "$token": "color.onSurface" },
+              "cornerRadius": { "$token": "radius.full" }
+            }
+          },
+          {
+            "id": "n_plusBarV",
+            "type": "rect",
+            "name": "plusBarV",
+            "props": {
+              "x": 34,
+              "y": 24,
+              "width": 4,
+              "height": 24,
+              "constraintV": "center",
+              "fill": { "$token": "color.onSurface" },
+              "cornerRadius": { "$token": "radius.full" }
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_dividerL",
+        "type": "rect",
+        "name": "dividerL",
+        "props": {
+          "x": 71,
+          "y": 16,
+          "width": 2,
+          "height": 40,
+          "constraintV": "center",
+          "fill": { "$token": "color.divider" }
+        }
+      },
+      {
+        "id": "n_dividerR",
+        "type": "rect",
+        "name": "dividerR",
+        "props": {
+          "x": 247,
+          "y": 16,
+          "width": 2,
+          "height": 40,
+          "constraintH": "right",
+          "constraintV": "center",
+          "fill": { "$token": "color.divider" }
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_limit",
+      "name": "limit",
+      "initial": "inside",
+      "states": [
+        { "name": "inside" },
+        {
+          "name": "atMin",
+          "overrides": [
+            { "target": "n_minus", "prop": "enabled", "value": false },
+            {
+              "target": "n_minusBar",
+              "prop": "opacity",
+              "value": { "$token": "opacity.disabled" }
+            }
+          ]
+        },
+        {
+          "name": "atMax",
+          "overrides": [
+            { "target": "n_plus", "prop": "enabled", "value": false },
+            {
+              "target": "n_plusBarH",
+              "prop": "opacity",
+              "value": { "$token": "opacity.disabled" }
+            },
+            {
+              "target": "n_plusBarV",
+              "prop": "opacity",
+              "value": { "$token": "opacity.disabled" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 120, "easing": "easeOutCubic" },
+      "auto": [
+        {
+          "when": "(param.min + (nodes.frame.value ?? 0) * (param.max - param.min)) <= param.min",
+          "state": "atMin"
+        },
+        {
+          "when": "(param.min + (nodes.frame.value ?? 0) * (param.max - param.min)) >= param.max",
+          "state": "atMax"
+        }
+      ],
+      "autoElse": "inside"
+    },
+    {
+      "id": "sg_interaction",
+      "name": "interaction",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "pressedMinus",
+          "overrides": [
+            { "target": "n_minusPress", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "pressedPlus",
+          "overrides": [
+            { "target": "n_plusPress", "prop": "opacity", "value": 1 }
+          ]
+        },
+        {
+          "name": "disabled",
+          "overrides": [
+            {
+              "target": "n_root",
+              "prop": "opacity",
+              "value": { "$token": "opacity.disabled" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "pressedMinus", "durationMs": 60, "easing": "easeOutQuad" },
+        { "from": "*", "to": "pressedPlus", "durationMs": 60, "easing": "easeOutQuad" }
+      ],
+      "auto": [
+        { "when": "param.disabled", "state": "disabled" },
+        { "when": "nodes.minus.pressed", "state": "pressedMinus" },
+        { "when": "nodes.plus.pressed", "state": "pressedPlus" }
+      ],
+      "autoElse": "idle"
+    }
+  ]
+}

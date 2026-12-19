@@ -1,0 +1,340 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_lg",
+        "type": "text",
+        "name": "lg",
+        "props": {
+          "x": 16,
+          "y": 10,
+          "text": "Gradient",
+          "fontSize": 56,
+          "fontWeight": 800,
+          "color": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#3D8BFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#E5484DFF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_vg",
+        "type": "text",
+        "name": "vg",
+        "props": {
+          "x": 16,
+          "y": 80,
+          "text": "Vertical",
+          "fontSize": 56,
+          "fontWeight": 800,
+          "color": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#FFC53DFF"
+              },
+              {
+                "at": 1,
+                "color": "#30A46CFF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_rg",
+        "type": "text",
+        "name": "rg",
+        "props": {
+          "x": 16,
+          "y": 150,
+          "width": 368,
+          "text": "Radial paint across a wrapped paragraph of text",
+          "fontSize": 22,
+          "fontWeight": 600,
+          "color": {
+            "type": "radial",
+            "center": [0.5, 0.5],
+            "radius": 0.6,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#FFFFFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#8E4EC6FF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_stripes",
+        "type": "group",
+        "name": "stripes",
+        "props": {
+          "x": 0,
+          "y": 230
+        },
+        "children": [
+          {
+            "id": "n_st0",
+            "type": "rect",
+            "name": "st0",
+            "props": {
+              "x": 0,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st1",
+            "type": "rect",
+            "name": "st1",
+            "props": {
+              "x": 20,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st2",
+            "type": "rect",
+            "name": "st2",
+            "props": {
+              "x": 40,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st3",
+            "type": "rect",
+            "name": "st3",
+            "props": {
+              "x": 60,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st4",
+            "type": "rect",
+            "name": "st4",
+            "props": {
+              "x": 80,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st5",
+            "type": "rect",
+            "name": "st5",
+            "props": {
+              "x": 100,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st6",
+            "type": "rect",
+            "name": "st6",
+            "props": {
+              "x": 120,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st7",
+            "type": "rect",
+            "name": "st7",
+            "props": {
+              "x": 140,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st8",
+            "type": "rect",
+            "name": "st8",
+            "props": {
+              "x": 160,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st9",
+            "type": "rect",
+            "name": "st9",
+            "props": {
+              "x": 180,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st10",
+            "type": "rect",
+            "name": "st10",
+            "props": {
+              "x": 200,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st11",
+            "type": "rect",
+            "name": "st11",
+            "props": {
+              "x": 220,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st12",
+            "type": "rect",
+            "name": "st12",
+            "props": {
+              "x": 240,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st13",
+            "type": "rect",
+            "name": "st13",
+            "props": {
+              "x": 260,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st14",
+            "type": "rect",
+            "name": "st14",
+            "props": {
+              "x": 280,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st15",
+            "type": "rect",
+            "name": "st15",
+            "props": {
+              "x": 300,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st16",
+            "type": "rect",
+            "name": "st16",
+            "props": {
+              "x": 320,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st17",
+            "type": "rect",
+            "name": "st17",
+            "props": {
+              "x": 340,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st18",
+            "type": "rect",
+            "name": "st18",
+            "props": {
+              "x": 360,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_st19",
+            "type": "rect",
+            "name": "st19",
+            "props": {
+              "x": 380,
+              "width": 10,
+              "height": 70,
+              "fill": "#3D8BFFFF"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_over",
+        "type": "text",
+        "name": "over",
+        "props": {
+          "x": 16,
+          "y": 240,
+          "text": "See-through",
+          "fontSize": 40,
+          "fontWeight": 700,
+          "color": "#FFFFFFA0"
+        }
+      }
+    ]
+  }
+}

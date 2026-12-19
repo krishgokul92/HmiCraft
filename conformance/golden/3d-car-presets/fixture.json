@@ -1,0 +1,9 @@
+{
+  "sections": ["02.6.13", "02.14.2"],
+  "description": "one scene, three viewports choosing a camera by name: front, side and rear presets (the Vehicle page framings), blurred environment background",
+  "tags": ["3d", "car", "camera"],
+  "links": {
+    "assets/models/car.glb": "samples/drive-demo/assets/models/car.glb",
+    "assets/environments/studio.hdr": "samples/drive-demo/assets/environments/studio.hdr"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The editor windows (main, and editor-<n> for P1 multiple windows, 07 § 7.2). File access goes only through the app's own scoped commands (09 § 9.7). Links open in the default browser or mail app: http, https and mailto only. The page draws the title bar (07 § 7.1), so it may move, minimize, maximize and close its own window and set its title. The dialog plugin's message boxes back window.confirm (dialog:allow-message); its file dialogs are not exposed.",
+  "windows": ["main", "editor-*"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-destroy",
+    "core:window:allow-set-title",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://*" }, { "url": "http://*" }, { "url": "mailto:*" }]
+    },
+    "opener:allow-reveal-item-in-dir",
+    "dialog:allow-message"
+  ]
+}

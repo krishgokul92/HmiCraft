@@ -1,0 +1,37 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_spheres",
+  "name": "Spheres",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "props": {
+      "envMap": "ast_studio",
+      "envIntensity": 1.5,
+      "background": "environment",
+      "backgroundBlur": 0.3
+    },
+    "children": [
+      {
+        "id": "n_spheres",
+        "type": "model",
+        "name": "spheres",
+        "props": {
+          "asset": "ast_spheres"
+        }
+      },
+      {
+        "id": "n_main",
+        "type": "camera",
+        "name": "main",
+        "props": {
+          "position": [0, 1, 7.2],
+          "target": [0, 1, 0],
+          "fov": 30
+        }
+      }
+    ]
+  }
+}

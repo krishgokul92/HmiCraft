@@ -1,0 +1,65 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_line",
+        "type": "path",
+        "name": "line",
+        "props": { "x": 100, "y": 100, "width": 200, "d": "M0 0 H200 V100", "fill": null, "stroke": "#FFFFFFFF" }
+      },
+      {
+        "id": "n_mid",
+        "type": "rect",
+        "name": "mid",
+        "props": { "x": 7, "y": 9, "width": 20, "height": 10, "guide": "n_line", "guideProgress": 0.5 }
+      },
+      {
+        "id": "n_down",
+        "type": "rect",
+        "name": "down",
+        "props": { "x": 7, "y": 9, "width": 20, "height": 10, "guide": "n_line", "guideProgress": 0.75 }
+      },
+      {
+        "id": "n_side",
+        "type": "rect",
+        "name": "side",
+        "props": {
+          "x": 7,
+          "y": 9,
+          "width": 20,
+          "height": 10,
+          "guide": "n_line",
+          "guideProgress": 0.5,
+          "guideOffset": 10
+        }
+      },
+      {
+        "id": "n_upright",
+        "type": "rect",
+        "name": "upright",
+        "props": {
+          "x": 7,
+          "y": 9,
+          "width": 20,
+          "height": 10,
+          "guide": "n_line",
+          "guideProgress": 0.75,
+          "guideRotate": false
+        }
+      },
+      {
+        "id": "n_past",
+        "type": "rect",
+        "name": "past",
+        "props": { "x": 7, "y": 9, "width": 20, "height": 10, "guide": "n_line", "guideProgress": 1.5 }
+      }
+    ]
+  }
+}

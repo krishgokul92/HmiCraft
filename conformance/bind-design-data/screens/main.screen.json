@@ -1,0 +1,32 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_bar",
+        "type": "rect",
+        "name": "bar",
+        "props": {
+          "width": { "$bind": "data.vehicle.speed" },
+          "height": { "$bind": "data.vehicle.temp" },
+          "opacity": { "$bind": "data.vehicle.level" }
+        }
+      },
+      {
+        "id": "n_info",
+        "type": "text",
+        "name": "info",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "data.vehicle.gear + data.vehicle.rpm + ' ' + data.vehicle.doors.frontLeft" }
+        }
+      }
+    ]
+  }
+}

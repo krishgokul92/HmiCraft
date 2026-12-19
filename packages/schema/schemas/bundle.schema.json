@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmicraft:schema:bundle:1",
+  "title": "BundleDocument",
+  "description": "Player bundle, assembled in memory by the editor and never stored in the project (04 § 4.8)",
+  "type": "object",
+  "required": ["format", "formatVersion", "project", "documents", "assets"],
+  "properties": {
+    "format": { "const": "hmicraft.bundle" },
+    "formatVersion": { "const": 1 },
+    "project": { "$ref": "urn:hmicraft:schema:project:1" },
+    "documents": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          { "$ref": "urn:hmicraft:schema:screen:1" },
+          { "$ref": "urn:hmicraft:schema:component:1" },
+          { "$ref": "urn:hmicraft:schema:scene3d:2" },
+          { "$ref": "urn:hmicraft:schema:tokens:1" },
+          { "$ref": "urn:hmicraft:schema:strings:1" },
+          { "$ref": "urn:hmicraft:schema:data:1" }
+        ]
+      }
+    },
+    "assets": { "type": "array", "items": { "$ref": "#/$defs/BundleAsset" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "BundleAsset": {
+      "type": "object",
+      "required": ["id", "kind", "url", "meta", "hash"],
+      "properties": {
+        "id": { "$ref": "urn:hmicraft:schema:common:1#/$defs/AssetId" },
+        "kind": { "$ref": "urn:hmicraft:schema:asset:1#/$defs/AssetKind" },
+        "url": {
+          "description": "Depends on the host (blob, custom protocol, HTTP or relative)",
+          "type": "string"
+        },
+        "meta": { "$ref": "urn:hmicraft:schema:asset:1" },
+        "hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

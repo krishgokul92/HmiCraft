@@ -1,0 +1,56 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_vp",
+        "type": "viewport3d",
+        "name": "vp",
+        "scene": "s3d_car",
+        "props": { "width": 400, "height": 200 }
+      },
+      {
+        "id": "n_badge",
+        "type": "rect",
+        "name": "badge",
+        "props": { "y": 220, "width": 20, "height": 20 }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "setState", "group": "paint", "state": "blue", "target": "n_vp" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        { "action": "setProperty", "target": "n_badge", "prop": "opacity", "value": 0.5 }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "c",
+      "do": [
+        { "action": "setProperty", "target": "n_vp", "prop": "x", "value": 50 }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "d",
+      "do": [
+        { "action": "setProperty", "target": "n_vp", "prop": "height", "value": 150 }
+      ]
+    }
+  ]
+}

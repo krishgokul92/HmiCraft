@@ -1,0 +1,49 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_bg",
+        "type": "rect",
+        "name": "bg",
+        "props": { "width": 400, "height": 300 },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "bg" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_clip",
+        "type": "group",
+        "name": "clip",
+        "props": { "width": 100, "height": 100, "clip": true },
+        "children": [
+          {
+            "id": "n_inner",
+            "type": "rect",
+            "name": "inner",
+            "props": { "width": 200, "height": 200 },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "log", "message": "inner" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

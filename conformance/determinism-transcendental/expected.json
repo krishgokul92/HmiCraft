@@ -1,0 +1,63 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_a": {
+          "x": {
+            "value": {
+              "$approx": 141.4213562373095
+            },
+            "layer": "authored"
+          },
+          "y": {
+            "value": {
+              "$approx": 23.02585092994046
+            },
+            "layer": "authored"
+          },
+          "width": {
+            "value": {
+              "$approx": 73.89056098930651
+            },
+            "layer": "authored"
+          },
+          "height": {
+            "value": {
+              "$approx": 79.69515353123397
+            },
+            "layer": "authored"
+          },
+          "rotation": {
+            "value": {
+              "$approx": 50.866025403784434
+            },
+            "layer": "authored"
+          },
+          "opacity": {
+            "value": {
+              "$approx": 0.36787944117144233
+            },
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_b": {
+          "x": {
+            "value": 0.30000000000000004,
+            "layer": "authored"
+          },
+          "y": {
+            "value": 0.3333333333333333,
+            "layer": "authored"
+          },
+          "rotation": {
+            "value": {
+              "$approx": 0.17632698070846498
+            },
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

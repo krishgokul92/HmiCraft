@@ -1,0 +1,42 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "states": {
+        "root/scr_main@0/n_vpA": {
+          "view": "front"
+        },
+        "root/scr_main@0/n_vpB": {
+          "view": "front"
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "states": {
+        "root/scr_main@0/n_vpA": {
+          "view": "side"
+        },
+        "root/scr_main@0/n_vpB": {
+          "view": "front"
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_vpA/n_cam": {
+          "position": {
+            "value": [10, 0, 0],
+            "layer": "state"
+          }
+        },
+        "root/scr_main@0/n_vpB/n_cam": {
+          "position": {
+            "value": [0, 0, 10],
+            "layer": "authored"
+          }
+        }
+      },
+      "redraw3d": ["root/scr_main@0/n_vpA"]
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

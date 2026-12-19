@@ -1,0 +1,97 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdProgressBar",
+  "name": "ProgressBar",
+  "params": {
+    "value": { "type": "number", "default": 40, "description": "Current value, between min and max." },
+    "min": { "type": "number", "default": 0, "description": "Value of an empty bar." },
+    "max": { "type": "number", "default": 100, "description": "Value of a full bar." },
+    "tone": {
+      "type": "enum",
+      "values": ["accent", "success", "warning", "danger"],
+      "default": "accent",
+      "description": "Color of the bar."
+    }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 480, "height": 12 },
+    "children": [
+      {
+        "id": "n_track",
+        "type": "rect",
+        "name": "track",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "fill": { "$token": "color.track" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      },
+      {
+        "id": "n_bar",
+        "type": "rect",
+        "name": "bar",
+        "props": {
+          "width": {
+            "$bind": "clamp((param.value - param.min) / (param.max - param.min), 0, 1) * parent.layoutWidth",
+            "fallback": 192
+          },
+          "height": "fill",
+          "fill": { "$token": "color.accent" },
+          "cornerRadius": { "$token": "radius.full" }
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_tone",
+      "name": "tone",
+      "initial": "accent",
+      "states": [
+        { "name": "accent" },
+        {
+          "name": "success",
+          "overrides": [
+            {
+              "target": "n_bar",
+              "prop": "fill",
+              "value": { "$token": "color.success" }
+            }
+          ]
+        },
+        {
+          "name": "warning",
+          "overrides": [
+            {
+              "target": "n_bar",
+              "prop": "fill",
+              "value": { "$token": "color.warning" }
+            }
+          ]
+        },
+        {
+          "name": "danger",
+          "overrides": [
+            {
+              "target": "n_bar",
+              "prop": "fill",
+              "value": { "$token": "color.danger" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 200, "easing": "easeOutCubic" },
+      "auto": [
+        { "when": "param.tone == 'success'", "state": "success" },
+        { "when": "param.tone == 'warning'", "state": "warning" },
+        { "when": "param.tone == 'danger'", "state": "danger" }
+      ],
+      "autoElse": "accent"
+    }
+  ]
+}

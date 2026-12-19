@@ -1,0 +1,25 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_rep",
+        "type": "repeater",
+        "name": "rep",
+        "template": "cmp_item",
+        "props": {
+          "width": 300,
+          "layout": "grid",
+          "gridColumns": ["1fr", "1fr", "1fr"],
+          "items": [1, 2, 3, 4, 5]
+        }
+      }
+    ]
+  }
+}

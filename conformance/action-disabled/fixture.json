@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3"],
+  "description": "An action with disabled: true is skipped",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

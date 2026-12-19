@@ -1,0 +1,25 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_label",
+  "name": "label",
+  "params": {
+    "text": { "type": "text", "default": "?" }
+  },
+  "root": {
+    "id": "n_lroot",
+    "type": "group",
+    "name": "lroot",
+    "props": { "width": 100, "height": 20 },
+    "children": [
+      {
+        "id": "n_txt",
+        "type": "text",
+        "name": "txt",
+        "props": {
+          "text": { "$bind": "param.text" }
+        }
+      }
+    ]
+  }
+}

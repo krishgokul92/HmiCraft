@@ -1,0 +1,6 @@
+{
+  "sections": ["06.7", "05.9", "03.3"],
+  "description": "a write marks the path, its ancestors and its descendants as changed; setData paths may be computed",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

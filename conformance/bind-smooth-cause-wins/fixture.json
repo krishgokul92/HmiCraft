@@ -1,0 +1,7 @@
+{
+  "sections": ["02.3", "05.2", "05.5"],
+  "description": "a state transition moves a smoothed prop with the state's own timing; a change of the binding during that transition eases over smoothMs from the displayed value",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Steps of 50 ms. s at t = 50: dim (opacity 0) linear 200 ms from 1. d at t = 150 (0.5 shown): back to the binding (1), linear 200 ms from 0.5. c at t = 250 (0.75 shown): the binding becomes 0, eased 100 ms easeOutCubic from 0.75 (0.75 − 0.75·0.875 = 0.09375 after 50 ms)."
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "Track sampling between two keys: value = interp(v0, v1, linear(p)), layer animation",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Played at t = 10 (key a in step 1): τ = t − 10. τ = 25, 50, 75 → p = τ/100. At t = 110 τ = D = 100: natural end, fill release → authored 0.25."
+}

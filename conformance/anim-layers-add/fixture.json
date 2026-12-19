@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "An add layer adds what its animations changed since their first key, times the weight; it never commits",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "t = 60 (τ = 50): base x = 50; shake is at 10, 5 above its first key 5; drift is at 10, weight 0.5 → +5: 60. opacity 0.75 + (0.75 − 0.25) = 1.25, clamped to 1. A color cannot be added: it is replaced. t = 110: all end; only base commits its 100."
+}

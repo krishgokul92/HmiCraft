@@ -1,0 +1,23 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "data": {
+        "data.v.s": 50
+      }
+    },
+    {
+      "afterStep": 5,
+      "data": {
+        "data.v.s": 75
+      }
+    },
+    {
+      "afterStep": 15,
+      "data": {
+        "data.v.s": 25
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

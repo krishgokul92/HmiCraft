@@ -1,0 +1,7 @@
+{
+  "sections": ["05.11", "05.5", "05.6"],
+  "description": "state transitions and animations interpolate colors in OKLab (midway red → blue is not the sRGB average #800080)",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "OKLab (Ottosson): 25% #C6496DFF, 50% #8C53A2FF. Linear easing, 100 ms."
+}

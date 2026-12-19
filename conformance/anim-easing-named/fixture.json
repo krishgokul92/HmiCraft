@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "Every named easing (Penner curves, steps) on a 0 → 100 keyframe segment",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "One track per easing, x from 0 at t = 0 (with that easing) to 100 at t = 100; played from t = 10. τ = 30 and τ = 70 give 100 · f(0.3) and 100 · f(0.7) with the easings.net formulas (computed independently). stepStart is 1 for p > 0, stepEnd 0 until p = 1."
+}

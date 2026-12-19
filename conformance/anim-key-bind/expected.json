@@ -1,0 +1,30 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 50,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 100,
+            "layer": "animation"
+          }
+        }
+      },
+      "data": {
+        "data.m.target": 200
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

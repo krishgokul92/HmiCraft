@@ -1,0 +1,24 @@
+{
+  "steps": [16, 16],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 1,
+      "call": "setEditorLook",
+      "args": [
+        {
+          "toneMapping": "agx",
+          "exposure": 1.5,
+          "bloom": {
+            "threshold": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "beforeStep": 2,
+      "call": "setEditorLook",
+      "args": [null]
+    }
+  ]
+}

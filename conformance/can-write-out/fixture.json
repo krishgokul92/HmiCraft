@@ -1,0 +1,6 @@
+{
+  "sections": ["05.9.1", "02.13.1"],
+  "description": "setData on a field with a CAN signal sends its message at once, encoded from all its fields; feeds with sendWrites get the frame",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

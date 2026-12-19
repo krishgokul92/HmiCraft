@@ -1,0 +1,25 @@
+{
+  "name": "@hmicraft/spikes",
+  "version": "0.0.0",
+  "private": true,
+  "description": "M0 rendering and performance spikes. Throwaway code; the reports are what matter.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "typecheck": "tsc -p tsconfig.json",
+    "assets": "tsx scripts/make-assets.ts",
+    "bench:yoga": "tsx scripts/yoga-bench.ts"
+  },
+  "dependencies": {
+    "ktx2-encoder": "0.6.0",
+    "pixi.js": "8.23.0",
+    "three": "0.187.0",
+    "yoga-layout": "3.2.1"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "tsx": "4.23.15",
+    "vite": "8.4.2"
+  }
+}

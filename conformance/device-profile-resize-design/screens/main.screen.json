@@ -1,0 +1,77 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "designSize": [400, 300],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_right",
+        "type": "rect",
+        "name": "right",
+        "props": { "x": 300, "constraintH": "right" }
+      },
+      {
+        "id": "n_bottom",
+        "type": "rect",
+        "name": "bottom",
+        "props": { "y": 250, "height": 50, "constraintV": "bottom" }
+      },
+      {
+        "id": "n_scale",
+        "type": "rect",
+        "name": "scale",
+        "props": { "x": 100, "y": 100, "height": 20, "constraintH": "scale" }
+      },
+      {
+        "id": "n_row",
+        "type": "group",
+        "name": "row",
+        "props": { "y": 150, "width": "fill", "height": 40, "layout": "stack", "direction": "row", "padding": 10 },
+        "children": [
+          {
+            "id": "n_a",
+            "type": "rect",
+            "name": "a",
+            "props": { "width": 60, "height": 20 }
+          },
+          {
+            "id": "n_b",
+            "type": "rect",
+            "name": "b",
+            "props": { "width": "fill", "height": 20 }
+          }
+        ]
+      },
+      {
+        "id": "n_env",
+        "type": "text",
+        "name": "env",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "screen.width + 'x' + screen.height + ' ' + device.id + ' ' + device.class" }
+        }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_mode",
+      "name": "mode",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "busy",
+          "overrides": [
+            { "target": "n_right", "prop": "opacity", "value": 0.5 }
+          ]
+        }
+      ]
+    }
+  ]
+}

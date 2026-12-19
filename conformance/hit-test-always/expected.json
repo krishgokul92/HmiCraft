@@ -1,0 +1,33 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["event", "error", "warning"],
+  "trace": [
+    {
+      "t": 20,
+      "kind": "event",
+      "path": "root/scr_main@0/n_bottom",
+      "name": "press"
+    },
+    {
+      "t": 20,
+      "kind": "event",
+      "path": "root/scr_main@0/n_bottom",
+      "name": "release"
+    },
+    {
+      "t": 20,
+      "kind": "event",
+      "path": "root/scr_main@0/n_bottom",
+      "name": "click"
+    }
+  ],
+  "logs": [
+    {
+      "t": 20,
+      "level": "info",
+      "message": "bottom",
+      "docId": "scr_main",
+      "nodeId": "n_bottom"
+    }
+  ]
+}

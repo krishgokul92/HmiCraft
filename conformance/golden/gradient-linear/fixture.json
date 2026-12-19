@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.2", "05.11"],
+  "description": "linear gradients: angles (0 = left→right, 90 = top→bottom), multiple stops, translucent stops over a pattern, non-square boxes, group background",
+  "tags": ["2d", "paint", "gradient"]
+}

@@ -1,0 +1,45 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_car",
+  "name": "Car",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "children": [
+      {
+        "id": "n_car",
+        "type": "model",
+        "name": "car",
+        "props": { "asset": "ast_car" }
+      },
+      {
+        "id": "n_cam",
+        "type": "camera",
+        "name": "cam",
+        "props": { "position": [0, 0, 10], "target": [0, 0, 0] }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_door",
+      "name": "door",
+      "initial": "closed",
+      "states": [
+        { "name": "closed", "overrides": [] },
+        {
+          "name": "open",
+          "overrides": [
+            { "target": "n_car", "prop": "part.DoorL.position", "value": [0.5, 0, 0] },
+            { "target": "n_car", "prop": "part.DoorL.rotation", "value": [0, 60, 0] },
+            { "target": "n_car", "prop": "part.DoorL.scale", "value": [2, 2, 2] },
+            { "target": "n_car", "prop": "part.DoorR.visible", "value": false }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 100, "easing": "linear" }
+    }
+  ]
+}

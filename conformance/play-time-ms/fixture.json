@@ -1,0 +1,7 @@
+{
+  "sections": ["05.3", "06.4"],
+  "description": "time.ms is the virtual time and updates every step",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "t = 16, then 16 + 34 = 50"
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["05.7.2"],
+  "description": "longPress after longPressMs (500) without passing the slop; release without click",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Pressed at virtual t = 100; long press due at 100 + 500 = 600 (phase 2 of that step)"
+}

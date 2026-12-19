@@ -1,0 +1,27 @@
+body {
+  margin: 16px;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+  background: #0b0e13;
+  color: #e8edf2;
+}
+a {
+  color: #7fb0ff;
+}
+canvas {
+  display: block;
+  max-width: 100%;
+  border: 1px solid #2a303a;
+}
+pre {
+  font:
+    12px/1.35 ui-monospace,
+    'Cascadia Mono',
+    monospace;
+  white-space: pre-wrap;
+}
+#result {
+  border-top: 1px solid #2a303a;
+  padding-top: 8px;
+}

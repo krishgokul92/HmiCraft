@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.7.5", "05.7.3", "02.8.3"],
+  "description": "Moving focus to a node outside a scrollable’s viewport scrolls it into view the least distance, gliding with the inertia constants until it stops exactly there",
+  "mode": "play",
+  "notes": "Item 3 spans 80–120 in a 100 px viewport: scrollY → 20. Glide: v0′ = 20/325 + 0.02, stops after 325·ln(v0′/0.02) = 456.7363307294402 ms; 100 ms after the key, 325·v0′·(1 − e^(−100/325)) = 7.0187507643203615."
+}

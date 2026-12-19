@@ -1,0 +1,151 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdSlider",
+  "name": "Slider",
+  "params": {
+    "value": { "type": "number", "default": 50, "description": "Starting value, between min and max." },
+    "min": { "type": "number", "default": 0, "description": "Value at the left end." },
+    "max": { "type": "number", "default": 100, "description": "Value at the right end." },
+    "step": { "type": "number", "default": 1, "description": "Steps of the reported value. 0 = continuous." },
+    "disabled": { "type": "boolean", "default": false, "description": "Dims the component and ignores input." }
+  },
+  "events": [
+    {
+      "name": "valueChanged",
+      "args": {
+        "value": { "type": "number" }
+      }
+    }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 480,
+      "height": 64,
+      "enabled": { "$bind": "!param.disabled" }
+    },
+    "children": [
+      {
+        "id": "n_rail",
+        "type": "group",
+        "name": "rail",
+        "props": {
+          "x": 24,
+          "width": 432,
+          "height": 64,
+          "constraintH": "leftRight",
+          "value": { "$bind": "clamp((param.value - param.min) / (param.max - param.min), 0, 1)", "fallback": 0.5 }
+        },
+        "behaviors": {
+          "draggable": { "mode": "value", "axis": "x", "min": 0, "max": 1 }
+        },
+        "triggers": [
+          {
+            "on": "valueChanged",
+            "do": [
+              {
+                "action": "emit",
+                "event": "valueChanged",
+                "args": {
+                  "value": {
+                    "$bind": "param.step > 0 ? min(param.max, param.min + round(event.value * (param.max - param.min) / param.step) * param.step) : param.min + event.value * (param.max - param.min)"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "on": "dragEnd",
+            "do": [
+              {
+                "action": "setProperty",
+                "target": "n_rail",
+                "prop": "value",
+                "value": { "$bind": "self.value" }
+              }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "id": "n_track",
+            "type": "rect",
+            "name": "track",
+            "props": {
+              "y": 28,
+              "width": "fill",
+              "height": 8,
+              "fill": { "$token": "color.track" },
+              "cornerRadius": { "$token": "radius.full" }
+            }
+          },
+          {
+            "id": "n_fillBar",
+            "type": "rect",
+            "name": "fillBar",
+            "props": {
+              "y": 28,
+              "width": { "$bind": "(parent.value ?? 0) * parent.layoutWidth", "fallback": 216 },
+              "height": 8,
+              "fill": { "$token": "color.accent" },
+              "cornerRadius": { "$token": "radius.full" }
+            }
+          },
+          {
+            "id": "n_thumb",
+            "type": "ellipse",
+            "name": "thumb",
+            "props": {
+              "x": { "$bind": "(parent.value ?? 0) * parent.layoutWidth - self.layoutWidth / 2", "fallback": 196 },
+              "y": 12,
+              "width": 40,
+              "height": 40,
+              "fill": { "$token": "color.knob" },
+              "stroke": { "$token": "color.accent" },
+              "strokeWidth": 4
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_interaction",
+      "name": "interaction",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "dragging",
+          "overrides": [
+            { "target": "n_thumb", "prop": "scaleX", "value": 1.15 },
+            { "target": "n_thumb", "prop": "scaleY", "value": 1.15 }
+          ]
+        },
+        {
+          "name": "disabled",
+          "overrides": [
+            {
+              "target": "n_root",
+              "prop": "opacity",
+              "value": { "$token": "opacity.disabled" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "dragging", "durationMs": 60, "easing": "easeOutQuad" }
+      ],
+      "auto": [
+        { "when": "param.disabled", "state": "disabled" },
+        { "when": "nodes.rail.dragging", "state": "dragging" }
+      ],
+      "autoElse": "idle"
+    }
+  ]
+}

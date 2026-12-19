@@ -1,0 +1,42 @@
+{
+  "format": "hmicraft.bundle",
+  "formatVersion": 1,
+  "project": {
+    "format": "hmicraft.project",
+    "formatVersion": 1,
+    "id": "prj_Bundle01",
+    "name": "Bundle",
+    "startScreen": "scr_home",
+    "locales": ["en-US"],
+    "defaultLocale": "en-US",
+    "themes": ["day"],
+    "defaultTheme": "day",
+    "deviceProfiles": [
+      { "id": "dev_web", "name": "Browser", "width": 1280, "height": 720, "class": "web" }
+    ]
+  },
+  "documents": [
+    {
+      "format": "hmicraft.screen",
+      "formatVersion": 1,
+      "id": "scr_home",
+      "name": "Home",
+      "root": { "id": "n_root", "type": "group", "name": "root" }
+    },
+    {
+      "format": "hmicraft.strings",
+      "formatVersion": 1,
+      "locale": "en-US",
+      "strings": { "home.title": "Home" }
+    }
+  ],
+  "assets": [
+    {
+      "id": "ast_logo",
+      "kind": "image",
+      "url": "blob:abc",
+      "meta": { "format": "hmicraft.asset", "formatVersion": 1, "id": "ast_logo", "kind": "image" },
+      "hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_host",
+        "type": "navigator",
+        "name": "host",
+        "props": { "initialScreen": "scr_a" }
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "1",
+      "do": [
+        {
+          "action": "navigate",
+          "to": "scr_b",
+          "host": "n_host",
+          "transition": { "kind": "none" }
+        }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "2",
+      "do": [
+        {
+          "action": "navigate",
+          "to": "scr_c",
+          "host": "root",
+          "transition": { "kind": "none" }
+        }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "o",
+      "do": [
+        {
+          "action": "openOverlay",
+          "component": "cmp_dialog",
+          "id": "dlg",
+          "transition": { "kind": "none" }
+        }
+      ]
+    }
+  ]
+}

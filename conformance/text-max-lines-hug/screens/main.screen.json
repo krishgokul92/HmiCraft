@@ -1,0 +1,56 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_two",
+        "type": "text",
+        "name": "two",
+        "props": { "width": 60, "text": "aa bb cc dd ee ff", "fontSize": 20, "maxLines": 2 }
+      },
+      {
+        "id": "n_ell",
+        "type": "text",
+        "name": "ell",
+        "props": {
+          "x": 70,
+          "width": 60,
+          "text": "aa bb cc dd ee ff",
+          "fontSize": 20,
+          "overflow": "ellipsis",
+          "maxLines": 2
+        }
+      },
+      {
+        "id": "n_one",
+        "type": "text",
+        "name": "one",
+        "props": { "x": 140, "width": 60, "text": "aa bb cc dd ee ff", "fontSize": 20, "maxLines": 1 }
+      },
+      {
+        "id": "n_five",
+        "type": "text",
+        "name": "five",
+        "props": { "x": 210, "width": 60, "text": "aa bb cc dd ee ff", "fontSize": 20, "maxLines": 5 }
+      },
+      {
+        "id": "n_zero",
+        "type": "text",
+        "name": "zero",
+        "props": { "x": 280, "width": 60, "text": "aa bb cc dd ee ff", "fontSize": 20 }
+      },
+      {
+        "id": "n_fixed",
+        "type": "text",
+        "name": "fixed",
+        "props": { "x": 350, "width": 60, "height": 50, "text": "aa bb cc dd ee ff", "fontSize": 20, "maxLines": 1 }
+      }
+    ]
+  }
+}

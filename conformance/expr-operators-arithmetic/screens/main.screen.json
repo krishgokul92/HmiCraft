@@ -1,0 +1,219 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_a1",
+        "type": "text",
+        "name": "a1",
+        "props": {
+          "text": { "$bind": "7 % 3" }
+        }
+      },
+      {
+        "id": "n_a2",
+        "type": "text",
+        "name": "a2",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "-7 % 3" }
+        }
+      },
+      {
+        "id": "n_a3",
+        "type": "text",
+        "name": "a3",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "7 % -3" }
+        }
+      },
+      {
+        "id": "n_a4",
+        "type": "text",
+        "name": "a4",
+        "props": {
+          "y": 60,
+          "text": { "$bind": "5.5 % 2" }
+        }
+      },
+      {
+        "id": "n_a5",
+        "type": "text",
+        "name": "a5",
+        "props": {
+          "y": 80,
+          "text": { "$bind": "0.1 + 0.2" }
+        }
+      },
+      {
+        "id": "n_a6",
+        "type": "text",
+        "name": "a6",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "1 / 3" }
+        }
+      },
+      {
+        "id": "n_a7",
+        "type": "text",
+        "name": "a7",
+        "props": {
+          "y": 120,
+          "text": { "$bind": "'a' + 1" }
+        }
+      },
+      {
+        "id": "n_a8",
+        "type": "text",
+        "name": "a8",
+        "props": {
+          "y": 140,
+          "text": { "$bind": "1 + 'a'" }
+        }
+      },
+      {
+        "id": "n_a9",
+        "type": "text",
+        "name": "a9",
+        "props": {
+          "y": 160,
+          "text": { "$bind": "'x' + true" }
+        }
+      },
+      {
+        "id": "n_a10",
+        "type": "text",
+        "name": "a10",
+        "props": {
+          "y": 180,
+          "text": { "$bind": "'x' + null" }
+        }
+      },
+      {
+        "id": "n_a11",
+        "type": "text",
+        "name": "a11",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "'n' + [1, 2]" }
+        }
+      },
+      {
+        "id": "n_a12",
+        "type": "text",
+        "name": "a12",
+        "props": {
+          "y": 220,
+          "text": { "$bind": "'o' + {k: 'v'}" }
+        }
+      },
+      {
+        "id": "n_a13",
+        "type": "text",
+        "name": "a13",
+        "props": {
+          "y": 240,
+          "text": { "$bind": "1 + 2 + 'a'" }
+        }
+      },
+      {
+        "id": "n_a14",
+        "type": "text",
+        "name": "a14",
+        "props": {
+          "y": 260,
+          "text": { "$bind": "'a' + 1 + 2" }
+        }
+      },
+      {
+        "id": "n_a15",
+        "type": "text",
+        "name": "a15",
+        "props": {
+          "y": 280,
+          "text": { "$bind": "0.0000001 * 1" }
+        }
+      },
+      {
+        "id": "n_a16",
+        "type": "text",
+        "name": "a16",
+        "props": {
+          "y": 300,
+          "text": { "$bind": "100000000 * 100000000 * 1000" }
+        }
+      },
+      {
+        "id": "n_a17",
+        "type": "text",
+        "name": "a17",
+        "props": {
+          "y": 320,
+          "text": { "$bind": "2 - 5" }
+        }
+      },
+      {
+        "id": "n_a18",
+        "type": "text",
+        "name": "a18",
+        "props": {
+          "y": 340,
+          "text": { "$bind": "1.5 * 4" }
+        }
+      },
+      {
+        "id": "n_a19",
+        "type": "text",
+        "name": "a19",
+        "props": {
+          "y": 360,
+          "text": { "$bind": "10 / 4" }
+        }
+      },
+      {
+        "id": "n_a20",
+        "type": "text",
+        "name": "a20",
+        "props": {
+          "y": 380,
+          "text": { "$bind": "0.000123 + 0" }
+        }
+      },
+      {
+        "id": "n_a21",
+        "type": "text",
+        "name": "a21",
+        "props": {
+          "y": 400,
+          "text": { "$bind": "123456789012 * 1000" }
+        }
+      },
+      {
+        "id": "n_a22",
+        "type": "text",
+        "name": "a22",
+        "props": {
+          "y": 420,
+          "text": { "$bind": "'' + 0.5" }
+        }
+      },
+      {
+        "id": "n_a23",
+        "type": "text",
+        "name": "a23",
+        "props": {
+          "y": 440,
+          "text": { "$bind": "-(3)" }
+        }
+      }
+    ]
+  }
+}

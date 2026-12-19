@@ -1,0 +1,44 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "speed": {
+      "kind": "signal",
+      "type": "number",
+      "wave": "ramp",
+      "min": 0,
+      "max": 100,
+      "periodMs": 1000,
+      "can": { "message": "Status", "signal": "Speed" }
+    },
+    "gear": {
+      "kind": "value",
+      "type": "string",
+      "value": "N",
+      "can": { "message": "Status", "signal": "Gear" }
+    },
+    "plain": { "kind": "value", "type": "number", "value": 5 }
+  },
+  "can": {
+    "catalog": "test.dbc",
+    "messages": [
+      {
+        "name": "Status",
+        "id": 291,
+        "length": 3,
+        "cycleMs": 0,
+        "signals": [
+          { "name": "Speed", "start": 0, "length": 16, "factor": 0.1, "unit": "km/h" },
+          {
+            "name": "Gear",
+            "start": 16,
+            "length": 3,
+            "values": { "0": "P", "1": "R", "2": "N", "3": "D" }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.s": 20
+      }
+    },
+    {
+      "afterStep": 3,
+      "data": {
+        "data.v.s": 530
+      }
+    },
+    {
+      "afterStep": 4,
+      "data": {
+        "data.v.s": 540
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning", "asset"],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "asset",
+      "code": "asset.loaded"
+    },
+    {
+      "t": 200,
+      "kind": "asset",
+      "code": "asset.loaded"
+    }
+  ]
+}

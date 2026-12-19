@@ -1,0 +1,6 @@
+{
+  "sections": ["02.6.9"],
+  "description": "fontFamily null without a font.default token resolves to Inter",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

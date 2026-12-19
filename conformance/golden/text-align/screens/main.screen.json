@@ -1,0 +1,296 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_bg00",
+        "type": "rect",
+        "name": "bg00",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "width": 120,
+          "height": 56,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bg01",
+        "type": "rect",
+        "name": "bg01",
+        "props": {
+          "x": 10,
+          "y": 74,
+          "width": 120,
+          "height": 56,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bg02",
+        "type": "rect",
+        "name": "bg02",
+        "props": {
+          "x": 10,
+          "y": 138,
+          "width": 120,
+          "height": 56,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bg10",
+        "type": "rect",
+        "name": "bg10",
+        "props": {
+          "x": 138,
+          "y": 10,
+          "width": 120,
+          "height": 56,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bg11",
+        "type": "rect",
+        "name": "bg11",
+        "props": {
+          "x": 138,
+          "y": 74,
+          "width": 120,
+          "height": 56,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bg12",
+        "type": "rect",
+        "name": "bg12",
+        "props": {
+          "x": 138,
+          "y": 138,
+          "width": 120,
+          "height": 56,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bg20",
+        "type": "rect",
+        "name": "bg20",
+        "props": {
+          "x": 266,
+          "y": 10,
+          "width": 120,
+          "height": 56,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bg21",
+        "type": "rect",
+        "name": "bg21",
+        "props": {
+          "x": 266,
+          "y": 74,
+          "width": 120,
+          "height": 56,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_bg22",
+        "type": "rect",
+        "name": "bg22",
+        "props": {
+          "x": 266,
+          "y": 138,
+          "width": 120,
+          "height": 56,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_t00",
+        "type": "text",
+        "name": "t00",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "width": 120,
+          "height": 56,
+          "text": "Aligned text",
+          "fontSize": 13,
+          "color": "#E6E8EBFF",
+          "alignH": "left",
+          "alignV": "top"
+        }
+      },
+      {
+        "id": "n_t01",
+        "type": "text",
+        "name": "t01",
+        "props": {
+          "x": 10,
+          "y": 74,
+          "width": 120,
+          "height": 56,
+          "text": "Aligned text",
+          "fontSize": 13,
+          "color": "#E6E8EBFF",
+          "alignH": "left",
+          "alignV": "middle"
+        }
+      },
+      {
+        "id": "n_t02",
+        "type": "text",
+        "name": "t02",
+        "props": {
+          "x": 10,
+          "y": 138,
+          "width": 120,
+          "height": 56,
+          "text": "Aligned text",
+          "fontSize": 13,
+          "color": "#E6E8EBFF",
+          "alignH": "left",
+          "alignV": "bottom"
+        }
+      },
+      {
+        "id": "n_t10",
+        "type": "text",
+        "name": "t10",
+        "props": {
+          "x": 138,
+          "y": 10,
+          "width": 120,
+          "height": 56,
+          "text": "Aligned text",
+          "fontSize": 13,
+          "color": "#E6E8EBFF",
+          "alignH": "center",
+          "alignV": "top"
+        }
+      },
+      {
+        "id": "n_t11",
+        "type": "text",
+        "name": "t11",
+        "props": {
+          "x": 138,
+          "y": 74,
+          "width": 120,
+          "height": 56,
+          "text": "Aligned text",
+          "fontSize": 13,
+          "color": "#E6E8EBFF",
+          "alignH": "center",
+          "alignV": "middle"
+        }
+      },
+      {
+        "id": "n_t12",
+        "type": "text",
+        "name": "t12",
+        "props": {
+          "x": 138,
+          "y": 138,
+          "width": 120,
+          "height": 56,
+          "text": "Aligned text",
+          "fontSize": 13,
+          "color": "#E6E8EBFF",
+          "alignH": "center",
+          "alignV": "bottom"
+        }
+      },
+      {
+        "id": "n_t20",
+        "type": "text",
+        "name": "t20",
+        "props": {
+          "x": 266,
+          "y": 10,
+          "width": 120,
+          "height": 56,
+          "text": "Aligned text",
+          "fontSize": 13,
+          "color": "#E6E8EBFF",
+          "alignH": "right",
+          "alignV": "top"
+        }
+      },
+      {
+        "id": "n_t21",
+        "type": "text",
+        "name": "t21",
+        "props": {
+          "x": 266,
+          "y": 74,
+          "width": 120,
+          "height": 56,
+          "text": "Aligned text",
+          "fontSize": 13,
+          "color": "#E6E8EBFF",
+          "alignH": "right",
+          "alignV": "middle"
+        }
+      },
+      {
+        "id": "n_t22",
+        "type": "text",
+        "name": "t22",
+        "props": {
+          "x": 266,
+          "y": 138,
+          "width": 120,
+          "height": 56,
+          "text": "Aligned text",
+          "fontSize": 13,
+          "color": "#E6E8EBFF",
+          "alignH": "right",
+          "alignV": "bottom"
+        }
+      },
+      {
+        "id": "n_pbg",
+        "type": "rect",
+        "name": "pbg",
+        "props": {
+          "x": 10,
+          "y": 206,
+          "width": 376,
+          "height": 84,
+          "fill": "#2F3540FF"
+        }
+      },
+      {
+        "id": "n_para",
+        "type": "text",
+        "name": "para",
+        "props": {
+          "x": 10,
+          "y": 206,
+          "width": 376,
+          "height": 84,
+          "alignH": "center",
+          "alignV": "middle",
+          "fontSize": 15,
+          "color": "#FFFFFFFF",
+          "text": "A centered paragraph wraps at word boundaries and every line is centered on its own."
+        }
+      }
+    ]
+  }
+}

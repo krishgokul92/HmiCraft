@@ -1,0 +1,7 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["03.6", "05.8", "05.7.4"],
+  "description": "Escape (or the Android back key GoBack) with no matching keyDown trigger runs back on the navigator that most recently navigated and can go back; nothing happens at the roots or while a modal overlay is open",
+  "mode": "play",
+  "notes": "1 pushes b on the navigator node, 2 pushes c on the root. Escape → back on root (most recent). GoBack → the root is at depth 1, so the navigator node goes back. Escape → nothing (no warning). o opens a modal overlay; 1 is not seen by the shell (the modal takes the keys), Escape does nothing."
+}

@@ -1,0 +1,44 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "stateGroups": [
+    {
+      "id": "sg_g",
+      "name": "g",
+      "initial": "a",
+      "states": [
+        { "name": "a" },
+        { "name": "b" },
+        { "name": "c" }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        { "action": "cycleState", "group": "g" }
+      ]
+    },
+    {
+      "on": "stateEntered",
+      "group": "g",
+      "state": "b",
+      "do": [
+        { "action": "log", "message": "entered b" }
+      ]
+    },
+    {
+      "on": "stateEntered",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "'any ' + event.state" }
+        }
+      ]
+    }
+  ]
+}

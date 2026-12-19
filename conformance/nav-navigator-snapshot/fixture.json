@@ -1,0 +1,6 @@
+{
+  "sections": ["03.6", "02.6.12"],
+  "description": "Each navigator node owns a navigator; snapshot lists them in tree order",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,47 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 4,
+      "data": {
+        "data.v.gear": 0
+      }
+    },
+    {
+      "afterStep": 5,
+      "data": {
+        "data.v.gear": 1
+      }
+    },
+    {
+      "afterStep": 14,
+      "data": {
+        "data.v.gear": 1
+      }
+    },
+    {
+      "afterStep": 15,
+      "data": {
+        "data.v.gear": 2
+      }
+    },
+    {
+      "afterStep": 29,
+      "data": {
+        "data.v.gear": 2
+      }
+    },
+    {
+      "afterStep": 30,
+      "data": {
+        "data.v.gear": 3
+      }
+    },
+    {
+      "afterStep": 32,
+      "data": {
+        "data.v.gear": 3
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

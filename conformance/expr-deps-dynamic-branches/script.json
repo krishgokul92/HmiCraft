@@ -1,0 +1,31 @@
+{
+  "steps": [10, 10, 10, 10, 10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "setDataOverride",
+      "args": ["data.m.y", 5]
+    },
+    {
+      "beforeStep": 3,
+      "call": "setDataOverride",
+      "args": ["data.m.x", 7]
+    },
+    {
+      "beforeStep": 4,
+      "call": "setDataOverride",
+      "args": ["data.m.flag", false]
+    },
+    {
+      "beforeStep": 5,
+      "call": "setDataOverride",
+      "args": ["data.m.x", 8]
+    },
+    {
+      "beforeStep": 6,
+      "call": "setDataOverride",
+      "args": ["data.m.y", 6]
+    }
+  ]
+}

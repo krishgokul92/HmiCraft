@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.1", "05.11"],
+  "description": "blendMode normal, add, multiply, screen over a gradient; a group blend mode applies to its descendants",
+  "tags": ["2d", "blend"]
+}

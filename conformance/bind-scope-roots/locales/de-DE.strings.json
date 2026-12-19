@@ -1,0 +1,6 @@
+{
+  "format": "hmicraft.strings",
+  "formatVersion": 1,
+  "locale": "de-DE",
+  "strings": { "media.count": "{n} Titel" }
+}

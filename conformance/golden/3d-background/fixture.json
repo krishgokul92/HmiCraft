@@ -1,0 +1,9 @@
+{
+  "sections": ["02.14.1", "02.6.13"],
+  "description": "scene background color, environment, environment blurred and rotated with lower intensity; a transparent viewport ignores the scene background",
+  "tags": ["3d", "environment", "background"],
+  "links": {
+    "assets/models/spheres.glb": "conformance/golden/_shared/models/spheres.glb",
+    "assets/environments/studio.hdr": "samples/drive-demo/assets/environments/studio.hdr"
+  }
+}

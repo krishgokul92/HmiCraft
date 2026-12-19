@@ -1,0 +1,94 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": -7.071067811865475
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 7.0710678118654755
+              }
+            ],
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 9,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": -3.5355339059327373
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 8.535533905932738
+              }
+            ],
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 14,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [0, 0, 10],
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 17,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [
+              {
+                "$approx": 7.071067811865475
+              },
+              {
+                "$approx": 0
+              },
+              {
+                "$approx": 7.0710678118654755
+              }
+            ],
+            "layer": "runtime"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 18,
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [0, 5, 5],
+            "layer": "runtime"
+          },
+          "target": {
+            "value": [0, 0, 0],
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

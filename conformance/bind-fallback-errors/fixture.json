@@ -1,0 +1,6 @@
+{
+  "sections": ["05.14", "05.2", "06.6"],
+  "description": "binding errors use fallback, else L0, and are traced once; assignments coerce per 06.6",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

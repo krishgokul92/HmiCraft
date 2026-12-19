@@ -1,0 +1,33 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_p/n_title": {
+          "text": {
+            "value": "P:off:high",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q/n_title": {
+          "text": {
+            "value": "T:off:low",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_p/n_inner/n_text": {
+          "text": {
+            "value": "P!",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_q/n_inner/n_text": {
+          "text": {
+            "value": "T!",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

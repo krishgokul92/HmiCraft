@@ -1,0 +1,57 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "redraw3d": ["root/s3d_scene@0"],
+      "backend": {
+        "viewport3d": [
+          {
+            "viewport": {
+              "camera": null,
+              "transparent": false,
+              "renderScale": 1,
+              "antialias": true,
+              "toneMapping": "agx",
+              "exposure": 1.5,
+              "renderMode": "onDemand",
+              "bloom": {
+                "strength": 1,
+                "radius": 0.5,
+                "threshold": 0.5
+              },
+              "editor": {
+                "camera": null,
+                "grid": false,
+                "axes": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 2,
+      "redraw3d": ["root/s3d_scene@0"],
+      "backend": {
+        "viewport3d": [
+          {
+            "viewport": {
+              "camera": null,
+              "transparent": false,
+              "renderScale": 1,
+              "antialias": true,
+              "toneMapping": "aces",
+              "exposure": 1,
+              "renderMode": "onDemand",
+              "editor": {
+                "camera": null,
+                "grid": false,
+                "axes": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

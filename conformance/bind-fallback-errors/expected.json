@@ -1,0 +1,86 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_a": {
+          "opacity": {
+            "value": 0.25,
+            "layer": "authored"
+          },
+          "width": {
+            "value": 100,
+            "layer": "default"
+          },
+          "fill": {
+            "value": "#D9D9D9FF",
+            "layer": "default"
+          },
+          "cornerRadius": {
+            "value": [1, 2, 3, 4],
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_t": {
+          "fontWeight": {
+            "value": 451,
+            "layer": "authored"
+          },
+          "color": {
+            "value": "#FF0000FF",
+            "layer": "authored"
+          },
+          "alignH": {
+            "value": "left",
+            "layer": "default"
+          },
+          "wrap": {
+            "value": "none",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_a": {
+          "width": {
+            "value": 30,
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_a",
+      "code": "expr.divideByZero",
+      "prop": "width"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_a",
+      "code": "expr.unknownName",
+      "prop": "opacity"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_a",
+      "code": "expr.assign",
+      "prop": "fill"
+    },
+    {
+      "t": 0,
+      "kind": "error",
+      "path": "root/scr_main@0/n_t",
+      "code": "expr.assign",
+      "prop": "alignH"
+    }
+  ]
+}

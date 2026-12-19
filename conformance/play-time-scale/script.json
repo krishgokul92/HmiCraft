@@ -1,0 +1,16 @@
+{
+  "steps": [100, 100],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "control",
+      "args": [
+        {
+          "type": "timeScale",
+          "value": 0.5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["05.10"],
+  "description": "Player.setTheme from the host behaves like the action",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Set between steps at t = 10; themeChanged is dispatched in phase 6 of the next step"
+}

@@ -1,0 +1,52 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "designSize": [800, 500],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_panel",
+        "type": "group",
+        "name": "panel",
+        "props": { "width": "fill", "height": "fill" },
+        "children": [
+          {
+            "id": "n_right",
+            "type": "rect",
+            "name": "right",
+            "props": { "x": 700, "y": 20, "width": 60, "height": 20, "constraintH": "right" }
+          },
+          {
+            "id": "n_stretch",
+            "type": "rect",
+            "name": "stretch",
+            "props": { "x": 20, "y": 60, "width": 760, "height": 20, "constraintH": "leftRight" }
+          },
+          {
+            "id": "n_center",
+            "type": "rect",
+            "name": "center",
+            "props": { "x": 380, "y": 100, "width": 40, "height": 20, "constraintH": "center" }
+          },
+          {
+            "id": "n_bottom",
+            "type": "rect",
+            "name": "bottom",
+            "props": { "x": 20, "y": 460, "width": 40, "height": 20, "constraintV": "bottom" }
+          },
+          {
+            "id": "n_tall",
+            "type": "rect",
+            "name": "tall",
+            "props": { "x": 100, "y": 200, "width": 20, "constraintV": "topBottom" }
+          }
+        ]
+      }
+    ]
+  }
+}

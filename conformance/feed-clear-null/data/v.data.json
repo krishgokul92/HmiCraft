@@ -1,0 +1,10 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "s": { "kind": "signal", "wave": "saw", "min": 0, "max": 100, "periodMs": 1000 }
+  },
+  "feed": { "url": "ws://127.0.0.1:9100", "enabled": true }
+}

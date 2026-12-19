@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "A $bind key is evaluated once, at play start",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "The key is data.m.target = 100 at play start (t = 10). setData 200 at t = 60 does not change it: τ = 150 holds 100."
+}

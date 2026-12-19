@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3"],
+  "description": "host: the node path of a navigator node targets its navigator",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

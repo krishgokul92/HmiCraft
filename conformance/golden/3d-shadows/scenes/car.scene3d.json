@@ -1,0 +1,42 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_car",
+  "name": "Car",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "props": {
+      "envMap": "ast_studio",
+      "envIntensity": 0.8,
+      "background": "transparent",
+      "shadowCatcher": 0.7
+    },
+    "children": [
+      {
+        "id": "n_car",
+        "type": "model",
+        "name": "car",
+        "props": { "asset": "ast_car", "castShadow": true, "receiveShadow": true }
+      },
+      {
+        "id": "n_sun",
+        "type": "light",
+        "name": "sun",
+        "props": {
+          "position": [0, 0.57, -0.82],
+          "rotation": [-107.5463, -27.034, -30.6821],
+          "intensity": 2.5,
+          "castShadow": true
+        }
+      },
+      {
+        "id": "n_main",
+        "type": "camera",
+        "name": "main",
+        "props": { "position": [3.1, 2.2, 6.4], "fov": 40, "target": [0, 0.5, 0] }
+      }
+    ]
+  }
+}

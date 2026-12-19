@@ -1,0 +1,8 @@
+{
+  "sections": ["02.6.10", "02.6.11", "02.9"],
+  "description": "component instances with params (default, overridden, resized root with constraints) and a repeater generating one instance per data item",
+  "tags": ["2d", "instance", "repeater"],
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2"
+  }
+}

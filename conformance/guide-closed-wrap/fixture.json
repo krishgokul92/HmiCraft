@@ -1,0 +1,7 @@
+{
+  "sections": ["02.6.1", "05.4.6"],
+  "description": "Progress wraps around on a closed guide; a rect runs clockwise from its top left corner",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "Rect 100 × 100 at (100, 100), 400 px around: 1.25 = 0.25 → the top right corner, where the line turns down; −0.375 = 0.625 → 250 px → 50 px along the bottom edge from the right: (150, 200)."
+}

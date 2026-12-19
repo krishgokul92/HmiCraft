@@ -1,0 +1,228 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_l1",
+        "type": "text",
+        "name": "l1",
+        "props": {
+          "text": { "$bind": "007" }
+        }
+      },
+      {
+        "id": "n_l2",
+        "type": "text",
+        "name": "l2",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "1.50" }
+        }
+      },
+      {
+        "id": "n_l3",
+        "type": "text",
+        "name": "l3",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "'it\\'s'" }
+        }
+      },
+      {
+        "id": "n_l4",
+        "type": "text",
+        "name": "l4",
+        "props": {
+          "y": 60,
+          "text": { "$bind": "\"say \\\"hi\\\"\"" }
+        }
+      },
+      {
+        "id": "n_l5",
+        "type": "text",
+        "name": "l5",
+        "props": {
+          "y": 80,
+          "text": { "$bind": "'a\\\\b'" }
+        }
+      },
+      {
+        "id": "n_l6",
+        "type": "text",
+        "name": "l6",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "'tab\\there'" }
+        }
+      },
+      {
+        "id": "n_l7",
+        "type": "text",
+        "name": "l7",
+        "props": {
+          "y": 120,
+          "text": { "$bind": "'line\\nbreak'" }
+        }
+      },
+      {
+        "id": "n_l8",
+        "type": "text",
+        "name": "l8",
+        "props": {
+          "y": 140,
+          "text": { "$bind": "'\\u00e9\\u00DF'" }
+        }
+      },
+      {
+        "id": "n_l9",
+        "type": "text",
+        "name": "l9",
+        "props": {
+          "y": 160,
+          "text": { "$bind": "\"mixed 'quotes'\"" }
+        }
+      },
+      {
+        "id": "n_l10",
+        "type": "text",
+        "name": "l10",
+        "props": {
+          "y": 180,
+          "text": { "$bind": "[1, 'a', true, null]" }
+        }
+      },
+      {
+        "id": "n_l11",
+        "type": "text",
+        "name": "l11",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "{a: 1, b: [2, {c: 'x'}]}" }
+        }
+      },
+      {
+        "id": "n_l12",
+        "type": "text",
+        "name": "l12",
+        "props": {
+          "y": 220,
+          "text": { "$bind": "[]" }
+        }
+      },
+      {
+        "id": "n_l13",
+        "type": "text",
+        "name": "l13",
+        "props": {
+          "y": 240,
+          "text": { "$bind": "{}" }
+        }
+      },
+      {
+        "id": "n_l14",
+        "type": "text",
+        "name": "l14",
+        "props": {
+          "y": 260,
+          "text": { "$bind": "{a: {b: 5}}.a.b" }
+        }
+      },
+      {
+        "id": "n_l15",
+        "type": "text",
+        "name": "l15",
+        "props": {
+          "y": 280,
+          "text": { "$bind": "{k: 1}['k']" }
+        }
+      },
+      {
+        "id": "n_l16",
+        "type": "text",
+        "name": "l16",
+        "props": {
+          "y": 300,
+          "text": { "$bind": "[[1, 2], [3, 4]][1][0]" }
+        }
+      },
+      {
+        "id": "n_l17",
+        "type": "text",
+        "name": "l17",
+        "props": {
+          "y": 320,
+          "text": { "$bind": "{_x1: 2}._x1" }
+        }
+      },
+      {
+        "id": "n_l18",
+        "type": "text",
+        "name": "l18",
+        "props": {
+          "y": 340,
+          "text": { "$bind": "true" }
+        }
+      },
+      {
+        "id": "n_l19",
+        "type": "text",
+        "name": "l19",
+        "props": {
+          "y": 360,
+          "text": { "$bind": "false" }
+        }
+      },
+      {
+        "id": "n_l20",
+        "type": "text",
+        "name": "l20",
+        "props": {
+          "y": 380,
+          "text": { "$bind": "null" }
+        }
+      },
+      {
+        "id": "n_l21",
+        "type": "text",
+        "name": "l21",
+        "props": {
+          "y": 400,
+          "text": { "$bind": "[1, 2 + 3, -4]" }
+        }
+      },
+      {
+        "id": "n_l22",
+        "type": "text",
+        "name": "l22",
+        "props": {
+          "y": 420,
+          "text": { "$bind": "[1.5, 0.25]" }
+        }
+      },
+      {
+        "id": "n_l23",
+        "type": "text",
+        "name": "l23",
+        "props": {
+          "y": 440,
+          "text": { "$bind": "{b: 1, a: 2}" }
+        }
+      },
+      {
+        "id": "n_l24",
+        "type": "text",
+        "name": "l24",
+        "props": {
+          "y": 460,
+          "text": { "$bind": "'\\''" }
+        }
+      }
+    ]
+  }
+}

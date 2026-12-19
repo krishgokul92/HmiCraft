@@ -1,0 +1,6 @@
+{
+  "deviceProfile": "dev_target",
+  "sections": ["05.4.3", "05.16"],
+  "description": "Changing a grid’s tracks or the order of its children places the children again",
+  "mode": "design"
+}

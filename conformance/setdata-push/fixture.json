@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "05.9"],
+  "description": "setData push appends to a list (a new list; bindings update)",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

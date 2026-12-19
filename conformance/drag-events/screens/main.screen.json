@@ -1,0 +1,51 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_handle",
+        "type": "rect",
+        "name": "handle",
+        "props": { "width": 50, "height": 50 },
+        "behaviors": {
+          "draggable": { "mode": "move", "axis": "both", "bounds": "none" }
+        },
+        "triggers": [
+          {
+            "on": "dragStart",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'dragStart ' + str(event.dx) + ',' + str(event.dy)" }
+              }
+            ]
+          },
+          {
+            "on": "drag",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'drag ' + str(event.dx) + ',' + str(event.dy)" }
+              }
+            ]
+          },
+          {
+            "on": "dragEnd",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'dragEnd ' + str(event.dx) + ',' + str(event.dy)" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

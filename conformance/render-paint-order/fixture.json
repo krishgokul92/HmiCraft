@@ -1,0 +1,6 @@
+{
+  "sections": ["05.11", "05.7.1"],
+  "description": "paint order is depth-first with children in array order (later on top); reordering children changes what is on top",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

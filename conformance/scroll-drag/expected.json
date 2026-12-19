@@ -1,0 +1,53 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_view": {
+          "scrollY": {
+            "value": 50,
+            "layer": "runtime"
+          }
+        },
+        "root/scr_main@0/n_info": {
+          "text": {
+            "value": "200",
+            "layer": "authored"
+          }
+        }
+      },
+      "worldBoxes": {
+        "root/scr_main@0/n_content": [
+          [0, -50],
+          [100, -50],
+          [100, 250],
+          [0, 250]
+        ]
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "scroll 20",
+      "docId": "scr_main",
+      "nodeId": "n_view"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "scroll 50",
+      "docId": "scr_main",
+      "nodeId": "n_view"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "end 50",
+      "docId": "scr_main",
+      "nodeId": "n_view"
+    }
+  ]
+}

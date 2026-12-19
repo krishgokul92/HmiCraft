@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3"],
+  "description": "host: \"root\" targets the root navigator from inside a navigator node",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "The navigator node of the now inactive main screen is still a live navigator"
+}

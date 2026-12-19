@@ -1,0 +1,7 @@
+{
+  "sections": ["06.5", "05.11"],
+  "description": "color built-ins return #RRGGBBAA strings: rgba, withAlpha, and mix/lighten/darken in OKLab",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "OKLab values computed with Björn Ottosson's matrices: #8C53A2FF, #79FF71FF, #9E9E9EFF, #00288AFF."
+}

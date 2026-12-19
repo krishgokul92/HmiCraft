@@ -1,0 +1,7 @@
+{
+  "sections": ["05.9"],
+  "description": "A signal raises one dataChanged per step in which it changed",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "100/800 = 0.125, 200/800 = 0.25"
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["03.2", "05.6"],
+  "description": "The trigger filter animation matches animationEnd of that animation only",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "short ends at t = 60 (event at 110), long at t = 110 (event at 120, both triggers in order)."
+}

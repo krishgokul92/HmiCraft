@@ -1,0 +1,145 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_a0",
+        "type": "arc",
+        "name": "a0",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "width": 120,
+          "height": 120
+        }
+      },
+      {
+        "id": "n_track",
+        "type": "arc",
+        "name": "track",
+        "props": {
+          "x": 140,
+          "y": 10,
+          "width": 120,
+          "height": 120,
+          "color": "#2F3540FF",
+          "thickness": 14,
+          "cap": "round"
+        }
+      },
+      {
+        "id": "n_value",
+        "type": "arc",
+        "name": "value",
+        "props": {
+          "x": 140,
+          "y": 10,
+          "width": 120,
+          "height": 120,
+          "color": "#30A46CFF",
+          "thickness": 14,
+          "cap": "round",
+          "endAngle": 40
+        }
+      },
+      {
+        "id": "n_ccw",
+        "type": "arc",
+        "name": "ccw",
+        "props": {
+          "x": 270,
+          "y": 10,
+          "width": 120,
+          "height": 120,
+          "color": "#FFC53DFF",
+          "startAngle": 90,
+          "endAngle": -90,
+          "thickness": 20
+        }
+      },
+      {
+        "id": "n_ring",
+        "type": "arc",
+        "name": "ring",
+        "props": {
+          "x": 10,
+          "y": 150,
+          "width": 120,
+          "height": 120,
+          "color": "#8E4EC6FF",
+          "startAngle": 0,
+          "endAngle": 360,
+          "thickness": 10
+        }
+      },
+      {
+        "id": "n_thick",
+        "type": "arc",
+        "name": "thick",
+        "props": {
+          "x": 140,
+          "y": 150,
+          "width": 120,
+          "height": 120,
+          "color": "#E5484DFF",
+          "startAngle": -45,
+          "endAngle": 45,
+          "thickness": 60
+        }
+      },
+      {
+        "id": "n_grad",
+        "type": "arc",
+        "name": "grad",
+        "props": {
+          "x": 270,
+          "y": 150,
+          "width": 120,
+          "height": 120,
+          "color": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#3D8BFFFF"
+              },
+              {
+                "at": 1,
+                "color": "#E5484DFF"
+              }
+            ]
+          },
+          "thickness": 16,
+          "startAngle": -135,
+          "endAngle": 135,
+          "cap": "round"
+        }
+      },
+      {
+        "id": "n_wide",
+        "type": "arc",
+        "name": "wide",
+        "props": {
+          "x": 140,
+          "y": 280,
+          "width": 120,
+          "height": 16,
+          "color": "#FFFFFFFF",
+          "startAngle": -90,
+          "endAngle": 90,
+          "thickness": 4
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,309 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_m1",
+        "type": "text",
+        "name": "m1",
+        "props": {
+          "text": { "$bind": "abs(-3)" }
+        }
+      },
+      {
+        "id": "n_m2",
+        "type": "text",
+        "name": "m2",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "sign(-2)" }
+        }
+      },
+      {
+        "id": "n_m3",
+        "type": "text",
+        "name": "m3",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "sign(0)" }
+        }
+      },
+      {
+        "id": "n_m4",
+        "type": "text",
+        "name": "m4",
+        "props": {
+          "y": 60,
+          "text": { "$bind": "floor(-1.5)" }
+        }
+      },
+      {
+        "id": "n_m5",
+        "type": "text",
+        "name": "m5",
+        "props": {
+          "y": 80,
+          "text": { "$bind": "ceil(-1.5)" }
+        }
+      },
+      {
+        "id": "n_m6",
+        "type": "text",
+        "name": "m6",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "trunc(-1.7)" }
+        }
+      },
+      {
+        "id": "n_m7",
+        "type": "text",
+        "name": "m7",
+        "props": {
+          "y": 120,
+          "text": { "$bind": "sqrt(16)" }
+        }
+      },
+      {
+        "id": "n_m8",
+        "type": "text",
+        "name": "m8",
+        "props": {
+          "y": 140,
+          "text": { "$bind": "round(2.5)" }
+        }
+      },
+      {
+        "id": "n_m9",
+        "type": "text",
+        "name": "m9",
+        "props": {
+          "y": 160,
+          "text": { "$bind": "round(-2.5)" }
+        }
+      },
+      {
+        "id": "n_m10",
+        "type": "text",
+        "name": "m10",
+        "props": {
+          "y": 180,
+          "text": { "$bind": "round(1.234, 2)" }
+        }
+      },
+      {
+        "id": "n_m11",
+        "type": "text",
+        "name": "m11",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "round(-0.125, 2)" }
+        }
+      },
+      {
+        "id": "n_m12",
+        "type": "text",
+        "name": "m12",
+        "props": {
+          "y": 220,
+          "text": { "$bind": "min(3, 1, 2)" }
+        }
+      },
+      {
+        "id": "n_m13",
+        "type": "text",
+        "name": "m13",
+        "props": {
+          "y": 240,
+          "text": { "$bind": "max(3)" }
+        }
+      },
+      {
+        "id": "n_m14",
+        "type": "text",
+        "name": "m14",
+        "props": {
+          "y": 260,
+          "text": { "$bind": "clamp(5, 0, 3)" }
+        }
+      },
+      {
+        "id": "n_m15",
+        "type": "text",
+        "name": "m15",
+        "props": {
+          "y": 280,
+          "text": { "$bind": "clamp(-1, 0, 3)" }
+        }
+      },
+      {
+        "id": "n_m16",
+        "type": "text",
+        "name": "m16",
+        "props": {
+          "y": 300,
+          "text": { "$bind": "pow(2, 10)" }
+        }
+      },
+      {
+        "id": "n_m17",
+        "type": "text",
+        "name": "m17",
+        "props": {
+          "y": 320,
+          "text": { "$bind": "round(sin(30), 6)" }
+        }
+      },
+      {
+        "id": "n_m18",
+        "type": "text",
+        "name": "m18",
+        "props": {
+          "y": 340,
+          "text": { "$bind": "round(cos(60), 6)" }
+        }
+      },
+      {
+        "id": "n_m19",
+        "type": "text",
+        "name": "m19",
+        "props": {
+          "y": 360,
+          "text": { "$bind": "round(tan(45), 6)" }
+        }
+      },
+      {
+        "id": "n_m20",
+        "type": "text",
+        "name": "m20",
+        "props": {
+          "y": 380,
+          "text": { "$bind": "round(atan2(1, 1), 6)" }
+        }
+      },
+      {
+        "id": "n_m21",
+        "type": "text",
+        "name": "m21",
+        "props": {
+          "y": 400,
+          "text": { "$bind": "round(atan2(-1, 0), 6)" }
+        }
+      },
+      {
+        "id": "n_m22",
+        "type": "text",
+        "name": "m22",
+        "props": {
+          "y": 420,
+          "text": { "$bind": "exp(0)" }
+        }
+      },
+      {
+        "id": "n_m23",
+        "type": "text",
+        "name": "m23",
+        "props": {
+          "y": 440,
+          "text": { "$bind": "log(1)" }
+        }
+      },
+      {
+        "id": "n_m24",
+        "type": "text",
+        "name": "m24",
+        "props": {
+          "y": 460,
+          "text": { "$bind": "lerp(0, 10, 0.25)" }
+        }
+      },
+      {
+        "id": "n_m25",
+        "type": "text",
+        "name": "m25",
+        "props": {
+          "y": 480,
+          "text": { "$bind": "lerp([0, 0], [10, 20], 0.5)" }
+        }
+      },
+      {
+        "id": "n_m26",
+        "type": "text",
+        "name": "m26",
+        "props": {
+          "y": 500,
+          "text": { "$bind": "mapRange(50, 0, 100, -135, 135)" }
+        }
+      },
+      {
+        "id": "n_m27",
+        "type": "text",
+        "name": "m27",
+        "props": {
+          "y": 520,
+          "text": { "$bind": "mapRange(150, 0, 100, 0, 10, true)" }
+        }
+      },
+      {
+        "id": "n_m28",
+        "type": "text",
+        "name": "m28",
+        "props": {
+          "y": 540,
+          "text": { "$bind": "mapRange(150, 0, 100, 0, 10)" }
+        }
+      },
+      {
+        "id": "n_m29",
+        "type": "text",
+        "name": "m29",
+        "props": {
+          "y": 560,
+          "text": { "$bind": "smoothstep(0, 1, 0.5)" }
+        }
+      },
+      {
+        "id": "n_m30",
+        "type": "text",
+        "name": "m30",
+        "props": {
+          "y": 580,
+          "text": { "$bind": "smoothstep(0, 10, -1)" }
+        }
+      },
+      {
+        "id": "n_m31",
+        "type": "text",
+        "name": "m31",
+        "props": {
+          "y": 600,
+          "text": { "$bind": "random() >= 0 && random() < 1" }
+        }
+      },
+      {
+        "id": "n_m32",
+        "type": "text",
+        "name": "m32",
+        "props": {
+          "y": 620,
+          "text": { "$bind": "round(PI, 5)" }
+        }
+      },
+      {
+        "id": "n_m33",
+        "type": "text",
+        "name": "m33",
+        "props": {
+          "y": 640,
+          "text": { "$bind": "mapRange(5, 0, 10, 100, 0)" }
+        }
+      }
+    ]
+  }
+}

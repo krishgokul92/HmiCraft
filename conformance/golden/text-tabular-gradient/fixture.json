@@ -1,0 +1,8 @@
+{
+  "sections": ["02.6.9", "05.4.4"],
+  "description": "tabularNumbers (P1) with gradient colors: digits drawn in the cells the layout measured, so gradient columns line up like solid ones, hugging boxes fit the drawn clocks, and multi-line centered text keeps its columns",
+  "tags": ["2d", "text", "P1"],
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2"
+  }
+}

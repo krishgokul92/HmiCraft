@@ -1,0 +1,106 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_lights",
+  "name": "Lights",
+  "params": {
+    "dir": {
+      "type": "number",
+      "default": 0
+    },
+    "point": {
+      "type": "number",
+      "default": 0
+    },
+    "spot": {
+      "type": "number",
+      "default": 0
+    },
+    "amb": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "props": {
+      "background": "color",
+      "backgroundColor": "#15171BFF"
+    },
+    "children": [
+      {
+        "id": "n_shapes",
+        "type": "model",
+        "name": "shapes",
+        "props": {
+          "asset": "ast_shapes"
+        }
+      },
+      {
+        "id": "n_main",
+        "type": "camera",
+        "name": "main",
+        "props": {
+          "position": [4, 3.5, 5],
+          "target": [0, 0.4, 0],
+          "fov": 40
+        }
+      },
+      {
+        "id": "n_sun",
+        "type": "light",
+        "name": "sun",
+        "props": {
+          "kind": "directional",
+          "position": [0, 0.64, -0.77],
+          "rotation": [-99.1066, 20.7048, 22.2077],
+          "intensity": {
+            "$bind": "param.dir"
+          }
+        }
+      },
+      {
+        "id": "n_bulb",
+        "type": "light",
+        "name": "bulb",
+        "props": {
+          "kind": "point",
+          "position": [0.6, 1.8, 1.6],
+          "color": "#FFB070FF",
+          "intensity": {
+            "$bind": "param.point"
+          }
+        }
+      },
+      {
+        "id": "n_spot",
+        "type": "light",
+        "name": "spot",
+        "props": {
+          "kind": "spot",
+          "position": [0, 3, -0.7],
+          "rotation": [-135, 0, 0],
+          "spotAngle": 60,
+          "penumbra": 0.3,
+          "intensity": {
+            "$bind": "param.spot"
+          }
+        }
+      },
+      {
+        "id": "n_ambient",
+        "type": "light",
+        "name": "ambient",
+        "props": {
+          "kind": "ambient",
+          "color": "#8090FFFF",
+          "intensity": {
+            "$bind": "param.amb"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "//": "Tests: same strict settings and still no DOM.",
+  "extends": "./tsconfig.json",
+  "include": ["src"],
+  "exclude": []
+}

@@ -1,0 +1,70 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "designSize": [400, 300],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_right",
+        "type": "rect",
+        "name": "right",
+        "props": { "x": 300, "constraintH": "right" }
+      },
+      {
+        "id": "n_anim",
+        "type": "rect",
+        "name": "anim",
+        "props": { "y": 100, "width": 20, "height": 20 }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_mode",
+      "name": "mode",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        { "name": "open" }
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "slide",
+      "durationMs": 1000,
+      "autoplay": true,
+      "tracks": [
+        {
+          "target": "n_anim",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 1000, "v": 100 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        { "action": "setState", "group": "mode", "state": "open" },
+        {
+          "action": "openOverlay",
+          "component": "cmp_dlg",
+          "id": "b",
+          "modal": true,
+          "position": "bottom",
+          "transition": { "kind": "none" }
+        }
+      ]
+    }
+  ]
+}

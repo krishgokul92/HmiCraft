@@ -1,0 +1,16 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_media",
+  "name": "media",
+  "fields": {
+    "tracks": {
+      "kind": "value",
+      "type": "list",
+      "value": [
+        { "title": "A" },
+        { "title": "B" }
+      ]
+    }
+  }
+}

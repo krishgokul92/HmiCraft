@@ -1,0 +1,59 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_a/n_label": {
+          "text": {
+            "value": "Button",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_a/n_bg": {
+          "fill": {
+            "value": "#3D8BFFFF",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_b/n_label": {
+          "text": {
+            "value": "OK",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_b/n_bg": {
+          "fill": {
+            "value": "#DDDDDDFF",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_c/n_label": {
+          "text": {
+            "value": "Save",
+            "layer": "authored"
+          }
+        }
+      },
+      "layout": {
+        "root/scr_main@0/n_a/n_label": {
+          "x": 10,
+          "y": 20,
+          "width": 66,
+          "height": 24
+        },
+        "root/scr_main@0/n_b/n_label": {
+          "x": 10,
+          "y": 20,
+          "width": 22,
+          "height": 24
+        },
+        "root/scr_main@0/n_c/n_label": {
+          "x": 10,
+          "y": 20,
+          "width": 44,
+          "height": 24
+        }
+      }
+    }
+  ]
+}

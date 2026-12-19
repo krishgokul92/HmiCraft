@@ -1,0 +1,10 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "speed": { "kind": "value", "type": "number", "value": 0 }
+  },
+  "feed": { "url": "ws://127.0.0.1:9100", "enabled": true }
+}

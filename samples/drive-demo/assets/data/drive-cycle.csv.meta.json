@@ -1,0 +1,12 @@
+{
+  "format": "hmicraft.asset",
+  "formatVersion": 1,
+  "id": "ast_driveCycle",
+  "kind": "data",
+  "columns": ["t_s", "speed_kmh", "rpm", "gear", "selector"],
+  "stats": {
+    "rows": 241,
+    "numeric": ["t_s", "speed_kmh", "rpm", "gear", "selector"],
+    "ascending": ["t_s"]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "steps": [16, 16],
+  "inputs": [],
+  "changes": [
+    {
+      "beforeStep": 2,
+      "change": {
+        "type": "docPatch",
+        "docId": "scr_main",
+        "ops": [
+          {
+            "op": "add",
+            "path": "/root/children/0/props/x",
+            "value": 5
+          },
+          {
+            "op": "replace",
+            "path": "/root/children/0/props/width",
+            "value": {
+              "$bind": "10 * 3"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

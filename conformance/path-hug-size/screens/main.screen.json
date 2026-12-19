@@ -1,0 +1,32 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "layout": "stack", "direction": "row", "gap": 10 },
+    "children": [
+      {
+        "id": "n_curve",
+        "type": "path",
+        "name": "curve",
+        "props": { "width": "hug", "height": "hug", "d": "M0 0 C0 100 100 100 100 0" }
+      },
+      {
+        "id": "n_icon",
+        "type": "path",
+        "name": "icon",
+        "props": { "width": "hug", "height": "hug", "d": "M0 0 L1 1", "viewBox": [0, 0, 24, 12] }
+      },
+      {
+        "id": "n_fixed",
+        "type": "path",
+        "name": "fixed",
+        "props": { "d": "M0 0 L1 1", "stroke": "#FF0000FF", "lineCap": "round" }
+      }
+    ]
+  }
+}

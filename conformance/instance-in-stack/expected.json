@@ -1,0 +1,45 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_list": {
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 152
+        },
+        "root/scr_main@0/n_btn": {
+          "x": 0,
+          "y": 0,
+          "width": 200,
+          "height": 64
+        },
+        "root/scr_main@0/n_chip": {
+          "x": 0,
+          "y": 74,
+          "width": 68,
+          "height": 34
+        },
+        "root/scr_main@0/n_chip/n_root": {
+          "x": 0,
+          "y": 0,
+          "width": 68,
+          "height": 34
+        },
+        "root/scr_main@0/n_chip2": {
+          "x": 0,
+          "y": 118,
+          "width": 101,
+          "height": 34
+        },
+        "root/scr_main@0/n_chip2/n_text": {
+          "x": 30,
+          "y": 5,
+          "width": 66,
+          "height": 24
+        }
+      }
+    }
+  ]
+}

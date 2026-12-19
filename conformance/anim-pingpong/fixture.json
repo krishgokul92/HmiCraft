@@ -1,0 +1,7 @@
+{
+  "sections": ["05.6"],
+  "description": "pingpong alternates forward and backward passes",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "τ = 50 → 0.5. τ = 125: pass 1 (backward) at 25 → position 100 − 25 = 75 → 0.75. τ = 225: pass 2 (forward) at 25 → 0.25."
+}

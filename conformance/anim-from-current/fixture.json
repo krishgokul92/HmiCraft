@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.6"],
+  "description": "from: current replays from where the playing instance is (here reversed)",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "At t = 60 the instance is at position 50; the reversed replay starts there (τ = 50): t = 85 → position 25 → 0.25; t = 110 → position 0: end, commit 0."
+}

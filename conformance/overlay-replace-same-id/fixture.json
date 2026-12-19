@@ -1,0 +1,6 @@
+{
+  "sections": ["03.7"],
+  "description": "Opening an id that is already open replaces it (params apply)",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

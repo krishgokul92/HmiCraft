@@ -1,0 +1,7 @@
+{
+  "sections": ["03.6", "05.8"],
+  "description": "push: incoming slides in from the right; outgoing shifts 30% left",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "outgoing dx = −0.3 · 400 · 0.5 = −60"
+}

@@ -1,0 +1,20 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_handle": {
+          "x": {
+            "value": 0,
+            "layer": "default"
+          },
+          "y": {
+            "value": 40,
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

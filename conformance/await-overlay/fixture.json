@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.13", "03.7"],
+  "description": "await on openOverlay holds the rest of the list until the overlay is closed: it resumes in phase 3 right after overlayClosed",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Opens at t = 10 (fade 100 ms). c at t = 120 closes it (100 ms); it is removed at t = 220, and overlayClosed and the rest of the list run at t = 230."
+}

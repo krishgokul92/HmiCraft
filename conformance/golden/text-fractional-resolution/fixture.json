@@ -1,0 +1,9 @@
+{
+  "sections": ["02.6.9", "05.11"],
+  "description": "texts at a canvas resolution of 0.6125, as on a scaled display or a board: tabular digits in a gradient, plain gradients and solid colors, large and small, all show",
+  "tags": ["2d", "text"],
+  "resolution": 0.6125,
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2"
+  }
+}

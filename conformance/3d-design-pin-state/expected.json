@@ -1,0 +1,33 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/s3d_car@0/n_car": {
+          "material.Paint.baseColor": {
+            "value": "#FF0000FF",
+            "layer": "state"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "states": {
+        "root/s3d_car@0": {
+          "paint": "blue"
+        }
+      },
+      "values": {
+        "root/s3d_car@0/n_car": {
+          "material.Paint.baseColor": {
+            "value": "#0000FFFF",
+            "layer": "state"
+          }
+        }
+      },
+      "redraw3d": ["root/s3d_car@0"]
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

@@ -1,0 +1,30 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_parent",
+        "type": "group",
+        "name": "parent",
+        "props": { "width": 200, "height": 100 },
+        "children": [
+          {
+            "id": "n_handle",
+            "type": "rect",
+            "name": "handle",
+            "props": { "width": 50, "height": 50 },
+            "behaviors": {
+              "draggable": { "mode": "move" }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

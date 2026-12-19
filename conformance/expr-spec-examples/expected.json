@@ -1,0 +1,88 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_speed": {
+          "text": {
+            "value": "130",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_needle": {
+          "rotation": {
+            "value": {
+              "$approx": 11.25
+            },
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_warn": {
+          "text": {
+            "value": "true",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_clock": {
+          "text": {
+            "value": "12:00 AM",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_count": {
+          "text": {
+            "value": "2 tracks",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_rows[0]/n_label": {
+          "text": {
+            "value": "idle",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_rows[1]/n_label": {
+          "text": {
+            "value": "selected",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_range": {
+          "text": {
+            "value": "1,235 km",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_title": {
+          "text": {
+            "value": "Nothing playing",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_thumb": {
+          "x": {
+            "value": 70,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_battery": {
+          "fill": {
+            "value": "#FF3B30FF",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_battery": {
+          "fill": {
+            "value": "#99C847FF",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

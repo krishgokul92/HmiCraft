@@ -1,0 +1,45 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "states": {
+        "root/scr_main@0/n_vp": {
+          "view": "side"
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "states": {
+        "root/scr_main@0/n_vp": {
+          "view": "rear"
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [0, 0, -10],
+            "layer": "state"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "states": {
+        "root/scr_main@0/n_vp": {
+          "view": "front"
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_vp/n_cam": {
+          "position": {
+            "value": [0, 0, 10],
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

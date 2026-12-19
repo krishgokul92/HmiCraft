@@ -1,0 +1,17 @@
+{
+  "name": "@hmicraft/expr",
+  "version": "0.0.0",
+  "private": true,
+  "description": "HmiCraft expression language: parser, checker, evaluator (06-expressions.md)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hmicraft/schema": "workspace:*"
+  }
+}

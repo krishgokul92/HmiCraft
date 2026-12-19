@@ -1,0 +1,29 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_vp",
+        "type": "viewport3d",
+        "name": "vp",
+        "scene": "s3d_car",
+        "props": {
+          "width": 400,
+          "height": 200,
+          "transparent": true,
+          "renderScale": { "$bind": "5" },
+          "antialias": false,
+          "toneMapping": "agx",
+          "exposure": 1.5,
+          "renderMode": "continuous"
+        }
+      }
+    ]
+  }
+}

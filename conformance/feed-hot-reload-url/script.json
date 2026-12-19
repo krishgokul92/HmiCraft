@@ -1,0 +1,46 @@
+{
+  "steps": [10, 10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.x",
+          "value": 5
+        }
+      ]
+    },
+    {
+      "beforeStep": 3,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9200",
+        {
+          "type": "set",
+          "path": "data.v.x",
+          "value": 6
+        }
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "beforeStep": 3,
+      "change": {
+        "type": "docPatch",
+        "docId": "ds_v",
+        "ops": [
+          {
+            "op": "replace",
+            "path": "/feed/url",
+            "value": "ws://127.0.0.1:9200"
+          }
+        ]
+      }
+    }
+  ]
+}

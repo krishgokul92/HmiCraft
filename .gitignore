@@ -1,0 +1,28 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.vite/
+.DS_Store
+Thumbs.db
+
+# Rust / Tauri
+apps/editor/src-tauri/target/
+apps/editor/src-tauri/gen/
+
+# Local spike results (copy the ones you want to keep into spikes/reports/results/)
+spikes/results-local/
+
+# Editor and OS clutter
+.idea/
+*.swp
+.claude/settings.local.json
+
+# Native engine: downloaded sources and build output
+native/.deps/
+native/build/
+native/out/
+
+# HmiCraft Player in the desktop app: made by native/tools/player-exe.mjs
+apps/editor/src-tauri/native/*
+!apps/editor/src-tauri/native/README.md

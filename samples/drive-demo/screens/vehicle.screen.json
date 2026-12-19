@@ -1,0 +1,281 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_vehicle",
+  "name": "Vehicle",
+  "designSize": [1696, 1080],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": { "$token": "color.surface" }
+    },
+    "children": [
+      {
+        "id": "n_title",
+        "type": "text",
+        "name": "title",
+        "props": {
+          "x": 80,
+          "y": 48,
+          "text": { "$t": "vehicle.title" },
+          "fontWeight": 600,
+          "fontSize": { "$token": "font.size.xl" },
+          "color": { "$token": "color.onSurface" }
+        }
+      },
+      {
+        "id": "n_viewportCard",
+        "type": "group",
+        "name": "viewportCard",
+        "props": {
+          "x": 80,
+          "y": 176,
+          "width": 960,
+          "height": 540,
+          "clip": true,
+          "fill": { "$token": "color.surfaceRaised" },
+          "cornerRadius": { "$token": "radius.l" }
+        },
+        "children": [
+          {
+            "id": "n_viewport",
+            "type": "viewport3d",
+            "name": "viewport",
+            "scene": "s3d_car",
+            "props": { "width": 960, "height": 540, "transparent": true }
+          }
+        ]
+      },
+      {
+        "id": "n_cameraPresets",
+        "type": "instance",
+        "name": "cameraPresets",
+        "component": "cmp_stdSegmentedControl",
+        "params": {
+          "segment1": { "$t": "vehicle.front" },
+          "segment2": { "$t": "vehicle.side" },
+          "segment3": { "$t": "vehicle.rear" },
+          "selectedIndex": 0
+        },
+        "props": { "x": 1120, "y": 176 },
+        "triggers": [
+          {
+            "on": "changed",
+            "do": [
+              {
+                "action": "if",
+                "when": "event.index == 0",
+                "then": [
+                  { "action": "setState", "group": "view", "state": "front", "target": "n_viewport" }
+                ]
+              },
+              {
+                "action": "if",
+                "when": "event.index == 1",
+                "then": [
+                  { "action": "setState", "group": "view", "state": "side", "target": "n_viewport" }
+                ]
+              },
+              {
+                "action": "if",
+                "when": "event.index == 2",
+                "then": [
+                  { "action": "setState", "group": "view", "state": "rear", "target": "n_viewport" }
+                ]
+              },
+              {
+                "action": "resetProperty",
+                "target": "n_viewport/n_cam",
+                "prop": "position",
+                "transition": { "durationMs": 600, "easing": "easeInOutCubic" }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_paintLabel",
+        "type": "text",
+        "name": "paintLabel",
+        "props": {
+          "x": 1120,
+          "y": 300,
+          "width": 280,
+          "text": { "$t": "vehicle.paint" },
+          "fontSize": { "$token": "font.size.m" },
+          "color": { "$token": "color.onSurfaceMuted" }
+        }
+      },
+      {
+        "id": "n_swatches",
+        "type": "group",
+        "name": "swatches",
+        "props": {
+          "x": 1120,
+          "y": 344,
+          "layout": "stack",
+          "direction": "row",
+          "gap": { "$token": "space.m" }
+        },
+        "children": [
+          {
+            "id": "n_swatch1",
+            "type": "ellipse",
+            "name": "swatch1",
+            "props": {
+              "width": 64,
+              "height": 64,
+              "fill": "#B01E23FF",
+              "stroke": { "$token": "color.outline" },
+              "strokeWidth": 2
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "setState", "group": "paint", "state": "red", "target": "n_viewport" }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n_swatch2",
+            "type": "ellipse",
+            "name": "swatch2",
+            "props": {
+              "width": 64,
+              "height": 64,
+              "fill": "#1E3A5FFF",
+              "stroke": { "$token": "color.outline" },
+              "strokeWidth": 2
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "setState", "group": "paint", "state": "blue", "target": "n_viewport" }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n_swatch3",
+            "type": "ellipse",
+            "name": "swatch3",
+            "props": {
+              "width": 64,
+              "height": 64,
+              "fill": "#C8CCD0FF",
+              "stroke": { "$token": "color.outline" },
+              "strokeWidth": 2
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "setState", "group": "paint", "state": "silver", "target": "n_viewport" }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n_swatch4",
+            "type": "ellipse",
+            "name": "swatch4",
+            "props": {
+              "width": 64,
+              "height": 64,
+              "fill": "#1C1C1EFF",
+              "stroke": { "$token": "color.outline" },
+              "strokeWidth": 2
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "setState", "group": "paint", "state": "black", "target": "n_viewport" }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n_swatch5",
+            "type": "ellipse",
+            "name": "swatch5",
+            "props": {
+              "width": 64,
+              "height": 64,
+              "fill": "#3F6B3AFF",
+              "stroke": { "$token": "color.outline" },
+              "strokeWidth": 2
+            },
+            "triggers": [
+              {
+                "on": "click",
+                "do": [
+                  { "action": "setState", "group": "paint", "state": "green", "target": "n_viewport" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_doorsLabel",
+        "type": "text",
+        "name": "doorsLabel",
+        "props": {
+          "x": 1120,
+          "y": 470,
+          "width": 280,
+          "text": { "$t": "vehicle.openDoors" },
+          "fontSize": { "$token": "font.size.m" },
+          "color": { "$token": "color.onSurfaceMuted" }
+        }
+      },
+      {
+        "id": "n_doors",
+        "type": "instance",
+        "name": "doors",
+        "component": "cmp_stdToggle",
+        "params": {
+          "on": { "$bind": "data.vehicle.doorsOpen", "fallback": false }
+        },
+        "props": { "x": 1420, "y": 456 },
+        "triggers": [
+          {
+            "on": "changed",
+            "do": [
+              {
+                "action": "setData",
+                "path": "data.vehicle.doorsOpen",
+                "value": { "$bind": "event.on", "fallback": false }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "dataChanged",
+      "path": "data.vehicle.doorsOpen",
+      "do": [
+        {
+          "action": "if",
+          "when": "event.value",
+          "then": [
+            { "action": "playClip", "target": "n_viewport/n_car", "clip": "DoorsOpen" }
+          ],
+          "else": [
+            { "action": "playClip", "target": "n_viewport/n_car", "clip": "DoorsOpen", "direction": "reverse" }
+          ]
+        },
+        { "action": "setState", "group": "local", "state": "inherit", "target": "n_doors" }
+      ]
+    }
+  ]
+}

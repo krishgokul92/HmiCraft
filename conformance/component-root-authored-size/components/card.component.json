@@ -1,0 +1,26 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_card",
+  "name": "Card",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 300, "height": 200 },
+    "children": [
+      {
+        "id": "n_badge",
+        "type": "rect",
+        "name": "badge",
+        "props": { "x": 250, "y": 10, "width": 40, "height": 40, "constraintH": "right" }
+      },
+      {
+        "id": "n_footer",
+        "type": "rect",
+        "name": "footer",
+        "props": { "y": 180, "width": "fill", "height": 20 }
+      }
+    ]
+  }
+}

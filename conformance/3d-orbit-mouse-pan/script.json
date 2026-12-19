@@ -1,0 +1,78 @@
+{
+  "steps": [10, 10, 10, 10, 10, 10, 10, 10],
+  "inputs": [
+    {
+      "type": "pointerDown",
+      "x": 200,
+      "y": 100,
+      "t": 1,
+      "button": 2,
+      "pointerType": "mouse"
+    },
+    {
+      "type": "pointerMove",
+      "x": 250,
+      "y": 120,
+      "t": 5,
+      "pointerType": "mouse"
+    },
+    {
+      "type": "pointerUp",
+      "x": 250,
+      "y": 120,
+      "t": 9,
+      "pointerType": "mouse"
+    },
+    {
+      "type": "pointerDown",
+      "x": 200,
+      "y": 100,
+      "t": 21,
+      "shiftKey": true
+    },
+    {
+      "type": "pointerMove",
+      "x": 200,
+      "y": 150,
+      "t": 25
+    },
+    {
+      "type": "pointerUp",
+      "x": 200,
+      "y": 150,
+      "t": 29
+    },
+    {
+      "type": "pointerDown",
+      "x": 100,
+      "y": 250,
+      "t": 41,
+      "button": 2
+    },
+    {
+      "type": "pointerMove",
+      "x": 150,
+      "y": 280,
+      "t": 45
+    },
+    {
+      "type": "pointerUp",
+      "x": 150,
+      "y": 280,
+      "t": 49
+    },
+    {
+      "type": "pointerDown",
+      "x": 320,
+      "y": 270,
+      "t": 61,
+      "button": 1
+    },
+    {
+      "type": "pointerUp",
+      "x": 320,
+      "y": 270,
+      "t": 65
+    }
+  ]
+}

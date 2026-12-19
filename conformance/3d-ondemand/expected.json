@@ -1,0 +1,41 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 2,
+      "redraw3d": []
+    },
+    {
+      "afterStep": 3,
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 4,
+      "redraw3d": []
+    },
+    {
+      "afterStep": 5,
+      "redraw3d": [],
+      "layout": {
+        "root/scr_main@0/n_vp": {
+          "x": 50,
+          "y": 0,
+          "width": 400,
+          "height": 200
+        }
+      }
+    },
+    {
+      "afterStep": 6,
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 7,
+      "redraw3d": []
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

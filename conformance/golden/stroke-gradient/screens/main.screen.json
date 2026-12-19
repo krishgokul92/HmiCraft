@@ -1,0 +1,217 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#05080EFF"
+    },
+    "children": [
+      {
+        "id": "n_wave",
+        "type": "path",
+        "name": "wave",
+        "props": {
+          "x": 20,
+          "y": 30,
+          "width": 280,
+          "height": 80,
+          "viewBox": [0, 0, 280, 80],
+          "d": "M0 40 C70 -20 70 100 140 40 C210 -20 210 100 280 40",
+          "fill": null,
+          "stroke": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#FFC061FF"
+              },
+              {
+                "at": 1,
+                "color": "#36D6C0FF"
+              }
+            ]
+          },
+          "strokeWidth": 10,
+          "lineCap": "round"
+        }
+      },
+      {
+        "id": "n_frame",
+        "type": "rect",
+        "name": "frame",
+        "props": {
+          "x": 340,
+          "y": 30,
+          "width": 120,
+          "height": 80,
+          "cornerRadius": 20,
+          "fill": "#0E1622FF",
+          "strokeWidth": 3,
+          "stroke": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#FFFFFFCC"
+              },
+              {
+                "at": 1,
+                "color": "#FFFFFF10"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_halo",
+        "type": "ellipse",
+        "name": "halo",
+        "props": {
+          "x": 490,
+          "y": 30,
+          "width": 130,
+          "height": 80,
+          "fill": null,
+          "strokeWidth": 6,
+          "stroke": {
+            "type": "conic",
+            "stops": [
+              {
+                "at": 0,
+                "color": "#39D8FFFF"
+              },
+              {
+                "at": 0.5,
+                "color": "#39D8FF00"
+              },
+              {
+                "at": 1,
+                "color": "#39D8FFFF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_card",
+        "type": "group",
+        "name": "card",
+        "props": {
+          "x": 20,
+          "y": 150,
+          "width": 280,
+          "height": 110,
+          "cornerRadius": 16,
+          "fill": "#FFFFFF0A",
+          "strokeWidth": 2,
+          "stroke": {
+            "type": "linear",
+            "angle": 35,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#39D8FFFF"
+              },
+              {
+                "at": 0.5,
+                "color": "#39D8FF10"
+              },
+              {
+                "at": 1,
+                "color": "#766BFFFF"
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "n_child",
+            "type": "rect",
+            "name": "child",
+            "props": {
+              "x": 0,
+              "y": 40,
+              "width": 60,
+              "height": 30,
+              "fill": "#FFFFFF30"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_rays",
+        "type": "path",
+        "name": "rays",
+        "props": {
+          "x": 340,
+          "y": 150,
+          "width": 280,
+          "height": 110,
+          "viewBox": [0, 0, 280, 110],
+          "d": "M140 55 L0 0 M140 55 L280 0 M140 55 L0 110 M140 55 L280 110 M140 55 L0 55 M140 55 L280 55",
+          "fill": null,
+          "strokeWidth": 3,
+          "stroke": {
+            "type": "radial",
+            "radius": 0.5,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#FFFFFFFF"
+              },
+              {
+                "at": 0.4,
+                "color": "#FF9B37FF"
+              },
+              {
+                "at": 1,
+                "color": "#FF9B3700"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_diagonal",
+        "type": "path",
+        "name": "diagonal",
+        "props": {
+          "x": 20,
+          "y": 290,
+          "width": 600,
+          "height": 80,
+          "viewBox": [0, 0, 600, 80],
+          "d": "M0 70 L200 10 L400 70 L600 10",
+          "fill": null,
+          "strokeWidth": 8,
+          "lineJoin": "round",
+          "stroke": {
+            "type": "linear",
+            "angle": 135,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#FF3B6BFF"
+              },
+              {
+                "at": 0.5,
+                "color": "#FFE08AFF"
+              },
+              {
+                "at": 1,
+                "color": "#3D8BFFFF"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

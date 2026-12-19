@@ -1,0 +1,42 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_ortho",
+        "type": "viewport3d",
+        "name": "ortho",
+        "scene": "s3d_groups",
+        "props": {
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 360,
+          "camera": "ortho"
+        }
+      },
+      {
+        "id": "n_wide",
+        "type": "viewport3d",
+        "name": "wide",
+        "scene": "s3d_groups",
+        "props": {
+          "x": 320,
+          "y": 0,
+          "width": 320,
+          "height": 360,
+          "camera": "wide"
+        }
+      }
+    ]
+  }
+}

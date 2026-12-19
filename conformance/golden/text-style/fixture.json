@@ -1,0 +1,8 @@
+{
+  "sections": ["02.6.9", "05.4.4", "05.11"],
+  "description": "text: sizes, weights 100–900 (variable Inter), italic, letter spacing, line height, color, translucent color, tabular numbers",
+  "tags": ["2d", "text"],
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2"
+  }
+}

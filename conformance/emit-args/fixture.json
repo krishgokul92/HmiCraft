@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "02.9"],
+  "description": "emit passes its declared args, typed, as event.<name>",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

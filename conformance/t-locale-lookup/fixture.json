@@ -1,0 +1,7 @@
+{
+  "sections": ["02.11", "05.2", "05.4.4"],
+  "description": "$t looks up the active locale, then the default locale, else shows ⟦key⟧",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "locale": "de-DE"
+}

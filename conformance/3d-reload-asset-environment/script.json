@@ -1,0 +1,18 @@
+{
+  "steps": [10, 10, 10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 3,
+      "call": "reloadAsset",
+      "args": [
+        {
+          "id": "ast_env",
+          "kind": "environment",
+          "url": "assets/env-v2.hdr",
+          "meta": { "mapping": "equirect" }
+        }
+      ]
+    }
+  ]
+}

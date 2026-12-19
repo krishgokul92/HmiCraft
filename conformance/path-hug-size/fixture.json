@@ -1,0 +1,7 @@
+{
+  "sections": ["02.6.7", "05.4.1"],
+  "description": "path (P1) is drawn by the backend; a hug path takes its viewBox size, else the bounds of the geometry d draws (curve extrema, not control points); a change of d lays it out again",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "M0 0 C0 100 100 100 100 0 peaks at y = 75 (cubic at t = 1/2: 3·¼·½·100·2 = 75). The viewBox path is 24 × 12 whatever d is. An invalid d keeps what precedes the error: M10 10 L30 50 → 20 × 40."
+}

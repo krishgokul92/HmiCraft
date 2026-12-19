@@ -1,0 +1,8 @@
+{
+  "steps": [16, 16, 16],
+  "inputs": [],
+  "calls": [
+    { "beforeStep": 2, "call": "setLocale", "args": ["ja-JP"] },
+    { "beforeStep": 3, "call": "setLocale", "args": ["zh-CN"] }
+  ]
+}

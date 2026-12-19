@@ -1,0 +1,41 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.x": 5
+      }
+    },
+    {
+      "afterStep": 3,
+      "data": {
+        "data.v.x": 6
+      },
+      "feeds": [
+        {
+          "source": "v",
+          "url": "ws://127.0.0.1:9200",
+          "state": "open",
+          "received": 1,
+          "rejected": 0,
+          "sent": 0
+        }
+      ]
+    }
+  ],
+  "traceKinds": ["error", "warning", "feed"],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "feed",
+      "path": "data.v",
+      "code": "feed.open"
+    },
+    {
+      "t": 20,
+      "kind": "feed",
+      "path": "data.v",
+      "code": "feed.open"
+    }
+  ]
+}

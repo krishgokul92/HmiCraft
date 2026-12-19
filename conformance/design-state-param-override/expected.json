@@ -1,0 +1,15 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 0,
+      "values": {
+        "root/scr_main@0/n_label/n_txt": {
+          "text": {
+            "value": "B",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ]
+}

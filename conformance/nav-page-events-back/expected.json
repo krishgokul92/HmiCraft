@@ -1,0 +1,42 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "b enter scr_main",
+      "docId": "scr_b"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "main exit scr_b",
+      "docId": "scr_main"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "b shown scr_main",
+      "docId": "scr_b"
+    },
+    {
+      "t": 20,
+      "level": "info",
+      "message": "main enter scr_b",
+      "docId": "scr_main"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "b exit scr_main",
+      "docId": "scr_b"
+    },
+    {
+      "t": 30,
+      "level": "info",
+      "message": "main shown scr_b",
+      "docId": "scr_main"
+    }
+  ]
+}

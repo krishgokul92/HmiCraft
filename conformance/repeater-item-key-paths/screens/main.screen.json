@@ -1,0 +1,26 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_list",
+        "type": "repeater",
+        "name": "list",
+        "template": "cmp_row",
+        "itemParams": {
+          "title": { "$bind": "item.title" }
+        },
+        "itemKey": "item.id",
+        "props": {
+          "items": { "$bind": "data.media.tracks" }
+        }
+      }
+    ]
+  }
+}

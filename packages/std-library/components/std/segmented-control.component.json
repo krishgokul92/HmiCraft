@@ -1,0 +1,429 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_stdSegmentedControl",
+  "name": "SegmentedControl",
+  "params": {
+    "segment1": {
+      "type": "text",
+      "default": "First",
+      "description": "Label of segment 1. Empty hides the segment."
+    },
+    "segment2": {
+      "type": "text",
+      "default": "Second",
+      "description": "Label of segment 2. Empty hides the segment."
+    },
+    "segment3": {
+      "type": "text",
+      "default": "Third",
+      "description": "Label of segment 3. Empty hides the segment."
+    },
+    "segment4": { "type": "text", "default": "", "description": "Label of segment 4. Empty hides the segment." },
+    "selectedIndex": { "type": "integer", "default": 0, "description": "Starting selection, 0-based." },
+    "disabled": { "type": "boolean", "default": false, "description": "Dims the component and ignores input." }
+  },
+  "events": [
+    {
+      "name": "changed",
+      "args": {
+        "index": { "type": "integer" }
+      }
+    }
+  ],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "width": 480,
+      "height": 72,
+      "enabled": { "$bind": "!param.disabled" },
+      "layout": "stack",
+      "direction": "row",
+      "gap": { "$token": "space.xs" },
+      "padding": { "$token": "space.xs" },
+      "fill": { "$token": "color.surfaceRaised" },
+      "stroke": { "$token": "color.divider" },
+      "strokeWidth": 2,
+      "cornerRadius": { "$token": "radius.m" }
+    },
+    "children": [
+      {
+        "id": "n_segment1",
+        "type": "group",
+        "name": "segment1",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "visible": { "$bind": "param.segment1 != ''", "fallback": true }
+        },
+        "behaviors": {
+          "pressable": {}
+        },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              { "action": "setState", "group": "local", "state": "segment1" },
+              {
+                "action": "emit",
+                "event": "changed",
+                "args": { "index": 0 }
+              }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "id": "n_chip1",
+            "type": "rect",
+            "name": "chip1",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "opacity": 0,
+              "fill": { "$token": "color.accent" },
+              "cornerRadius": { "$token": "radius.s" }
+            }
+          },
+          {
+            "id": "n_label1",
+            "type": "text",
+            "name": "label1",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "text": { "$bind": "param.segment1" },
+              "fontWeight": 600,
+              "fontSize": { "$token": "font.size.s" },
+              "color": { "$token": "color.onSurfaceMuted" },
+              "alignH": "center",
+              "alignV": "middle",
+              "wrap": "none",
+              "overflow": "ellipsis"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_segment2",
+        "type": "group",
+        "name": "segment2",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "visible": { "$bind": "param.segment2 != ''", "fallback": true }
+        },
+        "behaviors": {
+          "pressable": {}
+        },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              { "action": "setState", "group": "local", "state": "segment2" },
+              {
+                "action": "emit",
+                "event": "changed",
+                "args": { "index": 1 }
+              }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "id": "n_chip2",
+            "type": "rect",
+            "name": "chip2",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "opacity": 0,
+              "fill": { "$token": "color.accent" },
+              "cornerRadius": { "$token": "radius.s" }
+            }
+          },
+          {
+            "id": "n_label2",
+            "type": "text",
+            "name": "label2",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "text": { "$bind": "param.segment2" },
+              "fontWeight": 600,
+              "fontSize": { "$token": "font.size.s" },
+              "color": { "$token": "color.onSurfaceMuted" },
+              "alignH": "center",
+              "alignV": "middle",
+              "wrap": "none",
+              "overflow": "ellipsis"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_segment3",
+        "type": "group",
+        "name": "segment3",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "visible": { "$bind": "param.segment3 != ''", "fallback": true }
+        },
+        "behaviors": {
+          "pressable": {}
+        },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              { "action": "setState", "group": "local", "state": "segment3" },
+              {
+                "action": "emit",
+                "event": "changed",
+                "args": { "index": 2 }
+              }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "id": "n_chip3",
+            "type": "rect",
+            "name": "chip3",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "opacity": 0,
+              "fill": { "$token": "color.accent" },
+              "cornerRadius": { "$token": "radius.s" }
+            }
+          },
+          {
+            "id": "n_label3",
+            "type": "text",
+            "name": "label3",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "text": { "$bind": "param.segment3" },
+              "fontWeight": 600,
+              "fontSize": { "$token": "font.size.s" },
+              "color": { "$token": "color.onSurfaceMuted" },
+              "alignH": "center",
+              "alignV": "middle",
+              "wrap": "none",
+              "overflow": "ellipsis"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_segment4",
+        "type": "group",
+        "name": "segment4",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "visible": { "$bind": "param.segment4 != ''", "fallback": false }
+        },
+        "behaviors": {
+          "pressable": {}
+        },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              { "action": "setState", "group": "local", "state": "segment4" },
+              {
+                "action": "emit",
+                "event": "changed",
+                "args": { "index": 3 }
+              }
+            ]
+          }
+        ],
+        "children": [
+          {
+            "id": "n_chip4",
+            "type": "rect",
+            "name": "chip4",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "opacity": 0,
+              "fill": { "$token": "color.accent" },
+              "cornerRadius": { "$token": "radius.s" }
+            }
+          },
+          {
+            "id": "n_label4",
+            "type": "text",
+            "name": "label4",
+            "props": {
+              "width": "fill",
+              "height": "fill",
+              "text": { "$bind": "param.segment4" },
+              "fontWeight": 600,
+              "fontSize": { "$token": "font.size.s" },
+              "color": { "$token": "color.onSurfaceMuted" },
+              "alignH": "center",
+              "alignV": "middle",
+              "wrap": "none",
+              "overflow": "ellipsis"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_local",
+      "name": "local",
+      "initial": "inherit",
+      "states": [
+        { "name": "inherit" },
+        { "name": "segment1" },
+        { "name": "segment2" },
+        { "name": "segment3" },
+        { "name": "segment4" }
+      ]
+    },
+    {
+      "id": "sg_selection",
+      "name": "selection",
+      "initial": "none",
+      "states": [
+        { "name": "none" },
+        {
+          "name": "segment1",
+          "overrides": [
+            { "target": "n_chip1", "prop": "opacity", "value": 1 },
+            {
+              "target": "n_label1",
+              "prop": "color",
+              "value": { "$token": "color.onAccent" }
+            }
+          ]
+        },
+        {
+          "name": "segment2",
+          "overrides": [
+            { "target": "n_chip2", "prop": "opacity", "value": 1 },
+            {
+              "target": "n_label2",
+              "prop": "color",
+              "value": { "$token": "color.onAccent" }
+            }
+          ]
+        },
+        {
+          "name": "segment3",
+          "overrides": [
+            { "target": "n_chip3", "prop": "opacity", "value": 1 },
+            {
+              "target": "n_label3",
+              "prop": "color",
+              "value": { "$token": "color.onAccent" }
+            }
+          ]
+        },
+        {
+          "name": "segment4",
+          "overrides": [
+            { "target": "n_chip4", "prop": "opacity", "value": 1 },
+            {
+              "target": "n_label4",
+              "prop": "color",
+              "value": { "$token": "color.onAccent" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 180, "easing": "easeOutCubic" },
+      "auto": [
+        {
+          "when": "state.local == 'segment1' || (state.local == 'inherit' && param.selectedIndex == 0)",
+          "state": "segment1"
+        },
+        {
+          "when": "state.local == 'segment2' || (state.local == 'inherit' && param.selectedIndex == 1)",
+          "state": "segment2"
+        },
+        {
+          "when": "state.local == 'segment3' || (state.local == 'inherit' && param.selectedIndex == 2)",
+          "state": "segment3"
+        },
+        {
+          "when": "state.local == 'segment4' || (state.local == 'inherit' && param.selectedIndex == 3)",
+          "state": "segment4"
+        }
+      ],
+      "autoElse": "none"
+    },
+    {
+      "id": "sg_interaction",
+      "name": "interaction",
+      "initial": "idle",
+      "states": [
+        { "name": "idle" },
+        {
+          "name": "pressed1",
+          "overrides": [
+            { "target": "n_segment1", "prop": "scaleX", "value": 0.96 },
+            { "target": "n_segment1", "prop": "scaleY", "value": 0.96 }
+          ]
+        },
+        {
+          "name": "pressed2",
+          "overrides": [
+            { "target": "n_segment2", "prop": "scaleX", "value": 0.96 },
+            { "target": "n_segment2", "prop": "scaleY", "value": 0.96 }
+          ]
+        },
+        {
+          "name": "pressed3",
+          "overrides": [
+            { "target": "n_segment3", "prop": "scaleX", "value": 0.96 },
+            { "target": "n_segment3", "prop": "scaleY", "value": 0.96 }
+          ]
+        },
+        {
+          "name": "pressed4",
+          "overrides": [
+            { "target": "n_segment4", "prop": "scaleX", "value": 0.96 },
+            { "target": "n_segment4", "prop": "scaleY", "value": 0.96 }
+          ]
+        },
+        {
+          "name": "disabled",
+          "overrides": [
+            {
+              "target": "n_root",
+              "prop": "opacity",
+              "value": { "$token": "opacity.disabled" }
+            }
+          ]
+        }
+      ],
+      "transition": { "durationMs": 160, "easing": "easeOutCubic" },
+      "transitions": [
+        { "from": "*", "to": "pressed1", "durationMs": 60, "easing": "easeOutQuad" },
+        { "from": "*", "to": "pressed2", "durationMs": 60, "easing": "easeOutQuad" },
+        { "from": "*", "to": "pressed3", "durationMs": 60, "easing": "easeOutQuad" },
+        { "from": "*", "to": "pressed4", "durationMs": 60, "easing": "easeOutQuad" }
+      ],
+      "auto": [
+        { "when": "param.disabled", "state": "disabled" },
+        { "when": "nodes.segment1.pressed", "state": "pressed1" },
+        { "when": "nodes.segment2.pressed", "state": "pressed2" },
+        { "when": "nodes.segment3.pressed", "state": "pressed3" },
+        { "when": "nodes.segment4.pressed", "state": "pressed4" }
+      ],
+      "autoElse": "idle"
+    }
+  ]
+}

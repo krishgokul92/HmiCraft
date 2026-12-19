@@ -1,0 +1,219 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_p1",
+        "type": "text",
+        "name": "p1",
+        "props": {
+          "text": { "$bind": "1 + 2 * 3" }
+        }
+      },
+      {
+        "id": "n_p2",
+        "type": "text",
+        "name": "p2",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "(1 + 2) * 3" }
+        }
+      },
+      {
+        "id": "n_p3",
+        "type": "text",
+        "name": "p3",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "10 - 4 - 3" }
+        }
+      },
+      {
+        "id": "n_p4",
+        "type": "text",
+        "name": "p4",
+        "props": {
+          "y": 60,
+          "text": { "$bind": "2 * 3 % 4" }
+        }
+      },
+      {
+        "id": "n_p5",
+        "type": "text",
+        "name": "p5",
+        "props": {
+          "y": 80,
+          "text": { "$bind": "-2 * 3" }
+        }
+      },
+      {
+        "id": "n_p6",
+        "type": "text",
+        "name": "p6",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "- -3" }
+        }
+      },
+      {
+        "id": "n_p7",
+        "type": "text",
+        "name": "p7",
+        "props": {
+          "y": 120,
+          "text": { "$bind": "!!1" }
+        }
+      },
+      {
+        "id": "n_p8",
+        "type": "text",
+        "name": "p8",
+        "props": {
+          "y": 140,
+          "text": { "$bind": "1 < 2 == true" }
+        }
+      },
+      {
+        "id": "n_p9",
+        "type": "text",
+        "name": "p9",
+        "props": {
+          "y": 160,
+          "text": { "$bind": "1 + 1 == 2 && 3 > 2" }
+        }
+      },
+      {
+        "id": "n_p10",
+        "type": "text",
+        "name": "p10",
+        "props": {
+          "y": 180,
+          "text": { "$bind": "null ?? 1 + 1" }
+        }
+      },
+      {
+        "id": "n_p11",
+        "type": "text",
+        "name": "p11",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "1 ?? 2 || 3" }
+        }
+      },
+      {
+        "id": "n_p12",
+        "type": "text",
+        "name": "p12",
+        "props": {
+          "y": 220,
+          "text": { "$bind": "0 || null ?? 5" }
+        }
+      },
+      {
+        "id": "n_p13",
+        "type": "text",
+        "name": "p13",
+        "props": {
+          "y": 240,
+          "text": { "$bind": "true ? 1 : false ? 2 : 3" }
+        }
+      },
+      {
+        "id": "n_p14",
+        "type": "text",
+        "name": "p14",
+        "props": {
+          "y": 260,
+          "text": { "$bind": "false ? 1 : false ? 2 : 3" }
+        }
+      },
+      {
+        "id": "n_p15",
+        "type": "text",
+        "name": "p15",
+        "props": {
+          "y": 280,
+          "text": { "$bind": "false ? 1 : 2 + 3" }
+        }
+      },
+      {
+        "id": "n_p16",
+        "type": "text",
+        "name": "p16",
+        "props": {
+          "y": 300,
+          "text": { "$bind": "1 + 2 > 2 ? \"a\" : \"b\"" }
+        }
+      },
+      {
+        "id": "n_p17",
+        "type": "text",
+        "name": "p17",
+        "props": {
+          "y": 320,
+          "text": { "$bind": "[1, 2, 3][1] * 10" }
+        }
+      },
+      {
+        "id": "n_p18",
+        "type": "text",
+        "name": "p18",
+        "props": {
+          "y": 340,
+          "text": { "$bind": "-[5][0]" }
+        }
+      },
+      {
+        "id": "n_p19",
+        "type": "text",
+        "name": "p19",
+        "props": {
+          "y": 360,
+          "text": { "$bind": "!true == false" }
+        }
+      },
+      {
+        "id": "n_p20",
+        "type": "text",
+        "name": "p20",
+        "props": {
+          "y": 380,
+          "text": { "$bind": "2 * (3 + (4 - 1)) / 3" }
+        }
+      },
+      {
+        "id": "n_p21",
+        "type": "text",
+        "name": "p21",
+        "props": {
+          "y": 400,
+          "text": { "$bind": " 1 +\n\t2 " }
+        }
+      },
+      {
+        "id": "n_p22",
+        "type": "text",
+        "name": "p22",
+        "props": {
+          "y": 420,
+          "text": { "$bind": "8 / 4 / 2" }
+        }
+      },
+      {
+        "id": "n_p23",
+        "type": "text",
+        "name": "p23",
+        "props": {
+          "y": 440,
+          "text": { "$bind": "true || false && false" }
+        }
+      }
+    ]
+  }
+}

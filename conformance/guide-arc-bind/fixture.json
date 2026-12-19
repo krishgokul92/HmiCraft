@@ -1,0 +1,7 @@
+{
+  "sections": ["02.6.1", "05.4.6"],
+  "description": "A marker on an arc follows bound data along the middle of the ring",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Arc 200 × 200, ring 20 thick: radius 90 around (100, 100), from 9 to 3 o'clock. v = 50 → 12 o'clock (100, 10), to the right; v = 100 → (190, 100), down."
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["03.2"],
+  "description": "A timer trigger with a timer filter only runs for that timer",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

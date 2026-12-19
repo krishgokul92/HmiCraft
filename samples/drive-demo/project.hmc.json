@@ -1,0 +1,23 @@
+{
+  "format": "hmicraft.project",
+  "formatVersion": 1,
+  "id": "prj_driveDemo01",
+  "name": "Drive Demo",
+  "startScreen": "scr_shell",
+  "locales": ["en-US", "de-DE"],
+  "defaultLocale": "en-US",
+  "themes": ["day", "night"],
+  "defaultTheme": "night",
+  "deviceProfiles": [
+    {
+      "id": "dev_center",
+      "name": "Center display",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1,
+      "class": "embedded",
+      "limits": { "maxTextureSize": 4096, "textureMemoryMB": 256, "maxTriangles": 300000, "maxViewports3d": 2 }
+    }
+  ],
+  "activeDeviceProfile": "dev_center"
+}

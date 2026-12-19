@@ -1,0 +1,48 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_b",
+  "name": "b",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_x",
+        "type": "rect",
+        "name": "x",
+        "props": { "width": 50, "height": 50 },
+        "behaviors": {
+          "focusable": {}
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in x" }
+            ]
+          },
+          {
+            "on": "focusOut",
+            "do": [
+              { "action": "log", "message": "out x" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        {
+          "action": "back",
+          "transition": { "kind": "none" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_c1",
+        "type": "instance",
+        "name": "c1",
+        "component": "cmp_card",
+        "props": {
+          "x": 10,
+          "y": 10
+        }
+      },
+      {
+        "id": "n_c2",
+        "type": "instance",
+        "name": "c2",
+        "component": "cmp_card",
+        "params": {
+          "title": "Warning",
+          "accent": "#FFC53DFF"
+        },
+        "props": {
+          "x": 10,
+          "y": 80
+        }
+      },
+      {
+        "id": "n_c3",
+        "type": "instance",
+        "name": "c3",
+        "component": "cmp_card",
+        "params": {
+          "title": "Resized",
+          "accent": "#E5484DFF"
+        },
+        "props": {
+          "x": 10,
+          "y": 150,
+          "width": 190,
+          "height": 80
+        }
+      },
+      {
+        "id": "n_list",
+        "type": "repeater",
+        "name": "list",
+        "template": "cmp_row",
+        "itemParams": {
+          "label": {
+            "$bind": "format('{0}. {1}', index + 1, item)"
+          },
+          "odd": {
+            "$bind": "index % 2 == 1"
+          }
+        },
+        "props": {
+          "x": 210,
+          "y": 10,
+          "gap": 2,
+          "items": {
+            "$bind": "data.list.items"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 100,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 106.25,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 150,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 4,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 200,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 5,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 200,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 6,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 193.75,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 7,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 150,
+            "layer": "animation"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 8,
+      "values": {
+        "root/scr_main@0/n_box": {
+          "x": {
+            "value": 100,
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "trigger",
+      "path": "root/scr_main@0",
+      "name": "keyDown"
+    },
+    {
+      "t": 235,
+      "kind": "trigger",
+      "path": "root/scr_main@0",
+      "name": "animationEnd"
+    }
+  ],
+  "traceKinds": ["error", "warning", "trigger"]
+}

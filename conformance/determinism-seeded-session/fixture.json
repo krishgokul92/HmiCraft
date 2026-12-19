@@ -1,0 +1,8 @@
+{
+  "sections": ["05.15", "05.9", "06.5"],
+  "description": "no unseeded randomness: random() and a randomWalk signal depend only on the seed; object keys keep their authored order",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "seed": 1234,
+  "notes": "random(): mulberry32(FNV-1a('1234|root/scr_main@0/n_r|text|0|0')); evaluated once, since its only dependency is random()."
+}

@@ -1,0 +1,27 @@
+{
+  "steps": [100, 100, 100, 100],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "setDataOverride",
+      "args": ["data.v.g", "R"]
+    }
+  ],
+  "changes": [
+    {
+      "beforeStep": 3,
+      "change": {
+        "type": "docPatch",
+        "docId": "ds_v",
+        "ops": [
+          {
+            "op": "replace",
+            "path": "/fields/s/column",
+            "value": "b"
+          }
+        ]
+      }
+    }
+  ]
+}

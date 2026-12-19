@@ -1,0 +1,92 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "fill": "#D8DCE4FF" },
+    "children": [
+      {
+        "id": "n_transl",
+        "type": "rect",
+        "name": "transl",
+        "props": {
+          "x": 30,
+          "y": 30,
+          "height": 80,
+          "fill": "#FFFFFF40",
+          "stroke": "#FFFFFFFF",
+          "strokeWidth": 1,
+          "cornerRadius": 12,
+          "shadow": { "color": "#000000C0", "offsetX": 10, "offsetY": 10, "blur": 10, "spread": 0 }
+        }
+      },
+      {
+        "id": "n_none",
+        "type": "rect",
+        "name": "none",
+        "props": {
+          "x": 160,
+          "y": 30,
+          "height": 80,
+          "fill": null,
+          "stroke": "#FFFFFFFF",
+          "strokeWidth": 2,
+          "shadow": { "color": "#E5484DFF", "offsetX": 0, "offsetY": 0, "blur": 16, "spread": 2 }
+        }
+      },
+      {
+        "id": "n_faded",
+        "type": "rect",
+        "name": "faded",
+        "props": {
+          "x": 290,
+          "y": 30,
+          "width": 80,
+          "height": 80,
+          "opacity": 0.5,
+          "fill": "#3D8BFFFF",
+          "cornerRadius": 40,
+          "shadow": { "color": "#000000FF", "offsetX": 6, "offsetY": 6, "blur": 0, "spread": 0 }
+        }
+      },
+      {
+        "id": "n_sigma",
+        "type": "rect",
+        "name": "sigma",
+        "props": {
+          "x": 30,
+          "y": 150,
+          "fill": "#FFFFFFFF",
+          "shadow": { "color": "#000000FF", "offsetX": 0, "offsetY": 0, "blur": 40, "spread": 0 }
+        }
+      },
+      {
+        "id": "n_conicText",
+        "type": "text",
+        "name": "conicText",
+        "props": {
+          "x": 170,
+          "y": 160,
+          "text": "Conic",
+          "fontWeight": 800,
+          "fontSize": 56,
+          "color": {
+            "type": "conic",
+            "center": [0.5, 0.5],
+            "startAngle": 0,
+            "stops": [
+              { "at": 0, "color": "#E5484DFF" },
+              { "at": 0.33, "color": "#FFC53DFF" },
+              { "at": 0.66, "color": "#3D8BFFFF" },
+              { "at": 1, "color": "#E5484DFF" }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

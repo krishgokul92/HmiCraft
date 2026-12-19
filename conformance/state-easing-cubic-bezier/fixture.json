@@ -1,0 +1,6 @@
+{
+  "sections": ["03.5"],
+  "description": "cubicBezier easing (symmetric curve: 0.5 at p = 0.5)",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,7 @@
+{
+  "sections": ["05.9", "02.13"],
+  "description": "interpolate step holds each row until the next; timeUnit s scales the time column, relative to its first value",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "time_s 10, 10.5, 11.5, 13 → 0, 500, 1500, 3000 ms"
+}

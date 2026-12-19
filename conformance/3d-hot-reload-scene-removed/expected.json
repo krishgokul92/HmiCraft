@@ -1,0 +1,47 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "backend": {
+        "viewport3d": [
+          {
+            "size": {
+              "width": 400,
+              "height": 200
+            }
+          }
+        ],
+        "scene": [{}]
+      }
+    },
+    {
+      "afterStep": 2,
+      "layout": {
+        "root/scr_main@0/n_vp": {
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 200
+        }
+      },
+      "backend": {
+        "viewport3d": [],
+        "scene": [],
+        "placeholder": [
+          {
+            "label": "viewport3d: s3d_car"
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 10,
+      "kind": "error",
+      "path": "root/scr_main@0/n_vp",
+      "code": "component.missing"
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

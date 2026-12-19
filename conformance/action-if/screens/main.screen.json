@@ -1,0 +1,24 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        {
+          "action": "if",
+          "when": "event.key == 'a'",
+          "then": [
+            { "action": "log", "message": "A" }
+          ],
+          "else": [
+            { "action": "log", "message": "other" }
+          ]
+        }
+      ]
+    }
+  ]
+}

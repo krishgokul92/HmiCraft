@@ -1,0 +1,22 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_b",
+  "name": "B",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 80, "height": 40 },
+    "children": [
+      { "id": "n_a", "type": "instance", "name": "a", "component": "cmp_a" },
+      {
+        "id": "n_self",
+        "type": "instance",
+        "name": "self",
+        "component": "cmp_b",
+        "props": { "y": 10 }
+      }
+    ]
+  }
+}

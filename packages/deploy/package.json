@@ -1,0 +1,26 @@
+{
+  "name": "@hmicraft/deploy",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Prepares projects for the native engine (12)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./browser/host.ts",
+    "./pack-documents": "./src/pack-documents.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && tsc -p node && tsc -p browser",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hmicraft/expr": "workspace:*",
+    "@hmicraft/model": "workspace:*",
+    "@hmicraft/runtime-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@hmicraft/vector": "workspace:*",
+    "@types/three": "0.187.0",
+    "three": "0.187.0"
+  }
+}

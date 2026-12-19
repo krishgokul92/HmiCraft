@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "05.2"],
+  "description": "resetProperty clears L2 and the authored value returns",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

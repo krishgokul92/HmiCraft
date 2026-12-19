@@ -1,0 +1,32 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "part.DoorL.visible": {
+            "value": false,
+            "layer": "runtime"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 20,
+      "level": "info",
+      "message": "click DoorL",
+      "docId": "s3d_scene",
+      "nodeId": "n_car"
+    },
+    {
+      "t": 60,
+      "level": "info",
+      "message": "click Body",
+      "docId": "s3d_scene",
+      "nodeId": "n_car"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_page",
+  "name": "Page",
+  "designSize": [300, 220],
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#2A4365FF"
+    },
+    "children": [
+      {
+        "id": "n_header",
+        "type": "rect",
+        "name": "header",
+        "props": {
+          "width": 300,
+          "height": 40,
+          "constraintH": "leftRight",
+          "fill": "#3D8BFFFF"
+        }
+      },
+      {
+        "id": "n_overflow",
+        "type": "ellipse",
+        "name": "overflow",
+        "props": {
+          "x": 200,
+          "y": 120,
+          "width": 160,
+          "height": 160,
+          "fill": "#E5484DFF"
+        }
+      },
+      {
+        "id": "n_corner",
+        "type": "rect",
+        "name": "corner",
+        "props": {
+          "x": 250,
+          "y": 170,
+          "width": 40,
+          "height": 40,
+          "constraintH": "right",
+          "constraintV": "bottom",
+          "fill": "#30A46CFF"
+        }
+      }
+    ]
+  }
+}

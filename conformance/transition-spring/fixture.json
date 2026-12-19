@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "03.6", "05.8"],
+  "description": "A page transition with a spring easing lasts the spring's duration",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "slideLeft, spring k = 100, c = 20, m = 1 (critically damped): duration 924 ms, from t = 10. t = 60: k = 1 − e^(−0.5)·1.5 ≈ 0.090204 → incoming at 400·(1 − k), outgoing at −400·k. t = 360 (past the authored 300 ms): k ≈ 0.864112; t = 960: done (k = 1). Steps are at most 100 ms (05 § 5.3)."
+}

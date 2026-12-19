@@ -1,0 +1,13 @@
+{
+  "steps": [100, 100, 100],
+  "inputs": [{ "type": "keyDown", "key": "o", "t": 1 }],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "setDeviceProfile",
+      "args": [
+        { "id": "dev_target", "name": "Target", "width": 800, "height": 400, "class": "desktop" }
+      ]
+    }
+  ]
+}

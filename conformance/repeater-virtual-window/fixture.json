@@ -1,0 +1,7 @@
+{
+  "sections": ["02.6.11"],
+  "description": "virtualize (P1): only the first item and the items within one viewport around the visible part of the scrollable are built; slots use the first item's size, so the repeater (and the scroll extent) has the size of all items; without a scrollable ancestor every item is built",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "100 rows of 40 px, gap 10, padding 5: pitch 50, height 5 + 100\u00c2\u00b740 + 99\u00c2\u00b710 + 5 = 5000. The scroll view is 200 tall at y = 20 inside the screen, the list at y = 30 in it (offset 35 with padding). Window: [0 \u00e2\u02c6\u2019 200 \u00e2\u02c6\u2019 35, 0 + 400 \u00e2\u02c6\u2019 35] = [\u00e2\u02c6\u2019235, 365] \u00e2\u2020\u2019 items floor(\u00e2\u02c6\u2019235/50) \u00e2\u20ac\u00a6 floor(365/50) = 0 \u00e2\u20ac\u00a6 7. scrollMaxY = 30 + 5000 \u00e2\u02c6\u2019 200 = 4830, read by the text one step later (06 \u00c2\u00a7 6.4)."
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["02.10", "05.10"],
+  "description": "token values per theme: the night theme resolves colors, radii and gradient stops",
+  "tags": ["2d", "tokens", "theme"],
+  "theme": "night"
+}

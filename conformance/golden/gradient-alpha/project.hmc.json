@@ -1,0 +1,20 @@
+{
+  "format": "hmicraft.project",
+  "formatVersion": 1,
+  "id": "prj_golden",
+  "name": "gradient-alpha",
+  "startScreen": "scr_main",
+  "locales": ["en-US"],
+  "defaultLocale": "en-US",
+  "themes": ["day"],
+  "defaultTheme": "day",
+  "deviceProfiles": [
+    {
+      "id": "dev_golden",
+      "name": "Golden",
+      "width": 560,
+      "height": 270,
+      "class": "desktop"
+    }
+  ]
+}

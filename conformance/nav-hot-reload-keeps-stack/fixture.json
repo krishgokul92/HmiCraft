@@ -1,0 +1,6 @@
+{
+  "sections": ["08.3", "05.8"],
+  "description": "Hot reload of a screen on the stack updates it in place and keeps the stack",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

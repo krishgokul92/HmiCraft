@@ -1,0 +1,7 @@
+{
+  "sections": ["05.6", "05.2", "03.4"],
+  "description": "A committed value is L2: a state override still wins over it",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Lead from the displayed state value 0.5: τ = 50 → 0.75 (L4 over L3). At the end L2 = 1, but the state override (L3) shows: 0.5. After setState off, L2 shows: 1."
+}

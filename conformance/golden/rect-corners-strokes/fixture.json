@@ -1,0 +1,5 @@
+{
+  "sections": ["02.6.4", "05.11"],
+  "description": "rect corner radii (uniform, per corner, clamped to half the short side) and strokes (inside by default, center, translucent, stroke without fill)",
+  "tags": ["2d", "rect", "stroke", "corners"]
+}

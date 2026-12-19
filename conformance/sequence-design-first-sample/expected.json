@@ -1,0 +1,28 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_a": {
+          "width": {
+            "value": 42,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_b": {
+          "width": {
+            "value": 5,
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "asset",
+      "code": "asset.loaded"
+    }
+  ]
+}

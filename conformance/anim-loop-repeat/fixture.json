@@ -1,0 +1,7 @@
+{
+  "sections": ["05.6", "03.1"],
+  "description": "loop with repeat n ends after n cycles; animationEnd in phase 3 of the next step",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "τ = 150 → cycle 2 at 50 → 0.5. τ = 200 = 2·D: ends (release) at t = 210; animationEnd at t = 220."
+}

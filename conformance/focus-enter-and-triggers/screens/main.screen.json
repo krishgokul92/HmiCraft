@@ -1,0 +1,97 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_a",
+        "type": "rect",
+        "name": "a",
+        "props": { "width": 50, "height": 50 },
+        "behaviors": {
+          "focusable": {}
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in a" }
+            ]
+          },
+          {
+            "on": "focusOut",
+            "do": [
+              { "action": "log", "message": "out a" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_b",
+        "type": "rect",
+        "name": "b",
+        "props": { "x": 60, "width": 50, "height": 50 },
+        "behaviors": {
+          "focusable": {}
+        },
+        "triggers": [
+          {
+            "on": "focusIn",
+            "do": [
+              { "action": "log", "message": "in b" }
+            ]
+          },
+          {
+            "on": "focusOut",
+            "do": [
+              { "action": "log", "message": "out b" }
+            ]
+          },
+          {
+            "on": "press",
+            "do": [
+              {
+                "action": "log",
+                "message": { "$bind": "'press ' + str(event.x) + ',' + str(event.y)" }
+              }
+            ]
+          },
+          {
+            "on": "release",
+            "do": [
+              { "action": "log", "message": "release b" }
+            ]
+          },
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "click b" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "ArrowRight",
+      "do": [
+        { "action": "log", "message": "arrow trigger" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "when": "false",
+      "key": "Tab",
+      "do": [
+        { "action": "log", "message": "never" }
+      ]
+    }
+  ]
+}

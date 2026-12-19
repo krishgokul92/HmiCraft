@@ -1,0 +1,33 @@
+{
+  "steps": [16, 16],
+  "inputs": [],
+  "changes": [
+    {
+      "beforeStep": 2,
+      "change": {
+        "type": "docPatch",
+        "docId": "scr_main",
+        "ops": [
+          {
+            "op": "remove",
+            "path": "/root/children/0/children/0"
+          },
+          {
+            "op": "add",
+            "path": "/root/children/0/children/-",
+            "value": {
+              "id": "n_a",
+              "type": "rect",
+              "name": "a",
+              "props": {
+                "width": 100,
+                "height": 100,
+                "hitTest": "always"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

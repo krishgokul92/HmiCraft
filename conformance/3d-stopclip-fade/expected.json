@@ -1,0 +1,49 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 3,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          {
+            "clip": "DoorsOpen",
+            "timeMs": 200,
+            "weight": 1,
+            "finished": false
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 4,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          {
+            "clip": "DoorsOpen",
+            "timeMs": 300,
+            "weight": 0.5,
+            "finished": false
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 5,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": null
+      },
+      "backend": {
+        "model": [
+          {
+            "clips": []
+          }
+        ]
+      },
+      "redraw3d": ["root/scr_main@0/n_vp"]
+    },
+    {
+      "afterStep": 6,
+      "redraw3d": []
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

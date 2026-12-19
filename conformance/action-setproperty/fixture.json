@@ -1,0 +1,6 @@
+{
+  "sections": ["03.3", "05.2"],
+  "description": "setProperty evaluates its value once and writes the runtime layer L2",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

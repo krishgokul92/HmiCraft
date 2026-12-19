@@ -1,0 +1,41 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_below",
+        "type": "rect",
+        "name": "below",
+        "props": { "width": 50, "height": 50 },
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "below" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "do": [
+        {
+          "action": "openOverlay",
+          "component": "cmp_dlg",
+          "id": "dlg",
+          "modal": false,
+          "transition": { "kind": "none" }
+        }
+      ]
+    }
+  ]
+}

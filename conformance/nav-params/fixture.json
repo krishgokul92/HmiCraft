@@ -1,0 +1,6 @@
+{
+  "sections": ["03.6"],
+  "description": "navigate.params fill the screen params (param.<name>)",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

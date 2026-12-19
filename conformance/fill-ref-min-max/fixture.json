@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.1"],
+  "description": "min/max clamp a fill group's reference size like its size: actual 900 × 600, reference min(800, 900) × max(500, 550) = 800 × 550",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

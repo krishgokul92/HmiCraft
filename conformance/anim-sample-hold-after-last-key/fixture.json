@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "After the last key the value holds until durationMs",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "τ = 50 → 0.5; τ = 150 > last key (100) → holds 1; τ = 200 = D → end (release)."
+}

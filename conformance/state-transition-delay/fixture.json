@@ -1,0 +1,7 @@
+{
+  "sections": ["05.5"],
+  "description": "delayMs holds the value, then the transition runs",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Changed at 10, starts at 60: 0 at 35 and 60, 0.5 at 110"
+}

@@ -1,0 +1,11 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_vehicle",
+  "name": "vehicle",
+  "fields": {
+    "speed": { "kind": "value", "type": "number", "value": 130 },
+    "gear": { "kind": "value", "type": "string", "value": "D" },
+    "rangeKm": { "kind": "value", "type": "number", "value": 1234.5 }
+  }
+}

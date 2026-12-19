@@ -1,0 +1,5 @@
+{
+  "sections": ["05.4.3", "02.6.3"],
+  "description": "grid groups render where layout puts them: px, fr and auto tracks, gap, padding, spans, explicit and automatic placement, alignSelf in cells, a hugging grid",
+  "tags": ["2d", "layout", "grid"]
+}

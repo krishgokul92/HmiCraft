@@ -1,0 +1,31 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_group": {
+          "x": 0,
+          "y": 0,
+          "width": 250,
+          "height": 250
+        },
+        "root/scr_main@0/n_hidden": {
+          "x": 50,
+          "y": 50,
+          "width": 200,
+          "height": 200
+        }
+      },
+      "pick": [
+        {
+          "at": [150, 150],
+          "paths": ["root/scr_main@0/n_group", "root/scr_main@0/n_root"]
+        },
+        {
+          "at": [75, 75],
+          "paths": ["root/scr_main@0/n_a", "root/scr_main@0/n_group", "root/scr_main@0/n_root"]
+        }
+      ]
+    }
+  ]
+}

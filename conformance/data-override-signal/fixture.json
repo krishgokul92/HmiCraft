@@ -1,0 +1,6 @@
+{
+  "sections": ["05.9"],
+  "description": "An override holds a signal field while the signal keeps running; only the override is traced",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

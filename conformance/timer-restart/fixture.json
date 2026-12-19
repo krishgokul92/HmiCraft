@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3"],
+  "description": "Restarting a running timer resets it",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Due at 110, restarted at t = 60: due at 160"
+}

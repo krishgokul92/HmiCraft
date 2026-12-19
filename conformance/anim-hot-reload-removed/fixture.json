@@ -1,0 +1,6 @@
+{
+  "sections": ["08.3", "05.6"],
+  "description": "A removed animation stops: its layer is released, without animationEnd",
+  "mode": "play",
+  "deviceProfile": "dev_target"
+}

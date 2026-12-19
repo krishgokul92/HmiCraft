@@ -1,0 +1,81 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_startA": {
+          "x": 0,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        },
+        "root/scr_main@0/n_centerA": {
+          "x": 75,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        },
+        "root/scr_main@0/n_endA": {
+          "x": 150,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        },
+        "root/scr_main@0/n_spaceBetweenA": {
+          "x": 0,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        },
+        "root/scr_main@0/n_spaceAroundA": {
+          "x": 37.5,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        },
+        "root/scr_main@0/n_spaceEvenlyA": {
+          "x": 50,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        },
+        "root/scr_main@0/n_startB": {
+          "x": 50,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        },
+        "root/scr_main@0/n_centerB": {
+          "x": 125,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        },
+        "root/scr_main@0/n_endB": {
+          "x": 200,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        },
+        "root/scr_main@0/n_spaceBetweenB": {
+          "x": 200,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        },
+        "root/scr_main@0/n_spaceAroundB": {
+          "x": 162.5,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        },
+        "root/scr_main@0/n_spaceEvenlyB": {
+          "x": 150,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        }
+      }
+    }
+  ]
+}

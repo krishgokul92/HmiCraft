@@ -1,0 +1,6 @@
+{
+  "sections": ["06.3", "05.14"],
+  "description": "zero divisors, mixed comparisons, list/object equality, arithmetic on null and non-integer indices are errors; missing keys and out-of-range indices give null",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

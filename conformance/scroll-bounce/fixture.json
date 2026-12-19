@@ -1,0 +1,7 @@
+{
+  "sections": ["05.7.3"],
+  "description": "overscroll bounce damps past the edge and springs back over 400 ms easeOutCubic",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "d = 50, L = 100: d' = (1 − 1/(50·0.55/100 + 1))·100 = 27.5/1.275 ≈ 21.5686. Released at t = 20; at 220 p = 0.5, easeOutCubic = 0.875, offset = −21.5686·0.125; done at 420, scrollEnd in phase 3 of the next step (430)"
+}

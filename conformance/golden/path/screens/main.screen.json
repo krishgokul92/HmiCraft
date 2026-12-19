@@ -1,0 +1,171 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "fill": "#1B1F27FF" },
+    "children": [
+      {
+        "id": "n_star",
+        "type": "path",
+        "name": "star",
+        "props": {
+          "x": 10,
+          "y": 10,
+          "width": 80,
+          "height": 80,
+          "d": "M50 0 L61.8 35.4 L100 35.4 L69.1 57.3 L80.9 93.3 L50 71.4 L19.1 93.3 L30.9 57.3 L0 35.4 L38.2 35.4 Z",
+          "fill": "#FFC53DFF"
+        }
+      },
+      {
+        "id": "n_ring",
+        "type": "path",
+        "name": "ring",
+        "props": {
+          "x": 105,
+          "y": 10,
+          "width": 80,
+          "height": 80,
+          "d": "M50 0 A50 50 0 1 1 49.99 0 Z M50 25 A25 25 0 1 0 50.01 25 Z",
+          "fill": "#3D8BFFFF",
+          "stroke": "#FFFFFFFF",
+          "strokeWidth": 2
+        }
+      },
+      {
+        "id": "n_nested",
+        "type": "path",
+        "name": "nested",
+        "props": {
+          "x": 200,
+          "y": 10,
+          "width": 80,
+          "height": 80,
+          "d": "M0 0 H100 V100 H0 Z M20 20 V80 H80 V20 Z M40 40 H60 V60 H40 Z",
+          "fill": "#E5484DFF"
+        }
+      },
+      {
+        "id": "n_same",
+        "type": "path",
+        "name": "same",
+        "props": {
+          "x": 295,
+          "y": 10,
+          "width": 80,
+          "height": 80,
+          "d": "M0 0 H100 V100 H0 Z M25 25 H75 V75 H25 Z",
+          "fill": "#46A758FF"
+        }
+      },
+      {
+        "id": "n_wave",
+        "type": "path",
+        "name": "wave",
+        "props": {
+          "x": 10,
+          "y": 110,
+          "width": 110,
+          "height": 70,
+          "d": "M0 40 C20 0 40 0 50 40 S80 80 100 40",
+          "fill": null,
+          "stroke": "#FFFFFFFF",
+          "strokeWidth": 6,
+          "lineCap": "round"
+        }
+      },
+      {
+        "id": "n_zigMiter",
+        "type": "path",
+        "name": "zigMiter",
+        "props": {
+          "x": 140,
+          "y": 110,
+          "width": 110,
+          "height": 70,
+          "d": "M0 80 L25 10 L50 80 L75 10 L100 80",
+          "fill": null,
+          "stroke": "#FFC53DFF",
+          "strokeWidth": 8
+        }
+      },
+      {
+        "id": "n_zigRound",
+        "type": "path",
+        "name": "zigRound",
+        "props": {
+          "x": 270,
+          "y": 110,
+          "width": 110,
+          "height": 70,
+          "d": "M0 80 L25 10 L50 80 L75 10 L100 80",
+          "fill": null,
+          "stroke": "#3D8BFFFF",
+          "strokeWidth": 8,
+          "lineCap": "square",
+          "lineJoin": "round"
+        }
+      },
+      {
+        "id": "n_heart",
+        "type": "path",
+        "name": "heart",
+        "props": {
+          "x": 10,
+          "y": 200,
+          "width": 110,
+          "height": 90,
+          "d": "M50 90 C10 60 0 35 15 18 C30 3 45 10 50 25 C55 10 70 3 85 18 C100 35 90 60 50 90 Z",
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              { "at": 0, "color": "#FF6B81FF" },
+              { "at": 1, "color": "#B01030FF" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_trim",
+        "type": "path",
+        "name": "trim",
+        "props": {
+          "x": 140,
+          "y": 200,
+          "width": 90,
+          "height": 90,
+          "d": "M50 0 A50 50 0 1 1 49.99 0 Z",
+          "fill": null,
+          "stroke": "#46A758FF",
+          "strokeWidth": 10,
+          "lineCap": "round",
+          "trimStart": 0.1,
+          "trimEnd": 0.65
+        }
+      },
+      {
+        "id": "n_stretch",
+        "type": "path",
+        "name": "stretch",
+        "props": {
+          "x": 250,
+          "y": 210,
+          "width": 140,
+          "height": 70,
+          "d": "M50 0 L61.8 35.4 L100 35.4 L69.1 57.3 L80.9 93.3 L50 71.4 L19.1 93.3 L30.9 57.3 L0 35.4 L38.2 35.4 Z",
+          "viewBox": [0, 0, 100, 100],
+          "fill": "#FFFFFF80",
+          "stroke": "#FFFFFFFF",
+          "strokeWidth": 1.5,
+          "lineJoin": "bevel"
+        }
+      }
+    ]
+  }
+}

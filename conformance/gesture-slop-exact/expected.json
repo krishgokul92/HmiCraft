@@ -1,0 +1,39 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_strip": {
+          "scrollX": {
+            "value": 0,
+            "layer": "default"
+          }
+        }
+      }
+    }
+  ],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 10,
+      "level": "info",
+      "message": "press",
+      "docId": "scr_main",
+      "nodeId": "n_btn"
+    },
+    {
+      "t": 10,
+      "level": "info",
+      "message": "release",
+      "docId": "scr_main",
+      "nodeId": "n_btn"
+    },
+    {
+      "t": 10,
+      "level": "info",
+      "message": "click",
+      "docId": "scr_main",
+      "nodeId": "n_btn"
+    }
+  ]
+}

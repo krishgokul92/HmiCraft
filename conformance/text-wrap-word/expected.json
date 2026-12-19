@@ -1,0 +1,27 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_two": {
+          "x": 0,
+          "y": 0,
+          "width": 120,
+          "height": 48
+        },
+        "root/scr_main@0/n_three": {
+          "x": 200,
+          "y": 0,
+          "width": 60,
+          "height": 72
+        },
+        "root/scr_main@0/n_fixed": {
+          "x": 400,
+          "y": 0,
+          "width": 60,
+          "height": 30
+        }
+      }
+    }
+  ]
+}

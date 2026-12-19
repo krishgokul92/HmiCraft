@@ -1,0 +1,7 @@
+{
+  "sections": ["03.3", "05.2"],
+  "description": "setProperty with a transition moves the displayed value to the new target",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Starts at t = 10 from 0: 50 at t = 60, 100 at t = 110"
+}

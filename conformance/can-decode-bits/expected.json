@@ -1,0 +1,74 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "data": {
+        "data.v.big": 0,
+        "data.v.flag": false
+      },
+      "can": {
+        "frames": [],
+        "simulated": {
+          "v.Bits": false,
+          "v.Mux": false
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.big": 2748,
+        "data.v.neg": -10,
+        "data.v.real": 3.5,
+        "data.v.flag": true
+      }
+    },
+    {
+      "afterStep": 3,
+      "data": {
+        "data.v.a": 5,
+        "data.v.b": 0
+      }
+    },
+    {
+      "afterStep": 4,
+      "data": {
+        "data.v.a": 5,
+        "data.v.b": 10
+      }
+    },
+    {
+      "afterStep": 5,
+      "can": {
+        "frames": [
+          {
+            "t": 20,
+            "dir": "in",
+            "id": 419369524,
+            "data": "abc0f60000604001"
+          },
+          {
+            "t": 30,
+            "dir": "in",
+            "id": 512,
+            "data": "0105"
+          },
+          {
+            "t": 40,
+            "dir": "in",
+            "id": 512,
+            "data": "0214"
+          },
+          {
+            "t": 50,
+            "dir": "in",
+            "id": 2047,
+            "data": "00"
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [],
+  "traceKinds": ["data"]
+}

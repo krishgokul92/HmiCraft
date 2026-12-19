@@ -1,0 +1,7 @@
+{
+  "sections": ["03.7"],
+  "description": "autoCloseMs closes the overlay with result null",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Opened at t = 10, closed at t = 310 (phase 3), overlayClosed at t = 320"
+}

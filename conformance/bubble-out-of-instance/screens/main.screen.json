@@ -1,0 +1,27 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_tile",
+        "type": "instance",
+        "name": "tile",
+        "component": "cmp_tile",
+        "triggers": [
+          {
+            "on": "click",
+            "do": [
+              { "action": "log", "message": "tile" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

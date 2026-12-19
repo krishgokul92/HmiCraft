@@ -1,0 +1,6 @@
+{
+  "sections": ["05.4.1"],
+  "description": "children at negative positions extend outside a hug group and do not enlarge it",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

@@ -1,0 +1,33 @@
+{
+  "steps": [16, 16],
+  "inputs": [],
+  "changes": [
+    {
+      "beforeStep": 2,
+      "change": {
+        "type": "docPatch",
+        "docId": "ds_media",
+        "ops": [
+          {
+            "op": "replace",
+            "path": "/fields/tracks/value",
+            "value": [
+              {
+                "id": "t2",
+                "title": "Two"
+              },
+              {
+                "id": "t1",
+                "title": "One"
+              },
+              {
+                "id": "t3",
+                "title": "Three"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

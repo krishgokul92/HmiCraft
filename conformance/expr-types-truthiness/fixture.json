@@ -1,0 +1,7 @@
+{
+  "sections": ["06.2"],
+  "description": "truthiness (false, null, 0, NaN and \"\" are falsy), && and || return booleans and short-circuit, ?? only replaces null, UTF-16 strings, colors are strings and vectors lists",
+  "mode": "design",
+  "deviceProfile": "dev_target",
+  "notes": "t28–t30: U+1F600 is two UTF-16 code units, the first 0xD83D < 0xFFFF. t31: sqrt(-1) is NaN (falsy)."
+}

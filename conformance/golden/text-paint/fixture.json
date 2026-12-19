@@ -1,0 +1,8 @@
+{
+  "sections": ["02.6.9", "05.11"],
+  "description": "text color paints: linear and radial gradients span the text box; translucent text over a pattern; large bold display text",
+  "tags": ["2d", "text", "paint"],
+  "links": {
+    "assets/fonts/InterVariable.woff2": "packages/std-library/assets/fonts/InterVariable.woff2"
+  }
+}

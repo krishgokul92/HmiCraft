@@ -1,0 +1,72 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "big": {
+      "kind": "value",
+      "type": "number",
+      "value": 0,
+      "can": { "message": "Bits", "signal": "Big12" }
+    },
+    "neg": {
+      "kind": "value",
+      "type": "number",
+      "value": 0,
+      "can": { "message": "Bits", "signal": "Signed8" }
+    },
+    "real": {
+      "kind": "value",
+      "type": "number",
+      "value": 0,
+      "can": { "message": "Bits", "signal": "Float" }
+    },
+    "flag": {
+      "kind": "value",
+      "type": "boolean",
+      "value": false,
+      "can": { "message": "Bits", "signal": "Flag" }
+    },
+    "a": {
+      "kind": "value",
+      "type": "integer",
+      "value": 0,
+      "can": { "message": "Mux", "signal": "A" }
+    },
+    "b": {
+      "kind": "value",
+      "type": "number",
+      "value": 0,
+      "can": { "message": "Mux", "signal": "B" }
+    }
+  },
+  "can": {
+    "messages": [
+      {
+        "name": "Bits",
+        "id": 419369524,
+        "extended": true,
+        "length": 8,
+        "cycleMs": 0,
+        "signals": [
+          { "name": "Big12", "start": 7, "length": 12, "byteOrder": "big" },
+          { "name": "Signed8", "start": 16, "length": 8, "signed": true },
+          { "name": "Float", "start": 24, "length": 32, "valueType": "float32" },
+          { "name": "Flag", "start": 56, "length": 1 }
+        ]
+      },
+      {
+        "name": "Mux",
+        "id": 512,
+        "length": 2,
+        "cycleMs": 0,
+        "signals": [
+          { "name": "Sel", "start": 0, "length": 8, "multiplexer": true },
+          { "name": "A", "start": 8, "length": 8, "multiplexValue": 1 },
+          { "name": "B", "start": 8, "length": 8, "factor": 0.5, "multiplexValue": 2 }
+        ]
+      }
+    ]
+  }
+}

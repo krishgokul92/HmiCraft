@@ -1,0 +1,6 @@
+{
+  "sections": ["06.3", "06.5"],
+  "description": "% keeps the dividend sign; + concatenates when either side is a string (str() of the other); numbers print shortest round-trip without exponent",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

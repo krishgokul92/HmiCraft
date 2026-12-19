@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "An animation with fadeInMs blends over another one that goes on below it",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "run moves x 0 → 100 in 100 ms, looping; jump holds 200. t = 70: run is at 60, jump has a share of 0.5: 130. Stopped, jump blends out over 100 ms: t = 170, run at 60 again, 130."
+}

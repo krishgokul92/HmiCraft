@@ -1,0 +1,23 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_card",
+  "name": "card",
+  "root": {
+    "id": "n_croot",
+    "type": "group",
+    "name": "croot",
+    "props": { "width": 50, "height": 50 },
+    "children": [
+      { "id": "n_leaf", "type": "instance", "name": "leaf", "component": "cmp_leaf" }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        { "action": "log", "message": "card" }
+      ]
+    }
+  ]
+}

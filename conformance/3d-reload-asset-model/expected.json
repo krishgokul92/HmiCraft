@@ -1,0 +1,97 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          { "clip": "DoorsOpen", "timeMs": 10, "weight": 1, "finished": false },
+          { "clip": "Wheels", "timeMs": 10, "weight": 1, "finished": false }
+        ]
+      },
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.baseColor": { "value": "#0000FFFF", "layer": "state" },
+          "part.Trunk.visible": { "value": false, "layer": "authored" }
+        }
+      },
+      "backend": {
+        "model": [
+          {
+            "props": {
+              "material.Paint.baseColor": "#0000FFFF",
+              "part.DoorL.visible": false,
+              "part.Trunk.visible": { "$absent": true }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 4,
+      "states": { "root/scr_main@0/n_vp": { "paint": "blue" } },
+      "clips": {
+        "root/scr_main@0/n_vp/n_car": [
+          { "clip": "DoorsOpen", "timeMs": 30, "weight": 1, "finished": false }
+        ]
+      },
+      "modelInfo": {
+        "root/scr_main@0/n_vp/n_car": {
+          "materials": [
+            {
+              "name": "Paint",
+              "baseColor": "#FFFFFFFF",
+              "metallic": 1,
+              "roughness": 1,
+              "emissive": "#000000FF",
+              "emissiveIntensity": 1,
+              "opacity": 1,
+              "alphaMode": "opaque"
+            }
+          ],
+          "nodes": [
+            { "name": "Body", "parent": null },
+            { "name": "DoorL", "parent": null },
+            { "name": "Trunk", "parent": null }
+          ],
+          "clips": [{ "name": "DoorsOpen", "durationMs": 1000 }],
+          "triangles": 6000
+        }
+      },
+      "values": {
+        "root/scr_main@0/n_vp/n_car": {
+          "material.Paint.baseColor": { "value": "#0000FFFF", "layer": "state" }
+        }
+      },
+      "backend": {
+        "model": [
+          {
+            "props": {
+              "material.Paint.baseColor": "#0000FFFF",
+              "part.DoorL.visible": false,
+              "part.Trunk.visible": false
+            },
+            "clips": [{ "clip": "DoorsOpen", "timeMs": 30, "weight": 1 }]
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [
+    { "t": 0, "kind": "asset", "code": "asset.loaded" },
+    {
+      "t": 0,
+      "kind": "warning",
+      "path": "root/scr_main@0/n_vp/n_car",
+      "code": "model.unknownPart",
+      "prop": "part.Trunk.visible"
+    },
+    { "t": 20, "kind": "asset", "code": "asset.loaded" },
+    {
+      "t": 20,
+      "kind": "warning",
+      "path": "root/scr_main@0/n_vp/n_car",
+      "code": "model.unknownClip"
+    }
+  ],
+  "traceKinds": ["error", "warning", "asset"]
+}

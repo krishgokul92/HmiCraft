@@ -1,0 +1,7 @@
+{
+  "sections": ["03.6"],
+  "description": "navigate without a transition uses project.settings.defaultPageTransition",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "200 ms: k = 0.5 at t = 110"
+}

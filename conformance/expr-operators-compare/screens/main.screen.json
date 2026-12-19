@@ -1,0 +1,174 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_c1",
+        "type": "text",
+        "name": "c1",
+        "props": {
+          "text": { "$bind": "'a' < 'b'" }
+        }
+      },
+      {
+        "id": "n_c2",
+        "type": "text",
+        "name": "c2",
+        "props": {
+          "y": 20,
+          "text": { "$bind": "'B' < 'a'" }
+        }
+      },
+      {
+        "id": "n_c3",
+        "type": "text",
+        "name": "c3",
+        "props": {
+          "y": 40,
+          "text": { "$bind": "'10' < '9'" }
+        }
+      },
+      {
+        "id": "n_c4",
+        "type": "text",
+        "name": "c4",
+        "props": {
+          "y": 60,
+          "text": { "$bind": "10 < 9" }
+        }
+      },
+      {
+        "id": "n_c5",
+        "type": "text",
+        "name": "c5",
+        "props": {
+          "y": 80,
+          "text": { "$bind": "2 <= 2" }
+        }
+      },
+      {
+        "id": "n_c6",
+        "type": "text",
+        "name": "c6",
+        "props": {
+          "y": 100,
+          "text": { "$bind": "'b' >= 'a'" }
+        }
+      },
+      {
+        "id": "n_c7",
+        "type": "text",
+        "name": "c7",
+        "props": {
+          "y": 120,
+          "text": { "$bind": "1 == 1" }
+        }
+      },
+      {
+        "id": "n_c8",
+        "type": "text",
+        "name": "c8",
+        "props": {
+          "y": 140,
+          "text": { "$bind": "1 == '1'" }
+        }
+      },
+      {
+        "id": "n_c9",
+        "type": "text",
+        "name": "c9",
+        "props": {
+          "y": 160,
+          "text": { "$bind": "null == null" }
+        }
+      },
+      {
+        "id": "n_c10",
+        "type": "text",
+        "name": "c10",
+        "props": {
+          "y": 180,
+          "text": { "$bind": "null != 0" }
+        }
+      },
+      {
+        "id": "n_c11",
+        "type": "text",
+        "name": "c11",
+        "props": {
+          "y": 200,
+          "text": { "$bind": "true == 1" }
+        }
+      },
+      {
+        "id": "n_c12",
+        "type": "text",
+        "name": "c12",
+        "props": {
+          "y": 220,
+          "text": { "$bind": "'a' != 'a'" }
+        }
+      },
+      {
+        "id": "n_c13",
+        "type": "text",
+        "name": "c13",
+        "props": {
+          "y": 240,
+          "text": { "$bind": "'' == null" }
+        }
+      },
+      {
+        "id": "n_c14",
+        "type": "text",
+        "name": "c14",
+        "props": {
+          "y": 260,
+          "text": { "$bind": "'é' > 'z'" }
+        }
+      },
+      {
+        "id": "n_c15",
+        "type": "text",
+        "name": "c15",
+        "props": {
+          "y": 280,
+          "text": { "$bind": "'Z' < 'a'" }
+        }
+      },
+      {
+        "id": "n_c16",
+        "type": "text",
+        "name": "c16",
+        "props": {
+          "y": 300,
+          "text": { "$bind": "3 > 2.5" }
+        }
+      },
+      {
+        "id": "n_c17",
+        "type": "text",
+        "name": "c17",
+        "props": {
+          "y": 320,
+          "text": { "$bind": "'abc' < 'abd'" }
+        }
+      },
+      {
+        "id": "n_c18",
+        "type": "text",
+        "name": "c18",
+        "props": {
+          "y": 340,
+          "text": { "$bind": "'ab' < 'abc'" }
+        }
+      }
+    ]
+  }
+}

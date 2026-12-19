@@ -1,0 +1,12 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 110,
+      "level": "info",
+      "message": "tick 110",
+      "docId": "scr_main"
+    }
+  ]
+}

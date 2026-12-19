@@ -1,0 +1,56 @@
+{
+  "format": "hmicraft.scene3d",
+  "formatVersion": 2,
+  "id": "s3d_car",
+  "name": "Car",
+  "root": {
+    "id": "n_scene",
+    "type": "scene",
+    "name": "scene",
+    "props": {
+      "envMap": "ast_studio",
+      "background": "environment",
+      "backgroundBlur": 0.6
+    },
+    "children": [
+      {
+        "id": "n_car",
+        "type": "model",
+        "name": "car",
+        "props": {
+          "asset": "ast_car"
+        }
+      },
+      {
+        "id": "n_front",
+        "type": "camera",
+        "name": "front",
+        "props": {
+          "position": [0, 1.1, 6.2],
+          "target": [0, 0.6, 0],
+          "fov": 35
+        }
+      },
+      {
+        "id": "n_side",
+        "type": "camera",
+        "name": "side",
+        "props": {
+          "position": [6.6, 1.1, 0],
+          "target": [0, 0.6, 0],
+          "fov": 35
+        }
+      },
+      {
+        "id": "n_rear",
+        "type": "camera",
+        "name": "rear",
+        "props": {
+          "position": [0, 1.3, -6.2],
+          "target": [0, 0.6, 0],
+          "fov": 35
+        }
+      }
+    ]
+  }
+}

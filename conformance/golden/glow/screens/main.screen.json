@@ -1,0 +1,304 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#05080EFF"
+    },
+    "children": [
+      {
+        "id": "n_line",
+        "type": "path",
+        "name": "line",
+        "props": {
+          "x": 20,
+          "y": 20,
+          "width": 280,
+          "height": 90,
+          "viewBox": [0, 0, 280, 90],
+          "d": "M0 80 C90 80 110 45 140 45 C170 45 190 80 280 80",
+          "fill": null,
+          "stroke": {
+            "type": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#FFB24A00"
+              },
+              {
+                "at": 0.35,
+                "color": "#FFC061FF"
+              },
+              {
+                "at": 0.65,
+                "color": "#36D6C0FF"
+              },
+              {
+                "at": 1,
+                "color": "#36D6C000"
+              }
+            ]
+          },
+          "strokeWidth": 4,
+          "glow": 40,
+          "glowStrength": 3
+        }
+      },
+      {
+        "id": "n_ring",
+        "type": "arc",
+        "name": "ring",
+        "props": {
+          "x": 340,
+          "y": 20,
+          "width": 120,
+          "height": 120,
+          "startAngle": -130,
+          "endAngle": 100,
+          "thickness": 5,
+          "cap": "round",
+          "color": "#8FEBFFFF",
+          "glow": 36,
+          "glowColor": "#1FA8FFFF",
+          "glowStrength": 3
+        }
+      },
+      {
+        "id": "n_value",
+        "type": "text",
+        "name": "value",
+        "props": {
+          "x": 480,
+          "y": 30,
+          "width": 150,
+          "height": 100,
+          "text": "86",
+          "fontSize": 80,
+          "color": "#FFFFFFFF",
+          "glow": 30,
+          "glowColor": "#39D8FFFF"
+        }
+      },
+      {
+        "id": "n_weak",
+        "type": "rect",
+        "name": "weak",
+        "props": {
+          "x": 40,
+          "y": 180,
+          "width": 60,
+          "height": 60,
+          "cornerRadius": 12,
+          "fill": "#766BFFFF",
+          "glow": 40,
+          "glowStrength": 0.5
+        }
+      },
+      {
+        "id": "n_strong",
+        "type": "rect",
+        "name": "strong",
+        "props": {
+          "x": 140,
+          "y": 180,
+          "width": 60,
+          "height": 60,
+          "cornerRadius": 12,
+          "fill": "#766BFFFF",
+          "glow": 40,
+          "glowStrength": 2
+        }
+      },
+      {
+        "id": "n_pair",
+        "type": "group",
+        "name": "pair",
+        "props": {
+          "x": 240,
+          "y": 170,
+          "width": 120,
+          "height": 80,
+          "glow": 24,
+          "glowColor": "#FF6B2CFF"
+        },
+        "children": [
+          {
+            "id": "n_dot",
+            "type": "ellipse",
+            "name": "dot",
+            "props": {
+              "x": 0,
+              "y": 20,
+              "width": 40,
+              "height": 40,
+              "fill": "#FF9B37FF"
+            }
+          },
+          {
+            "id": "n_bar",
+            "type": "rect",
+            "name": "bar",
+            "props": {
+              "x": 50,
+              "y": 36,
+              "width": 60,
+              "height": 8,
+              "fill": "#FF9B37FF"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_faded",
+        "type": "rect",
+        "name": "faded",
+        "props": {
+          "x": 400,
+          "y": 180,
+          "width": 60,
+          "height": 60,
+          "rotation": 30,
+          "opacity": 0.4,
+          "fill": "#43E3BEFF",
+          "glow": 40,
+          "glowStrength": 2
+        }
+      },
+      {
+        "id": "n_paper",
+        "type": "rect",
+        "name": "paper",
+        "props": {
+          "x": 500,
+          "y": 160,
+          "width": 120,
+          "height": 100,
+          "fill": "#9AA4AEFF"
+        }
+      },
+      {
+        "id": "n_onPaper",
+        "type": "rect",
+        "name": "onPaper",
+        "props": {
+          "x": 540,
+          "y": 190,
+          "width": 40,
+          "height": 40,
+          "fill": "#C0392BFF",
+          "glow": 30
+        }
+      },
+      {
+        "id": "n_cut",
+        "type": "group",
+        "name": "cut",
+        "props": {
+          "x": 40,
+          "y": 290,
+          "width": 140,
+          "height": 80,
+          "clip": true,
+          "fill": "#0E1622FF"
+        },
+        "children": [
+          {
+            "id": "n_inside",
+            "type": "rect",
+            "name": "inside",
+            "props": {
+              "x": 50,
+              "y": 20,
+              "width": 40,
+              "height": 40,
+              "fill": "#39D8FFFF",
+              "glow": 60,
+              "glowStrength": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_nested",
+        "type": "group",
+        "name": "nested",
+        "props": {
+          "x": 230,
+          "y": 300,
+          "width": 120,
+          "height": 60,
+          "glow": 50,
+          "glowColor": "#FFFFFF80"
+        },
+        "children": [
+          {
+            "id": "n_inner",
+            "type": "ellipse",
+            "name": "inner",
+            "props": {
+              "x": 10,
+              "y": 10,
+              "width": 40,
+              "height": 40,
+              "fill": "#766BFFFF",
+              "glow": 20,
+              "glowStrength": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_behind",
+        "type": "rect",
+        "name": "behind",
+        "props": {
+          "x": 400,
+          "y": 300,
+          "width": 80,
+          "height": 60,
+          "fill": "#39D8FFFF",
+          "glow": 60
+        }
+      },
+      {
+        "id": "n_cover",
+        "type": "rect",
+        "name": "cover",
+        "props": {
+          "x": 396,
+          "y": 296,
+          "width": 88,
+          "height": 68,
+          "fill": "#05080EFF"
+        }
+      },
+      {
+        "id": "n_needle",
+        "type": "path",
+        "name": "needle",
+        "props": {
+          "x": 540,
+          "y": 290,
+          "width": 80,
+          "height": 80,
+          "rotation": -40,
+          "viewBox": [0, 0, 80, 80],
+          "d": "M40 40 L40 4",
+          "fill": null,
+          "stroke": "#FFFFFFFF",
+          "strokeWidth": 4,
+          "lineCap": "round",
+          "glow": 24,
+          "glowColor": "#FF3B30FF",
+          "glowStrength": 3
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "sections": ["06.5", "05.14"],
+  "description": "a call with the wrong argument types or count is an error; avg([]), range(n > 10,000), mapRange with inMin == inMax and indexOf on non-primitives are errors",
+  "mode": "design",
+  "deviceProfile": "dev_target"
+}

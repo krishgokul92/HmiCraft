@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmicraft:schema:tokens:1",
+  "title": "TokensDocument",
+  "description": "themes/tokens.json (02 § 2.10)",
+  "type": "object",
+  "required": ["format", "formatVersion", "tokens"],
+  "properties": {
+    "format": { "const": "hmicraft.tokens" },
+    "formatVersion": { "const": 1 },
+    "tokens": {
+      "type": "object",
+      "propertyNames": { "$ref": "urn:hmicraft:schema:common:1#/$defs/TokenName" },
+      "additionalProperties": { "$ref": "#/$defs/TokenDef" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "TokenType": { "enum": ["color", "paint", "number", "string", "assetRef"] },
+    "TokenDef": {
+      "description": "Resolution order: values[activeTheme], then value. A value may alias another token.",
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "$ref": "#/$defs/TokenType" },
+        "value": {},
+        "values": {
+          "description": "Per-theme values",
+          "type": "object",
+          "propertyNames": { "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier" }
+        },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false,
+      "if": { "required": ["values"] },
+      "else": { "required": ["value"] },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "color" } }, "required": ["type"] },
+          "then": {
+            "properties": {
+              "value": { "$ref": "#/$defs/ColorTokenValue" },
+              "values": { "additionalProperties": { "$ref": "#/$defs/ColorTokenValue" } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "paint" } }, "required": ["type"] },
+          "then": {
+            "properties": {
+              "value": { "$ref": "#/$defs/PaintTokenValue" },
+              "values": { "additionalProperties": { "$ref": "#/$defs/PaintTokenValue" } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "number" } }, "required": ["type"] },
+          "then": {
+            "properties": {
+              "value": { "$ref": "#/$defs/NumberTokenValue" },
+              "values": { "additionalProperties": { "$ref": "#/$defs/NumberTokenValue" } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "string" } }, "required": ["type"] },
+          "then": {
+            "properties": {
+              "value": { "$ref": "#/$defs/StringTokenValue" },
+              "values": { "additionalProperties": { "$ref": "#/$defs/StringTokenValue" } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "assetRef" } }, "required": ["type"] },
+          "then": {
+            "properties": {
+              "value": { "$ref": "#/$defs/AssetRefTokenValue" },
+              "values": { "additionalProperties": { "$ref": "#/$defs/AssetRefTokenValue" } }
+            }
+          }
+        }
+      ]
+    },
+    "ColorTokenValue": {
+      "description": "color | $token",
+      "anyOf": [
+        { "$ref": "urn:hmicraft:schema:common:1#/$defs/Color" },
+        { "$ref": "urn:hmicraft:schema:common:1#/$defs/TokenRef" }
+      ]
+    },
+    "PaintTokenValue": {
+      "description": "paint | $token",
+      "anyOf": [
+        { "$ref": "urn:hmicraft:schema:common:1#/$defs/Paint" },
+        { "$ref": "urn:hmicraft:schema:common:1#/$defs/TokenRef" }
+      ]
+    },
+    "NumberTokenValue": {
+      "description": "number | $token",
+      "anyOf": [{ "type": "number" }, { "$ref": "urn:hmicraft:schema:common:1#/$defs/TokenRef" }]
+    },
+    "StringTokenValue": {
+      "description": "string | $token",
+      "anyOf": [{ "type": "string" }, { "$ref": "urn:hmicraft:schema:common:1#/$defs/TokenRef" }]
+    },
+    "AssetRefTokenValue": {
+      "description": "assetRef | $token",
+      "anyOf": [
+        { "$ref": "urn:hmicraft:schema:common:1#/$defs/AssetId" },
+        { "$ref": "urn:hmicraft:schema:common:1#/$defs/TokenRef" }
+      ]
+    }
+  }
+}

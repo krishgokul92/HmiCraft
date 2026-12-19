@@ -1,0 +1,33 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "backend": {
+        "scene": [
+          {
+            "props": {
+              "envMap": "ast_env",
+              "envIntensity": 1.5,
+              "background": "environment",
+              "backgroundBlur": 0.5,
+              "envRotation": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "asset",
+      "code": "asset.loaded"
+    },
+    {
+      "t": 0,
+      "kind": "asset",
+      "code": "asset.loaded"
+    }
+  ],
+  "traceKinds": ["asset", "error", "warning"]
+}

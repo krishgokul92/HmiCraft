@@ -1,0 +1,126 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_back",
+        "type": "rect",
+        "name": "back",
+        "props": {
+          "width": 640,
+          "height": 360,
+          "fill": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#0E2A47FF"
+              },
+              {
+                "at": 1,
+                "color": "#05070AFF"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "n_title",
+        "type": "text",
+        "name": "title",
+        "props": {
+          "x": 24,
+          "y": 20,
+          "text": "VEHICLE",
+          "fontSize": 64,
+          "fontWeight": 800,
+          "color": "#3D8BFF60",
+          "letterSpacing": 6
+        }
+      },
+      {
+        "id": "n_car",
+        "type": "viewport3d",
+        "name": "car",
+        "scene": "s3d_car",
+        "props": {
+          "x": 40,
+          "y": 40,
+          "width": 560,
+          "height": 315,
+          "transparent": true
+        }
+      },
+      {
+        "id": "n_badge",
+        "type": "rect",
+        "name": "badge",
+        "props": {
+          "x": 24,
+          "y": 300,
+          "width": 150,
+          "height": 40,
+          "cornerRadius": 20,
+          "fill": "#000000A0"
+        }
+      },
+      {
+        "id": "n_label",
+        "type": "text",
+        "name": "label",
+        "props": {
+          "x": 24,
+          "y": 300,
+          "width": 150,
+          "height": 40,
+          "alignH": "center",
+          "alignV": "middle",
+          "text": "Doors closed",
+          "fontSize": 15,
+          "color": "#FFFFFFFF"
+        }
+      },
+      {
+        "id": "n_inset",
+        "type": "group",
+        "name": "inset",
+        "props": {
+          "x": 470,
+          "y": 16,
+          "width": 150,
+          "height": 100,
+          "clip": true,
+          "cornerRadius": 16,
+          "fill": "#2A2D33FF"
+        },
+        "children": [
+          {
+            "id": "n_mini",
+            "type": "viewport3d",
+            "name": "mini",
+            "scene": "s3d_car",
+            "props": {
+              "x": 0,
+              "y": 0,
+              "width": 150,
+              "height": 100,
+              "renderScale": 0.5,
+              "antialias": false,
+              "opacity": 0.8
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

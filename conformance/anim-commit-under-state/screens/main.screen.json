@@ -1,0 +1,66 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "width": 50, "height": 50, "opacity": 0.25 }
+      }
+    ]
+  },
+  "stateGroups": [
+    {
+      "id": "sg_mode",
+      "name": "mode",
+      "initial": "on",
+      "states": [
+        { "name": "off" },
+        {
+          "name": "on",
+          "overrides": [
+            { "target": "n_box", "prop": "opacity", "value": 0.5 }
+          ]
+        }
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "show",
+      "durationMs": 100,
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "opacity",
+          "keys": [
+            { "t": 100, "v": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "show" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "c",
+      "do": [
+        { "action": "setState", "group": "mode", "state": "off" }
+      ]
+    }
+  ]
+}

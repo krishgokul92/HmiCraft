@@ -1,0 +1,36 @@
+{
+  "checkpoints": [],
+  "traceKinds": ["error", "warning"],
+  "logs": [
+    {
+      "t": 16,
+      "level": "info",
+      "message": "screen",
+      "docId": "scr_main"
+    },
+    {
+      "t": 16,
+      "level": "info",
+      "message": "card",
+      "docId": "cmp_card"
+    },
+    {
+      "t": 16,
+      "level": "info",
+      "message": "leaf",
+      "docId": "cmp_leaf"
+    },
+    {
+      "t": 16,
+      "level": "info",
+      "message": "item0",
+      "docId": "cmp_item"
+    },
+    {
+      "t": 16,
+      "level": "info",
+      "message": "item1",
+      "docId": "cmp_item"
+    }
+  ]
+}

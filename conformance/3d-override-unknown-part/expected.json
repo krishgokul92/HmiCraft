@@ -1,0 +1,29 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "backend": {
+        "model": [
+          {
+            "props": {
+              "part.DoorL.visible": false,
+              "part.Trunk.visible": {
+                "$absent": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 0,
+      "kind": "warning",
+      "path": "root/scr_main@0/n_vp/n_car",
+      "code": "model.unknownPart",
+      "prop": "part.Trunk.visible"
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

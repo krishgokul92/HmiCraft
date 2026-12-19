@@ -1,0 +1,24 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_bad",
+        "type": "text",
+        "name": "bad",
+        "props": {
+          "text": {
+            "$t": "bad",
+            "args": { "n": 1, "who": "you" }
+          }
+        }
+      }
+    ]
+  }
+}

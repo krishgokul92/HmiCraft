@@ -1,0 +1,7 @@
+{
+  "sections": ["02.8.2", "03.1"],
+  "description": "Move-mode drag: dragStart when claimed, drag on moves, dragEnd on release; x/y in L2",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "dx/dy are the pointer movement since the down point"
+}

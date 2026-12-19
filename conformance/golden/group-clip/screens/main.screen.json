@@ -1,0 +1,639 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_noclip",
+        "type": "group",
+        "name": "noclip",
+        "props": {
+          "x": 20,
+          "y": 20,
+          "width": 100,
+          "height": 100,
+          "fill": "#2F3540FF",
+          "stroke": "#FFFFFFFF",
+          "strokeWidth": 2
+        },
+        "children": [
+          {
+            "id": "n_big",
+            "type": "ellipse",
+            "name": "big",
+            "props": {
+              "x": 40,
+              "y": 40,
+              "width": 100,
+              "height": 100,
+              "fill": "#E5484DFF"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_clip",
+        "type": "group",
+        "name": "clip",
+        "props": {
+          "x": 150,
+          "y": 20,
+          "width": 100,
+          "height": 100,
+          "fill": "#2F3540FF",
+          "clip": true
+        },
+        "children": [
+          {
+            "id": "n_big2",
+            "type": "ellipse",
+            "name": "big2",
+            "props": {
+              "x": 40,
+              "y": 40,
+              "width": 100,
+              "height": 100,
+              "fill": "#E5484DFF"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_round",
+        "type": "group",
+        "name": "round",
+        "props": {
+          "x": 280,
+          "y": 20,
+          "width": 100,
+          "height": 100,
+          "cornerRadius": 30,
+          "clip": true,
+          "stroke": "#FFC53DFF",
+          "strokeWidth": 3
+        },
+        "children": [
+          {
+            "id": "n_rt0",
+            "type": "rect",
+            "name": "rt0",
+            "props": {
+              "x": 0,
+              "y": 0,
+              "width": 25,
+              "height": 25,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_rt1",
+            "type": "rect",
+            "name": "rt1",
+            "props": {
+              "x": 25,
+              "y": 0,
+              "width": 25,
+              "height": 25,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_rt2",
+            "type": "rect",
+            "name": "rt2",
+            "props": {
+              "x": 50,
+              "y": 0,
+              "width": 25,
+              "height": 25,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_rt3",
+            "type": "rect",
+            "name": "rt3",
+            "props": {
+              "x": 75,
+              "y": 0,
+              "width": 25,
+              "height": 25,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_rt4",
+            "type": "rect",
+            "name": "rt4",
+            "props": {
+              "x": 0,
+              "y": 25,
+              "width": 25,
+              "height": 25,
+              "fill": "#8E4EC6FF"
+            }
+          },
+          {
+            "id": "n_rt5",
+            "type": "rect",
+            "name": "rt5",
+            "props": {
+              "x": 25,
+              "y": 25,
+              "width": 25,
+              "height": 25,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_rt6",
+            "type": "rect",
+            "name": "rt6",
+            "props": {
+              "x": 50,
+              "y": 25,
+              "width": 25,
+              "height": 25,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_rt7",
+            "type": "rect",
+            "name": "rt7",
+            "props": {
+              "x": 75,
+              "y": 25,
+              "width": 25,
+              "height": 25,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_rt8",
+            "type": "rect",
+            "name": "rt8",
+            "props": {
+              "x": 0,
+              "y": 50,
+              "width": 25,
+              "height": 25,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_rt9",
+            "type": "rect",
+            "name": "rt9",
+            "props": {
+              "x": 25,
+              "y": 50,
+              "width": 25,
+              "height": 25,
+              "fill": "#8E4EC6FF"
+            }
+          },
+          {
+            "id": "n_rt10",
+            "type": "rect",
+            "name": "rt10",
+            "props": {
+              "x": 50,
+              "y": 50,
+              "width": 25,
+              "height": 25,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_rt11",
+            "type": "rect",
+            "name": "rt11",
+            "props": {
+              "x": 75,
+              "y": 50,
+              "width": 25,
+              "height": 25,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_rt12",
+            "type": "rect",
+            "name": "rt12",
+            "props": {
+              "x": 0,
+              "y": 75,
+              "width": 25,
+              "height": 25,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_rt13",
+            "type": "rect",
+            "name": "rt13",
+            "props": {
+              "x": 25,
+              "y": 75,
+              "width": 25,
+              "height": 25,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_rt14",
+            "type": "rect",
+            "name": "rt14",
+            "props": {
+              "x": 50,
+              "y": 75,
+              "width": 25,
+              "height": 25,
+              "fill": "#8E4EC6FF"
+            }
+          },
+          {
+            "id": "n_rt15",
+            "type": "rect",
+            "name": "rt15",
+            "props": {
+              "x": 75,
+              "y": 75,
+              "width": 25,
+              "height": 25,
+              "fill": "#E5484DFF"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n_outer",
+        "type": "group",
+        "name": "outer",
+        "props": {
+          "x": 20,
+          "y": 160,
+          "width": 160,
+          "height": 120,
+          "clip": true,
+          "fill": "#2F3540FF",
+          "cornerRadius": 16
+        },
+        "children": [
+          {
+            "id": "n_inner",
+            "type": "group",
+            "name": "inner",
+            "props": {
+              "x": 40,
+              "y": 30,
+              "width": 160,
+              "height": 60,
+              "clip": true,
+              "fill": "#3D8BFF80"
+            },
+            "children": [
+              {
+                "id": "n_bar",
+                "type": "rect",
+                "name": "bar",
+                "props": {
+                  "x": -20,
+                  "y": 20,
+                  "width": 220,
+                  "height": 20,
+                  "fill": "#FFC53DFF"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_rot",
+        "type": "group",
+        "name": "rot",
+        "props": {
+          "x": 240,
+          "y": 160,
+          "width": 110,
+          "height": 110,
+          "rotation": 20,
+          "clip": true,
+          "fill": "#2F3540FF"
+        },
+        "children": [
+          {
+            "id": "n_rr0",
+            "type": "rect",
+            "name": "rr0",
+            "props": {
+              "x": 0,
+              "y": 0,
+              "width": 30,
+              "height": 30,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_rr1",
+            "type": "rect",
+            "name": "rr1",
+            "props": {
+              "x": 30,
+              "y": 0,
+              "width": 30,
+              "height": 30,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_rr2",
+            "type": "rect",
+            "name": "rr2",
+            "props": {
+              "x": 60,
+              "y": 0,
+              "width": 30,
+              "height": 30,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_rr3",
+            "type": "rect",
+            "name": "rr3",
+            "props": {
+              "x": 90,
+              "y": 0,
+              "width": 30,
+              "height": 30,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_rr4",
+            "type": "rect",
+            "name": "rr4",
+            "props": {
+              "x": 120,
+              "y": 0,
+              "width": 30,
+              "height": 30,
+              "fill": "#8E4EC6FF"
+            }
+          },
+          {
+            "id": "n_rr5",
+            "type": "rect",
+            "name": "rr5",
+            "props": {
+              "x": 0,
+              "y": 30,
+              "width": 30,
+              "height": 30,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_rr6",
+            "type": "rect",
+            "name": "rr6",
+            "props": {
+              "x": 30,
+              "y": 30,
+              "width": 30,
+              "height": 30,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_rr7",
+            "type": "rect",
+            "name": "rr7",
+            "props": {
+              "x": 60,
+              "y": 30,
+              "width": 30,
+              "height": 30,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_rr8",
+            "type": "rect",
+            "name": "rr8",
+            "props": {
+              "x": 90,
+              "y": 30,
+              "width": 30,
+              "height": 30,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_rr9",
+            "type": "rect",
+            "name": "rr9",
+            "props": {
+              "x": 120,
+              "y": 30,
+              "width": 30,
+              "height": 30,
+              "fill": "#8E4EC6FF"
+            }
+          },
+          {
+            "id": "n_rr10",
+            "type": "rect",
+            "name": "rr10",
+            "props": {
+              "x": 0,
+              "y": 60,
+              "width": 30,
+              "height": 30,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_rr11",
+            "type": "rect",
+            "name": "rr11",
+            "props": {
+              "x": 30,
+              "y": 60,
+              "width": 30,
+              "height": 30,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_rr12",
+            "type": "rect",
+            "name": "rr12",
+            "props": {
+              "x": 60,
+              "y": 60,
+              "width": 30,
+              "height": 30,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_rr13",
+            "type": "rect",
+            "name": "rr13",
+            "props": {
+              "x": 90,
+              "y": 60,
+              "width": 30,
+              "height": 30,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_rr14",
+            "type": "rect",
+            "name": "rr14",
+            "props": {
+              "x": 120,
+              "y": 60,
+              "width": 30,
+              "height": 30,
+              "fill": "#8E4EC6FF"
+            }
+          },
+          {
+            "id": "n_rr15",
+            "type": "rect",
+            "name": "rr15",
+            "props": {
+              "x": 0,
+              "y": 90,
+              "width": 30,
+              "height": 30,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_rr16",
+            "type": "rect",
+            "name": "rr16",
+            "props": {
+              "x": 30,
+              "y": 90,
+              "width": 30,
+              "height": 30,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_rr17",
+            "type": "rect",
+            "name": "rr17",
+            "props": {
+              "x": 60,
+              "y": 90,
+              "width": 30,
+              "height": 30,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_rr18",
+            "type": "rect",
+            "name": "rr18",
+            "props": {
+              "x": 90,
+              "y": 90,
+              "width": 30,
+              "height": 30,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_rr19",
+            "type": "rect",
+            "name": "rr19",
+            "props": {
+              "x": 120,
+              "y": 90,
+              "width": 30,
+              "height": 30,
+              "fill": "#8E4EC6FF"
+            }
+          },
+          {
+            "id": "n_rr20",
+            "type": "rect",
+            "name": "rr20",
+            "props": {
+              "x": 0,
+              "y": 120,
+              "width": 30,
+              "height": 30,
+              "fill": "#E5484DFF"
+            }
+          },
+          {
+            "id": "n_rr21",
+            "type": "rect",
+            "name": "rr21",
+            "props": {
+              "x": 30,
+              "y": 120,
+              "width": 30,
+              "height": 30,
+              "fill": "#FFC53DFF"
+            }
+          },
+          {
+            "id": "n_rr22",
+            "type": "rect",
+            "name": "rr22",
+            "props": {
+              "x": 60,
+              "y": 120,
+              "width": 30,
+              "height": 30,
+              "fill": "#30A46CFF"
+            }
+          },
+          {
+            "id": "n_rr23",
+            "type": "rect",
+            "name": "rr23",
+            "props": {
+              "x": 90,
+              "y": 120,
+              "width": 30,
+              "height": 30,
+              "fill": "#3D8BFFFF"
+            }
+          },
+          {
+            "id": "n_rr24",
+            "type": "rect",
+            "name": "rr24",
+            "props": {
+              "x": 120,
+              "y": 120,
+              "width": 30,
+              "height": 30,
+              "fill": "#8E4EC6FF"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "format": "hmicraft.project",
+  "formatVersion": 1,
+  "id": "prj_Fixture01",
+  "name": "Fixture project",
+  "startScreen": "scr_home",
+  "locales": ["en-US", "de-DE"],
+  "defaultLocale": "en-US",
+  "themes": ["day", "night"],
+  "defaultTheme": "day",
+  "deviceProfiles": [
+    {
+      "id": "dev_center",
+      "name": "Center display",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1,
+      "class": "embedded",
+      "limits": {
+        "maxTextureSize": 4096,
+        "textureMemoryMB": 256,
+        "maxTriangles": 300000,
+        "maxViewports3d": 2
+      }
+    },
+    { "id": "dev_web", "name": "Browser", "width": 1280, "height": 720, "class": "web" }
+  ],
+  "activeDeviceProfile": "dev_center",
+  "settings": {
+    "themeTransitionMs": 300,
+    "defaultPageTransition": { "kind": "fade", "durationMs": 250, "easing": "easeInOutCubic" },
+    "fontFallback": { "de-DE": ["Inter"] },
+    "randomSeed": 1
+  },
+  "savedBy": "HmiCraft 0.0.0"
+}

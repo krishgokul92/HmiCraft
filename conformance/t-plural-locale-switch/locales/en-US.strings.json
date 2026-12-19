@@ -1,0 +1,9 @@
+{
+  "format": "hmicraft.strings",
+  "formatVersion": 1,
+  "locale": "en-US",
+  "strings": {
+    "media.tracks": "{n, plural, =0 {No tracks} one {# track} other {# tracks}}",
+    "media.items": "{n, plural, one {# item} other {# items}}"
+  }
+}

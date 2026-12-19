@@ -1,0 +1,18 @@
+/* ---- Layers: glTF-internal nodes of model nodes (07 § 7.14) ---- */
+.layer-row.gltf-row {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.layer-row.gltf-row.selected {
+  color: var(--text);
+}
+
+.layer-row.gltf-row .type-icon {
+  font-style: normal;
+}
+
+/* The model whose part is selected. */
+.layer-row.selected.part-parent {
+  background: color-mix(in srgb, var(--accent-2) 45%, transparent);
+}

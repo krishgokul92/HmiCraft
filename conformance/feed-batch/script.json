@@ -1,0 +1,38 @@
+{
+  "steps": [10, 10],
+  "inputs": [],
+  "calls": [
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "set",
+          "path": "data.v.rpm",
+          "value": 1000
+        }
+      ]
+    },
+    {
+      "beforeStep": 2,
+      "call": "feedMessage",
+      "args": [
+        "ws://127.0.0.1:9100",
+        {
+          "type": "batch",
+          "items": [
+            {
+              "path": "data.v.gear",
+              "value": "D"
+            },
+            {
+              "path": "data.v.rpm",
+              "value": 2400.4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

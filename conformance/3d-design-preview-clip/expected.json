@@ -1,0 +1,59 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "clips": {
+        "root/s3d_car@0/n_car": [
+          {
+            "clip": "Wheels",
+            "timeMs": 100,
+            "weight": 1,
+            "finished": false
+          }
+        ]
+      },
+      "redraw3d": ["root/s3d_car@0"]
+    },
+    {
+      "afterStep": 4,
+      "clips": {
+        "root/s3d_car@0/n_car": [
+          {
+            "clip": "Wheels",
+            "timeMs": 300,
+            "weight": 1,
+            "finished": false
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 5,
+      "clips": {
+        "root/s3d_car@0/n_car": [
+          {
+            "clip": "Wheels",
+            "timeMs": 0,
+            "weight": 1,
+            "finished": false
+          }
+        ]
+      }
+    },
+    {
+      "afterStep": 6,
+      "clips": {
+        "root/s3d_car@0/n_car": null
+      },
+      "backend": {
+        "model": [
+          {
+            "clips": []
+          }
+        ]
+      },
+      "redraw3d": ["root/s3d_car@0"]
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

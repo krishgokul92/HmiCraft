@@ -1,0 +1,379 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": {
+      "fill": "#1B1F27FF"
+    },
+    "children": [
+      {
+        "id": "n_curve",
+        "type": "path",
+        "name": "curve",
+        "props": {
+          "x": 20,
+          "y": 20,
+          "width": 200,
+          "height": 110,
+          "viewBox": [0, 0, 200, 110],
+          "d": "M0 100 C40 100 50 10 100 10 S160 90 200 60",
+          "fill": null,
+          "stroke": "#3D8BFFFF",
+          "strokeWidth": 3
+        }
+      },
+      {
+        "id": "n_a0",
+        "type": "path",
+        "name": "a0",
+        "props": {
+          "width": 22,
+          "height": 16,
+          "d": "M0 0 L22 8 L0 16 L5 8 Z",
+          "fill": "#FFD166FF",
+          "guide": "n_curve",
+          "guideProgress": 0.0
+        }
+      },
+      {
+        "id": "n_a1",
+        "type": "path",
+        "name": "a1",
+        "props": {
+          "width": 22,
+          "height": 16,
+          "d": "M0 0 L22 8 L0 16 L5 8 Z",
+          "fill": "#FFD166FF",
+          "guide": "n_curve",
+          "guideProgress": 0.16666666666666666
+        }
+      },
+      {
+        "id": "n_a2",
+        "type": "path",
+        "name": "a2",
+        "props": {
+          "width": 22,
+          "height": 16,
+          "d": "M0 0 L22 8 L0 16 L5 8 Z",
+          "fill": "#FFD166FF",
+          "guide": "n_curve",
+          "guideProgress": 0.3333333333333333
+        }
+      },
+      {
+        "id": "n_a3",
+        "type": "path",
+        "name": "a3",
+        "props": {
+          "width": 22,
+          "height": 16,
+          "d": "M0 0 L22 8 L0 16 L5 8 Z",
+          "fill": "#FFD166FF",
+          "guide": "n_curve",
+          "guideProgress": 0.5
+        }
+      },
+      {
+        "id": "n_a4",
+        "type": "path",
+        "name": "a4",
+        "props": {
+          "width": 22,
+          "height": 16,
+          "d": "M0 0 L22 8 L0 16 L5 8 Z",
+          "fill": "#FFD166FF",
+          "guide": "n_curve",
+          "guideProgress": 0.6666666666666666
+        }
+      },
+      {
+        "id": "n_a5",
+        "type": "path",
+        "name": "a5",
+        "props": {
+          "width": 22,
+          "height": 16,
+          "d": "M0 0 L22 8 L0 16 L5 8 Z",
+          "fill": "#FFD166FF",
+          "guide": "n_curve",
+          "guideProgress": 0.8333333333333334
+        }
+      },
+      {
+        "id": "n_a6",
+        "type": "path",
+        "name": "a6",
+        "props": {
+          "width": 22,
+          "height": 16,
+          "d": "M0 0 L22 8 L0 16 L5 8 Z",
+          "fill": "#FFD166FF",
+          "guide": "n_curve",
+          "guideProgress": 1.0
+        }
+      },
+      {
+        "id": "n_side",
+        "type": "path",
+        "name": "side",
+        "props": {
+          "width": 22,
+          "height": 16,
+          "d": "M0 0 L22 8 L0 16 L5 8 Z",
+          "fill": "#FFD166FF",
+          "guide": "n_curve",
+          "guideProgress": 0.5,
+          "guideOffset": 18
+        }
+      },
+      {
+        "id": "n_gauge",
+        "type": "arc",
+        "name": "gauge",
+        "props": {
+          "x": 250,
+          "y": 20,
+          "width": 130,
+          "height": 130,
+          "startAngle": -120,
+          "endAngle": 120,
+          "thickness": 12,
+          "color": "#2F6B5AFF",
+          "cap": "round"
+        }
+      },
+      {
+        "id": "n_dot",
+        "type": "ellipse",
+        "name": "dot",
+        "props": {
+          "width": 20,
+          "height": 20,
+          "fill": "#FFFFFFFF",
+          "guide": "n_gauge",
+          "guideProgress": 0.75
+        }
+      },
+      {
+        "id": "n_ring",
+        "type": "ellipse",
+        "name": "ring",
+        "props": {
+          "x": 30,
+          "y": 170,
+          "width": 120,
+          "height": 90,
+          "fill": null,
+          "stroke": "#8A5BD6FF",
+          "strokeWidth": 2
+        }
+      },
+      {
+        "id": "n_r1",
+        "type": "path",
+        "name": "r1",
+        "props": {
+          "width": 22,
+          "height": 16,
+          "d": "M0 0 L22 8 L0 16 L5 8 Z",
+          "fill": "#FFD166FF",
+          "guide": "n_ring",
+          "guideProgress": 0.125
+        }
+      },
+      {
+        "id": "n_r2",
+        "type": "path",
+        "name": "r2",
+        "props": {
+          "width": 22,
+          "height": 16,
+          "d": "M0 0 L22 8 L0 16 L5 8 Z",
+          "fill": "#FFD166FF",
+          "guide": "n_ring",
+          "guideProgress": 1.6
+        }
+      },
+      {
+        "id": "n_card",
+        "type": "rect",
+        "name": "card",
+        "props": {
+          "x": 190,
+          "y": 180,
+          "width": 90,
+          "height": 70,
+          "cornerRadius": 18,
+          "fill": "#222833FF",
+          "stroke": "#C86B3CFF",
+          "strokeWidth": 2
+        }
+      },
+      {
+        "id": "n_c1",
+        "type": "path",
+        "name": "c1",
+        "props": {
+          "width": 22,
+          "height": 16,
+          "d": "M0 0 L22 8 L0 16 L5 8 Z",
+          "fill": "#FFD166FF",
+          "guide": "n_card",
+          "guideProgress": 0.3
+        }
+      },
+      {
+        "id": "n_c2",
+        "type": "path",
+        "name": "c2",
+        "props": {
+          "width": 22,
+          "height": 16,
+          "d": "M0 0 L22 8 L0 16 L5 8 Z",
+          "fill": "#FFD166FF",
+          "guide": "n_card",
+          "guideProgress": 0.8,
+          "guideRotate": false
+        }
+      },
+      {
+        "id": "n_rail",
+        "type": "path",
+        "name": "rail",
+        "props": {
+          "x": 300,
+          "y": 215,
+          "width": 80,
+          "height": 1,
+          "d": "M0 0 H80",
+          "fill": null,
+          "stroke": "#FFFFFF55",
+          "strokeWidth": 2
+        }
+      },
+      {
+        "id": "n_marker",
+        "type": "rect",
+        "name": "marker",
+        "props": {
+          "width": 24,
+          "height": 24,
+          "cornerRadius": 5,
+          "fill": "#3D8BFFFF",
+          "guide": "n_rail"
+        }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "move",
+      "durationMs": 800,
+      "autoplay": true,
+      "tracks": [
+        {
+          "target": "n_marker",
+          "prop": "guideProgress",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0
+            },
+            {
+              "t": 800,
+              "v": 1
+            }
+          ]
+        },
+        {
+          "target": "n_marker",
+          "prop": "fill",
+          "keys": [
+            {
+              "t": 0,
+              "v": "#3D8BFFFF"
+            },
+            {
+              "t": 800,
+              "v": "#3D8BFFFF"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hop",
+      "durationMs": 800,
+      "autoplay": true,
+      "layer": "hop",
+      "tracks": [
+        {
+          "target": "n_marker",
+          "prop": "guideOffset",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0
+            },
+            {
+              "t": 800,
+              "v": -50
+            }
+          ]
+        },
+        {
+          "target": "n_marker",
+          "prop": "rotation",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0
+            },
+            {
+              "t": 800,
+              "v": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "warm",
+      "durationMs": 800,
+      "autoplay": true,
+      "layer": "warm",
+      "tracks": [
+        {
+          "target": "n_marker",
+          "prop": "fill",
+          "keys": [
+            {
+              "t": 0,
+              "v": "#FF5A3CFF"
+            },
+            {
+              "t": 800,
+              "v": "#FF5A3CFF"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "animationLayers": [
+    {
+      "name": "hop",
+      "blend": "add"
+    },
+    {
+      "name": "warm",
+      "weight": 0.5
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "layout": {
+        "root/scr_main@0/n_a": {
+          "x": 10,
+          "y": 10,
+          "width": 50,
+          "height": 50
+        },
+        "root/scr_main@0/n_badge": {
+          "x": 170,
+          "y": 5,
+          "width": 20,
+          "height": 20
+        },
+        "root/scr_main@0/n_b": {
+          "x": 10,
+          "y": 60,
+          "width": 50,
+          "height": 50
+        }
+      },
+      "worldBoxes": {
+        "root/scr_main@0/n_badge": [
+          [220, 55],
+          [240, 55],
+          [240, 75],
+          [220, 75]
+        ]
+      },
+      "pick": [
+        {
+          "at": [225, 60],
+          "paths": ["root/scr_main@0/n_badge", "root/scr_main@0/n_col", "root/scr_main@0/n_root"]
+        }
+      ]
+    }
+  ]
+}

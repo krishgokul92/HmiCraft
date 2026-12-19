@@ -1,0 +1,7 @@
+{
+  "sections": ["08.3", "05.6"],
+  "description": "A changed animation definition keeps running at the same local time with the new tracks",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "τ = 100 → 0.5. The last key becomes 0.5; at τ = 150: 0 + 0.5·150/200 = 0.375."
+}

@@ -1,0 +1,26 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_item",
+  "name": "item",
+  "params": {
+    "i": { "type": "number", "default": 0 }
+  },
+  "root": {
+    "id": "n_iroot",
+    "type": "group",
+    "name": "iroot",
+    "props": { "width": 10, "height": 10 }
+  },
+  "triggers": [
+    {
+      "on": "created",
+      "do": [
+        {
+          "action": "log",
+          "message": { "$bind": "'item' + str(param.i)" }
+        }
+      ]
+    }
+  ]
+}

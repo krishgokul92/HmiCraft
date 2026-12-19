@@ -1,0 +1,7 @@
+{
+  "sections": ["05.2", "05.5"],
+  "description": "A new transition on a transitioning prop starts from its current displayed value",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "On at 10; at 60 (0.5) back to off: 0.5 → 0 over 100 ms, 0.25 at 110"
+}
