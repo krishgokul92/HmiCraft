@@ -19,8 +19,23 @@
   min-width: 0;
 }
 
+/* The color's code needs the width: the label gives some, and the mode has no arrow. */
+.paint-head .field-label {
+  flex: 0 1 82px;
+  min-width: 36px;
+}
+
+.paint-head .field-control.color {
+  min-width: 102px;
+}
+
 .paint-mode {
-  flex: 0 0 74px;
+  flex: 0 0 46px;
+  padding: 3px 4px;
+  font-size: 11px;
+  text-align: center;
+  appearance: none;
+  cursor: pointer;
 }
 
 /* A checkerboard under translucent colors. */
@@ -160,12 +175,6 @@
   flex: 0 0 26px;
   height: 22px;
   padding: 0;
-}
-
-.paint-stop-row .hex {
-  flex: 1 1 74px;
-  width: 74px;
-  min-width: 64px;
 }
 
 .paint-stop-row select {

@@ -1,0 +1,7 @@
+{
+  "sections": ["05.9"],
+  "description": "Without simulation a signal has no value until something sets it; plain values stay; switched on again it runs on virtual time",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "saw 0–100 over 800 ms: 12.5 at t = 100, 62.5 at t = 500. An override counts without simulation too; cleared, there is no value again."
+}

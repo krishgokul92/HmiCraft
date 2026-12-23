@@ -3,11 +3,10 @@
  * asked first, or never. Ask mode allows no change at all. Looking, pictures and Play are always
  * allowed; data feeds are never turned on by Claude (11 § 11.4).
  */
-import type { JsonObject } from '@hmicraft/model';
+import { LIBRARY_SCENES } from '@hmicraft/std-library';
 
-import { resolveDoc } from '../edits';
-import { findNodeName } from '../node-names';
 import type { AgentHost } from '../tool-types';
+import { effectsOfCall } from '../tools-edit';
 
 export type Permission = 'allow' | 'ask' | 'never';
 
@@ -80,75 +79,71 @@ export function readPermissions(raw: unknown): Permissions {
   return out;
 }
 
+/** Longest list on an approval card. */
+const MAX_ITEMS = 12;
+
 /** What a call does that a permission covers, with the things it names for the user. */
 export interface Need {
   id: PermissionId;
   items: readonly string[];
 }
 
-const IMPORTS = new Set(['import_asset', 'import_svg', 'add_from_library']);
-
-const nameOf = (data: JsonObject, fallback: string): string =>
-  typeof data['name'] === 'string' ? data['name'] : fallback;
-
-/** The needs of one call of an editing tool; empty for a dry run. */
+/**
+ * The needs of one call of an editing tool; empty for one that changes nothing. An edit counts by
+ * what it does to the project, not by the names of its operations: a layer can also be removed by
+ * its path, or by writing its group anew.
+ */
 export function needsOf(host: AgentHost, tool: string, args: Record<string, unknown>): Need[] {
-  const one = (id: PermissionId, item: string): Need[] => [
-    { id, items: item === '' ? [] : [item] },
-  ];
-  const text = (k: string) => (typeof args[k] === 'string' ? (args[k] as string) : '');
-  if (tool === 'save_project') return one('save', '');
-  if (tool === 'remember') return one('memory', text('note'));
-  if (IMPORTS.has(tool)) return one('import', text('file') || text('item') || text('name'));
-  if (tool !== 'edit_project') return one('change', text('label'));
-  if (args['dryRun'] === true) return [];
-
-  const found = new Map<PermissionId, string[]>();
-  const add = (id: PermissionId, item: string) => {
-    const list = found.get(id) ?? [];
-    if (item !== '' && !list.includes(item)) list.push(item);
-    found.set(id, list);
-  };
-  const doc = (ref: unknown) => {
-    try {
-      return typeof ref === 'string' ? resolveDoc(host.store, ref) : undefined;
-    } catch {
-      // The edit itself says what is wrong.
-      return undefined;
+  const text = (k: string): string => (typeof args[k] === 'string' ? args[k] : '');
+  const need = (id: PermissionId, item = ''): Need => ({ id, items: item === '' ? [] : [item] });
+  switch (tool) {
+    case 'save_project':
+      return [need('save')];
+    case 'remember':
+      return [need('memory', text('note'))];
+    case 'import_asset':
+      return [need('import', text('file') || text('name'))];
+    case 'import_svg':
+      return [need('change'), need('import', text('file') || text('name'))];
+    case 'add_from_library': {
+      const scene = LIBRARY_SCENES.find((s) => s.id === args['item']);
+      const data = args['demo'] === false ? undefined : scene?.demo?.source;
+      return [
+        ...(scene === undefined ? [] : [need('change')]),
+        ...(data === undefined ? [] : [need('data', `new data source ${data}`)]),
+        need('import', text('item')),
+      ];
     }
-  };
-  const ops = Array.isArray(args['operations']) ? (args['operations'] as JsonObject[]) : [];
-  for (const op of ops) {
-    const d = doc(op['doc']);
-    const docText = d === undefined ? String(op['doc'] ?? '') : nameOf(d.data as JsonObject, d.id);
-    switch (op['op']) {
-      case 'remove_nodes': {
-        const nodes = Array.isArray(op['nodes']) ? op['nodes'] : [];
-        for (const n of nodes) {
-          const ref = String(n);
-          const name = d === undefined ? null : findNodeName(d.data as JsonObject, ref);
-          add('delete', `${name ?? ref} in ${docText}`);
-        }
-        break;
-      }
-      case 'delete_document':
-        add('delete', `the ${d?.kind ?? 'document'} ${docText}`);
-        break;
-      case 'create_document':
-        if (op['kind'] === 'data') add('data', `new data source ${String(op['name'] ?? '')}`);
-        else add('change', '');
-        break;
-      case 'rename':
-        if (op['what'] === 'dataField') add('data', `rename ${String(op['from'] ?? '')}`);
-        else add('change', '');
-        break;
-      default:
-        if (d?.kind === 'data') add('data', docText);
-        else add('change', '');
-    }
+    case 'make_picture':
+      return args['preview'] === true ? [] : [need('change', text('as'))];
+    case 'edit_project':
+    case 'fix_problem':
+      return needsOfEdit(host, tool, args);
+    default:
+      return [need('change')];
   }
-  if (found.has('change') && text('label') !== '') add('change', text('label'));
-  return [...found].map(([id, items]) => ({ id, items }));
+}
+
+function needsOfEdit(
+  host: AgentHost,
+  tool: 'edit_project' | 'fix_problem',
+  args: Record<string, unknown>,
+): Need[] {
+  if (args['dryRun'] === true) return [];
+  let call: ReturnType<typeof effectsOfCall>;
+  try {
+    call = effectsOfCall(host, tool, args);
+  } catch {
+    // The call itself fails in the same way, and says what is wrong.
+    return [];
+  }
+  const { label, effects } = call;
+  const needs: Need[] = [
+    { id: 'change', items: effects.changed ? [label] : [] },
+    { id: 'delete', items: effects.deleted },
+    { id: 'data', items: effects.data.map((name) => `${name}: ${label}`) },
+  ];
+  return needs.filter((n) => n.items.length > 0);
 }
 
 export interface Approval {
@@ -169,7 +164,7 @@ export function decide(
 ): { do: 'run' } | { do: 'refuse'; text: string } | { do: 'ask'; approval: Approval } {
   const never = needs.filter((n) => permissions[n.id] === 'never');
   if (never.length > 0) {
-    const what = never.map((n) => verbOf(n.id)).join(' or ');
+    const what = listed(never, 'or');
     return {
       do: 'refuse',
       text: `The user does not let you ${what} (Claude panel › Permissions). Leave it out, or tell them what you would do and why.`,
@@ -177,18 +172,23 @@ export function decide(
   }
   const asked = needs.filter((n) => permissions[n.id] === 'ask' && !allowed.has(n.id));
   if (asked.length === 0) return { do: 'run' };
+  const items = [...new Set(asked.flatMap((n) => n.items))];
+  const more = items.length - MAX_ITEMS;
   return {
     do: 'ask',
     approval: {
-      title: `Claude wants to ${asked.map((n) => verbOf(n.id)).join(' and ')}`,
-      items: asked.flatMap((n) => n.items).slice(0, 12),
+      title: `Claude wants to ${listed(asked, 'and')}`,
+      items: more > 0 ? [...items.slice(0, MAX_ITEMS), `and ${more} more`] : items,
       ids: asked.map((n) => n.id),
     },
   };
 }
 
-function verbOf(id: PermissionId): string {
-  return PERMISSIONS.find((p) => p.id === id)!.verb;
+/** "change data, delete and import files" */
+function listed(needs: readonly Need[], word: 'and' | 'or'): string {
+  const verbs = needs.map((n) => PERMISSIONS.find((p) => p.id === n.id)!.verb);
+  const last = verbs.pop() ?? '';
+  return verbs.length === 0 ? last : `${verbs.join(', ')} ${word} ${last}`;
 }
 
 /** Claude's words for a refusal by the user on the approval card. */

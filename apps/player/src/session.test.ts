@@ -33,6 +33,7 @@ import {
   type RedrawFlash,
   type SessionView,
 } from './session';
+import { PLAYER_VERSION } from './version';
 
 const DEMO = fileURLToPath(new URL('../../../samples/drive-demo/', import.meta.url));
 
@@ -203,7 +204,11 @@ describe('PlayerSession (drive-demo over an in-memory channel)', () => {
     const ready = await started(s);
     expect(ready.loadMs).toBeGreaterThanOrEqual(0);
     expect(s.editor.status).toBe('running');
-    expect(s.editor.hello).toMatchObject({ protocol: 1, player: '1.0.0', capabilities: CAPS });
+    expect(s.editor.hello).toMatchObject({
+      protocol: 1,
+      player: PLAYER_VERSION,
+      capabilities: CAPS,
+    });
     expect(s.session.status).toBe('running');
     expect(s.view.options).toMatchObject({ showTouches: true, perfHud: false, inspect: false });
     // Play mode rendered the start screen through the backend.
@@ -465,6 +470,25 @@ describe('PlayerSession (drive-demo over an in-memory channel)', () => {
     s.session.frame(16);
     expect(logs.filter((m) => m.startsWith('Player shell error'))).toEqual([]);
     expect(s.session.status).toBe('running');
+  });
+
+  it('starts without simulation, and turns it on and off', async () => {
+    s.session.start(CAPS);
+    await s.editor.init({ ...s.init, simulate: false });
+    const speed = async (): Promise<unknown> => {
+      s.session.frame(16);
+      const snap = s.editor.getSnapshot({ includeData: ['data.vehicle.speed'] });
+      await settle();
+      const got = await snap;
+      return [got.simulated, got.data?.['data.vehicle.speed']];
+    };
+    expect(await speed()).toEqual([false, null]);
+    s.editor.simulate(true);
+    await settle();
+    expect(await speed()).toEqual([true, expect.any(Number)]);
+    s.editor.simulate(false);
+    await settle();
+    expect(await speed()).toEqual([false, null]);
   });
 
   it('an invalid bundle is a fatal load error', async () => {

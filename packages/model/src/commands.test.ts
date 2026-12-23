@@ -17,6 +17,7 @@ import {
 } from './commands';
 import { createSeededRng, generateId, isValidId, uniqueName, type Rng } from './ids';
 import { deepEqual } from './json';
+import { kebabCase } from './paths';
 import { loadProject, type Store } from './store';
 import { setStateOverride } from './state-commands';
 import {
@@ -97,6 +98,19 @@ describe('04.2 ids and 02.5 names', () => {
     expect(isValidId('scr_home', 'scr')).toBe(true);
     expect(isValidId('scr_home', 'cmp')).toBe(false);
     expect(isValidId('n_' + 'a'.repeat(33))).toBe(false);
+  });
+
+  it.each([
+    ['Speed Gauge', 'speed-gauge'],
+    ['speedGauge2', 'speed-gauge2'],
+    ['  Côté / 1 ', 'c-t-1'],
+    ['速度', 'untitled'],
+    // Windows keeps these names for devices, whatever comes after the dot.
+    ['AUX', 'aux-1'],
+    ['Com1', 'com1-1'],
+    ['Auxiliary', 'auxiliary'],
+  ])('04.1 the file of "%s" is called %s', (name, file) => {
+    expect(kebabCase(name)).toBe(file);
   });
 
   it('02.5 duplicate names get a numeric suffix', () => {
@@ -271,29 +285,25 @@ describe('09.3 command library', () => {
     expect(action?.['target']).toBe(c2?.['id']);
   });
 
-  it('groupNodes wraps nodes at the topmost one; ungroupNodes restores them with positions', () => {
+  it('groupNodes wraps nodes at the topmost one; ungroupNodes takes them out again', () => {
     const store = setup();
+    store.apply(setProps('scr_home', [{ nodeId: 'n_b', prop: 'x', value: 40 }]));
     const before = store.serialize('scr_home');
-    const cmd = groupNodes('scr_home', ['n_b', 'n_a'], {
-      x: 5,
-      y: 6,
-      childPositions: { n_a: { x: 5, y: 14 } },
-      rng: createSeededRng(9),
-    });
+    const cmd = groupNodes('scr_home', ['n_b', 'n_a'], { rng: createSeededRng(9) });
     store.apply(cmd);
     const gid = cmd.result.groupId;
     expect(childIds(store, 'n_root')).toEqual(['n_g', gid]);
     expect(childIds(store, gid)).toEqual(['n_a', 'n_b']);
-    expect(nodeOf(store, gid)).toMatchObject({
-      type: 'group',
-      name: 'group',
-      props: { x: 5, y: 6 },
-    });
-    expect(nodeOf(store, 'n_a')?.['props']).toEqual({ x: 5, y: 14 });
-    store.apply(ungroupNodes('scr_home', [gid], { n_a: { x: 10, y: 20 } }));
+    expect(nodeOf(store, gid)).toMatchObject({ type: 'group', name: 'group', props: { x: 10 } });
+    expect(nodeOf(store, 'n_a')?.['props']).toEqual({ y: 20 });
+    expect(nodeOf(store, 'n_b')?.['props']).toEqual({ x: 30 });
+    store.apply(ungroupNodes('scr_home', [gid]));
     expect(childIds(store, 'n_root')).toEqual(['n_g', 'n_a', 'n_b']);
     expect(nodeOf(store, 'n_a')?.['props']).toEqual({ x: 10, y: 20 });
+    expect(nodeOf(store, 'n_b')?.['props']).toEqual({ x: 40 });
     expect(() => store.apply(ungroupNodes('scr_home', ['n_a']))).toThrow(/not an inner group/);
+    expect(() => store.apply(groupNodes('scr_home', ['n_a', 'n_c']))).toThrow(/same parent/);
+    expect(() => store.apply(groupNodes('scr_home', ['n_root']))).toThrow(/root/);
     store.undo();
     store.undo();
     expect(store.serialize('scr_home')).toBe(before);
@@ -427,13 +437,15 @@ function randomCommand(store: Store, rng: Rng, step: number): Command {
       return groupNodes(
         docId,
         siblings.slice(0, 2).map((n) => n.id),
-        { x: 1, y: 2, rng },
+        { rng, boxes: {} },
       );
     }
     case 'ungroup':
-      return ungroupNodes(docId, [
-        pick(rng, groups.filter((g) => g.path.length > 1).concat(groups)).id,
-      ]);
+      return ungroupNodes(
+        docId,
+        [pick(rng, groups.filter((g) => g.path.length > 1).concat(groups)).id],
+        {},
+      );
     case 'createDoc':
       return createDocument({
         kind: 'data',

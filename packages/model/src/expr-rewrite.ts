@@ -131,19 +131,19 @@ function stepEdit(source: string, step: ChainStep, to: string): TextEdit {
   };
 }
 
-/** Renames `<root>.<from>` and `<root>['<from>']` to `<to>`. */
+/** Renames `<root>.<name>` and `<root>['<name>']` by a map of old to new names. */
 function renameRootMember(
   source: string,
   root: string,
-  from: string,
-  to: string,
+  names: ReadonlyMap<string, string>,
 ): string | undefined {
   return rewrite(source, (n, edits) => {
     if (n.type !== 'Member' && n.type !== 'Index') return;
     const chain = accessChain(n);
-    const step = chain?.steps[0];
-    if (chain?.root === root && chain.steps.length === 1 && step?.name === from)
-      edits.push(stepEdit(source, step, to));
+    if (chain?.root !== root || chain.steps.length !== 1) return;
+    const step = chain.steps[0] as ChainStep;
+    const to = names.get(step.name);
+    if (to !== undefined && to !== step.name) edits.push(stepEdit(source, step, to));
   });
 }
 
@@ -156,7 +156,7 @@ export function renameParamInExpression(
   from: string,
   to: string,
 ): string | undefined {
-  return renameRootMember(source, 'param', from, to);
+  return renameRootMember(source, 'param', new Map([[from, to]]));
 }
 
 /**
@@ -168,7 +168,7 @@ export function renameStateGroupInExpression(
   from: string,
   to: string,
 ): string | undefined {
-  return renameRootMember(source, 'state', from, to);
+  return renameRootMember(source, 'state', new Map([[from, to]]));
 }
 
 /**
@@ -181,7 +181,15 @@ export function renameNodeInExpression(
   from: string,
   to: string,
 ): string | undefined {
-  return renameRootMember(source, 'nodes', from, to);
+  return renameNodesInExpression(source, new Map([[from, to]]));
+}
+
+/** The same for several nodes at once, by a map of old to new names. */
+export function renameNodesInExpression(
+  source: string,
+  names: ReadonlyMap<string, string>,
+): string | undefined {
+  return renameRootMember(source, 'nodes', names);
 }
 
 /**

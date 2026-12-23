@@ -13,7 +13,11 @@ export class Snapshot implements ProjectSnapshot {
   private byKind: Map<DocKind, readonly Doc[]> | undefined;
   private byPath: Map<string, Doc> | undefined;
 
-  constructor(readonly state: ProjectState) {}
+  /** `unread` answers `unreadable`: the state holds documents, not files. */
+  constructor(
+    readonly state: ProjectState,
+    private readonly unread: (path: string) => string | undefined = () => undefined,
+  ) {}
 
   getDoc(id: DocId): Doc | undefined {
     return Object.hasOwn(this.state.docs, id) ? this.state.docs[id] : undefined;
@@ -40,4 +44,21 @@ export class Snapshot implements ProjectSnapshot {
     }
     return this.byPath.get(path);
   }
+
+  unreadable(path: string): string | undefined {
+    return this.unread(path);
+  }
+}
+
+/**
+ * Whether a new document (or `docId`) cannot have this path: another one has it, or a file that
+ * could not be read. Upper and lower case do not count: Windows takes `Home` and `home` for one
+ * file.
+ */
+export function pathTaken(project: ProjectSnapshot, path: string, docId?: DocId): boolean {
+  const name = path.toLowerCase();
+  return (
+    project.unreadable(path) !== undefined ||
+    project.listDocs().some((d) => d.id !== docId && d.path.toLowerCase() === name)
+  );
 }

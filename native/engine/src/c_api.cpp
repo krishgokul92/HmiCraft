@@ -1,6 +1,7 @@
 // The C interface of the engine (`artz_engine.h`).
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -122,7 +123,9 @@ void artz_resize(artz_engine* engine, int width, int height, double density) {
 }
 
 void artz_set_number(artz_engine* engine, const char* path, double value) {
-  if (engine != nullptr) engine->engine->setValue(text(path), artz::Value::number(value));
+  if (engine == nullptr) return;
+  engine->engine->setValue(text(path), std::isfinite(value) ? artz::Value::number(value)
+                                                            : artz::Value::null());
 }
 
 void artz_set_bool(artz_engine* engine, const char* path, int value) {
@@ -142,8 +145,12 @@ int artz_set_json(artz_engine* engine, const char* path, const char* json) {
   return 1;
 }
 
-void artz_clear(artz_engine* engine, const char* path) {
+void artz_set_none(artz_engine* engine, const char* path) {
   if (engine != nullptr) engine->engine->setValue(text(path), artz::Value::null());
+}
+
+void artz_clear(artz_engine* engine, const char* path) {
+  if (engine != nullptr) engine->engine->setValue(text(path), artz::Value());
 }
 
 const char* artz_get_json(artz_engine* engine, const char* path) {
@@ -175,9 +182,13 @@ void artz_on_can_send(artz_engine* engine, artz_can_function function, void* use
       });
 }
 
-void artz_can_simulate(artz_engine* engine, int on) {
-  if (engine != nullptr) engine->engine->canSimulate(on != 0);
+void artz_simulate(artz_engine* engine, int on) {
+  if (engine == nullptr) return;
+  engine->options.simulate = on != 0;
+  engine->engine->simulate(on != 0);
 }
+
+void artz_can_simulate(artz_engine* engine, int on) { artz_simulate(engine, on); }
 
 void artz_on_log(artz_engine* engine, artz_log_function function, void* user) {
   if (engine == nullptr || function == nullptr) return;
@@ -185,7 +196,11 @@ void artz_on_log(artz_engine* engine, artz_log_function function, void* user) {
     const int level = entry.level == "error"  ? ARTZ_ERROR
                       : entry.level == "warn" ? ARTZ_WARNING
                                               : ARTZ_INFO;
-    function(user, level, entry.message.c_str());
+    std::string message = entry.message;
+    if (entry.hasDocId) {
+      message += " [" + entry.docId + (entry.hasNodeId ? " " + entry.nodeId : "") + "]";
+    }
+    function(user, level, message.c_str());
   });
 }
 

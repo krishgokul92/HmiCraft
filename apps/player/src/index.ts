@@ -28,6 +28,7 @@ export {
   connectFromParent,
 } from './connect';
 export { createPlayFrame, type PlayFrame, type PlayFrameOptions } from './frame';
+export { ignoreDrops } from './drop-guard';
 export { AssetUrls, browserObjectUrls, type ObjectUrlApi } from './assets';
 export {
   WebSocketFeedTransport,

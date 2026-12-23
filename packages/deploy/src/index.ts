@@ -24,8 +24,9 @@ export {
 export { unpackFont, type Decompress } from './fonts';
 export { PACKAGE_VERSION } from './package';
 export { dataContract } from './contract';
+export { frameNames, kitFrames, type KitFrame } from './frames';
+export { oneLine } from './plain';
 export {
-  frameNames,
   kitFiles,
   kitFolderName,
   kitPrefix,

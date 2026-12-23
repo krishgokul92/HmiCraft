@@ -15,7 +15,7 @@ import {
   type NoticeAction,
 } from './chat-store';
 import { DEFAULT_PERMISSIONS, PERMISSIONS, type Permission } from './permissions';
-import { MAX_IMAGES, imageFiles, readImage, type AddedImage } from './images';
+import { MAX_IMAGES, imageFiles, readImage } from './images';
 import { Icon } from '../../ui/Icon';
 import { Markdown } from './markdown';
 import { CHAT_MODELS, money } from './models';
@@ -142,6 +142,12 @@ function ChatSettingsForm({ chat, onKey }: { chat: ClaudeChat; onKey: () => void
   const [text, setText] = useState(String(limit));
   const [memory, setMemory] = useState(false);
   const value = Number(text.replace(',', '.'));
+  const [known, setKnown] = useState(limit);
+  if (known !== limit) {
+    setKnown(limit);
+    // Not typed here: another window has changed it.
+    if (value !== limit) setText(String(limit));
+  }
   return (
     <div className="chat-settings">
       <label>
@@ -585,9 +591,9 @@ function Composer({ chat }: { chat: ClaudeChat }) {
   const asking = useChat((s) => s.asking);
   const mode = useChat((s) => s.settings.mode);
   const draft = useChat((s) => s.draft);
+  const images = useChat((s) => s.pictures);
   const busy = useChat((s) => s.busy);
   const showSeq = useChat((s) => s.showSeq);
-  const [images, setImages] = useState<readonly AddedImage[]>([]);
   const box = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
 
@@ -608,16 +614,20 @@ function Composer({ chat }: { chat: ClaudeChat }) {
       useEditor.getState().toast(`A message can have ${MAX_IMAGES} pictures.`, 'error');
     for (const file of files.slice(0, room))
       readImage(file).then(
-        (image) => setImages((list) => [...list, image].slice(0, MAX_IMAGES)),
+        (image) => {
+          const { pictures, setPictures } = useChat.getState();
+          setPictures([...pictures, image].slice(0, MAX_IMAGES));
+        },
         (e: unknown) => useEditor.getState().toast(errorText(e), 'error'),
       );
   };
   const ready = (!busy || asking) && draft.trim() !== '';
   const send = () => {
     if (!ready) return;
-    useChat.getState().setDraft('');
+    const { setDraft, setPictures } = useChat.getState();
+    setDraft('');
     // An answer is text; pictures wait for the next message.
-    if (!asking) setImages([]);
+    if (!asking) setPictures([]);
     void chat.send(draft.trim(), asking ? [] : images);
   };
 
@@ -647,7 +657,7 @@ function Composer({ chat }: { chat: ClaudeChat }) {
               type="button"
               title={`Remove ${image.name || 'picture'}`}
               aria-label={`Remove picture ${i + 1}`}
-              onClick={() => setImages(images.filter((x) => x !== image))}
+              onClick={() => useChat.getState().setPictures(images.filter((x) => x !== image))}
             >
               <img src={image.url} alt="" />
             </button>
@@ -803,7 +813,8 @@ export function ChatPanel({ chat }: { chat: ClaudeChat }) {
           ))}
         </select>
         <span className="muted chat-cost" title="Cost of this chat (estimate)">
-          {money(usd)}
+          {/* There is little room here. */}
+          {money(usd).replace('less than ', '<')}
         </span>
         <span className="spacer" />
         <button

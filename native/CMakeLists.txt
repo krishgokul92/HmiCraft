@@ -56,8 +56,9 @@ if(NOT EMSCRIPTEN)
     add_executable(artz_tests ${ARTZ_TEST_SOURCES})
     target_include_directories(artz_tests SYSTEM PRIVATE ${ARTZ_DEPS}/doctest ${ARTZ_DEPS}/stb)
     # The CAN bit helpers are tested directly (logic/src/can.h), the WebSocket protocol of the
-    # engine's feed client (engine/src/websocket.h), and the apps' shared parts (player/common).
-    target_include_directories(artz_tests PRIVATE logic/src engine/src player/common)
+    # engine's feed client (engine/src/websocket.h), the masks of the renderer (render/src/masks.h),
+    # and the apps' shared parts (player/common).
+    target_include_directories(artz_tests PRIVATE logic/src engine/src render/src player/common)
     # (websocket.cpp comes with artz_engine.)
     target_sources(artz_tests PRIVATE player/common/settings.cpp player/common/check.cpp
                                     player/common/png.cpp)

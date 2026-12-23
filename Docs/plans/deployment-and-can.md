@@ -71,14 +71,16 @@ Every value the HMI reads, and every value it writes back, from the project's da
 - `drive_demo_data.h`, plain C that C++ can use too, so the car's code sets values by name and type and the compiler catches a wrong name:
 
 ```c
-/** km/h, 0 to 180. A number. In the editor: sine between 0 and 180, every 20000 ms.
-    CAN: VehicleStatus.VehSpd (0x123). */
+/** km/h, 0 to 180. A number. No value until the car sets it. In the editor and with --demo: sine
+    between 0 and 180, every 20000 ms. CAN: VehicleStatus.VehSpd (0x123), no value after 1000 ms
+    without it. */
 #define DRIVE_DEMO_VEHICLE_SPEED "data.vehicle.speed"
 DRIVE_DEMO_INLINE void drive_demo_set_vehicle_speed(artz_engine* engine, double value) {
   artz_set_number(engine, DRIVE_DEMO_VEHICLE_SPEED, value);
 }
 
-/** A text. At the start: "P". CAN: VehicleStatus.Gear (0x123). */
+/** A text. No value until its first frame. CAN: VehicleStatus.Gear (0x123), no value after
+    1000 ms without it. */
 #define DRIVE_DEMO_VEHICLE_GEAR "data.vehicle.gear"
 DRIVE_DEMO_INLINE void drive_demo_set_vehicle_gear(artz_engine* engine, const char* text) { … }
 #define DRIVE_DEMO_VEHICLE_GEAR_P "P"
@@ -96,6 +98,7 @@ A project with a CAN catalog can skip the setters: the car's program passes the 
 
 - **The template** (`app/app.cpp`, `app/platform.h`): the settings, the frame loop, the check and the signals are finished and the same on every system. Four places, in one file per system, are left: open the display and an OpenGL ES 3.0 context; hand touch, keys and size changes to the engine; show the frame; the log. `app/windows/platform_windows.cpp` fills them for Windows; it builds and runs here, so the template is known to work. `app/platform_template.cpp` stops the build with the brief's message until someone fills it in.
 - **Signals** (`app/signals.cpp`): where the car's CAN driver or signal service connects: frames in with `artz_can_frame` and out with `artz_on_can_send`, or the contract's setters. For the desk, the app can also connect to the editor's data feed or a CAN bridge (`--feeds`).
+- **No made-up values:** the app runs without the editor's simulation (05 § 5.9). A signal has no value until the car sends it, a CAN message that stays away longer than its time limit loses its values, and `artz_set_none` takes one away when a sensor fails. `--demo` turns the simulation on, for a show. The README lists the values that start with one of the design's own.
 - **The brief** (`AGENTS.md`, with `CLAUDE.md` pointing to it): what the kit is; the rules (do not change the engine; use only `artz_engine.h` and the contract header; stop and report if the board has no OpenGL ES 3.0); the steps (find the board's compiler and graphics library, write the CMake toolchain file, fill in the four places, build, run `--check`, look at the pictures); and what done means (the check passes; the time to the first picture and per frame are written in `PORT.md`).
 - **The target's section** of the brief and the README, written from the systems' public documentation and nothing built here:
   - **QNX (cluster):** QNX 8.0; a full-screen window on QNX Screen with EGL; touch and keys from Screen's events; QNX's compiler (`qcc`) through CMake; the log to QNX's system log; how to add the app and the package to a QNX image's build file.
@@ -105,11 +108,12 @@ A project with a CAN catalog can skip the setters: the car's program passes the 
 
 ### 3.5 The check
 
-- At Deploy, HmiCraft Player draws the reference frames from the very package in the kit (`--record-check`): every screen of the project as the start screen, after 90 logic steps (1.5 s), at the device's size, with `time.now` fixed at 15 January 2026, 09:41 UTC. They go to `data/check/` as PNG pictures, with `frames.txt` listing them and the limits.
-- `app --check` draws the same frames with the same code (`app/common/check.cpp`, through `artz_picture`), compares them, writes `check-result/report.txt`, its own pictures and a difference picture for each frame that fails, and ends with 0 for pass, 1 when a frame differs and 2 when it could not run. It passes when at most 2 % of the pixels differ by more than 4 of 255 steps and at most 0.2 % by more than 16.
+- At Deploy, HmiCraft Player draws the reference frames from the very package in the kit (`--record-check`): every screen of the project as the start screen, after 90 logic steps (1.5 s) with the editor's simulation, at the device's size, with `time.now` fixed at 15 January 2026, 09:41 UTC. They go to `data/check/` as PNG pictures, with `frames.txt` listing them and the limits.
+- `app --check` draws the same frames with the same code (`app/common/check.cpp`, through `artz_picture`), compares them, writes `check-result/report.txt`, its own pictures and a difference picture for each frame that fails, and ends with 0 for pass, 1 when a frame differs and 2 when it could not run. It passes when at most 2 % of the pixels differ by more than 4 of 255 steps and at most 0.2 % by more than 16, and when in no square of 16 × 16 pixels, wherever it lies, more than 12 pixels differ by more than 32 steps (screens with a 3D view: 32 pixels, 64 steps).
 - For this the engine's C interface gained `artz_options.clock_ms` (a fixed clock), `artz_loading` and `artz_picture`. The PNG pictures are read and written by our own small code (`app/common/png.cpp`), so the app needs no library.
 - It also reports the time to the first picture and the time per frame, split into logic and drawing.
-- Small differences between graphics chips (edges, rounding) are allowed by the measure. A missing picture, a wrong font or a wrong layout fails.
+- Small differences between graphics chips (edges, rounding) are allowed by the measure. A missing picture, a wrong font or a wrong layout fails. So does a missing warning lamp or a wrong digit: they are nothing for a whole screen (0.04 % of its pixels), but not for their square.
+- The square's limits are measured, not guessed. On 112 frames of our templates, demos and test projects, the chips of two makers never differed by more than 16 steps in 2D; in 3D, 6 pixels of a square differed by more than 32, and one by more than 64. A browser's software graphics draws single lines along a car's edges differently, up to 18 pixels of a square by more than 64: that is why screens with a 3D view get more room. Against that stand 1,945 visible changes to 17 designs, one element taken away or one digit changed: the limits for the whole screen alone find 17 % of them, the limit of 2D 99.6 % (every digit; seven thin lines are missed), the limit of 3D 87 % (thin lines and the digits of very small labels can pass).
 
 ### 3.6 Groundwork already done
 
@@ -124,7 +128,7 @@ The earlier Linux target is dropped, and with it WSL 2, the ARM64 cross compiler
 
 | What | Where | How |
 |---|---|---|
-| The kit | Windows, this computer | `native/tools/kit-check.mts` makes a kit as Deploy does, builds it from its own folder with CMake and Visual Studio (the contract header compiles as C++ and as C on the way), and runs `--check`: it passes, and fails with a difference picture when a reference frame is swapped for another |
+| The kit | Windows, this computer | `native/tools/kit-check.mts` makes a kit as Deploy does, builds it from its own folder with CMake and Visual Studio (the contract header compiles as C++ and as C on the way), and runs `--check`: it passes, and fails with a difference picture when a reference frame is swapped for another, or has a lamp of 20 × 20 px that the app does not draw |
 | Two graphics chips | Windows | The reference frames come from HmiCraft Player, which asks for the faster chip of a laptop with two; the kit's app runs on the other one |
 | The template | Windows | Without its four places it stops the build with the brief's message |
 | The brief | Windows | Every path and function the README and the brief name is in the kit |
@@ -153,6 +157,7 @@ Turning frames into values, and values into frames, is written once in C++ and u
 
 A **CAN** tab beside the Inspector while Play runs:
 
+- **Time limits:** a message that stays away longer than its time limit loses its values (`null`), and the design shows what it has for that. Importing a DBC file sets a limit for each message with a send interval (five intervals, at least a second; with multiplexed signals five rounds of all pages); the tab changes it.
 - **Simulated bus:** each signal still uses its simulation (a value, a wave, a CSV recording, as today), but now goes through a real frame, at its message's send interval, and is decoded back. Wrong byte orders and scales show up here, not in the car.
 - **Bus monitor:** the frames on the bus, with their ids, bytes and decoded signals; hold and go on.
 - **Send a frame** by setting a signal's value in its message.

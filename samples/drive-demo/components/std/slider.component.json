@@ -37,7 +37,7 @@
           "width": 432,
           "height": 64,
           "constraintH": "leftRight",
-          "value": { "$bind": "clamp((param.value - param.min) / (param.max - param.min), 0, 1)", "fallback": 0.5 }
+          "value": { "$bind": "clamp((param.value - param.min) / (param.max - param.min), 0, 1)", "fallback": 0 }
         },
         "behaviors": {
           "draggable": { "mode": "value", "axis": "x", "min": 0, "max": 1 }
@@ -88,7 +88,7 @@
             "name": "fillBar",
             "props": {
               "y": 28,
-              "width": { "$bind": "(parent.value ?? 0) * parent.layoutWidth", "fallback": 216 },
+              "width": { "$bind": "(parent.value ?? 0) * parent.layoutWidth", "fallback": 0 },
               "height": 8,
               "fill": { "$token": "color.accent" },
               "cornerRadius": { "$token": "radius.full" }
@@ -99,7 +99,7 @@
             "type": "ellipse",
             "name": "thumb",
             "props": {
-              "x": { "$bind": "(parent.value ?? 0) * parent.layoutWidth - self.layoutWidth / 2", "fallback": 196 },
+              "x": { "$bind": "(parent.value ?? 0) * parent.layoutWidth - self.layoutWidth / 2", "fallback": -20 },
               "y": 12,
               "width": 40,
               "height": 40,

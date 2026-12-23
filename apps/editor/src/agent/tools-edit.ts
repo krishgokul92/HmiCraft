@@ -1,7 +1,17 @@
 /** Tools that change the project (11 § 11.4). They run only while access is "Look and edit". */
-import { quickFixes, type JsonObject } from '@hmicraft/model';
+import { quickFixes, type Command, type JsonObject, type ProjectStore } from '@hmicraft/model';
 
-import { AGENT_LABEL, EDIT_OPS, EditError, RENAME_WHAT, editProject, type EditOp } from './edits';
+import {
+  AGENT_LABEL,
+  EDIT_OPS,
+  EditError,
+  RENAME_WHAT,
+  editProject,
+  effectsOfCommand,
+  effectsOfEdit,
+  type EditEffects,
+  type EditOp,
+} from './edits';
 import {
   ToolError,
   problemLine,
@@ -116,6 +126,49 @@ export function projectPath(path: string): string {
   return parts.filter((p) => p !== '.').join('/');
 }
 
+/** The operations and the label of `edit_project`; throws when an operation is wrong in itself. */
+function editOf(args: Record<string, unknown>): { ops: readonly EditOp[]; label: string } {
+  const ops = args['operations'] as Record<string, unknown>[];
+  ops.forEach(checkOp);
+  const label = (args['label'] as string).replace(/\s+/g, ' ').trim().slice(0, 80) || 'Edit';
+  return { ops: ops as unknown as EditOp[], label };
+}
+
+/** The fix that the arguments of `fix_problem` name; throws when there is none. */
+function fixOf(
+  store: ProjectStore,
+  args: Record<string, unknown>,
+): { title: string; command: Command } {
+  const problem = store.validate()[(args['number'] as number) - 1];
+  if (problem === undefined || problem.code !== args['code'])
+    throw new ToolError('The problem list has changed; call get_problems again');
+  const fixes = quickFixes(store, problem).flatMap(({ title, command }) =>
+    command === undefined ? [] : [{ title, command }],
+  );
+  const fix = args['fix'] === undefined ? fixes[0] : fixes.find((f) => f.title === args['fix']);
+  if (fix === undefined)
+    throw new ToolError(
+      fixes.length === 0
+        ? 'HmiCraft has no automatic fix for this problem; use edit_project'
+        : `No such fix. Fixes: ${fixes.map((f) => f.title).join(', ')}`,
+    );
+  return fix;
+}
+
+/** What a call would do to the project, and its label in the history. Throws where the call would. */
+export function effectsOfCall(
+  host: AgentHost,
+  tool: 'edit_project' | 'fix_problem',
+  args: Record<string, unknown>,
+): { label: string; effects: EditEffects } {
+  if (tool === 'fix_problem') {
+    const { title, command } = fixOf(host.store, args);
+    return { label: title, effects: effectsOfCommand(host.store, command) };
+  }
+  const { ops, label } = editOf(args);
+  return { label, effects: effectsOfEdit(host.store, ops, { label, device: host.device() }) };
+}
+
 export const editTools: readonly Tool[] = [
   {
     name: 'edit_project',
@@ -189,10 +242,8 @@ Trimming (trimEnd) runs over marks from first to last.`,
       additionalProperties: false,
     },
     run: (host, args) => {
-      const ops = args['operations'] as Record<string, unknown>[];
-      ops.forEach(checkOp);
-      const label = (args['label'] as string).replace(/\s+/g, ' ').trim().slice(0, 80) || 'Edit';
-      return runEdit(host, ops as unknown as EditOp[], label, args['dryRun'] === true);
+      const { ops, label } = editOf(args);
+      return runEdit(host, ops, label, args['dryRun'] === true);
     },
   },
   {
@@ -214,25 +265,14 @@ Trimming (trimEnd) runs over marks from first to last.`,
     run: (host, args) => {
       const { store } = host;
       if (store.readOnly) throw new ToolError('The project is read-only');
-      const problem = store.validate()[(args['number'] as number) - 1];
-      if (problem === undefined || problem.code !== args['code'])
-        throw new ToolError('The problem list has changed; call get_problems again');
-      const fixes = quickFixes(store, problem).filter((f) => f.command !== undefined);
-      const fix = args['fix'] === undefined ? fixes[0] : fixes.find((f) => f.title === args['fix']);
-      const command = fix?.command;
-      if (fix === undefined || command === undefined)
-        throw new ToolError(
-          fixes.length === 0
-            ? 'HmiCraft has no automatic fix for this problem; use edit_project'
-            : `No such fix. Fixes: ${fixes.map((f) => f.title).join(', ')}`,
-        );
+      const { title, command } = fixOf(store, args);
       store.breakCoalescing();
-      store.apply({ label: AGENT_LABEL + fix.title, run: (draft) => command.run(draft) });
+      store.apply({ label: AGENT_LABEL + title, run: (draft) => command.run(draft) });
       store.breakCoalescing();
       const left = store.validate();
       const n = (s: string) => left.filter((p) => p.severity === s).length;
       return textResult(
-        `${fix.title}: done. Project now: ${n('error')} errors, ${n('warning')} warnings.`,
+        `${title}: done. Project now: ${n('error')} errors, ${n('warning')} warnings.`,
       );
     },
   },

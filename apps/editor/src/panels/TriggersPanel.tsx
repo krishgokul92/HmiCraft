@@ -17,6 +17,7 @@ import type { Doc } from '@hmicraft/model';
 import { getNodeProps, getPropDef } from '@hmicraft/schema';
 
 import { findNode, rootNode } from '../project/nodes';
+import { dataFieldAt } from '../shell/data-scope';
 import { ExprInput, type ExprServices } from '../ui/ExprInput';
 import type { ValueKindSources } from '../ui/value-kind';
 import { docView, useEditor } from '../state/editor-store';
@@ -26,10 +27,13 @@ import {
   DeclaredValuesForm,
   DynField,
   FromField,
+  LiteralInput,
   PositionField,
   TargetField,
   TransitionEditor,
   argSources,
+  parseAs,
+  parseNumber,
 } from './trigger-fields';
 import {
   acceptsTarget,
@@ -104,6 +108,8 @@ interface Ctx {
   events: readonly string[];
   readOnly: boolean;
   key: string;
+  /** The type of the data field at a path like `data.vehicle.speed`, if there is one. */
+  dataType(path: string): string | undefined;
   /** Expression services of the current trigger (set per trigger card). */
   services: ExprServices | null;
   servicesFor(event: string): ExprServices;
@@ -191,6 +197,7 @@ export function TriggersPanel({ actions }: { actions: TriggersActions }) {
     vk: argSources(baseVk, null),
     baseVk,
     clipsAt: (path) => actions.clipsAt?.(docId, path) ?? null,
+    dataType: (path) => dataFieldAt(store, path)?.type,
   };
   const commit = (next: readonly Trigger[], label: string, coalesce?: string) =>
     actions.setTriggers(
@@ -371,12 +378,13 @@ function TriggerCard({
               ))}
             </select>
           ) : (
-            <input
-              value={(trigger[f] as string | undefined) ?? ''}
+            <LiteralInput
+              label={f}
+              value={trigger[f]}
               disabled={ctx.readOnly}
               list={f === 'path' ? 'hmc-data-paths' : undefined}
               placeholder={f === 'key' ? 'e.g. Escape' : f === 'path' ? 'data.…' : ''}
-              onChange={(e) => set({ [f]: e.target.value }, 'Change trigger filter', f)}
+              onChange={(v) => set({ [f]: v }, 'Change trigger filter', f)}
             />
           )}
         </label>
@@ -503,7 +511,9 @@ function ActionCard({
   const def = actionDef(action.action);
   const setArg = (name: string, value: unknown, coalesce?: boolean) => {
     const next: ActionData = { ...action };
-    if (value === undefined || value === '') delete next[name];
+    // Nothing chosen is no argument. A value can be an empty text.
+    const isValue = def?.args.some((a) => a.name === name && a.kind === 'value') === true;
+    if (value === undefined || (value === '' && !isValue)) delete next[name];
     else next[name] = value;
     // A new target changes which groups, states, animations and clips exist: drop the old ones.
     if (name === 'target' && value !== action['target']) {
@@ -615,17 +625,6 @@ function ActionCard({
       )}
     </div>
   );
-}
-
-/** Literal text → JSON value where it parses (numbers, booleans, null), else the string. */
-export function parseLiteral(text: string): unknown {
-  const t = text.trim();
-  if (t === '') return '';
-  if (t === 'true') return true;
-  if (t === 'false') return false;
-  if (t === 'null') return null;
-  if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
-  return text;
 }
 
 /** The badge prop type for an argument that also takes tokens or bindings (03 § 3.3). */
@@ -765,12 +764,12 @@ function ArgField({
       const clips = target ? ctx.clipsAt(target) : null;
       if (clips === null)
         return (
-          <input
-            aria-label={label}
-            value={typeof value === 'string' ? value : ''}
+          <LiteralInput
+            label={label}
+            value={value}
             disabled={dis}
             placeholder={target ? 'clip name (the model has no clip list)' : 'choose a model first'}
-            onChange={(e) => onChange(e.target.value, true)}
+            onChange={onChange}
           />
         );
       return select(clips.map((c) => ({ value: c, label: c })));
@@ -816,26 +815,25 @@ function ArgField({
       );
     case 'number':
       return dyn(
-        <input
+        <LiteralInput
           type="number"
-          aria-label={label}
-          value={typeof value === 'number' ? value : ''}
+          label={label}
+          value={value}
           disabled={dis}
-          onChange={(e) =>
-            onChange(e.target.value === '' ? undefined : Number(e.target.value), true)
-          }
+          parse={parseNumber}
+          onChange={onChange}
         />,
         0,
       );
     case 'dataPath':
       return dyn(
-        <input
-          aria-label={label}
+        <LiteralInput
+          label={label}
           list="hmc-data-paths"
-          value={typeof value === 'string' ? value : ''}
+          value={value}
           disabled={dis}
           placeholder="data.…"
-          onChange={(e) => onChange(e.target.value, true)}
+          onChange={onChange}
         />,
       );
     case 'prop': {
@@ -844,13 +842,13 @@ function ArgField({
       const listId = `hmc-props-${node?.type ?? 'none'}`;
       return (
         <>
-          <input
-            aria-label={label}
+          <LiteralInput
+            label={label}
             list={listId}
-            value={typeof value === 'string' ? value : ''}
+            value={value}
             disabled={dis}
             placeholder={node ? `a prop of ${node.type}` : 'choose a target first'}
-            onChange={(e) => onChange(e.target.value, true)}
+            onChange={onChange}
           />
           <datalist id={listId}>
             {(node ? getNodeProps(node.type) : []).map((p) => (
@@ -874,8 +872,12 @@ function ArgField({
       );
     case 'value': {
       const propType = arg.valueType ?? propTypeOf(ctx, action);
-      const text =
-        value === undefined ? '' : typeof value === 'string' ? value : JSON.stringify(value);
+      // What is typed for a data field is of the type that the field has.
+      const path = action.action === 'setData' ? action['path'] : undefined;
+      const type = (typeof path === 'string' && ctx.dataType(path)) || propType;
+      // An empty field is no value, except for a text: that can be empty.
+      const empty = type === 'text' || type === 'string' ? '' : undefined;
+      const change = (v: unknown, c?: boolean) => onChange(v === '' ? empty : v, c);
       return (
         <DynField
           label={label}
@@ -886,21 +888,16 @@ function ArgField({
           services={ctx.services}
           disabled={dis}
           literal={
-            <input
-              aria-label={label}
-              value={text}
+            <LiteralInput
+              label={label}
+              value={value}
+              placeholder={value === undefined ? '(no value)' : undefined}
               disabled={dis}
-              onChange={(e) =>
-                onChange(
-                  propType === 'text' || propType === 'string'
-                    ? e.target.value
-                    : parseLiteral(e.target.value),
-                  true,
-                )
-              }
+              parse={(text) => (text === '' ? empty : parseAs(type, text))}
+              onChange={change}
             />
           }
-          onChange={onChange}
+          onChange={change}
         />
       );
     }
@@ -974,17 +971,17 @@ function ArgField({
           value={value}
           colorTokens={ctx.vk.tokensFor('color').map((t) => t.name)}
           disabled={dis}
-          onChange={(v) => onChange(v)}
+          onChange={onChange}
         />
       );
     default:
       return (
-        <input
-          aria-label={label}
-          value={typeof value === 'string' ? value : ''}
+        <LiteralInput
+          label={label}
+          value={value}
           disabled={dis}
-          placeholder={arg.hint ?? ''}
-          onChange={(e) => onChange(e.target.value, true)}
+          placeholder={arg.hint}
+          onChange={onChange}
         />
       );
   }

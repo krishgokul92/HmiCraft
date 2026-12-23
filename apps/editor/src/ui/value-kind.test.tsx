@@ -1,8 +1,9 @@
 /**
- * P1 `smoothMs` (02 § 2.3, 05 § 5.2) in the editor: the binding editor of the value-kind badge
- * (07 § 7.6) has a "Smooth (ms)" field, and re-applying a binding from the badge or from a binding
- * preset keeps every field the binding had (`fallback`, `smoothMs`, …) instead of rewriting it as
- * `{ $bind, fallback }`. Binding overrides of states get the same field in the States panel.
+ * The binding editor of the value-kind badge (07 § 7.6). "Smooth (ms)" sets P1 `smoothMs` (02 §
+ * 2.3, 05 § 5.2) and "Without a value" the `fallback`, worked out from the expression. Re-applying
+ * a binding from the badge or from a binding preset keeps every field the binding had instead of
+ * rewriting it as `{ $bind, fallback }`. Binding overrides of states get the smoothing in the
+ * States panel.
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -13,7 +14,15 @@ import { StatesPanel, type StatesActions } from '../panels/StatesPanel';
 import type { ProjectSession } from '../project/session';
 import * as M from '../shell/model-commands';
 import { useEditor } from '../state/editor-store';
-import { ValueKindBadge, parseSmooth, rebind, smoothOf, type ValueKindSources } from './value-kind';
+import {
+  ValueKindBadge,
+  parseFallback,
+  parseSmooth,
+  placePopup,
+  rebind,
+  smoothOf,
+  type ValueKindSources,
+} from './value-kind';
 
 afterEach(() => {
   cleanup();
@@ -27,13 +36,16 @@ const sources: ValueKindSources = {
   },
   tokensFor: () => [],
   stringKeys: () => [],
-  addStringKey: () => {},
+  addStringKey: () => true,
   stateGroups: () => [{ name: 'mode', states: ['a', 'b'] }],
 };
 
 const SMOOTHED = { $bind: 'data.vehicle.speed', fallback: 0, smoothMs: 150 };
 
-function badge(value: unknown, extra: { smoothable?: boolean } = {}) {
+function badge(
+  value: unknown,
+  extra: Partial<Omit<Parameters<typeof ValueKindBadge>[0], 'value' | 'onSet'>> = {},
+) {
   const onSet = vi.fn();
   render(
     <ValueKindBadge
@@ -55,6 +67,8 @@ function openBindingEditor(kind: string) {
 
 const exprBox = () => screen.getByRole('textbox', { name: 'Binding expression' });
 const smoothBox = () => screen.getByRole('spinbutton', { name: 'Smooth (ms)' }) as HTMLInputElement;
+const noValueBox = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Without a value' });
+const type = (box: HTMLElement, value: string) => fireEvent.change(box, { target: { value } });
 
 describe('02.3 rebind keeps binding fields', () => {
   it('replaces only the expression of a binding', () => {
@@ -71,8 +85,12 @@ describe('02.3 rebind keeps binding fields', () => {
     expect(rebind(12, 3, 'x')).toEqual({ $bind: 'x', fallback: 12 });
     expect(rebind(undefined, 3, 'x')).toEqual({ $bind: 'x', fallback: 3 });
     expect(rebind({ $token: 'radius.m' }, 12, 'x')).toEqual({ $bind: 'x' });
-    expect(rebind(12, 3, 'x', 200)).toEqual({ $bind: 'x', fallback: 12, smoothMs: 200 });
-    expect(rebind(SMOOTHED, 0, 'y', null)).toEqual({ $bind: 'y', fallback: 0 });
+    expect(rebind(12, 3, 'x', { smoothMs: 200 })).toEqual({
+      $bind: 'x',
+      fallback: 12,
+      smoothMs: 200,
+    });
+    expect(rebind(SMOOTHED, 0, 'y', { smoothMs: null })).toEqual({ $bind: 'y', fallback: 0 });
     expect(smoothOf(SMOOTHED)).toBe(150);
     expect(smoothOf(150)).toBeUndefined();
     expect(parseSmooth('')).toBeNull();
@@ -144,6 +162,226 @@ describe('07.6 binding editor: Smooth (ms)', () => {
       fallback: 0,
       smoothMs: 150,
     });
+  });
+});
+
+describe('07.6 binding editor: Without a value', () => {
+  /** Like the editor: `data.live` can be without a value, everything else has one. */
+  const live: ValueKindSources = {
+    ...sources,
+    withoutValue: ({ param }, source) => {
+      if (!source.includes('data.live')) return undefined;
+      if (param) return {};
+      return { fallback: source.includes('fixed') ? '--' : source.includes('135') ? -135 : 0 };
+    },
+  };
+  const place = { docId: 'scr_home', nodeId: 'n_a', prop: 'text' };
+
+  it('a text that can be without a value gets dashes, not the number that was drawn', () => {
+    const onSet = badge('88', { propType: 'text', sources: live, place, smoothable: false });
+    openBindingEditor('literal');
+    expect(noValueBox().value).toBe('');
+    type(exprBox(), 'fixed(data.live, 0)');
+    expect(noValueBox().value).toBe('--');
+    fireEvent.keyDown(exprBox(), { key: 'Enter' });
+    expect(onSet).toHaveBeenCalledWith({ $bind: 'fixed(data.live, 0)', fallback: '--' });
+  });
+
+  it('an expression that always has a value keeps the literal', () => {
+    const onSet = badge('88', { propType: 'text', sources: live, place });
+    openBindingEditor('literal');
+    type(exprBox(), 'data.settings.name');
+    expect(noValueBox().value).toBe('88');
+    fireEvent.keyDown(noValueBox(), { key: 'Enter' });
+    expect(onSet).toHaveBeenCalledWith({ $bind: 'data.settings.name', fallback: '88' });
+  });
+
+  it('what is typed counts; empty means none', () => {
+    const onSet = badge(12, { sources: live, place });
+    openBindingEditor('literal');
+    type(exprBox(), 'data.live');
+    expect(noValueBox().value).toBe('0');
+    type(noValueBox(), 'none');
+    expect(screen.getByText(/Without a value must be a number, or empty/)).toBeTruthy();
+    fireEvent.keyDown(noValueBox(), { key: 'Enter' });
+    expect(onSet).not.toHaveBeenCalled();
+    type(noValueBox(), '-5');
+    // The expression goes on; the value stays.
+    type(exprBox(), 'data.live * 135');
+    fireEvent.keyDown(noValueBox(), { key: 'Enter' });
+    expect(onSet).toHaveBeenLastCalledWith({ $bind: 'data.live * 135', fallback: -5 });
+    cleanup();
+
+    const onSet2 = badge(SMOOTHED);
+    openBindingEditor('binding');
+    expect(noValueBox().value).toBe('0');
+    type(noValueBox(), '');
+    fireEvent.keyDown(exprBox(), { key: 'Enter' });
+    expect(onSet2).toHaveBeenCalledWith({ $bind: 'data.vehicle.speed', smoothMs: 150 });
+  });
+
+  it('follows a new expression until somebody chose another value', () => {
+    const map = 'mapRange(data.live, 0, 240, -135, 135)';
+    const onSet = badge({ $bind: 'data.live', fallback: 0 }, { sources: live, place });
+    openBindingEditor('binding');
+    type(exprBox(), map);
+    expect(noValueBox().value).toBe('-135');
+    fireEvent.keyDown(exprBox(), { key: 'Enter' });
+    expect(onSet).toHaveBeenLastCalledWith({ $bind: map, fallback: -135 });
+    cleanup();
+
+    const chosen = badge({ $bind: 'data.live', fallback: 7 }, { sources: live, place });
+    openBindingEditor('binding');
+    type(exprBox(), map);
+    fireEvent.keyDown(exprBox(), { key: 'Enter' });
+    expect(chosen).toHaveBeenLastCalledWith({ $bind: map, fallback: 7 });
+    cleanup();
+
+    const none = badge({ $bind: 'data.live' }, { sources: live, place });
+    openBindingEditor('binding');
+    type(exprBox(), map);
+    fireEvent.keyDown(exprBox(), { key: 'Enter' });
+    expect(none).toHaveBeenLastCalledWith({ $bind: map });
+    cleanup();
+
+    const preset = badge({ $bind: 'data.live', fallback: 0 }, { sources: live, place });
+    fireEvent.click(screen.getByTitle('binding value — click to change'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'ƒ Map range…' }));
+    type(screen.getByRole('spinbutton', { name: 'Output from' }), '-135');
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    expect(preset).toHaveBeenLastCalledWith({
+      $bind: 'mapRange(data.live, 0, 100, -135, 1, true)',
+      fallback: -135,
+    });
+  });
+
+  it('a param that is bound gets no fallback: the component shows its own', () => {
+    const onSet = badge(88, { sources: live, place: { ...place, prop: 'value', param: true } });
+    openBindingEditor('literal');
+    type(exprBox(), 'data.live');
+    expect(noValueBox().value).toBe('');
+    fireEvent.keyDown(exprBox(), { key: 'Enter' });
+    expect(onSet).toHaveBeenCalledWith({ $bind: 'data.live' });
+  });
+
+  it('a list for a boolean, no field for a type it cannot type', () => {
+    const onSet = badge(true, {
+      propType: 'boolean',
+      sources: { ...live, withoutValue: () => ({ fallback: false }) },
+      place: { ...place, prop: 'visible' },
+    });
+    openBindingEditor('literal');
+    type(exprBox(), 'data.live > 5');
+    const box = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Without a value' });
+    expect(box.value).toBe('false');
+    type(box, 'true');
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(onSet).toHaveBeenCalledWith({ $bind: 'data.live > 5', fallback: true });
+    cleanup();
+    badge([1, 2, 3], { propType: 'vec3', sources: live, place });
+    openBindingEditor('literal');
+    type(exprBox(), 'data.live');
+    expect(screen.queryByRole('textbox', { name: 'Without a value' })).toBeNull();
+  });
+
+  it('reads the field by the type of the prop', () => {
+    expect(parseFallback('', 'text')).toEqual({});
+    expect(parseFallback(' -- ', 'text')).toEqual({ fallback: ' -- ' });
+    expect(parseFallback(' -12.5 ', 'number')).toEqual({ fallback: -12.5 });
+    expect(parseFallback('2.6', 'integer')).toEqual({ fallback: 3 });
+    expect(parseFallback('hug', 'size')).toEqual({ fallback: 'hug' });
+    expect(parseFallback('hug', 'number')).toBeNull();
+    expect(parseFallback('#fff', 'color')).toEqual({ fallback: '#FFFFFFFF' });
+    expect(parseFallback('red', 'paint')).toBeNull();
+    expect(parseFallback('', 'boolean')).toEqual({});
+  });
+});
+
+describe('07.6 the popup of the value-kind badge', () => {
+  /** An element that measures as if it stood at this place of the window. */
+  function boxAt(left: number, top: number, width: number, height: number): HTMLElement {
+    const el = document.createElement('div');
+    el.getBoundingClientRect = () => new DOMRect(left, top, width, height);
+    return el;
+  }
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+
+  it('stands under its badge', () => {
+    const popup = boxAt(0, 0, 200, 150);
+    placePopup(popup, boxAt(300, 100, 20, 20));
+    expect(popup.style.left).toBe('300px');
+    expect(popup.style.top).toBe('124px');
+    expect(popup.style.bottom).toBe('auto');
+    expect(popup.style.maxHeight).toBe(`${H - 128}px`);
+  });
+
+  it('stays inside the window beside an Inspector at its right edge', () => {
+    const popup = boxAt(0, 0, 268, 150);
+    placePopup(popup, boxAt(W - 100, 100, 20, 20));
+    expect(popup.style.left).toBe(`${W - 272}px`);
+  });
+
+  it('opens upward where there is more room above, and is no taller than that room', () => {
+    const popup = boxAt(0, 0, 200, 150);
+    placePopup(popup, boxAt(300, H - 40, 20, 20));
+    expect(popup.style.top).toBe('auto');
+    expect(popup.style.bottom).toBe('44px');
+    expect(popup.style.maxHeight).toBe(`${H - 48}px`);
+  });
+
+  it('Esc closes the menu and the picker, and nothing behind them hears it', () => {
+    badge(42);
+    const heard = vi.fn();
+    window.addEventListener('keydown', heard);
+    const opener = screen.getByTitle('literal value — click to change');
+    fireEvent.click(opener);
+    fireEvent.keyDown(opener, { key: 'Escape' });
+    expect(screen.queryByRole('menuitem')).toBeNull();
+    fireEvent.click(opener);
+    fireEvent.click(screen.getByRole('menuitem', { name: '◆ Token…' }));
+    fireEvent.keyDown(screen.getByPlaceholderText('Search tokens'), { key: 'Escape' });
+    expect(screen.queryByPlaceholderText('Search tokens')).toBeNull();
+    expect(heard).not.toHaveBeenCalled();
+    // With nothing open, Esc goes on to the canvas (it clears the selection there).
+    fireEvent.keyDown(opener, { key: 'Escape' });
+    expect(heard).toHaveBeenCalledTimes(1);
+    window.removeEventListener('keydown', heard);
+  });
+
+  it('tokens show their color, gradients too', () => {
+    render(
+      <ValueKindBadge
+        value={{ type: 'solid', color: '#FF0000FF' }}
+        propType="paint"
+        displayed="#FF0000FF"
+        sources={{
+          ...sources,
+          tokensFor: () => [
+            { name: 'color.accent', type: 'color', resolved: '#12345680' },
+            {
+              name: 'paint.sky',
+              type: 'paint',
+              resolved: {
+                type: 'linear',
+                angle: 90,
+                stops: [
+                  { at: 0, color: '#000000FF' },
+                  { at: 1, color: { $token: 'color.accent' } },
+                ],
+              },
+            },
+          ],
+        }}
+        onSet={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByTitle('literal value — click to change'));
+    fireEvent.click(screen.getByRole('menuitem', { name: '◆ Token…' }));
+    const inks = [...document.querySelectorAll<HTMLElement>('.vk-picker .swatch > span')];
+    expect(inks).toHaveLength(2);
+    expect(inks[0]!.style.background).toContain('rgba(18, 52, 86');
+    expect(inks[1]!.style.background).toContain('linear-gradient');
   });
 });
 

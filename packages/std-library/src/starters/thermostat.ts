@@ -91,7 +91,7 @@ export function thermostat(): StarterContent {
       width: S - 72,
       height: S - 72,
       startAngle: -140,
-      endAngle: bind(angleOf(SET, 12, 28, -140, 140), 35),
+      endAngle: bind(angleOf(SET, 12, 28, -140, 140), -140),
       thickness: 14,
       cap: 'round',
       color: conic(
@@ -116,7 +116,7 @@ export function thermostat(): StarterContent {
       y: 150,
       width: 240,
       height: 130,
-      text: bind(`fixed(${SET}, 1)`, '21.5'),
+      text: bind(`fixed(${SET}, 1)`, '--'),
       fontSize: 110,
       fontWeight: 300,
       letterSpacing: -2,
@@ -128,7 +128,7 @@ export function thermostat(): StarterContent {
     text('n_room', {
       y: 286,
       width: S,
-      text: bind("'Room ' + fixed(data.home.room, 1) + ' °C'", 'Room 19.8 °C'),
+      text: bind("'Room ' + fixed(data.home.room, 1) + ' °C'", 'Room -- °C'),
       fontSize: 20,
       alignH: 'center',
       tabularNumbers: true,

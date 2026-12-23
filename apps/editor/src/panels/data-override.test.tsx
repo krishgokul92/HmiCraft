@@ -158,6 +158,30 @@ describe('07.10 Play-mode data overrides (OverrideControl)', () => {
     expect(t.actions.setDataOverride).toHaveBeenCalledTimes(1);
   });
 
+  it('without simulation a field may have no value; an override starts at its design value', () => {
+    const t = setup();
+    const simulation = screen.getByRole('checkbox', { name: 'Simulation' }) as HTMLInputElement;
+    expect(simulation.checked).toBe(true);
+    fireEvent.click(simulation);
+    expect(usePlay.getState().simulation).toBe(false);
+    act(() => usePlay.getState().setLiveData({ [P.speed]: null, [P.headlights]: null }));
+    expect(within(t.row(P.speed)).getByText('no value')).toBeTruthy();
+    expect(within(t.row(P.gear)).getByText('"D"')).toBeTruthy();
+    // There is nothing to freeze.
+    expect(
+      (screen.getByRole('button', { name: 'Pause signals' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    fireEvent.click(t.toggle(P.speed));
+    // A sine of 0 to 240 has the design value 120.
+    expect(t.actions.setDataOverride).toHaveBeenLastCalledWith(P.speed, 120);
+    expect(within(t.row(P.speed)).getByRole('slider')).toBeTruthy();
+    fireEvent.click(t.toggle(P.headlights));
+    expect(t.actions.setDataOverride).toHaveBeenLastCalledWith(P.headlights, false);
+    // A new run starts with simulation.
+    act(() => usePlay.getState().start(null));
+    expect(usePlay.getState().simulation).toBe(true);
+  });
+
   it('design mode has no overrides; stopping the run clears them', () => {
     const t = setup();
     fireEvent.click(t.toggle(P.speed));
@@ -165,5 +189,6 @@ describe('07.10 Play-mode data overrides (OverrideControl)', () => {
     expect(t.overrides()).toEqual({});
     expect(screen.queryAllByRole('checkbox', { name: 'Override' })).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Pause signals' })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Simulation' })).toBeNull();
   });
 });

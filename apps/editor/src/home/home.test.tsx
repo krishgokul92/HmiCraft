@@ -249,11 +249,15 @@ describe('07.1 menus and window', { timeout: 30_000 }, () => {
 
     const session = useEditor.getState().session!;
     vi.spyOn(session, 'isDirty').mockReturnValue(true);
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    await expect(ask!()).resolves.toBe(false);
-    confirm.mockReturnValue(true);
-    await expect(ask!()).resolves.toBe(true);
-    confirm.mockRestore();
+    for (const [answer, closes] of [
+      ['Cancel', false],
+      ['Don’t save', true],
+    ] as const) {
+      const closing = ask!();
+      const dialog = await screen.findByRole('dialog', { name: 'Save changes to Edited?' });
+      fireEvent.click(within(dialog).getByRole('button', { name: answer }));
+      await expect(closing).resolves.toBe(closes);
+    }
   });
 });
 

@@ -12,9 +12,10 @@
  * reported by the schema package's validator (layer 2 run), so they are not repeated here.
  * Unknown params are layer-3 problems (`ref.unknownParam`).
  */
-import { checkCan } from './can-checks';
+import { CAN_CODES, checkCan } from './can-checks';
 import { isValidId } from './ids';
 import type { ProjectContext } from './context';
+import { checkNoValue } from './no-value';
 import { EventReachability, nodeEventReaches } from './event-reach';
 import { checkExpressions, EXPR_API, type ExprApi, type ProblemDraft } from './expressions';
 import { isJsonObject, toPointer, type JsonPath } from './json';
@@ -258,6 +259,15 @@ class HostChecker {
               at: [...aat, 'path'],
             });
           }
+          const limit = path === undefined ? undefined : this.dataField(path)?.canLimit;
+          if (problem === undefined && limit !== undefined) {
+            this.out.push({
+              severity: 'warning',
+              code: CAN_CODES.writtenTimeout,
+              message: `"${path ?? ''}" is sent in CAN message "${limit.message}", whose values stand ${limit.timeoutMs} ms: without an answer from the car, what is written here is gone after that. If only this HMI sends the message, set its time limit to 0`,
+              at: [...aat, 'path'],
+            });
+          }
           break;
         }
         case 'navigate':
@@ -298,6 +308,18 @@ class HostChecker {
     list.forEach((t, i) => {
       if (isJsonObject(t)) this.actions(t['do'], [...at, i, 'do']);
     });
+  }
+
+  /** The field a data path names exactly. */
+  private dataField(path: string): DataFieldSummary | undefined {
+    const [root, source, ...names] = path.split('.');
+    let fields = root === 'data' ? this.ctx.index.dataSources.get(source ?? '') : undefined;
+    let field: DataFieldSummary | undefined;
+    for (const name of names) {
+      field = fields?.get(name);
+      fields = field?.fields;
+    }
+    return field;
   }
 
   /** Why `setData` cannot write a data path (03 § 3.3, 05 § 5.9), or undefined. */
@@ -581,6 +603,7 @@ export function checkSemantics(doc: Doc, ctx: ProjectContext, api: ExprApi = EXP
       return finishDrafts(doc, [
         ...checker.out,
         ...checkExpressions(doc, ctx, api),
+        ...checkNoValue(doc, ctx),
         ...checkRuntimeFeatures(doc),
       ]);
     }

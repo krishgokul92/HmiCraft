@@ -1,6 +1,6 @@
 {
   "name": "hmicraft",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "license": "BUSL-1.1",
   "description": "HmiCraft: an editor for prototyping automotive and embedded HMIs",

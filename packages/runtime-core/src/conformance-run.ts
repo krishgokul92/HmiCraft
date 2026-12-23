@@ -61,8 +61,8 @@ interface Script {
    * Host calls made before a step (1-based), after that step's document changes and before its
    * input: `setDataOverride(path, value)`, `setTheme(name)`, `setLocale(name)`,
    * `control(command)`, `pinState(instancePath, group, state)`, `resetRoot(screenId)`,
-   * `scrubAnimation(instancePath, name, tMs)`, the 3D design calls, `setDeviceProfile(profile)`
-   * and `reloadAsset(asset)` (the runner lets the reload settle before the step).
+   * `scrubAnimation(instancePath, name, tMs)`, the 3D design calls, `setDeviceProfile(profile)`,
+   * `simulate(on)` and `reloadAsset(asset)` (the runner lets the reload settle before the step).
    */
   calls?: HostCall[];
 }
@@ -87,6 +87,7 @@ type HostCall =
       args: [(CanFrameData & { t: number })[] | null, number?, boolean?];
     }
   | { beforeStep: number; call: 'canSimulate'; args: [string, string, boolean] }
+  | { beforeStep: number; call: 'simulate'; args: [boolean] }
   | { beforeStep: number; call: 'feedMessage'; args: [string, unknown] }
   | { beforeStep: number; call: 'feedState'; args: [string, FeedState, string?] };
 
@@ -143,11 +144,12 @@ interface Checkpoint {
   data?: Record<string, unknown>;
   /**
    * P1 (05 § 5.9.1): the CAN bus log so far, `{t, dir, id, data}` each (log numbers and the
-   * extended flag left out), and the messages' simulated flags by `source.name`.
+   * extended flag left out), and the messages' `simulated` and `silent` flags by `source.name`.
    */
   can?: {
     frames?: { t: number; dir: string; id: number; data: string }[];
     simulated?: Record<string, boolean>;
+    silent?: Record<string, boolean>;
   };
   /** `snapshot().states` entries: instance path → group → state. */
   states?: Record<string, Record<string, string>>;
@@ -325,13 +327,12 @@ function checkCheckpoint(
         out,
       );
     }
-    if (cp.can.simulated !== undefined) {
+    for (const flag of ['simulated', 'silent'] as const) {
+      if (cp.can[flag] === undefined) continue;
       compare(
-        Object.fromEntries(
-          (can?.messages ?? []).map((m) => [`${m.source}.${m.name}`, m.simulated]),
-        ),
-        cp.can.simulated,
-        `${at} can simulated`,
+        Object.fromEntries((can?.messages ?? []).map((m) => [`${m.source}.${m.name}`, m[flag]])),
+        cp.can[flag],
+        `${at} can ${flag}`,
         out,
       );
     }
@@ -430,6 +431,9 @@ function callHost(player: Player, c: HostCall): void {
       return;
     case 'canSimulate':
       player.canSimulate(c.args[0], c.args[1], c.args[2]);
+      return;
+    case 'simulate':
+      player.simulate(c.args[0]);
       return;
     case 'feedMessage':
     case 'feedState':

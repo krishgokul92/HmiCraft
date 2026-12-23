@@ -2,6 +2,7 @@
  * Machine panel 1024 × 600 for a packaging line: a status bar that says whether the line runs,
  * the parts made against the shift target, line speed, temperature and pressure, alarms, and
  * Start, Stop and Reset with big targets. A timer counts parts while the line runs.
+ * `data.line.online` says that the machine answers; until then the panel shows `--`.
  */
 import {
   autoGroup,
@@ -32,6 +33,13 @@ const H = 600;
 const strong = tok('color.onSurface');
 const muted = tok('color.onSurfaceMuted');
 const TARGET = 15000;
+
+/** What the machine says; `silent` while it does not answer. */
+const said = (expr: string, silent: string | number): Json =>
+  bind(
+    `data.line.online ? ${expr} : ${typeof silent === 'number' ? silent : `'${silent}'`}`,
+    silent,
+  );
 
 const panel = (id: string, x: number, y: number, w: number, h: number, children: Json[]): Json =>
   group(
@@ -85,17 +93,15 @@ function reading(
   x: number,
   label: string,
   expr: string,
-  design: string,
   unit: string,
   fraction: string,
-  designFraction: number,
 ): Json {
   return panel(id, x, 236, 230, 124, [
     small(`${id}Label`, 20, 18, label),
     text(`${id}Value`, {
       x: 20,
       y: 42,
-      text: bind(expr, design),
+      text: bind(expr, '--'),
       fontSize: 38,
       fontWeight: 700,
       tabularNumbers: true,
@@ -121,7 +127,7 @@ function reading(
     rect(`${id}Fill`, {
       x: 20,
       y: 100,
-      width: bind(`190 * clamp(${fraction}, 0, 1)`, Math.round(190 * designFraction)),
+      width: bind(`190 * clamp(${fraction}, 0, 1)`, 0),
       height: 6,
       cornerRadius: 3,
       fill: tok('color.accent'),
@@ -186,7 +192,7 @@ export function machinePanel(): StarterContent {
     text('n_produced', {
       x: 24,
       y: 42,
-      text: bind('formatNumber(data.line.count)', '12,480'),
+      text: said('formatNumber(data.line.count)', '--'),
       fontSize: 52,
       fontWeight: 700,
       tabularNumbers: true,
@@ -205,7 +211,7 @@ export function machinePanel(): StarterContent {
       'n_progress',
       'cmp_stdProgressBar',
       { x: 24, y: 106, width: 440 },
-      { value: bind(`100 * data.line.count / ${TARGET}`, 83), tone: 'success' },
+      { value: said(`100 * data.line.count / ${TARGET}`, 0), tone: 'success' },
     ),
   ]);
 
@@ -214,7 +220,7 @@ export function machinePanel(): StarterContent {
     text('n_speedValue', {
       x: 24,
       y: 42,
-      text: bind("fixed(data.line.speed, 0) + ' /min'", '42 /min'),
+      text: said("fixed(data.line.speed, 0) + ' /min'", '-- /min'),
       fontSize: 40,
       fontWeight: 700,
       tabularNumbers: true,
@@ -224,7 +230,7 @@ export function machinePanel(): StarterContent {
       'n_speedSlider',
       'cmp_stdSlider',
       { x: 16, y: 82, width: 432, height: 44 },
-      { value: bind('data.line.speed', 42), min: 10, max: 60, step: 1 },
+      { value: said('data.line.speed', 10), min: 10, max: 60, step: 1 },
       { triggers: [on('valueChanged', [setData('data.line.speed', bind('event.value', 42))])] },
     ),
   ]);
@@ -235,62 +241,64 @@ export function machinePanel(): StarterContent {
       24,
       'SEAL TEMPERATURE',
       'fixed(data.line.temperature, 0)',
-      '164',
       '°C',
       '(data.line.temperature - 120) / 80',
-      0.55,
     ),
     reading(
       'n_pressure',
       278,
       'AIR PRESSURE',
       'fixed(data.line.pressure, 1)',
-      '5.8',
       'bar',
       'data.line.pressure / 8',
-      0.72,
     ),
   ];
 
   const alarms = panel('n_alarms', 536, 236, 464, 236, [
     small('n_alarmsLabel', 24, 18, 'ALARMS'),
-    ...(
+    group(
+      'n_alarmRows',
+      { width: 464, height: 236, visible: bind('data.line.online ? true : false', false) },
       [
-        ['warning', 'color.warning', 'Film roll below 15 %', '10:12'],
-        ['bell', 'color.onSurfaceMuted', 'Guard door B opened', '09:47'],
-        ['check', 'color.success', 'Cleaning cycle done', '08:30'],
-      ] as const
-    ).flatMap(([name, color, words, at], i) => [
-      icon(`n_alarm${i}Icon`, name as IconName, 24, 52 + i * 58, 28, tok(color)),
-      text(`n_alarm${i}Text`, {
-        x: 68,
-        y: 54 + i * 58,
-        text: words,
-        fontSize: 19,
-        fontWeight: 500,
-        color: strong,
-      }),
-      text(`n_alarm${i}Time`, {
-        x: 340,
-        y: 56 + i * 58,
-        width: 100,
-        text: at,
-        fontSize: 17,
-        alignH: 'right',
-        color: muted,
-      }),
-      ...(i < 2
-        ? [
-            rect(`n_alarm${i}Line`, {
-              x: 24,
-              y: 96 + i * 58,
-              width: 416,
-              height: 1,
-              fill: tok('color.divider'),
-            }),
-          ]
-        : []),
-    ]),
+        ...(
+          [
+            ['warning', 'color.warning', 'Film roll below 15 %', '10:12'],
+            ['bell', 'color.onSurfaceMuted', 'Guard door B opened', '09:47'],
+            ['check', 'color.success', 'Cleaning cycle done', '08:30'],
+          ] as const
+        ).flatMap(([name, color, words, at], i) => [
+          icon(`n_alarm${i}Icon`, name as IconName, 24, 52 + i * 58, 28, tok(color)),
+          text(`n_alarm${i}Text`, {
+            x: 68,
+            y: 54 + i * 58,
+            text: words,
+            fontSize: 19,
+            fontWeight: 500,
+            color: strong,
+          }),
+          text(`n_alarm${i}Time`, {
+            x: 340,
+            y: 56 + i * 58,
+            width: 100,
+            text: at,
+            fontSize: 17,
+            alignH: 'right',
+            color: muted,
+          }),
+          ...(i < 2
+            ? [
+                rect(`n_alarm${i}Line`, {
+                  x: 24,
+                  y: 96 + i * 58,
+                  width: 416,
+                  height: 1,
+                  fill: tok('color.divider'),
+                }),
+              ]
+            : []),
+        ]),
+      ],
+    ),
   ]);
 
   const oee = panel('n_oee', 24, 376, 488, 96, [
@@ -298,7 +306,7 @@ export function machinePanel(): StarterContent {
     text('n_oeeValue', {
       x: 24,
       y: 40,
-      text: '87 %',
+      text: bind("fixed(data.line.effectiveness, 0) + ' %'", '-- %'),
       fontSize: 34,
       fontWeight: 700,
       color: strong,
@@ -307,7 +315,7 @@ export function machinePanel(): StarterContent {
     text('n_scrapValue', {
       x: 200,
       y: 40,
-      text: '0.6 %',
+      text: bind("fixed(data.line.scrap, 1) + ' %'", '-- %'),
       fontSize: 34,
       fontWeight: 700,
       color: strong,
@@ -316,7 +324,7 @@ export function machinePanel(): StarterContent {
     text('n_stopsValue', {
       x: 340,
       y: 40,
-      text: '3',
+      text: bind('fixed(data.line.stops, 0)', '--'),
       fontSize: 34,
       fontWeight: 700,
       color: strong,
@@ -346,6 +354,16 @@ export function machinePanel(): StarterContent {
         autoGroup('sg_line', 'line', [
           { name: 'running', overrides: [] },
           {
+            name: 'silent',
+            when: '!data.line.online || data.line.running == null',
+            overrides: [
+              set('n_state', 'fill', tok('machine.silent')),
+              set('n_stateText', 'text', '--'),
+              set('n_stateText', 'color', tok('machine.onBar')),
+              set('n_stateDot', 'fill', tok('machine.onBarMuted')),
+            ],
+          },
+          {
             name: 'stopped',
             when: '!data.line.running',
             overrides: [
@@ -367,11 +385,11 @@ export function machinePanel(): StarterContent {
           [
             {
               action: 'if',
-              when: 'data.line.running',
+              when: 'data.line.online && data.line.running',
               then: [
                 setData(
                   'data.line.count',
-                  bind('data.line.count + round(data.line.speed / 60 * 10) / 10', 0),
+                  bind('data.line.count + round(data.line.speed / 60 * 10) / 10'),
                 ),
               ],
             },
@@ -386,17 +404,22 @@ export function machinePanel(): StarterContent {
     screens: [main],
     data: [
       dataDoc('ds_line', 'line', {
+        online: signal('constant', 1, 1, 1000, 1),
         running: value('boolean', true),
         count: value('number', 12480),
         speed: value('number', 42),
         temperature: signal('randomWalk', 158, 172, 1000, 164, { stepPerSec: 1.5, seed: 3 }),
         pressure: signal('sine', 5.4, 6.2, 12000, 5.8),
+        effectiveness: signal('constant', 87, 87, 1000, 87),
+        scrap: signal('constant', 0.6, 0.6, 1000, 0.6),
+        stops: signal('constant', 3, 3, 1000, 3),
       }),
     ],
     tokens: {
       'machine.bar': { type: 'color', values: { day: '#1B2430FF', night: '#05080CFF' } },
       'machine.onBar': { type: 'color', values: { day: '#FFFFFFFF', night: '#E8EDF3FF' } },
       'machine.go': { type: 'color', values: { day: '#147A40FF', night: '#45D48FFF' } },
+      'machine.silent': { type: 'color', values: { day: '#3A4656FF', night: '#1C2530FF' } },
       'machine.onSuccess': { type: 'color', values: { day: '#FFFFFFFF', night: '#04150CFF' } },
       'machine.onBarMuted': { type: 'color', values: { day: '#B8C2CEFF', night: '#8E99A8FF' } },
     },

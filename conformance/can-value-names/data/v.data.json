@@ -1,0 +1,71 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "gear": {
+      "kind": "value",
+      "type": "string",
+      "value": "",
+      "can": { "message": "State", "signal": "Gear" }
+    },
+    "mode": {
+      "kind": "value",
+      "type": "string",
+      "value": "",
+      "can": { "message": "State", "signal": "Mode" }
+    },
+    "temp": {
+      "kind": "value",
+      "type": "number",
+      "value": 0,
+      "can": { "message": "State", "signal": "Temp" }
+    },
+    "tempText": {
+      "kind": "value",
+      "type": "string",
+      "value": "",
+      "can": { "message": "State", "signal": "Temp" }
+    },
+    "tempWhole": {
+      "kind": "value",
+      "type": "integer",
+      "value": 0,
+      "can": { "message": "State", "signal": "Temp" }
+    },
+    "warm": {
+      "kind": "value",
+      "type": "boolean",
+      "value": false,
+      "can": { "message": "State", "signal": "Temp" }
+    }
+  },
+  "can": {
+    "messages": [
+      {
+        "name": "State",
+        "id": 256,
+        "length": 6,
+        "cycleMs": 0,
+        "signals": [
+          {
+            "name": "Gear",
+            "start": 0,
+            "length": 8,
+            "signed": true,
+            "values": { "0": "N", "1": "D", "-1": "R" }
+          },
+          {
+            "name": "Mode",
+            "start": 8,
+            "length": 8,
+            "signed": true,
+            "values": { "0": "Off", "255": "Fault" }
+          },
+          { "name": "Temp", "start": 16, "length": 32, "valueType": "float32" }
+        ]
+      }
+    ]
+  }
+}

@@ -39,15 +39,41 @@ export function renameKeyInPlace(map: JsonObject, from: string, to: string): voi
   for (const [k, v] of entries) map[k === from ? to : k] = v;
 }
 
+/** True for an override or a track of one of `nodeIds`, of any prop or of one of `props`. */
+function records(
+  entry: unknown,
+  nodeIds: ReadonlySet<string>,
+  props: readonly string[] | undefined,
+): boolean {
+  if (!isJsonObject(entry)) return false;
+  const { target, prop } = entry;
+  return (
+    typeof target === 'string' &&
+    nodeIds.has(target) &&
+    (props === undefined || props.includes(String(prop)))
+  );
+}
+
+function dropRecords(
+  list: unknown,
+  nodeIds: ReadonlySet<string>,
+  props: readonly string[] | undefined,
+): void {
+  if (!Array.isArray(list)) return;
+  for (let i = list.length - 1; i >= 0; i--)
+    if (records(list[i], nodeIds, props)) list.splice(i, 1);
+}
+
 /**
  * Removes the state overrides whose `target` is one of `nodeIds` (03 § 3.4: overrides target
- * nodes of their document), reading the base document and splicing its draft. States left
- * without overrides keep an empty list.
+ * nodes of their document), or only those of some `props`, reading the base document and splicing
+ * its draft. States left without overrides keep an empty list.
  */
 export function removeOverridesTargeting(
   base: JsonObject,
   doc: JsonObject,
   nodeIds: ReadonlySet<string>,
+  props?: readonly string[],
 ): void {
   const groups = base['stateGroups'];
   if (!Array.isArray(groups) || nodeIds.size === 0) return;
@@ -57,16 +83,8 @@ export function removeOverridesTargeting(
     states.forEach((state, si) => {
       const overrides = isJsonObject(state) ? state['overrides'] : undefined;
       if (!Array.isArray(overrides)) return;
-      const drop = overrides
-        .map((o, oi) => {
-          const target = isJsonObject(o) ? o['target'] : undefined;
-          return typeof target === 'string' && nodeIds.has(target) ? oi : -1;
-        })
-        .filter((oi) => oi >= 0);
-      if (drop.length === 0) return;
-      const draftList = valueAt(doc, ['stateGroups', gi, 'states', si, 'overrides']);
-      if (!Array.isArray(draftList)) return;
-      for (const oi of drop.reverse()) draftList.splice(oi, 1);
+      if (overrides.some((o) => records(o, nodeIds, props)))
+        dropRecords(valueAt(doc, ['stateGroups', gi, 'states', si, 'overrides']), nodeIds, props);
     });
   });
 }
@@ -101,28 +119,21 @@ export function removeGuidesTo(
 
 /**
  * Removes the animation tracks whose `target` is one of `nodeIds` (03 § 3.5: tracks target nodes
- * of their document), reading the base document and splicing its draft. Animations left without
- * tracks stay.
+ * of their document), or only those of some `props`, reading the base document and splicing its
+ * draft. Animations left without tracks stay.
  */
 export function removeTracksTargeting(
   base: JsonObject,
   doc: JsonObject,
   nodeIds: ReadonlySet<string>,
+  props?: readonly string[],
 ): void {
   const list = base['animations'];
   if (!Array.isArray(list) || nodeIds.size === 0) return;
   list.forEach((an, ai) => {
     const tracks = isJsonObject(an) ? an['tracks'] : undefined;
     if (!Array.isArray(tracks)) return;
-    const drop = tracks
-      .map((t, ti) => {
-        const target = isJsonObject(t) ? t['target'] : undefined;
-        return typeof target === 'string' && nodeIds.has(target) ? ti : -1;
-      })
-      .filter((ti) => ti >= 0);
-    if (drop.length === 0) return;
-    const draftTracks = valueAt(doc, ['animations', ai, 'tracks']);
-    if (!Array.isArray(draftTracks)) return;
-    for (const ti of drop.reverse()) draftTracks.splice(ti, 1);
+    if (tracks.some((t) => records(t, nodeIds, props)))
+      dropRecords(valueAt(doc, ['animations', ai, 'tracks']), nodeIds, props);
   });
 }

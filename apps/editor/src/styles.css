@@ -170,6 +170,35 @@ textarea {
   min-width: 0;
 }
 
+/* A checkbox and its words, on a line of their own. */
+.toggle {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.toggle > input[type='checkbox'] {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0.1em 0 0;
+}
+
+.toggle + .toggle {
+  margin-top: 6px;
+}
+
+/* Read out, not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .muted,
 .panel-empty {
   color: var(--muted);
@@ -559,11 +588,25 @@ textarea {
 
 .problem {
   display: grid;
-  grid-template-columns: 16px 1fr auto;
+  grid-template-columns: 16px minmax(0, 1fr);
   gap: 6px;
   padding: 4px 8px;
   border-bottom: 1px solid var(--border);
   cursor: default;
+}
+
+/* The fix stands beside the message, or below it where the panel is narrow. */
+.problem-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: flex-start;
+}
+
+.problem .msg {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .problem.error .sev {
@@ -613,10 +656,23 @@ textarea {
 .prop-row > .field,
 .prop-row > .size-field {
   flex: 1;
+  min-width: 0;
 }
 
+/* Room for the reset button, so that the fields of all rows end in one line. */
+.inspector .prop-row:not(:has(> .reset)) {
+  padding-right: 22px;
+}
+
+.inspector .grid2 .prop-row:not(:has(> .reset)) {
+  padding-right: 0;
+}
+
+/* As wide as the button it is where the value can change its kind. */
 .kind-badge {
-  width: 12px;
+  flex: 0 0 20px;
+  width: 20px;
+  padding: 4px 0;
   text-align: center;
   color: var(--muted);
   font-size: 10px;
@@ -629,7 +685,9 @@ textarea {
 }
 
 .reset {
-  padding: 0 4px;
+  flex: 0 0 18px;
+  width: 18px;
+  padding: 0;
   background: none;
   color: var(--muted);
   visibility: hidden;
@@ -674,16 +732,50 @@ textarea {
   width: 100%;
 }
 
+.field-control > input[type='checkbox'] {
+  flex: none;
+  width: 15px;
+  margin: 0 auto 0 0;
+}
+
 .field-control.color input[type='color'] {
   flex: 0 0 26px;
   height: 22px;
   padding: 0;
 }
 
+/* Room for all of #RRGGBBAA. */
+input.hex {
+  flex: 1 0 72px;
+  min-width: 72px;
+  padding: 3px 5px;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+}
+
+/* A sample of a color in front of its name or code. */
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  vertical-align: -2px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 28%, transparent);
+}
+
+.field-control > .suffix {
+  flex: none;
+  color: var(--muted);
+}
+
 .non-literal {
+  min-width: 0;
   color: var(--accent);
   font-family: ui-monospace, monospace;
   overflow: hidden;
+  overflow-wrap: anywhere;
   text-overflow: ellipsis;
 }
 
@@ -697,8 +789,14 @@ textarea {
   flex: 1;
 }
 
+/* "hug (1696)" stays on one line. */
+.size-field .field-control.muted {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 .size-mode {
-  flex: 0 0 62px;
+  flex: 0 0 74px;
 }
 
 .constraints {
@@ -735,6 +833,11 @@ details summary {
   color: var(--muted);
   cursor: default;
   margin: 4px 0;
+}
+
+/* Marks a panel that keeps its keys (`key-target.ts`); no box of its own. */
+[data-keys] {
+  display: contents;
 }
 
 /* ---- canvas ---- */
@@ -1596,6 +1699,16 @@ details summary {
   list-style: none;
 }
 
+.override-edit {
+  width: min(160px, 60%);
+  padding: 1px 5px;
+  font:
+    11px ui-monospace,
+    'Cascadia Mono',
+    Consolas,
+    monospace;
+}
+
 .override-smooth {
   color: var(--muted);
 }
@@ -1657,8 +1770,58 @@ details summary {
 
 .play-view {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;
   height: 100%;
+}
+
+/* A data feed waits for the user's word (08 § 8.5). */
+.feed-question {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+}
+
+.feed-question-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.feed-question-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.feed-question p {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.feed-question code,
+.feed-addresses code {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.feed-question button {
+  flex: none;
+}
+
+.feed-addresses {
+  margin: 2px 0 6px 24px;
+  font-size: 11px;
+}
+
+.feed-addresses p {
+  margin: 0;
 }
 
 .play-toolbar {
@@ -1668,6 +1831,7 @@ details summary {
 
 .play-stage {
   position: relative;
+  grid-row: 3;
   min-height: 0;
   overflow: hidden;
   background: #000;
@@ -1952,6 +2116,17 @@ details summary {
   margin-top: 6px;
 }
 
+.feed-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 8px 0;
+  padding: 6px 8px;
+  background: var(--panel-2);
+  border-left: 3px solid var(--warn);
+}
+
 .feed-badge {
   padding: 0 4px;
   color: var(--muted);
@@ -2177,6 +2352,7 @@ details summary {
 }
 
 .expr-error {
+  margin-top: 4px;
   font-size: 11px;
   color: var(--danger);
 }
@@ -2296,8 +2472,30 @@ button.secondary.sharing {
   font-size: 11px;
 }
 
-.inspector .shadow-field {
-  display: contents;
+/* The shadow's own fields: Remove and the color on lines of their own, then pairs. */
+.shadow-field {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 8px;
+  min-width: 0;
+}
+
+.shadow-field > :nth-child(-n + 2) {
+  grid-column: 1 / -1;
+}
+
+.shadow-field > :nth-child(n + 3) .field-label {
+  flex: 0 0 44px;
+}
+
+/* Tall fields keep their value-kind badge and reset button on the first line. */
+.prop-row:has(> .shadow-field) {
+  align-items: flex-start;
+}
+
+.prop-row:has(> .shadow-field) > .vk {
+  margin-top: 2px;
 }
 
 /* Connect Claude (11 § 11.6). */

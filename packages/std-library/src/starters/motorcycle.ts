@@ -56,7 +56,7 @@ export function motorcycle(): StarterContent {
     rect('n_revFill', {
       x: BAR_X,
       y: 56,
-      width: bind(`${BAR_W} * clamp(data.bike.rpm / ${MAX_RPM}, 0, 1)`, 444),
+      width: bind(`${BAR_W} * clamp(data.bike.rpm / ${MAX_RPM}, 0, 1)`, 0),
       height: 34,
       cornerRadius: 6,
       fill: linear(
@@ -98,7 +98,7 @@ export function motorcycle(): StarterContent {
       y: 140,
       width: 400,
       height: 170,
-      text: bind('fixed(data.bike.speed, 0)', '74'),
+      text: bind('fixed(data.bike.speed, 0)', '--'),
       fontSize: 168,
       fontWeight: 700,
       letterSpacing: -4,
@@ -142,7 +142,7 @@ export function motorcycle(): StarterContent {
           y: 30,
           width: 128,
           height: 110,
-          text: bind("data.bike.gear == 0 ? 'N' : str(data.bike.gear)", '3'),
+          text: bind("data.bike.gear == 0 ? 'N' : str(data.bike.gear ?? '-')", '-'),
           fontSize: 96,
           fontWeight: 700,
           alignH: 'center',
@@ -175,7 +175,7 @@ export function motorcycle(): StarterContent {
         text('n_modeName', {
           y: 50,
           width: 132,
-          text: bind('data.bike.mode', 'Road'),
+          text: bind('data.bike.mode', '--'),
           fontSize: 32,
           fontWeight: 700,
           alignH: 'center',
@@ -213,7 +213,7 @@ export function motorcycle(): StarterContent {
     rect('n_fuelFill', {
       x: 80,
       y: 392,
-      width: bind('150 * data.bike.fuel / 100', 87),
+      width: bind('150 * data.bike.fuel / 100', 0),
       height: 8,
       cornerRadius: 4,
       fill: strong,
@@ -222,7 +222,7 @@ export function motorcycle(): StarterContent {
     text('n_temp', {
       x: 306,
       y: 381,
-      text: bind("fixed(data.bike.coolant, 0) + ' °C'", '88 °C'),
+      text: bind("fixed(data.bike.coolant, 0) + ' °C'", '-- °C'),
       fontSize: 24,
       fontWeight: 600,
       tabularNumbers: true,
@@ -231,7 +231,7 @@ export function motorcycle(): StarterContent {
     text('n_trip', {
       x: 430,
       y: 381,
-      text: bind("'Trip ' + fixed(data.bike.trip, 1)", 'Trip 128.4'),
+      text: bind("'Trip ' + fixed(data.bike.trip, 1)", 'Trip --'),
       fontSize: 24,
       fontWeight: 600,
       tabularNumbers: true,

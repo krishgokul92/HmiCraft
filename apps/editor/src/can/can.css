@@ -188,6 +188,11 @@ button.can-value:hover:not(:disabled) {
   font-family: var(--font-mono, ui-monospace, monospace);
 }
 
+.can-edit[aria-invalid='true'] {
+  border-color: var(--danger);
+  outline-color: var(--danger);
+}
+
 .can-field {
   grid-column: 1 / span 2;
   overflow: hidden;
@@ -199,6 +204,24 @@ button.can-value:hover:not(:disabled) {
 
 .can-field.unused {
   font-style: italic;
+}
+
+.can-limit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 0;
+}
+
+.can-limit .field {
+  flex: 0 1 190px;
+  margin: 0;
+}
+
+.can-silent {
+  margin: 4px 10px 0;
+  color: var(--warn);
+  font-size: 11px;
 }
 
 .can-log {

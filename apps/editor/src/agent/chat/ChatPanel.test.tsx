@@ -1,26 +1,21 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { fakeCanvas, testHost } from '../test-host';
+import { testHost } from '../test-host';
 import { ToolQueue } from '../tools';
 import { ClaudeChat } from './chat';
 import { useChat } from './chat-store';
 import { ChatPanel } from './ChatPanel';
-import { FakeClaudeApi, type FakeReply } from './fake-api';
+import type { FakeReply } from './fake-api';
 import { scaledSize } from './images';
 import { Markdown } from './markdown';
 import { DEFAULT_PERMISSIONS } from './permissions';
+import { refusal, resetChat, say, setupChat } from './test-chat';
 
 function open(script: FakeReply[] = [], stored: string | null = 'wxyz') {
-  const api = new FakeClaudeApi(script);
-  api.stored = stored;
   const openExternal = vi.fn();
-  const host = testHost();
-  const chat = new ClaudeChat(
-    { claudeApi: api, shell: { reveal: () => {}, openExternal }, fs: host.platform.fs },
-    host,
-    new ToolQueue(),
-  );
+  const { api, host, chat } = setupChat(script, undefined, openExternal);
+  api.stored = stored;
   render(<ChatPanel chat={chat} />);
   return { api, host, chat, openExternal };
 }
@@ -28,20 +23,8 @@ function open(script: FakeReply[] = [], stored: string | null = 'wxyz') {
 const box = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Message to Claude' });
 
 beforeEach(() => {
-  fakeCanvas();
-  localStorage.clear();
-  useChat.setState({
-    key: undefined,
-    draft: '',
-    showSeq: 0,
-    settings: {
-      model: 'claude-opus-5-5',
-      effort: 'medium',
-      limitUsd: 2,
-      mode: 'build',
-      permissions: DEFAULT_PERMISSIONS,
-    },
-  });
+  resetChat();
+  useChat.setState({ key: undefined, showSeq: 0 });
 });
 afterEach(cleanup);
 
@@ -194,6 +177,51 @@ describe('11.7.4 the Claude panel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     await waitFor(() => expect(api.stored).toBeNull());
     expect(await screen.findByLabelText(/API key/)).toBeTruthy();
+  });
+
+  it('takes over a limit that another window has set, but not over what is typed', async () => {
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Claude settings' }));
+    const limit = screen.getByRole<HTMLInputElement>('textbox', { name: /Pause when/ });
+    const elsewhere = (limitUsd: number) =>
+      act(() => {
+        const { settings } = useChat.getState();
+        localStorage.setItem('hmicraft.chatSettings', JSON.stringify({ ...settings, limitUsd }));
+        window.dispatchEvent(new StorageEvent('storage', { key: 'hmicraft.chatSettings' }));
+      });
+    elsewhere(0.5);
+    expect(limit.value).toBe('0.5');
+    // "3." is on its way to 3.5 and must not become "3".
+    fireEvent.change(limit, { target: { value: '3.' } });
+    expect(useChat.getState().settings.limitUsd).toBe(3);
+    expect(limit.value).toBe('3.');
+  });
+
+  it('puts a refused message back into the box with its pictures', async () => {
+    const bad = refusal('Could not process image');
+    const { api } = open([bad, bad, say('A blue gauge.')]);
+    await screen.findByRole('log');
+    const picture = {
+      mime: 'image/png' as const,
+      base64: 'AAAA',
+      url: 'data:image/png;base64,AAAA',
+      name: 'gauge.png',
+      original: new Uint8Array([1]),
+    };
+    act(() => useChat.getState().setPictures([picture]));
+    fireEvent.change(box(), { target: { value: 'What is this?' } });
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    expect(screen.queryByRole('button', { name: /Remove.*picture/ })).toBeNull();
+    await waitFor(() => expect(box().value).toBe('What is this?'));
+    const remove = screen.getByRole('button', { name: /Remove.*picture/ });
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    // Without the picture it goes through.
+    fireEvent.click(remove);
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    expect(await screen.findByText('A blue gauge.')).toBeTruthy();
+    expect(api.requests).toHaveLength(3);
+    expect(api.requests[2]!.body.messages).toHaveLength(1);
+    expect(api.requests[2]!.text).not.toContain('"type":"image"');
   });
 
   it('shows the plan, asks with buttons and takes own words as the answer', async () => {

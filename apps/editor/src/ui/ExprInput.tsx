@@ -2,7 +2,8 @@
  * Expression field with autocomplete and inline errors (06 § 6.8, 07 § 7.6 "Binding"). The
  * completion and checking functions come from `@hmicraft/expr` through the caller, so this
  * component stays a plain UI: typing an identifier character or `.` (or Ctrl+Space) asks for
- * completions at the caret; ↑/↓ choose, Enter/Tab accept, Esc closes.
+ * completions at the caret; ↑/↓ choose, Enter/Tab accept, Esc closes. Esc without a list drops what
+ * was typed, as in the other fields (`typed-text.ts`), unless the caller has its own (`onEscape`).
  */
 import { useRef, useState } from 'react';
 
@@ -73,6 +74,12 @@ export function ExprInput({
   const [menu, setMenu] = useState<ExprCompletion | null>(null);
   const [index, setIndex] = useState(0);
   const diags = services?.diagnostics?.(value) ?? [];
+  /** The expression before the first key: with every key the new one goes to the caller. */
+  const before = useRef<string | null>(null);
+  const change = (source: string) => {
+    before.current ??= value;
+    onChange(source);
+  };
 
   const ask = (source: string, caret: number) => {
     const c = services?.complete(source, caret) ?? null;
@@ -82,7 +89,7 @@ export function ExprInput({
   const accept = (item: ExprCompletionItem | undefined) => {
     if (!item || !menu) return;
     const r = applyCompletion(value, menu, item);
-    onChange(r.source);
+    change(r.source);
     setMenu(null);
     requestAnimationFrame(() => {
       ref.current?.setSelectionRange(r.caret, r.caret);
@@ -105,7 +112,7 @@ export function ExprInput({
         aria-expanded={menu !== null}
         spellCheck={false}
         onChange={(e) => {
-          onChange(e.target.value);
+          change(e.target.value);
           const caret = e.target.selectionStart ?? e.target.value.length;
           const typed = e.target.value[caret - 1] ?? '';
           if (TRIGGER_CHAR.test(typed)) ask(e.target.value, caret);
@@ -124,6 +131,12 @@ export function ExprInput({
             } else if (e.key === 'Escape' && onEscape) {
               e.stopPropagation();
               onEscape();
+            } else if (e.key === 'Escape') {
+              if (before.current !== null) {
+                e.stopPropagation();
+                if (before.current !== value) onChange(before.current);
+              }
+              e.currentTarget.blur();
             }
             return;
           }
@@ -141,10 +154,13 @@ export function ExprInput({
             setMenu(null);
           }
         }}
-        onBlur={() => setTimeout(() => setMenu(null), 150)}
+        onBlur={() => {
+          before.current = null;
+          setTimeout(() => setMenu(null), 150);
+        }}
       />
       {menu && (
-        <ul className="expr-menu" role="listbox">
+        <ul className="expr-menu" role="listbox" data-keeps-focus>
           {menu.items.slice(0, 50).map((it, i) => (
             <li
               key={`${it.kind}:${it.label}`}

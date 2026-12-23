@@ -40,15 +40,16 @@ DriveDemo/
 ├─ .hmicraft/            ← editor-local; git-ignored
 │  ├─ workspace.json     (open tabs, panel layout, zoom, last selection)
 │  ├─ autosave/          (unsaved changes, for crash recovery)
-│  ├─ backup/            (originals before a format migration)
+│  ├─ backup/            (originals before a format migration, versions given up in a question)
 │  ├─ chats/             (conversations of the Claude panel, 11 § 11.11)
 │  └─ cache/             (thumbnails, decoded fonts, glTF stats)
 └─ .gitignore            (created by the editor; contains `.hmicraft/`)
 ```
 
 - The editor finds documents by scanning these folders for the patterns in [02 § 2.1](02-data-model.md#21-document-kinds). Subfolders are allowed and only serve to organize. Other files are ignored.
-- File names come from document names in kebab-case when documents are created. Renaming a document in the editor renames its file. **Ids never change.**
+- File names come from document names in kebab-case when documents are created. A name that Windows keeps for a device gets a number: the screen `AUX` is in `aux-1.screen.json`. Renaming a document in the editor renames its file. **Ids never change.**
 - If two documents have the same id, the second one loaded is ignored and an error is reported.
+- A file that the editor could not read (broken JSON, an id that is taken) keeps its name: no document gets it, and no save replaces the file, until it is repaired or removed. Names that differ only in upper and lower case count as one, as they do on Windows.
 - Derived data (layout results, thumbnails, glTF stats caches) and per-user editor state are never written into documents. The only shared editor metadata is the optional `editor` field, which the player ignores:
   - per node: `{ "locked": bool, "hidden": bool, "color": "<label color>" }`,
   - per host document: `{ "guides": { "x": [120, 960], "y": [80] } }` (ruler guides in design px).
@@ -65,7 +66,7 @@ Format: `<prefix>_<1–32 characters of [A-Za-z0-9]>`. The editor generates 10 r
 | `n` | Node | Within its document |
 | `sg` | State group | Within its document |
 
-When the editor duplicates or pastes nodes, it assigns new node ids and rewrites references inside the pasted subtree.
+When the editor duplicates or pastes nodes, the copies get new ids and free names, and what refers to one of the copied nodes among them refers to its copy: `target` and `host`, `guide`, and `nodes.<name>` in expressions. References to other nodes stay.
 
 ## 4.3 Document examples
 
@@ -206,9 +207,9 @@ The editor writes files **deterministically**. Saving an unchanged document prod
    - The JSON examples in this spec are illustrative and not necessarily in canonical order. Conformance fixtures are always written by the serializer.
 3. **Omit defaults.** Props equal to their type default are omitted, as are empty `props`, `behaviors`, `triggers`, `children` and `params`.
 4. **Numbers.**
-   - Geometry (`x`, `y`, `width`, `height`, `min*`/`max*`, 3D `position`, gradient coordinates, padding/gap) is rounded to 2 decimals.
-   - Other numbers are rounded to 4 decimals; integers have no decimal point.
-   - No exponent notation between 1e-4 and 1e12.
+   - Pixels are rounded to 2 decimals: `x`, `y`, `width`, `height`, `min*`/`max*`, padding and gap of 2D nodes, `designSize`, guides and overlay positions.
+   - Every other number keeps its value (a CAN factor of 0.0000001, a latitude, a 3D position in meters), written with at most 15 significant digits: enough for any decimal number a user types, without the noise of adding up (0.1 + 0.2 is 0.3).
+   - Integers have no decimal point. No exponent notation between 1e-4 and 1e12.
 5. **Inline short values.** An object or array goes on one line if it contains no nested object or array (numeric arrays of up to 4 items excepted) and its one-line form is at most 100 characters. Everything else is expanded. This keeps keyframes, stops, vectors and overrides one-per-line.
 6. **Unknown keys** (e.g. written by a newer minor version) are preserved on round-trip. They are written after the known keys, sorted alphabetically.
 7. **Atomic writes.** Write a temp file in the same folder, then rename it over the target.
@@ -218,7 +219,7 @@ The editor writes files **deterministically**. Saving an unchanged document prod
 - Each document kind has an integer `formatVersion`. Scenes (`hmicraft.scene3d`) are at `2`, every other kind at `1`.
 - **Additive changes** (new optional fields with defaults) do not bump the version. Thanks to rule 6 of §4.4, older editors keep such fields intact.
 - **Breaking changes** bump the version and ship a pure migration function per step (`migrate(kind, n → n+1)`). Migrations run in memory on load.
-  - Before the first save of a migrated project, the editor copies the original files to `.hmicraft/backup/<ISO timestamp>/` and tells the user. The timestamp is UTC with `-` in place of `:` (e.g. `2026-12-11T06-52-00Z`), because Windows folder names can't contain `:`.
+  - Before the first save of a migrated project, the editor copies the original files to `.hmicraft/backup/<ISO timestamp>/` and tells the user. The timestamp is UTC with `-` in place of `:` (e.g. `2026-12-11T06-52-00.000Z`), because Windows folder names can't contain `:`. Versions that a question gave up ([07 § 7.2](07-editor-ux.md#72-project-lifecycle)) are kept there in the same way.
 - **Scenes 1 → 2.** In format 1, directional lights and spotlights shone from 1 m above their node (along its +Y axis) towards the point 1 m in front of it, so 45° below where `rotation` pointed. From format 2 on they shine from the node along its −Z axis ([02 § 2.14.2](02-data-model.md#2142-3d-node-types-and-props)). The step turns and moves each such light once, so that the scene is lit as before: its `rotation` and `position`, and the state overrides and animation keys of them. A rotation given by a binding or a token cannot be converted and is kept.
 - A document with a **newer** `formatVersion` than the editor supports makes the editor open the whole project **read-only**, with a banner naming the files and the minimum editor version needed.
 

@@ -265,6 +265,7 @@ export class PlayerSession {
         (pl) => void pl.canSimulate(String(p.source), String(p.message), p.on === true),
       ),
     );
+    on('simulate', (p) => this.withPlayer((pl) => pl.simulate(p.on === true)));
     on('setOptions', (p) => this.onSetOptions(p));
     on('highlight', (p) => {
       this.highlightPath = typeof p.nodePath === 'string' ? p.nodePath : null;
@@ -466,6 +467,7 @@ export class PlayerSession {
         // P1: CSVs of sequences, and external data feeds (08 § 8.5).
         readDataAsset: (asset) => this.readDataAsset(asset),
         ...(this.host.feeds !== undefined ? { feeds: this.host.feeds } : {}),
+        simulate: payload.simulate !== false,
       });
       this.lastT = player.step(0).t;
       this.perf.reset();
@@ -742,6 +744,7 @@ export class PlayerSession {
       overlays: snap.overlays,
       paused: snap.paused,
       timeScale: snap.timeScale,
+      simulated: snap.simulated,
     };
     if (snap.feeds !== undefined) payload.feeds = snap.feeds;
     if (snap.can !== undefined) payload.can = snap.can;

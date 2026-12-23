@@ -16,10 +16,10 @@ import {
 
 import type { CanvasActions } from '../canvas/controller';
 import type { EngineDeps } from '../canvas/engine';
+import { useHasEngine } from '../canvas/live-tabs';
 import { rootNode } from '../project/nodes';
+import { canvasKey } from '../shell/key-target';
 import { docView, useEditor } from '../state/editor-store';
-import { usePlay } from '../state/play-store';
-import { useLiveEdit } from '../play/live-edit';
 import { useTransitionPreview } from '../state/state-preview';
 import { useTimeline, type TimelineState } from '../state/timeline-store';
 import { AspectFrame, AxisTriad, Gizmo, Marquee, SelectionBoxes, handleOf } from './GizmoOverlay';
@@ -89,11 +89,12 @@ export function SceneView({ docId, deps, actions, device }: SceneViewProps) {
   const [active, setActive] = useState<GizmoHandle | null>(null);
   const [marquee, setMarquee] = useState<Rect | null>(null);
 
-  // Engine lifecycle.
+  // Engine lifecycle. A tab that was long behind others has none until it is seen again.
+  const hasEngine = useHasEngine(docId, areaRef);
   useEffect(() => {
     const host = canvasHostRef.current;
     const area = areaRef.current;
-    if (!session || !host || !area) return;
+    if (!hasEngine || !session || !host || !area) return;
     const e = new SceneEngine(session.store, docId, deps, device, () => {
       const st = useEditor.getState();
       return { theme: st.previewTheme, locale: st.previewLocale };
@@ -107,6 +108,7 @@ export function SceneView({ docId, deps, actions, device }: SceneViewProps) {
       () => {
         if (!alive) return;
         setEngine(e);
+        setFailure(null);
         registerSceneEngine(docId, e);
       },
       (err: unknown) => {
@@ -144,7 +146,7 @@ export function SceneView({ docId, deps, actions, device }: SceneViewProps) {
       e.dispose();
       setEngine(null);
     };
-  }, [session, docId, deps, device]);
+  }, [hasEngine, session, docId, deps, device]);
 
   const controller = useMemo(
     () =>
@@ -443,6 +445,8 @@ export function SceneView({ docId, deps, actions, device }: SceneViewProps) {
           const files = [...(e.dataTransfer.files ?? [])];
           if (readOnly || !controller || (!assetId && files.length === 0)) return;
           e.preventDefault();
+          // The new model is selected: the next key is for it, not for the panel it came from.
+          (e.currentTarget.closest('.scene-host') as HTMLElement | null)?.focus();
           void assetHost()?.dropOnScene(assetId ? { assetId } : { files }, (id) =>
             controller.addNode('model', id),
           );
@@ -537,23 +541,10 @@ export function SceneView({ docId, deps, actions, device }: SceneViewProps) {
 function SceneKeys({ docId, controller }: { docId: string; controller: SceneController | null }) {
   useEffect(() => {
     if (!controller) return;
-    const ours = (e: KeyboardEvent) => {
-      if (useEditor.getState().activeDocId !== docId) return false;
-      // While Play runs its keys go to the prototype, unless live edit keeps the design editable.
-      if (usePlay.getState().status !== 'stopped' && !useLiveEdit.getState().on) return false;
-      const t = e.target as HTMLElement | null;
-      return !(
-        t &&
-        (t.tagName === 'INPUT' ||
-          t.tagName === 'TEXTAREA' ||
-          t.tagName === 'SELECT' ||
-          t.isContentEditable)
-      );
-    };
     // Gizmo and frame keys run in the capture phase and stop there, so they do not also reach
     // the editor's 2D tool shortcuts on window (R = rectangle, F = frame).
     const onLetter = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || !ours(e)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || canvasKey(e, docId) !== 'edit') return;
       const k = e.key.toLowerCase();
       if (k === 'w') controller.setGizmo('move');
       else if (k === 'e') controller.setGizmo('rotate');
@@ -567,10 +558,12 @@ function SceneKeys({ docId, controller }: { docId: string; controller: SceneCont
     // The rest bubble like the 2D canvas keys, so panels that handle them first (e.g. the
     // Timeline's Delete) keep them.
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || !ours(e)) return;
+      const place = canvasKey(e, docId);
+      if (place === null) return;
       const ctrl = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
       if (ctrl && e.altKey && (e.code === 'KeyC' || k === 'c')) controller.toggleViewThrough();
+      else if (place === 'view') return;
       else if (k === 'delete' || k === 'backspace') controller.deleteSelection();
       else if (k === 'escape') controller.escape();
       else if (ctrl && !e.altKey && k === 'd') controller.duplicateSelection();

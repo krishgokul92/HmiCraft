@@ -151,7 +151,7 @@ function plugIn(): Json {
 }
 
 /** Energy so far, in kWh: the session's power over the time since it started. */
-const ENERGY = 'max(0, (time.ms - data.session.startedAt) / 3600000 * data.session.power * 60)';
+const ENERGY = 'max(0, (time.ms - data.session.startedAt) / 3600000 * data.session.power)';
 
 function charging(): Json {
   return screen('scr_charging', 'Charging', [W, H], tok('color.surface'), [
@@ -175,7 +175,7 @@ function charging(): Json {
       startAngle: 0,
       endAngle: bind(
         angleOf(`min(100, data.session.startSoc + ${ENERGY} / 0.77)`, 0, 100, 0, 360),
-        220,
+        0,
       ),
       thickness: 26,
       cap: 'round',
@@ -187,7 +187,7 @@ function charging(): Json {
       x: 190,
       y: 450,
       width: 420,
-      text: bind(`fixed(min(100, data.session.startSoc + ${ENERGY} / 0.77), 0) + '%'`, '61%'),
+      text: bind(`fixed(min(100, data.session.startSoc + ${ENERGY} / 0.77), 0) + '%'`, '--%'),
       fontSize: 96,
       fontWeight: 700,
       tabularNumbers: true,
@@ -205,12 +205,12 @@ function charging(): Json {
     }),
     ...(
       [
-        ['Power', "fixed(data.session.power, 0) + ' kW'", '148 kW'],
-        ['Energy', `fixed(${ENERGY}, 1) + ' kWh'`, '18.4 kWh'],
-        ['Time', "formatDuration(time.ms - data.session.startedAt, 'mm:ss')", '07:28'],
-        ['Cost', `fixed(${ENERGY} * ${PRICE}, 2) + ' €'`, '7.18 €'],
+        ['Power', "fixed(data.session.power, 0) + ' kW'", '-- kW'],
+        ['Energy', `fixed(${ENERGY}, 1) + ' kWh'`, '-- kWh'],
+        ['Time', "formatDuration(time.ms - data.session.startedAt, 'mm:ss')", '--:--'],
+        ['Cost', `fixed(${ENERGY} * ${PRICE}, 2) + ' €'`, '-- €'],
       ] as const
-    ).flatMap(([label, expr, design], i) => {
+    ).flatMap(([label, expr, noValue], i) => {
       const x = 64 + (i % 2) * 344;
       const y = 780 + Math.floor(i / 2) * 140;
       return [
@@ -222,7 +222,7 @@ function charging(): Json {
             text(`n_stat${i}Value`, {
               x: 28,
               y: 54,
-              text: bind(expr, design),
+              text: bind(expr, noValue),
               fontSize: 40,
               fontWeight: 700,
               tabularNumbers: true,
@@ -240,7 +240,7 @@ function charging(): Json {
       {
         triggers: [
           on('activated', [
-            setData('data.session.energy', bind(ENERGY, 0)),
+            setData('data.session.energy', bind(ENERGY, null)),
             navigate('scr_done', { transition: { kind: 'slideLeft', durationMs: 350 } }),
           ]),
         ],
@@ -277,7 +277,7 @@ function done(): Json {
         text('n_receiptEnergy', {
           x: 32,
           y: 32,
-          text: bind("'Energy  ' + fixed(data.session.energy, 1) + ' kWh'", 'Energy  32.6 kWh'),
+          text: bind("'Energy  ' + fixed(data.session.energy, 1) + ' kWh'", 'Energy  -- kWh'),
           fontSize: 30,
           fontWeight: 600,
           tabularNumbers: true,
@@ -286,7 +286,7 @@ function done(): Json {
         text('n_receiptCost', {
           x: 32,
           y: 96,
-          text: bind(`'Paid  ' + fixed(data.session.energy * ${PRICE}, 2) + ' €'`, 'Paid  12.71 €'),
+          text: bind(`'Paid  ' + fixed(data.session.energy * ${PRICE}, 2) + ' €'`, 'Paid  -- €'),
           fontSize: 30,
           fontWeight: 600,
           tabularNumbers: true,

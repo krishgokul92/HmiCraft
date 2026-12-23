@@ -40,9 +40,18 @@ const ALARM = 'floor(time.ms / 200) % 2 == 0';
 /** The four lines, and where each lies: lanes to the left of the middle of the road. */
 const LINES = { FarLeft: 1.5, Left: 0.5, Right: -0.5, FarRight: -1.5 } as const;
 
-/** What the assistant makes of a line: it looks at the two beside the own lane only. */
+/** The road user ahead; `''` is nobody, and so is no value. */
+const LEAD = "(param.lead ?? '')";
+
+/** Neither line beside the own lane is seen: then nothing is known of the road. */
+const NO_LINES = "(param.leftLine ?? 'none') == 'none' && (param.rightLine ?? 'none') == 'none'";
+
+/**
+ * What the assistant makes of a line: it looks at the two beside the own lane only. The others are
+ * there while it sees one of these.
+ */
 function seen(at: number): string {
-  return `(param.lane == ${at - 0.5} ? param.leftLine : param.lane == ${at + 0.5} ? param.rightLine : 'seen')`;
+  return `((param.lane == ${at - 0.5} ? param.leftLine : param.lane == ${at + 0.5} ? param.rightLine : ${NO_LINES} ? 'none' : 'seen') ?? 'none')`;
 }
 
 /** Color and strength of a line. */
@@ -84,7 +93,7 @@ function piece(i: number, asset: string): JsonObject {
         i < 0
           ? false
           : bind(
-              `param.path && (param.lead == '' || abs(param.leadLane - param.lane) >= 0.5 || param.leadZ > ${i * PIECE + 6})`,
+              `param.path && (${LEAD} == '' || abs(param.leadLane - param.lane) >= 0.5 || param.leadZ > ${i * PIECE + 6})`,
             ),
       'material.Road.baseColor': bind('param.road'),
       'material.Road.opacity': f,
@@ -132,7 +141,7 @@ function other(
   more: JsonObject = {},
   marks: JsonObject[] = [],
 ): JsonObject {
-  const kind = `param.${name}`;
+  const kind = `(param.${name} ?? '')`;
   const z = `param.${name}Z`;
   const model = ROAD_USERS.slice(1).reduceRight<string>(
     (rest, k) => `${kind} == '${k}' ? '${ids[k]}' : ${rest}`,
@@ -180,7 +189,11 @@ export const DRIVER_ASSISTANCE_PARAMS: JsonObject = {
   rightSolid: param('boolean', false, 'The line right of the middle lane is unbroken'),
   path: param('boolean', true, 'Show the planned path'),
   bars: param('integer', 0, 'Distance bars behind the car in front, 0 to 4'),
-  lead: param('string', 'sedan', `Car in front: ${ROAD_USERS.join(', ')} or empty`),
+  lead: param(
+    'string',
+    'sedan',
+    `Car in front: ${ROAD_USERS.join(', ')} or empty, also while its distance is not known`,
+  ),
   leadZ: param('number', 34, 'Metres ahead'),
   leadLane: param('number', 0, 'Its lane: 1 left, 0 middle, -1 right; 0.5 while it changes'),
   leadBrake: param('boolean', false, 'Its brake lights'),
@@ -253,9 +266,7 @@ export function driverAssistanceScene(ids: SceneAssets, car: string): JsonObject
       ...at,
       'material.Bar.baseColor': bind('param.accent'),
       'material.Bar.opacity': 0.9,
-      visible: bind(
-        `param.bars >= ${i} && param.lead != '' && param.leadZ > 12 && param.danger == 0`,
-      ),
+      visible: bind(`param.bars >= ${i} && ${LEAD} != '' && param.leadZ > 12 && param.danger == 0`),
     });
   });
   const waves = [0, 1, 2].map((i) => {
@@ -265,7 +276,7 @@ export function driverAssistanceScene(ids: SceneAssets, car: string): JsonObject
       'material.Wave.baseColor': '#FF3B30FF',
       'material.Wave.opacity': bind(`clamp(1.15 - abs((time.ms / 420) % 3 - ${2 - i}), 0.15, 1)`),
       scale: bind(`param.danger == 2 ? [1.25, 1, 1.25] : [1, 1, 1]`),
-      visible: bind(`param.danger > 0 && param.lead != '' && param.leadZ > ${5 + i * 1.5}`),
+      visible: bind(`param.danger > 0 && ${LEAD} != '' && param.leadZ > ${5 + i * 1.5}`),
     });
   });
   const bracket = mark('bracket', 'Bracket', {

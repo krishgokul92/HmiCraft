@@ -22,6 +22,7 @@ import {
 
 import { findNode, rootNode } from '../project/nodes';
 import { docView, useEditor } from '../state/editor-store';
+import { nameNow } from '../state/follow-project';
 import { useTimeline, type KeyRef } from '../state/timeline-store';
 import { EasingPopover, type AnchorRect } from '../ui/EasingEditor';
 import { easingLabel, sameEasing, type Easing } from '../ui/easing-presets';
@@ -35,6 +36,7 @@ import {
   TextField,
   type Mixed,
 } from '../ui/fields';
+import { useTyped } from '../ui/typed-text';
 import { kindOf } from '../ui/value-kind';
 import {
   DEFAULT_PX_PER_MS,
@@ -405,6 +407,12 @@ function TimelineDoc({
   const editorSel = useEditor((s) => docView(s, docId).selection);
 
   const [picked, setPicked] = useState<string | null>(null);
+  // The picked animation can get a new name at any time, also by Undo.
+  const [pickedIn, setPickedIn] = useState(doc.data);
+  if (pickedIn !== doc.data) {
+    setPickedIn(doc.data);
+    if (picked !== null) setPicked(nameNow(picked, animationsOf(pickedIn), animations) ?? picked);
+  }
   const [renaming, setRenaming] = useState(false);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
   const [snapOn, setSnapOn] = useState(true);
@@ -600,10 +608,7 @@ function TimelineDoc({
       useEditor.getState().toast(`An animation named ${to} already exists`, 'error');
       return;
     }
-    const wasShown = shown === anim.name;
     actions.renameAnimation(docId, anim.name, to);
-    setPicked(to);
-    if (wasShown) tl().setAnimation(docId, to);
   };
   const removeAnimation = () => {
     if (!anim) return;
@@ -716,12 +721,17 @@ function TimelineDoc({
   const addTrack = (prop: string) => {
     if (!anim || readOnly) return;
     const t = Math.round(playhead);
-    for (const id of trackNodes) {
-      if (trackOf(anim, id, prop)) continue;
+    const added = trackNodes.filter((id) => trackOf(anim, id, prop) === undefined);
+    for (const id of added) {
       actions.addTrack(docId, anim.name, id, prop, t);
       expand(id);
     }
     show();
+    // Its value is what one sets next.
+    tl().select(
+      docId,
+      added.map((target) => ({ target, prop, t })),
+    );
   };
 
   // ---- easing ----
@@ -1992,10 +2002,16 @@ function JsonField({
   onCommit(v: unknown): void;
 }) {
   const shown = mixed || value === undefined ? '' : JSON.stringify(value);
-  const [text, setText] = useState(shown);
-  const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  if (!editing && text !== shown) setText(shown);
+  const typed = useTyped<HTMLTextAreaElement>(shown, (text) => {
+    if (text === shown) return;
+    try {
+      onCommit(JSON.parse(text) as unknown);
+      setError(null);
+    } catch {
+      setError('Not valid JSON');
+    }
+  });
   return (
     <FieldRow label="Value" title="Value as JSON">
       <span className="tl-json">
@@ -2004,20 +2020,7 @@ function JsonField({
           rows={2}
           disabled={disabled}
           placeholder={mixed ? '—' : undefined}
-          value={text}
-          onFocus={() => setEditing(true)}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={() => {
-            setEditing(false);
-            if (text === shown) return;
-            try {
-              onCommit(JSON.parse(text) as unknown);
-              setError(null);
-            } catch {
-              setError('Not valid JSON');
-              setText(shown);
-            }
-          }}
+          {...typed}
         />
         {error && <span className="error small">{error}</span>}
       </span>

@@ -1,6 +1,7 @@
 /**
  * HmiCraft Player for Windows (Docs/plans/native-engine.md, stage 6): plays a package in a window.
  * It uses the engine only through its C interface (`artz_engine.h`), as a customer's program would.
+ * It shows a project as the editor's Play does, with the simulation of the car (05 § 5.9).
  *
  *   HmiCraftPlayer [<package.hcpkg>] [--screen <id>] [--device <id>] [--locale <code>]
  *                  [--theme <name>] [--size <width>x<height>] [--fullscreen] [--feeds] [--quiet]
@@ -267,6 +268,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     return fail(s, std::string("This computer cannot show the project: ") + artz_create_error());
   }
   artz_on_log(engine, onLog, nullptr);
+  artz_simulate(engine, 1);
   if (s.writes) {
     artz_on_write(engine, onWrite, nullptr);
     artz_on_can_send(engine, onCanSend, nullptr);

@@ -538,6 +538,9 @@ describe('07.8 Timeline panel', () => {
     ]);
     fireEvent.change(add, { target: { value: 'x' } });
     expect(actions.addTrack).toHaveBeenCalledWith(DOC, 'intro', 'n_logo', 'x', 250);
+    // The animation was not on show before; now it is, with the new key selected.
+    expect(useTimeline.getState().animation[DOC]).toBe('intro');
+    expect(selection()).toEqual([{ target: 'n_logo', prop: 'x', t: 250 }]);
 
     fireEvent.click(screen.getByRole('button', { name: 'Add opacity key at playhead' }));
     expect(actions.valueAt).toHaveBeenCalledWith(DOC, 'n_logo', 'opacity');

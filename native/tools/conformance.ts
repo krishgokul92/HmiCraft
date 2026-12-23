@@ -137,7 +137,7 @@ for (const name of chosen) {
   const links = (meta['links'] ?? {}) as Record<string, string>;
   const full = Object.fromEntries(Object.entries(links).map(([k, v]) => [k, join(REPO, v)]));
   const { store } = model.loadProject(readProjectFiles(folder));
-  const packed = await packProject(store, nodeHost(folder, prepare, full));
+  const packed = await packProject(store, nodeHost(folder, prepare, full), { feeds: true });
   if (!packed.ok) {
     problems.set(name, [`does not pack: ${JSON.stringify(packed.problems).slice(0, 300)}`]);
     continue;
@@ -261,14 +261,15 @@ for (const name of chosen) {
       );
     }
     if (cp['feeds'] !== undefined) rules.compare(a['feeds'], cp['feeds'], `${at} feeds`, out);
-    // P1 CAN (05 § 5.9.1): the bus log and the simulated flags.
+    // P1 CAN (05 § 5.9.1): the bus log and the messages' flags.
     if (cp['can'] !== undefined) {
       const want = cp['can'] as Obj;
       const got = (a['can'] ?? {}) as Obj;
       if (want['frames'] !== undefined)
         rules.compare(got['frames'], want['frames'], `${at} can frames`, out);
-      if (want['simulated'] !== undefined)
-        rules.compare(got['simulated'], want['simulated'], `${at} can simulated`, out);
+      for (const flag of ['simulated', 'silent'])
+        if (want[flag] !== undefined)
+          rules.compare(got[flag], want[flag], `${at} can ${flag}`, out);
     }
     if (cp['redraw3d'] !== undefined) {
       rules.compare(a['redraw3d'], cp['redraw3d'], `${at} redraw3d`, out);

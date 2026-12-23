@@ -17,6 +17,7 @@ import type { BundleDocument, DeviceProfile } from '@hmicraft/schema';
 
 import { onAssetFileChanged } from '../assets/asset-files';
 import { sha256Text } from '../export/sha256';
+import { RunFeeds, useFeedConsent } from '../play/feed-consent';
 import { ASSET_MIME, forwardChanges, seedOf, themeAndLocale } from '../play/play-session';
 import { joinPath } from '../platform/paths';
 import type {
@@ -128,6 +129,8 @@ interface DeviceLink {
   endpoint: EditorEndpoint;
   /** Stops forwarding model changes (one subscription per `init`). */
   off: (() => void) | null;
+  /** The data feeds the device connects, as of the last `init`. */
+  feeds: RunFeeds;
   /** Bumped by each `init`, so an older one's late steps do nothing. */
   initRun: number;
 }
@@ -231,6 +234,11 @@ export class DevicePreview {
             return;
           const options = themeAndLocale(this.host.store());
           for (const link of this.links.values()) link.endpoint.setOptions(options);
+        }),
+        // The user allowed a feed: the devices that already show the project start again with it.
+        useFeedConsent.subscribe(() => {
+          for (const link of this.links.values())
+            if (link.initRun > 0 && link.feeds.changed()) void this.init(link);
         }),
       );
       usePreview.getState().started(info, settings.port);
@@ -347,11 +355,12 @@ export class DevicePreview {
     const port = new DevicePort(server, id);
     const endpoint = new EditorEndpoint(port, {
       codec: jsonCodec,
-      getDoc: (docId) => store.getDoc(docId)?.data,
+      getDoc: (docId) => link.feeds.data(store.getDoc(docId)),
       includeDoc: (docId) => store.getDoc(docId)?.kind !== 'asset',
       helloTimeoutMs: 15000,
     });
-    const link: DeviceLink = { id, port, endpoint, off: null, initRun: 0 };
+    const feeds = new RunFeeds(store, this.host.root);
+    const link: DeviceLink = { id, port, endpoint, off: null, feeds, initRun: 0 };
     this.links.set(id, link);
     const ui = usePreview.getState();
     ui.upsertDevice({
@@ -402,7 +411,8 @@ export class DevicePreview {
     for (let i = 0; ; i++) {
       const before = this.changes;
       version = ++this.bundleVersion;
-      const bundle = this.host.bundle((doc) => this.assetUrl(doc));
+      link.feeds = new RunFeeds(store, this.host.root);
+      const bundle = link.feeds.bundle(this.host.bundle((doc) => this.assetUrl(doc)));
       try {
         await server.putFile(
           `bundle.json?v=${version}`,
@@ -430,7 +440,8 @@ export class DevicePreview {
       options: { perf: true },
     });
     link.off = forwardChanges(store, link.endpoint, {
-      needsRestart: () => JSON.stringify(this.host.device()) !== deviceKey,
+      feeds: link.feeds,
+      needsRestart: () => JSON.stringify(this.host.device()) !== deviceKey || link.feeds.changed(),
       restart: () => void this.init(link),
       asset: (doc) =>
         link.endpoint.assetChanged({

@@ -45,6 +45,12 @@ struct Options {
    * the system (Windows); else none.
    */
   bool feeds = false;
+  /**
+   * The simulation of the editor's Play (05 § 5.9): signal waves, CSV sequences and the simulated
+   * CAN bus. Off, as in a car: a field that only the simulation feeds has no value (null) until
+   * the program gives it one.
+   */
+  bool simulate = false;
 };
 
 /** What the last frame did. */
@@ -100,7 +106,10 @@ class Engine {
   /** A key by its name as browsers give it (`Enter`, `ArrowLeft`, `a`…). */
   void key(bool down, const std::string& key, int modifiers, bool repeat, double t);
 
-  /** A value from outside, as _Live values_ in the editor sets it (05 § 5.9); null clears. */
+  /**
+   * A value from outside, as _Live values_ in the editor sets it (05 § 5.9). Null: it is not known
+   * now; none clears it.
+   */
   void setValue(const std::string& path, const Value& value);
   /** The project wrote to its data: path and value (08 § 8.5). */
   void onWrite(std::function<void(const std::string& path, const Value& value)> listener);
@@ -115,11 +124,8 @@ class Engine {
   /** Frames the project sends: writes of values that belong to a CAN signal. */
   void onCanSend(
       std::function<void(uint32_t id, bool extended, const uint8_t* data, size_t length)> listener);
-  /**
-   * The simulated bus, for every message (05 § 5.9.1); on by default. Off, values come only from
-   * frames. Kept for projects loaded later.
-   */
-  void canSimulate(bool on);
+  /** Turns the simulation (`Options::simulate`) of the project that plays on or off. */
+  void simulate(bool on);
 
   /** Logic of one frame (`dt` clamped to 100 ms), then the drawing into `framebuffer`. */
   void frame(double dtMs, GLuint framebuffer = 0);

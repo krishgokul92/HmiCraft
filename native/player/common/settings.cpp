@@ -36,6 +36,7 @@ void readConfig(const fs::path& file, Settings& s) {
     else if (key == "theme") s.theme = value;
     else if (key == "fullscreen") s.fullscreen = yes(value);
     else if (key == "feeds") s.feeds = yes(value);
+    else if (key == "demo") s.demo = yes(value);
     else if (key == "size") {
       int w = 0, h = 0;
       if (std::sscanf(value.c_str(), "%dx%d", &w, &h) == 2 && w > 0 && h > 0) {
@@ -71,6 +72,7 @@ bool parseArgs(const std::vector<std::string>& args, Settings& s, std::string& p
       }
     } else if (a == "--fullscreen") s.fullscreen = true;
     else if (a == "--feeds") s.feeds = true;
+    else if (a == "--demo") s.demo = true;
     else if (a == "--quiet") s.quiet = true;
     else if (a == "--stats") s.stats = true;
     else if (a == "--writes") s.writes = true;

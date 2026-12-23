@@ -67,6 +67,8 @@ interface PlayState {
   runId: number;
   paused: boolean;
   timeScale: number;
+  /** The waves, CSV files and the simulated bus stand in for the car (05 § 5.9). */
+  simulation: boolean;
   options: PlayOptions;
   perf: PerfSample | null;
   entries: readonly ConsoleEntry[];
@@ -88,6 +90,7 @@ interface PlayState {
   setStatus(status: PlayStatus, error?: string): void;
   setPaused(paused: boolean): void;
   setTimeScale(scale: number): void;
+  setSimulation(on: boolean): void;
   setOption<K extends keyof PlayOptions>(key: K, value: PlayOptions[K]): void;
   setPerf(perf: PerfSample | null): void;
   addEntries(entries: readonly Omit<ConsoleEntry, 'id'>[]): void;
@@ -119,6 +122,7 @@ export const usePlay = create<PlayState>()((set) => ({
   runId: 0,
   paused: false,
   timeScale: 1,
+  simulation: true,
   options: {
     showTouches: false,
     layoutBounds: false,
@@ -141,6 +145,7 @@ export const usePlay = create<PlayState>()((set) => ({
       startScreen,
       runId: s.runId + 1,
       paused: false,
+      simulation: true,
       perf: null,
       error: null,
       entries: [],
@@ -169,6 +174,7 @@ export const usePlay = create<PlayState>()((set) => ({
     set({
       status: 'stopped',
       paused: false,
+      simulation: true,
       perf: null,
       error: null,
       liveData: {},
@@ -180,6 +186,7 @@ export const usePlay = create<PlayState>()((set) => ({
   setStatus: (status, error) => set({ status, error: error ?? null }),
   setPaused: (paused) => set({ paused }),
   setTimeScale: (timeScale) => set({ timeScale }),
+  setSimulation: (simulation) => set({ simulation }),
   setOption: (key, value) => set((s) => ({ options: { ...s.options, [key]: value } })),
   setPerf: (perf) => set({ perf }),
   addEntries: (list) =>

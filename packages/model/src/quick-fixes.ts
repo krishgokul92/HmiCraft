@@ -4,7 +4,9 @@
  * its event does not take, or an `animationEnd` filter naming no animation) and the animation
  * fixes *Add animation layer*, *Remove track*, *Sort keys*, *Remove duplicate key* and *Extend duration* and for
  * motion guides *Remove guide*; for 3D, *Use
- * the first camera*, *Add a camera* and *Limit texture size* (07 § 7.9). Each helper
+ * the first camera*, *Add a camera* and *Limit texture size* (07 § 7.9); for CAN messages, *Set a
+ * time limit* and *No time limit*; for bindings that look real without a value, *Set what N
+ * bindings show without a value* (no-value.ts). Each helper
  * returns a Command for a problem, or null when the fix does not apply to it. *Re-link asset…*
  * and *Rename duplicate* take user input (an asset id, a name) as a parameter; `quickFixes`
  * lists them with `needsInput`.
@@ -12,8 +14,11 @@
 import { PROBLEM_CODES } from '@hmicraft/schema';
 import { ANIMATION_CODES } from './animation-checks';
 import { addAnimationLayer } from './animation-commands';
+import { CAN_CODES, linkedSignals, messagesWithoutTimeout, usualCanTimeout } from './can-checks';
+import { setCanTimeout, setCanTimeouts } from './can-commands';
 import { renameNode, setProps } from './commands';
 import { isIdentifier, uniqueName } from './ids';
+import { noValueFix } from './no-value';
 import { parsePointer, deepEqual, getAtPath, isJsonObject } from './json';
 import { LINT_CODES } from './lint';
 import { assetFilePath } from './paths';
@@ -651,6 +656,48 @@ export function limitTextureSizeFix(snapshot: ProjectSnapshot, problem: Problem)
   return updateAssetMeta(doc.id, { maxSize: max }, { label: `Limit to ${max} px` });
 }
 
+// ---- CAN -------------------------------------------------------------------------------------
+
+/**
+ * *Set a time limit of N ms*, for a CAN message without one or with one shorter than its cycle,
+ * *Set a time limit for each*, for several without one, and *No time limit for "M"*, for a write to
+ * a field whose message has one (05 § 5.9.1).
+ */
+export function canTimeoutFix(snapshot: ProjectSnapshot, problem: Problem): Command | null {
+  const doc = problem.docId === undefined ? undefined : snapshot.getDoc(problem.docId);
+  if (doc === undefined) return null;
+  if (problem.code === CAN_CODES.writtenTimeout) {
+    const path = getAtPath(doc.data, parsePointer(problem.path));
+    const [root, source, ...names] = typeof path === 'string' ? path.split('.') : [];
+    const data = snapshot.listDocs('data').find((d) => d.data['name'] === source);
+    if (root !== 'data' || data === undefined) return null;
+    let field: unknown = { fields: data.data['fields'] };
+    for (const name of names) {
+      const fields: unknown = isJsonObject(field) ? field['fields'] : undefined;
+      field = isJsonObject(fields) && Object.hasOwn(fields, name) ? fields[name] : undefined;
+    }
+    const link = isJsonObject(field) ? field['can'] : undefined;
+    const message = isJsonObject(link) ? link['message'] : undefined;
+    if (typeof message !== 'string') return null;
+    return { ...setCanTimeout(data.id, message, 0), label: `No time limit for "${message}"` };
+  }
+  if (problem.code !== CAN_CODES.noTimeout && problem.code !== CAN_CODES.shortTimeout) return null;
+  const at = parsePointer(problem.path).slice(0, 3);
+  if (at.length < 3) {
+    const each = messagesWithoutTimeout(doc.data).map((m) => [m.name, m.usual] as const);
+    return each.length === 0
+      ? null
+      : { ...setCanTimeouts(doc.id, new Map(each)), label: 'Set a time limit for each' };
+  }
+  const message = getAtPath(doc.data, at);
+  if (!isJsonObject(message) || typeof message['name'] !== 'string') return null;
+  const limit = usualCanTimeout(message, linkedSignals(doc.data).get(message['name']));
+  return {
+    ...setCanTimeout(doc.id, message['name'], limit),
+    label: `Set a time limit of ${limit} ms`,
+  };
+}
+
 // ---- menu ------------------------------------------------------------------------------------
 
 /**
@@ -705,5 +752,9 @@ export function quickFixes(snapshot: ProjectSnapshot, problem: Problem): QuickFi
   if (addCamera !== null) out.push({ title: addCamera.label, command: addCamera });
   const limit = limitTextureSizeFix(snapshot, problem);
   if (limit !== null) out.push({ title: limit.label, command: limit });
+  const can = canTimeoutFix(snapshot, problem);
+  if (can !== null) out.push({ title: can.label, command: can });
+  const noValue = noValueFix(snapshot, problem);
+  if (noValue !== null) out.push({ title: noValue.label, command: noValue });
   return out;
 }

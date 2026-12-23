@@ -83,8 +83,8 @@ export interface FeedHost {
   feedWarning(path: string | null, code: string, message: string): void;
 }
 
-/** A `ws://` or `wss://` URL (02 § 2.13 `feed.url`, the schema's pattern). */
-const FEED_URL = /^wss?:\/\/\S+$/i;
+/** A `ws://` or `wss://` URL (02 § 2.13 `feed.url`) without a space or a backslash. */
+const FEED_URL = /^wss?:\/\/[^\s\\]+$/i;
 
 interface Feed {
   readonly docId: string;

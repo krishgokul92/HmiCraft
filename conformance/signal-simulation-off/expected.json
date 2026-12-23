@@ -1,0 +1,18 @@
+{
+  "checkpoints": [
+    { "afterStep": 1, "data": { "data.v.s": 12.5, "data.v.plain": 5 } },
+    {
+      "afterStep": 2,
+      "data": { "data.v.s": null, "data.v.plain": 5 },
+      "values": { "root/scr_main@0/n_text": { "text": { "value": "--", "layer": "authored" } } }
+    },
+    { "afterStep": 3, "data": { "data.v.s": 42 } },
+    { "afterStep": 4, "data": { "data.v.s": null } },
+    {
+      "afterStep": 5,
+      "data": { "data.v.s": 62.5, "data.v.plain": 5 },
+      "values": { "root/scr_main@0/n_text": { "text": { "value": "62.5", "layer": "authored" } } }
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

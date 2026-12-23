@@ -249,6 +249,11 @@ export class EditorEndpoint extends Endpoint<PlayerMessages, EditorMessages> {
     return this.send('canSimulate', { source, message, on });
   }
 
+  /** Turns all simulation on or off (05 § 5.9). */
+  simulate(on: boolean): number {
+    return this.send('simulate', { on });
+  }
+
   /** Changes overlay switches, theme or locale. */
   setOptions(options: SetOptionsPayload): number {
     return this.send('setOptions', options);

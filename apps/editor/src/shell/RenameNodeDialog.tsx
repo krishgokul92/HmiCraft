@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 
+import { canvasKey } from './key-target';
 import * as M from './model-commands';
 import { findNode, rootNode } from '../project/nodes';
 import { docView, useEditor } from '../state/editor-store';
@@ -32,17 +33,6 @@ export function renameTarget(): { docId: string; nodeId: string } | null {
   return findNode(rootNode(store.getDoc(docId)), nodeId) ? { docId, nodeId } : null;
 }
 
-function isTyping(t: EventTarget | null): boolean {
-  const el = t as HTMLElement | null;
-  return (
-    !!el &&
-    (el.tagName === 'INPUT' ||
-      el.tagName === 'TEXTAREA' ||
-      el.tagName === 'SELECT' ||
-      el.isContentEditable)
-  );
-}
-
 const MAX_SHOWN = 50;
 
 export function RenameNodeDialog({ actions }: { actions: RenameNodeActions }) {
@@ -52,9 +42,9 @@ export function RenameNodeDialog({ actions }: { actions: RenameNodeActions }) {
   // F2 opens the dialog for the selected node (07 § 7.18 lists the command in the palette).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'F2' || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+      if (e.key !== 'F2' || e.ctrlKey || e.metaKey || e.altKey) return;
       const target = renameTarget();
-      if (!target) return;
+      if (!target || canvasKey(e, target.docId) !== 'edit') return;
       e.preventDefault();
       useUiRequests.getState().openRename(target);
     };

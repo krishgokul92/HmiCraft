@@ -70,6 +70,15 @@ export function nodesOf(data: Readonly<Obj>): Obj[] {
   return out;
 }
 
+/** Whether a track changes its prop, and does not leave the node invisible in the end. */
+export function animates(track: Readonly<Obj>): boolean {
+  const keys = list(track['keys'])
+    .filter(isObj)
+    .sort((a, b) => Number(a['t']) - Number(b['t']));
+  const values = keys.map((k) => JSON.stringify(k['v']));
+  return new Set(values).size > 1 && !(track['prop'] === 'opacity' && values.at(-1) === '0');
+}
+
 /** Every action of a document: doc-level and node triggers, inside `if` lists too. */
 export function actionsOf(data: Readonly<Obj>): Obj[] {
   const out: Obj[] = [];
@@ -242,8 +251,8 @@ export const LEARN_STEPS: readonly LearnStep[] = [
     goal: 'A keyframe animation that fades the gauge in when the screen opens.',
     instructions: [
       'On Home, select the gauge. In the **Timeline**, click **+** (New animation) and rename `animation1` to `intro` with **✎**.',
-      'Press **⏮**, choose **+ Track** › `opacity`, and set the key’s **Value** to `0` under **Selected keys**.',
-      'Move the playhead to 500 ms and click **◇** on the track: a key with the value 1.',
+      'Press **⏮**, choose **+ Track** › `opacity`, and set the key’s **Value** to `0`, on the right of the Timeline.',
+      'Move the playhead to 500 ms and click **◇** on the track. The new key has the value shown there, 0: set its **Value** to `1`.',
       'Tick **Autoplay** in the **Animation** settings. (The demo uses a Document trigger `created` › **Animation** › **Play animation** instead.)',
     ],
     links: ['showTimeline'],
@@ -258,7 +267,7 @@ export const LEARN_STEPS: readonly LearnStep[] = [
           (an) =>
             isObj(an) &&
             (an['autoplay'] === true || played.has(an['name'])) &&
-            list(an['tracks']).some((t) => isObj(t) && list(t['keys']).length >= 2),
+            list(an['tracks']).some((t) => isObj(t) && animates(t)),
         );
       }),
   },

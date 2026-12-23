@@ -259,6 +259,16 @@ describe('03.6 default page transition in Project settings', () => {
 });
 
 describe('02.15 device profiles in Project settings', () => {
+  it('offers every device once', () => {
+    mount('devices');
+    const list = screen.getByRole('combobox', { name: 'New profile preset' });
+    const names = within(list)
+      .getAllByRole('option')
+      .map((o) => o.textContent);
+    expect(names.length).toBeGreaterThan(4);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   it('adds a profile from a preset with a readable id, and makes it active', () => {
     mount('devices');
     fireEvent.change(screen.getByRole('combobox', { name: 'New profile preset' }), {

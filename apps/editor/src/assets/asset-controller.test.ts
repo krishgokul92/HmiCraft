@@ -14,7 +14,7 @@ import { MemoryPlatform } from '../platform/memory';
 import { SAMPLE_PROJECT_FILES, SAMPLE_PROJECT_ROOT } from '../platform/sample-project';
 import { writeGlb } from '../project/gltf';
 import { ProjectSession, type SessionEvent } from '../project/session';
-import { modelApi } from '../shell/model-commands';
+import * as M from '../shell/model-commands';
 import { useEditor } from '../state/editor-store';
 import { AssetController, assetHost } from './asset-controller';
 import { assetFileVersion, onAssetFileChanged } from './asset-files';
@@ -68,7 +68,7 @@ async function open(files: Record<string, Uint8Array | string> = {}, pick: strin
     if (typeof content === 'string') await platform.fs.writeTextAtomic(path, content);
     else await platform.fs.writeBinaryAtomic(path, content);
   }
-  const r = await ProjectSession.open(platform, ROOT, modelApi, { autosaveIntervalMs: null });
+  const r = await ProjectSession.open(platform, ROOT, M.modelApi, { autosaveIntervalMs: null });
   session = r.session;
   assets = new AssetController(session);
   events = [];
@@ -172,6 +172,52 @@ describe('07.11 import', () => {
     await settle();
     expect(events.filter((e) => e.type === 'assetFile')).toEqual([]);
     expect(assetHost()).toBe(assets);
+  });
+
+  it('never takes the place of a file that is there without an asset', async () => {
+    const at = (name: string) => platform.fs.readBinary(`${ROOT}/assets/images/${name}`);
+    const file = (bytes: Uint8Array, name: string) =>
+      new File([bytes.slice().buffer as ArrayBuffer], name);
+    const path = (id: string | undefined) => store.getDoc(id!)?.path;
+    // Copied into the folder by hand.
+    const store = await open({ [`${ROOT}/assets/images/Logo.png`]: png(5, 5) });
+    const [first] = await assets.importFiles([file(png(10, 20), 'logo.png')]);
+    expect(path(first)).toBe('assets/images/logo-2.png.meta.json');
+    expect(await at('Logo.png')).toEqual(png(5, 5));
+
+    // Deleted, but not saved yet: Undo needs the file.
+    store.apply(M.deleteDocument(first!));
+    const [second] = await assets.importFiles([file(png(30, 40), 'logo-2.png')]);
+    expect(path(second)).toBe('assets/images/logo-2-2.png.meta.json');
+    store.undo();
+    store.undo();
+    expect(path(first)).toBe('assets/images/logo-2.png.meta.json');
+    expect(await at('logo-2.png')).toEqual(png(10, 20));
+
+    // The very same picture needs no second file.
+    const [third] = await assets.importFiles([file(png(5, 5), 'Logo.png')]);
+    expect(path(third)).toBe('assets/images/Logo.png.meta.json');
+
+    // Re-link to another type, and back to a new picture of the first type.
+    await assets.relinkAsset(first!, [new File([svg(10, 20)], 'logo-2.svg')]);
+    const [fourth] = await assets.importFiles([file(png(7, 7), 'logo-2.png')]);
+    expect(path(fourth)).toBe('assets/images/logo-2-3.png.meta.json');
+    expect(await at('logo-2.png')).toEqual(png(10, 20));
+  });
+
+  it('keeps the file of a picture that is deleted and imported again before the save', async () => {
+    const file = () => new File([png(9, 9).slice().buffer as ArrayBuffer], 'again.png');
+    const store = await open();
+    const [first] = await assets.importFiles([file()]);
+    await session.save();
+    store.apply(M.deleteDocument(first!));
+    const both = await assets.importFiles([file(), file()]);
+    expect(both.map((id) => store.getDoc(id)?.path)).toEqual([
+      'assets/images/again.png.meta.json',
+      'assets/images/again-2.png.meta.json',
+    ]);
+    await session.save();
+    expect(await platform.fs.readBinary(`${ROOT}/assets/images/again.png`)).toEqual(png(9, 9));
   });
 
   it('packs a dropped .gltf with its .bin into one .glb', async () => {

@@ -8,6 +8,7 @@
  */
 import { useState } from 'react';
 
+import { useTyped } from '../ui/typed-text';
 import {
   COLUMN_TYPES,
   VALUE_COLUMN,
@@ -109,8 +110,10 @@ function ColumnHead({
   onRetype(type: ColumnType): void;
   onDelete(): void;
 }) {
-  const [name, setName] = useState(column.name);
   const [error, setError] = useState<string | null>(null);
+  const name = useTyped(column.name, (text) => {
+    if (text !== column.name) setError(onRename(text.trim()));
+  });
   return (
     <th>
       <div className="list-head">
@@ -118,18 +121,10 @@ function ColumnHead({
           <input
             aria-label={`Column ${index + 1} name`}
             disabled={disabled}
-            style={{ width: `${Math.max(6, name.length + 2)}ch` }}
-            value={name}
+            style={{ width: `${Math.max(6, name.value.length + 2)}ch` }}
             aria-invalid={error !== null}
             title={error ?? undefined}
-            onChange={(e) => setName(e.target.value)}
-            onBlur={() => {
-              if (name === column.name) return;
-              const err = onRename(name.trim());
-              setError(err);
-              if (err !== null) setName(column.name);
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            {...name}
           />
         ) : (
           <span>{column.name}</span>

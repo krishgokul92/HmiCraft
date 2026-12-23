@@ -4,6 +4,8 @@
  * the meta stats. Sources are files picked in the file dialog (read through the platform) or
  * dropped from the OS (`File` objects), so the same code serves Import…, drops and re-link.
  */
+import { joinPath } from '../platform/paths';
+import type { PlatformFs } from '../platform/types';
 import type { AssetMetaInit } from '../shell/model-commands';
 import { importGltf } from '../project/gltf';
 import { readEnvironment } from '../project/hdr';
@@ -168,6 +170,38 @@ export function freeAssetPath(
   let rel = `${folder}/${name}`;
   for (let i = 2; taken(rel); i++) rel = `${folder}/${name.replace(/(\.[^.]+)?$/, `-${i}$1`)}`;
   return rel;
+}
+
+/**
+ * `freeAssetPath` for a file with these bytes, which is written at once. So a file on disk counts
+ * too: one that the user put there by hand, or that Undo needs, because its asset was deleted or
+ * went to another file. Only a file with the very same bytes is used as it is.
+ */
+export async function freeAssetFile(
+  fs: PlatformFs,
+  root: string,
+  folder: string,
+  name: string,
+  bytes: Uint8Array,
+  taken: (rel: string) => boolean,
+): Promise<string> {
+  // No such folder yet: no files either.
+  const entries = await fs.list(joinPath(root, folder), { recursive: false }).catch(() => []);
+  const there = new Set(entries.map((e) => `${folder}/${e.name}`.toLowerCase()));
+  const same = async (rel: string): Promise<boolean> => {
+    try {
+      const old = await fs.readBinary(joinPath(root, rel));
+      return old.length === bytes.length && old.every((b, i) => b === bytes[i]);
+    } catch {
+      return false;
+    }
+  };
+  const used = new Set<string>();
+  for (;;) {
+    const rel = freeAssetPath(folder, name, (r) => used.has(r) || taken(r));
+    if (!there.has(rel.toLowerCase()) || (await same(rel))) return rel;
+    used.add(rel);
+  }
 }
 
 /** The folder imported files of a kind go to. */

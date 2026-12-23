@@ -1,6 +1,7 @@
 /**
  * Car companion app 412 × 915 on a phone: the car's charge in a ring, range and charging, lock
  * and unlock, climate before you leave, and where it is parked. Each big button works in Play.
+ * `data.car.online` says that the car answers; until then the app shows `--`.
  */
 import {
   angleOf,
@@ -31,6 +32,10 @@ const H = 915;
 const strong = tok('color.onSurface');
 const muted = tok('color.onSurfaceMuted');
 
+/** What the car says with a yes or no in `field`, and `silent` while it does not answer. */
+const said = (field: string, yes: string, no: string, silent: string): Json =>
+  bind(`data.car.online && ${field} != null ? (${field} ? ${yes} : ${no}) : '${silent}'`, silent);
+
 /** A square action: lit while `field` is true; a tap flips it. Two icons for off and on. */
 function action(
   id: string,
@@ -40,6 +45,7 @@ function action(
   onIcon: IconName,
   field: string,
 ): Json {
+  const isOn = `data.car.online && ${field}`;
   return group(
     id,
     { x, y: 520, width: 108, height: 116, cornerRadius: 28, fill: tok('color.surfaceRaised') },
@@ -49,10 +55,10 @@ function action(
         height: 116,
         cornerRadius: 28,
         fill: tok('color.accent'),
-        opacity: bind(`${field} ? 1 : 0`, 0),
+        opacity: bind(`${isOn} ? 1 : 0`, 0),
       }),
-      icon(`${id}Off`, off, 38, 24, 32, strong, { visible: bind(`!${field}`, true) }),
-      icon(`${id}On`, onIcon, 38, 24, 32, tok('color.onAccent'), { visible: bind(field, false) }),
+      icon(`${id}Off`, off, 38, 24, 32, strong, { visible: bind(`!(${isOn})`, true) }),
+      icon(`${id}On`, onIcon, 38, 24, 32, tok('color.onAccent'), { visible: bind(isOn, false) }),
       ...([false, true] as const).map((lit) =>
         text(`${id}Label${lit ? 'On' : 'Off'}`, {
           y: 74,
@@ -62,7 +68,7 @@ function action(
           fontWeight: 600,
           alignH: 'center',
           color: lit ? tok('color.onAccent') : strong,
-          visible: bind(lit ? field : `!${field}`, !lit),
+          visible: bind(lit ? isOn : `!(${isOn})`, !lit),
         }),
       ),
     ],
@@ -76,7 +82,7 @@ export function companionApp(): StarterContent {
     text('n_status', {
       x: 24,
       y: 104,
-      text: bind("data.car.locked ? 'Locked · Parked' : 'Unlocked · Parked'", 'Locked · Parked'),
+      text: said('data.car.locked', "'Locked · Parked'", "'Unlocked · Parked'", '--'),
       fontSize: 17,
       color: muted,
     }),
@@ -118,19 +124,19 @@ export function companionApp(): StarterContent {
       width: 280,
       height: 280,
       startAngle: 0,
-      endAngle: bind(angleOf('data.car.battery', 0, 100, 0, 360), 245),
+      endAngle: bind(angleOf('data.car.battery', 0, 100, 0, 360), 0),
       thickness: 20,
       cap: 'round',
       color: linear(90, [0, tok('color.success')], [1, tok('color.accent')]),
     }),
     icon('n_chargeIcon', 'bolt', 192, 218, 28, tok('color.success'), {
-      visible: bind('data.car.charging', true),
+      visible: bind('data.car.online && data.car.charging', false),
     }),
     text('n_chargePercent', {
       x: 66,
       y: 246,
       width: 280,
-      text: bind("fixed(data.car.battery, 0) + '%'", '68%'),
+      text: bind("fixed(data.car.battery, 0) + '%'", '--%'),
       fontSize: 64,
       fontWeight: 700,
       tabularNumbers: true,
@@ -141,7 +147,7 @@ export function companionApp(): StarterContent {
       x: 66,
       y: 330,
       width: 280,
-      text: bind("formatNumber(data.car.battery * 5.3) + ' km'", '360 km'),
+      text: bind("formatNumber(data.car.battery * 5.3) + ' km'", '-- km'),
       fontSize: 20,
       fontWeight: 500,
       tabularNumbers: true,
@@ -152,9 +158,11 @@ export function companionApp(): StarterContent {
       x: 24,
       y: 452,
       width: W - 48,
-      text: bind(
-        "data.car.charging ? 'Charging · 11 kW · full at 06:40' : 'Not charging'",
-        'Charging · 11 kW · full at 06:40',
+      text: said(
+        'data.car.charging',
+        "'Charging · ' + fixed(data.car.power, 0) + ' kW'",
+        "'Not charging'",
+        '--',
       ),
       fontSize: 17,
       fontWeight: 500,
@@ -167,7 +175,7 @@ export function companionApp(): StarterContent {
     action(
       'n_lock',
       24,
-      bind("data.car.locked ? 'Locked' : 'Unlocked'", 'Locked'),
+      said('data.car.locked', "'Locked'", "'Unlocked'", 'Lock'),
       'unlock',
       'lock',
       'data.car.locked',
@@ -191,7 +199,12 @@ export function companionApp(): StarterContent {
       text('n_climateText', {
         x: 64,
         y: 20,
-        text: bind("data.car.climate ? 'Warming to 21 °C' : 'Inside 9 °C'", 'Inside 9 °C'),
+        text: said(
+          'data.car.climate',
+          "'Warming to 21 °C'",
+          "'Inside ' + fixed(data.car.inside, 0) + ' °C'",
+          'Inside -- °C',
+        ),
         fontSize: 19,
         fontWeight: 600,
         color: strong,
@@ -200,7 +213,7 @@ export function companionApp(): StarterContent {
         x: 64,
         y: 50,
         text: bind(
-          "data.car.climate ? 'Ready in 12 min' : 'Tap Climate to warm it up'",
+          "data.car.online && data.car.climate ? 'Ready in a few minutes' : 'Tap Climate to warm it up'",
           'Tap Climate to warm it up',
         ),
         fontSize: 15,
@@ -267,7 +280,10 @@ export function companionApp(): StarterContent {
     screens: [app],
     data: [
       dataDoc('ds_car', 'car', {
+        online: signal('constant', 1, 1, 1000, 1),
         battery: signal('ramp', 68, 100, 600000, 68),
+        power: signal('constant', 11, 11, 1000, 11),
+        inside: signal('constant', 9, 9, 1000, 9),
         charging: value('boolean', true),
         locked: value('boolean', true),
         climate: value('boolean', false),

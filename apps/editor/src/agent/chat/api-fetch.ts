@@ -4,6 +4,12 @@
  */
 import type { ClaudeApi } from '../../platform/types';
 
+/**
+ * Half an emoji, left where a text was cut, stands in JSON as the escape of a lone surrogate. The
+ * API refuses the whole request for it, and every later one that holds the same conversation.
+ */
+const HALF_EMOJI = /(?<!\\)((?:\\\\)*)\\ud[89a-f][0-9a-f]{2}/g;
+
 export function apiFetch(api: ClaudeApi): typeof fetch {
   return (input, init) =>
     new Promise<Response>((resolve, reject) => {
@@ -13,7 +19,8 @@ export function apiFetch(api: ClaudeApi): typeof fetch {
         reject(new TypeError(`Not available in HmiCraft: ${method} ${url.pathname}`));
         return;
       }
-      const { body, signal } = init;
+      const { signal } = init;
+      const body = init.body.replace(HALF_EMOJI, '$1\\ufffd');
       if (signal?.aborted === true) {
         reject(new DOMException('Aborted', 'AbortError'));
         return;

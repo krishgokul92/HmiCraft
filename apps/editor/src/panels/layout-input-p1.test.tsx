@@ -209,6 +209,31 @@ describe('07.6 Inspector: behaviors (P1 swipe, snap)', () => {
     expect(onChange).toHaveBeenLastCalledWith('pressable', { longPressMs: 500 });
   });
 
+  it('draggable: a range below zero, and an empty field takes the number out', () => {
+    const onChange = vi.fn();
+    render(
+      <BehaviorsSection
+        node={node({ draggable: { mode: 'value', axis: 'x', min: 0, max: 1 } })}
+        readOnly={false}
+        onChange={onChange}
+      />,
+    );
+    const type = (label: string, text: string) => {
+      const field = screen.getByRole('spinbutton', { name: label });
+      fireEvent.change(field, { target: { value: text } });
+      fireEvent.blur(field);
+    };
+    type('Min', '-40');
+    expect(onChange).toHaveBeenLastCalledWith('draggable', {
+      mode: 'value',
+      axis: 'x',
+      min: -40,
+      max: 1,
+    });
+    type('Max', '');
+    expect(onChange).toHaveBeenLastCalledWith('draggable', { mode: 'value', axis: 'x', min: 0 });
+  });
+
   it('scrollable: snap none, every n px, or children', () => {
     const onChange = vi.fn();
     const { rerender } = render(
@@ -229,8 +254,14 @@ describe('07.6 Inspector: behaviors (P1 swipe, snap)', () => {
         onChange={onChange}
       />,
     );
-    fireEvent.change(screen.getByLabelText('Snap interval'), { target: { value: '64' } });
-    expect(onChange).toHaveBeenLastCalledWith('scrollable', { axis: 'y', snap: { interval: 64 } });
+    const interval = screen.getByLabelText('Snap interval');
+    onChange.mockClear();
+    // One edit, when the field is left: not an interval of 6 px on the way to 64.
+    fireEvent.change(interval, { target: { value: '6' } });
+    fireEvent.change(interval, { target: { value: '64' } });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.blur(interval);
+    expect(onChange.mock.calls).toEqual([['scrollable', { axis: 'y', snap: { interval: 64 } }]]);
     fireEvent.change(screen.getByLabelText('Snap'), { target: { value: 'none' } });
     expect(onChange).toHaveBeenLastCalledWith('scrollable', { axis: 'y' });
     expect(snapModeOf('children')).toBe('children');

@@ -35,8 +35,9 @@ class MaskSheet {
   MaskSheet& operator=(const MaskSheet&) = delete;
 
   /**
-   * Forgets everything when there is much and most of it was not used in the last frame. All masks
-   * are then made again: `epoch` is another one.
+   * Forgets everything when there is much and most of it was not used in the last frame, or when
+   * the texture gets full: the gaps between masks of changing sizes add up. All masks are then made
+   * again: `epoch` is another one.
    */
   void beginFrame();
   uint32_t epoch() const { return epoch_; }
@@ -73,6 +74,10 @@ class MaskSheet {
   std::vector<Slot> free_;
   size_t texels_ = 0;
   size_t used_ = 0;
+  /** A mask of the last frame found no place. */
+  bool missed_ = false;
+  /** The last frame began with an empty texture. */
+  bool fresh_ = false;
   uint32_t epoch_ = 1;
 };
 

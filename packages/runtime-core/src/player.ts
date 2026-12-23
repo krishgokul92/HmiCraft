@@ -77,6 +77,11 @@ export interface PlayerOptions {
    * WebSocket client with auto-reconnect). Without it, feeds stay off.
    */
   feeds?: FeedTransport;
+  /**
+   * Play mode: false starts without simulation (05 § 5.9, `simulate`): only the car, the feeds
+   * and the overrides give values, as in an exported app. Default: on.
+   */
+  simulate?: boolean;
 }
 
 /** A point in root design px (the device-sized screen space, before editor zoom/pan). */
@@ -233,6 +238,8 @@ export interface PlayerSnapshot {
   /** True while paused (`control pause`). */
   paused: boolean;
   timeScale: number;
+  /** False without simulation (`simulate`): signals have no value until something gives them one. */
+  simulated: boolean;
   /**
    * Active glTF clips (05 § 5.12) by `model` node path, oldest first; only models that have
    * some. Absent when no model plays a clip.
@@ -271,6 +278,8 @@ export interface CanSnapshot {
     name: string;
     id: number;
     simulated: boolean;
+    /** It did not come within its time limit (`timeoutMs`): fields of it have no value. */
+    silent: boolean;
     frames: number;
   }[];
 }
@@ -384,6 +393,12 @@ export interface Player {
   ): void;
   /** P1: turns the simulated bus on or off for one message; false when there is none. */
   canSimulate(source: string, message: string, on: boolean): boolean;
+  /**
+   * Play mode (05 § 5.9): turns all simulation on or off: the waves and CSV files of the signals,
+   * and the simulated bus. Off, a signal has no value (null) until a frame, a feed or an override
+   * gives it one, as in an exported app without a car.
+   */
+  simulate(on: boolean): void;
   onTrace(fn: (entry: TraceEntry) => void): () => void;
   /** Console entries: runtime errors and warnings, and the `log` action (05 § 5.14). */
   onLog(fn: (entry: LogEntry) => void): () => void;

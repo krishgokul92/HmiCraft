@@ -1,0 +1,118 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_warning",
+        "type": "rect",
+        "name": "warning",
+        "props": {
+          "visible": { "$bind": "data.v.s > 10" }
+        }
+      },
+      {
+        "id": "n_shown",
+        "type": "rect",
+        "name": "shown",
+        "props": {
+          "visible": { "$bind": "data.v.s > 10", "fallback": true }
+        }
+      },
+      {
+        "id": "n_unknown",
+        "type": "rect",
+        "name": "unknown",
+        "props": {
+          "visible": { "$bind": "data.v.s", "fallback": true }
+        }
+      },
+      {
+        "id": "n_known",
+        "type": "rect",
+        "name": "known",
+        "props": {
+          "visible": { "$bind": "data.v.s" }
+        }
+      },
+      {
+        "id": "n_pill",
+        "type": "rect",
+        "name": "pill",
+        "props": {
+          "opacity": { "$bind": "data.v.s > 10 ? 0.8 : 0" }
+        }
+      },
+      {
+        "id": "n_hidden",
+        "type": "rect",
+        "name": "hidden",
+        "props": {
+          "opacity": { "$bind": "data.v.s > 10 ? 0.8 : 0", "fallback": 0 }
+        }
+      },
+      {
+        "id": "n_computed",
+        "type": "instance",
+        "name": "computed",
+        "component": "cmp_gauge",
+        "params": {
+          "value": { "$bind": "data.v.s * 2" }
+        }
+      },
+      {
+        "id": "n_plain",
+        "type": "instance",
+        "name": "plain",
+        "component": "cmp_gauge",
+        "params": {
+          "value": { "$bind": "data.v.s" }
+        }
+      },
+      {
+        "id": "n_given",
+        "type": "instance",
+        "name": "given",
+        "component": "cmp_gauge",
+        "params": {
+          "value": { "$bind": "data.v.s * 2", "fallback": 7 }
+        }
+      },
+      { "id": "n_default", "type": "instance", "name": "default", "component": "cmp_gauge" },
+      {
+        "id": "n_direct",
+        "type": "text",
+        "name": "direct",
+        "props": {
+          "text": { "$bind": "data.v.s", "fallback": "--" }
+        }
+      },
+      {
+        "id": "n_blank",
+        "type": "text",
+        "name": "blank",
+        "props": {
+          "text": { "$bind": "data.v.s" }
+        }
+      },
+      {
+        "id": "n_range",
+        "type": "text",
+        "name": "range",
+        "props": {
+          "text": {
+            "$t": "range",
+            "args": {
+              "km": { "$bind": "fixed(data.v.s, 0)" }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

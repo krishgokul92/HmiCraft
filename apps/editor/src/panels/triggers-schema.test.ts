@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseLiteral } from './TriggersPanel';
+import { UNFINISHED } from '../ui/typed-text';
+import { parseAs } from './trigger-fields';
 import {
   ACTION_DEFS,
   docEvents,
@@ -91,10 +92,17 @@ describe('07.7 Triggers panel schema', () => {
     expect(summarizeAction({ action: 'navigate', to: 'scr_a', host: 'n_host' })).toBe(
       '→ scr_a on n_host',
     );
-    expect(parseLiteral('42')).toBe(42);
-    expect(parseLiteral('-1.5')).toBe(-1.5);
-    expect(parseLiteral('true')).toBe(true);
-    expect(parseLiteral('kmh')).toBe('kmh');
-    expect(parseLiteral(' ')).toBe('');
+    expect(parseAs('any', '42')).toBe(42);
+    expect(parseAs('any', '-1.5')).toBe(-1.5);
+    expect(parseAs('any', 'true')).toBe(true);
+    expect(parseAs('any', 'kmh')).toBe('kmh');
+    expect(parseAs('any', ' ')).toBe('');
+    expect(parseAs('vec3', '[3.1, 1.45, 5]')).toEqual([3.1, 1.45, 5]);
+    expect(parseAs('text', '42')).toBe('42');
+    expect(parseAs('color', '#FF0000FF')).toBe('#FF0000FF');
+    expect(parseAs('paint', '{"type":"linear"}')).toEqual({ type: 'linear' });
+    // A number in the middle of being typed is not a text.
+    for (const begun of ['-', '.', '-.']) expect(parseAs('number', begun)).toBe(UNFINISHED);
+    expect(['1.', '.5', '-0.0'].map((t) => parseAs('number', t))).toEqual([1, 0.5, 0]);
   });
 });

@@ -1,0 +1,7 @@
+{
+  "sections": ["05.2", "02.9", "06.6", "02.11"],
+  "description": "Without a value: `visible` is false, a param has none either, a text, a yes/no and a translated text show what they are told to, other props show the fallback or else the default",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "saw 0–100 over 800 ms: 12.5 at t = 100, 37.5 at t = 300; at t = 200 the simulation is off and the signal is null. The gauge without a param shows its default at all times."
+}

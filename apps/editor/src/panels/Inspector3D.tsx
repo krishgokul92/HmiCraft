@@ -15,8 +15,10 @@
 import { getBehaviorDef, getObjectDefaults, getPropDef } from '@hmicraft/schema';
 import { Fragment, useState, type ReactNode } from 'react';
 
+import { engineFor } from '../canvas/registry';
 import type { NodeData } from '../project/nodes';
 import { docView, useEditor } from '../state/editor-store';
+import { usePinnedParams, useRecording } from '../state/recording';
 import { DEFAULT_CAMERA } from '../scene3d/orbit';
 import {
   MATERIAL_PARAMS,
@@ -38,6 +40,7 @@ import { selectPart, selectedPart, useScene3d } from '../scene3d/scene-store';
 import { hasTransform } from '../scene3d/transform3d';
 import {
   CheckboxField,
+  CodeText,
   ColorField,
   FieldRow,
   MIXED,
@@ -47,7 +50,8 @@ import {
   isMixed,
   type Mixed,
 } from '../ui/fields';
-import { ValueKindBadge, kindOf, type ValueKindSources } from '../ui/value-kind';
+import { ValueKindBadge, kindOf, plainValue, type ValueKindSources } from '../ui/value-kind';
+import { recordedProps, type RecordedProps } from './recorded-props';
 import './inspector3d.css';
 
 /** A declared scene param (02 § 2.14.1), as `ParamsActions.componentParams` returns it. */
@@ -75,6 +79,7 @@ export interface Inspector3DActions {
     field: 'params' | 'itemParams',
     name: string,
     value: unknown,
+    final?: boolean,
   ): void;
   /** Declared params of a component or scene document. */
   componentParams(docId: string): Readonly<Record<string, SceneParamDef>>;
@@ -104,17 +109,13 @@ interface Ctx {
   readOnly: boolean;
   actions: Inspector3DActions;
   engine: SceneEngineApi | undefined;
+  /** What the canvas shows for a prop; undefined when it is not open. */
+  shown(nodeId: string, prop: string): unknown;
+  /** The values that edits start from: the design's, the pinned state's or a key's. */
+  recorded: RecordedProps;
 }
 
-function sameJson(vals: readonly unknown[]): boolean {
-  const first = JSON.stringify(vals[0]);
-  return vals.every((v) => JSON.stringify(v) === first);
-}
-
-function authored(ctx: Ctx, prop: string): unknown {
-  const vals = ctx.nodes.map((n) => (n.props && prop in n.props ? n.props[prop] : undefined));
-  return sameJson(vals) ? vals[0] : MIXED;
-}
+const authored = (ctx: Ctx, prop: string): unknown => ctx.recorded.all(prop);
 
 function describe(v: unknown): string {
   const o = v as Record<string, unknown>;
@@ -143,6 +144,42 @@ function setAll(ctx: Ctx, prop: string, value: unknown, final: boolean, label?: 
   if (final) ctx.actions.breakCoalescing();
 }
 
+/** "Literal": every node keeps what it displays for the prop, as a plain value. */
+function setPlain(ctx: Ctx, prop: string, type: string, fallback: unknown): void {
+  ctx.actions.setProps(
+    ctx.docId,
+    ctx.nodes.map((n) => {
+      const shown = ctx.shown(n.id, prop);
+      const own = () =>
+        plainValue(ctx.recorded.value(n, prop), type, ctx.actions.valueKindSources());
+      return { nodeId: n.id, prop, value: shown !== undefined ? shown : (own() ?? fallback) };
+    }),
+    `Change ${prop}`,
+  );
+  ctx.actions.breakCoalescing();
+}
+
+/** The ↺ button of a prop; nothing where nothing is stored. */
+function ResetButton({ ctx, prop }: { ctx: Ctx; prop: string }) {
+  const does = ctx.recorded.reset(prop, {
+    label: `Reset ${prop}`,
+    title: prop.includes('.') ? 'Remove the override' : 'Reset to default',
+  });
+  if (does === null) return null;
+  return (
+    <button
+      type="button"
+      className="reset"
+      title={does.title}
+      aria-label={does.label}
+      disabled={ctx.readOnly}
+      onClick={() => resetAll(ctx, prop)}
+    >
+      ↺
+    </button>
+  );
+}
+
 function resetAll(ctx: Ctx, prop: string): void {
   ctx.actions.setProps(
     ctx.docId,
@@ -152,9 +189,11 @@ function resetAll(ctx: Ctx, prop: string): void {
   ctx.actions.breakCoalescing();
 }
 
-/** One vec3 per node, from the literal value or `fallback`. */
-function vecOf(n: NodeData, prop: string, fallback: Vec3): Vec3 {
-  return asVec3(n.props?.[prop]) ?? fallback;
+/** One vec3 per node, that an edit of one axis starts from. */
+function vecOf(ctx: Ctx, n: NodeData, prop: string, fallback: Vec3): Vec3 {
+  const own = ctx.recorded.value(n, prop);
+  if (own === undefined || own === null) return fallback;
+  return asVec3(own) ?? asVec3(ctx.shown(n.id, prop)) ?? fallback;
 }
 
 /** A vec3 prop: X, Y and Z fields; mixed components show `—`. */
@@ -173,7 +212,7 @@ function Vec3Control({
   step: number;
   digits?: number;
 }) {
-  const vecs = ctx.nodes.map((n) => vecOf(n, prop, fallback));
+  const vecs = ctx.nodes.map((n) => vecOf(ctx, n, prop, fallback));
   const component = (i: 0 | 1 | 2): number | Mixed => {
     const vals = vecs.map((v) => v[i]);
     return vals.every((x) => x === vals[0]) ? vals[0]! : MIXED;
@@ -255,7 +294,7 @@ function PropRow({
         ? inherited
         : def.default;
   const single = ctx.nodes.length === 1 ? ctx.nodes[0]! : null;
-  const displayed = single ? ctx.engine?.displayed(single.id, prop) : undefined;
+  const displayed = single ? ctx.shown(single.id, prop) : undefined;
   const isDefault = greyDefault === true && a === undefined;
   const common = {
     label: name,
@@ -272,7 +311,7 @@ function PropRow({
     control = (
       <FieldRow label={name} title={`${kind} value: click the badge to change it`}>
         <span className="non-literal">
-          {describe(a)}
+          <CodeText text={describe(a)} />
           {kind !== 'token' && displayed !== undefined && (
             <span className="muted">
               {' '}
@@ -412,22 +451,13 @@ function PropRow({
         propType={String(def.type)}
         displayed={displayed ?? (isMixed(v) ? undefined : v)}
         sources={ctx.actions.valueKindSources()}
+        place={{ docId: ctx.docId, nodeId: ctx.nodes[0]!.id, prop }}
         disabled={ctx.readOnly || isMixed(a)}
         onSet={(next) => set(next, true)}
+        onLiteral={() => setPlain(ctx, prop, String(def.type), inherited ?? def.default)}
       />
       {control}
-      {!isMixed(a) && a !== undefined && (
-        <button
-          type="button"
-          className="reset"
-          title={prop.includes('.') ? 'Remove the override' : 'Reset to default'}
-          aria-label={`Reset ${prop}`}
-          disabled={ctx.readOnly}
-          onClick={() => resetAll(ctx, prop)}
-        >
-          ↺
-        </button>
-      )}
+      <ResetButton ctx={ctx} prop={prop} />
     </div>
   );
 }
@@ -454,7 +484,7 @@ function Vec3Row({
   const a = authored(ctx, prop);
   const kind = isMixed(a) ? 'literal' : kindOf(a);
   const single = ctx.nodes.length === 1 ? ctx.nodes[0]! : null;
-  const displayed = single ? ctx.engine?.displayed(single.id, prop) : undefined;
+  const displayed = single ? ctx.shown(single.id, prop) : undefined;
   const inherited = inheritedTitle !== undefined && a === undefined;
   const name = label ?? prop;
   return (
@@ -468,28 +498,21 @@ function Vec3Row({
         propType="vec3"
         displayed={displayed ?? (isMixed(a) || a === undefined ? fallback : a)}
         sources={ctx.actions.valueKindSources()}
+        place={{ docId: ctx.docId, nodeId: ctx.nodes[0]!.id, prop }}
         disabled={ctx.readOnly || isMixed(a)}
         onSet={(next) => setAll(ctx, prop, next, true)}
+        onLiteral={() => setPlain(ctx, prop, 'vec3', fallback)}
       />
       {kind === 'literal' ? (
         <Vec3Control ctx={ctx} prop={prop} label={name} fallback={fallback} step={step} />
       ) : (
         <FieldRow label={name}>
-          <span className="non-literal">{describe(a)}</span>
+          <span className="non-literal">
+            <CodeText text={describe(a)} />
+          </span>
         </FieldRow>
       )}
-      {!isMixed(a) && a !== undefined && (
-        <button
-          type="button"
-          className="reset"
-          title={prop.includes('.') ? 'Remove the override' : 'Reset to default'}
-          aria-label={`Reset ${prop}`}
-          disabled={ctx.readOnly}
-          onClick={() => resetAll(ctx, prop)}
-        >
-          ↺
-        </button>
-      )}
+      <ResetButton ctx={ctx} prop={prop} />
     </div>
   );
 }
@@ -558,7 +581,7 @@ function MaterialsSection({ ctx, contents }: { ctx: Ctx; contents: ModelContents
       )}
       {contents.materials.map((m) => {
         const overrides = MATERIAL_PARAMS.filter(
-          (p) => ctx.nodes[0]!.props?.[materialKey(m.name, p)] !== undefined,
+          (p) => ctx.recorded.value(ctx.nodes[0]!, materialKey(m.name, p)) !== undefined,
         ).length;
         return (
           <details key={m.name} className="material-block" open={contents.materials.length <= 3}>
@@ -623,8 +646,8 @@ function PartTransformRows({ ctx, name }: { ctx: Ctx; name: string }) {
 }
 
 /** True if any part transform override of a glTF node is set on the model node. */
-function partMoved(node: NodeData, name: string): boolean {
-  return PART_TRANSFORMS.some((t) => node.props?.[partKey(name, t)] !== undefined);
+function partMoved(ctx: Ctx, node: NodeData, name: string): boolean {
+  return PART_TRANSFORMS.some((t) => ctx.recorded.value(node, partKey(name, t)) !== undefined);
 }
 
 function PartsSection({ ctx, contents }: { ctx: Ctx; contents: ModelContents }) {
@@ -658,11 +681,11 @@ function PartsSection({ ctx, contents }: { ctx: Ctx; contents: ModelContents }) 
       <ul className="part-list" role="list">
         {rows.map((r) => {
           const key = partKey(r.name, 'visible');
-          const own = node.props?.[key];
+          const own = ctx.recorded.value(node, key);
           const literal = own === undefined || typeof own === 'boolean';
           const visible = own !== false;
           const selected = part?.name === r.name;
-          const moved = partMoved(node, r.name);
+          const moved = partMoved(ctx, node, r.name);
           const expanded = open.has(r.name);
           const rowItem = (
             <li
@@ -855,7 +878,7 @@ function CameraSection({ ctx }: { ctx: Ctx }) {
 
 function LightSection({ ctx }: { ctx: Ctx }) {
   const kinds = new Set(
-    ctx.nodes.map((n) => (n.props?.kind as string | undefined) ?? 'directional'),
+    ctx.nodes.map((n) => (ctx.recorded.value(n, 'kind') as string | undefined) ?? 'directional'),
   );
   const only = kinds.size === 1 ? [...kinds][0] : null;
   return (
@@ -1113,7 +1136,19 @@ export function Inspector3D({
   const part = useScene3d((s) => selectedPart(s.part[docId], sel));
   const types = [...new Set(nodes.map((n) => n.type))];
   const only = types.length === 1 ? types[0]! : null;
-  const ctx = (type: string): Ctx => ({ docId, type, nodes, readOnly, actions, engine });
+  const shown = (id: string, prop: string) => engine?.displayed(id, prop);
+  const data = useEditor.getState().session?.store.getDoc(docId)?.data;
+  const recorded = recordedProps(data, useRecording(docId), nodes, shown);
+  const ctx = (type: string): Ctx => ({
+    docId,
+    type,
+    nodes,
+    readOnly,
+    actions,
+    engine,
+    shown,
+    recorded,
+  });
   const single = nodes.length === 1 ? nodes[0]! : null;
   const contents = single && single.type === 'model' ? readModelContents(engine, single) : null;
   return (
@@ -1161,7 +1196,10 @@ export function ViewportSection({
   const sceneDoc = sceneId ? session?.store.getDoc(sceneId) : undefined;
   const sceneRoot = (sceneDoc?.data as { root?: NodeData } | undefined)?.root ?? null;
   const cams = cameraNodes(sceneRoot);
-  const current = node.props?.camera;
+  const shown = (id: string, prop: string) => engineFor(docId)?.displayed(id, prop);
+  const data = session?.store.getDoc(docId)?.data;
+  const recorded = recordedProps(data, useRecording(docId), [node], shown);
+  const current = recorded.value(node, 'camera');
   const choices = [
     { value: '', label: cams[0] ? `(first camera: ${cams[0].name})` : '(first camera)' },
     ...cams.map((c) => ({ value: c.name, label: c.name })),
@@ -1175,9 +1213,13 @@ export function ViewportSection({
     readOnly,
     actions,
     engine: undefined,
+    shown,
+    recorded,
   };
   const params = (node.params ?? {}) as Record<string, unknown>;
   const defs = sceneId ? actions.componentParams(sceneId) : {};
+  // While a state is pinned, the scene's params are recorded in it, as an instance's are.
+  const pinned = usePinnedParams(docId, node.id);
   return (
     <section className="viewport-section">
       <h3>Viewport</h3>
@@ -1225,9 +1267,9 @@ export function ViewportSection({
           key={name}
           name={name}
           def={def}
-          value={params[name]}
+          value={pinned?.has(name) ? pinned.get(name) : params[name]}
           readOnly={readOnly}
-          onSet={(v) => actions.setParam(docId, node.id, 'params', name, v)}
+          onSet={(v, final) => actions.setParam(docId, node.id, 'params', name, v, final)}
         />
       ))}
     </section>
@@ -1329,7 +1371,8 @@ function SceneParamRow({
   def: SceneParamDef;
   value: unknown;
   readOnly: boolean;
-  onSet(v: unknown): void;
+  /** `final`: false for the steps of a gesture. */
+  onSet(v: unknown, final?: boolean): void;
 }) {
   const v = value === undefined ? def.default : value;
   const common = {
@@ -1341,7 +1384,9 @@ function SceneParamRow({
   if (kindOf(value) !== 'literal')
     control = (
       <FieldRow label={name}>
-        <span className="non-literal">{describe(value)}</span>
+        <span className="non-literal">
+          <CodeText text={describe(value)} />
+        </span>
       </FieldRow>
     );
   else if (def.type === 'number' || def.type === 'integer')
@@ -1349,7 +1394,7 @@ function SceneParamRow({
       <NumberField
         {...common}
         value={typeof v === 'number' ? v : 0}
-        onChange={(n, final) => final && onSet(def.type === 'integer' ? Math.round(n) : n)}
+        onChange={(n, final) => onSet(def.type === 'integer' ? Math.round(n) : n, final)}
       />
     );
   else if (def.type === 'boolean')
@@ -1359,7 +1404,7 @@ function SceneParamRow({
       <ColorField
         {...common}
         value={typeof v === 'string' ? v : MIXED}
-        onChange={(c, final) => final && onSet(c)}
+        onChange={(c, final) => onSet(c, final)}
       />
     );
   else if (def.type === 'enum')
@@ -1376,7 +1421,7 @@ function SceneParamRow({
       <TextField
         {...common}
         value={v === null || v === undefined ? '' : String(v)}
-        onChange={onSet}
+        onChange={(text) => onSet(text)}
       />
     );
   return (

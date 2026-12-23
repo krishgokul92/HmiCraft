@@ -4,7 +4,8 @@
  */
 import { useState } from 'react';
 
-import { isMixed, type Mixed } from '../ui/fields';
+import { isMixed, NumInput, type Mixed } from '../ui/fields';
+import './grid-section.css';
 
 /** A valid track (02 § 2.6.3): `"120"` px, `"1fr"`, `"auto"`. */
 export const TRACK_RE = /^([0-9]+(\.[0-9]+)?(fr)?|auto)$/;
@@ -51,8 +52,10 @@ function TrackInput({
       disabled={disabled}
       value={text}
       title='"120" (px), "1fr" or "auto"'
-      onFocus={() => setEditing(true)}
-      onChange={(e) => setText(e.target.value)}
+      onChange={(e) => {
+        setEditing(true);
+        setText(e.target.value);
+      }}
       onBlur={() => {
         setEditing(false);
         if (parsed !== null && parsed !== value) onCommit(parsed);
@@ -62,7 +65,7 @@ function TrackInput({
         if (e.key === 'Enter') e.currentTarget.blur();
         if (e.key === 'Escape') {
           setText(value);
-          e.currentTarget.blur();
+          setEditing(false);
         }
       }}
     />
@@ -160,19 +163,15 @@ export function GridLineField({
           auto
         </label>
         {!auto && (
-          <input
-            aria-label={label}
+          <NumInput
+            label={label}
             className="num"
-            type="number"
             min={1}
             step={1}
             disabled={disabled}
             placeholder={mixed ? '—' : undefined}
-            value={mixed ? '' : String(value)}
-            onChange={(e) => {
-              const n = Math.floor(Number(e.target.value));
-              if (Number.isFinite(n) && n >= 1) onChange(n);
-            }}
+            value={mixed ? undefined : value}
+            onCommit={(n) => n !== undefined && onChange(Math.floor(n))}
           />
         )}
       </span>

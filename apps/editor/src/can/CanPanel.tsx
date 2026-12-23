@@ -3,7 +3,7 @@
  * and the fields they feed. During Play the values come from the bus log in Play's snapshots,
  * decoded with the catalog as the player does; the simulated bus is switched per message or for
  * all, a signal's value can be typed to send its message, and recordings replay. The bus log
- * shows the newest frames. Nothing here changes the project.
+ * shows the newest frames. Of the project the tab changes one thing: each message's time limit.
  */
 import {
   canBytes,
@@ -13,12 +13,14 @@ import {
   canValueText,
   parseCanLog,
   type CanDecoded,
+  type CanInput,
   type CanSignalDef,
 } from '@hmicraft/model';
 import { useMemo, useState } from 'react';
 
 import { useEditor } from '../state/editor-store';
 import { usePlay } from '../state/play-store';
+import { NumberField } from '../ui/fields';
 import {
   idText,
   messageKey,
@@ -33,6 +35,9 @@ import './can.css';
 export interface CanPanelActions extends DbcFileActions {
   /** Picks a recording (`.log`, `.asc`) and reads it. */
   pickCanLog?(): Promise<{ name: string; text: string } | null>;
+  /** Sets how long a message's values stand without a frame; 0: for ever. */
+  setCanTimeout?(docId: string, message: string, timeoutMs: number): string | null;
+  breakCoalescing?(): void;
 }
 
 /** Rows of the bus log shown. */
@@ -73,16 +78,30 @@ export function liveSignals(
 
 const spacedHex = (hex: string) => (hex.toUpperCase().match(/../g) ?? []).join(' ');
 
-/** A typed value for a signal: a name of its `values`, or a number. */
-function parseSignalValue(sig: CanSignalDef, text: string): number | string | null {
-  const t = text.trim();
+/** A signal's value as it is edited. */
+const editedValue = (d: CanDecoded): string => d.label ?? String(Number(d.value.toPrecision(12)));
+
+/**
+ * What was typed for a signal: a name of its `values` or the raw number of one (as raw bits), or a
+ * number, with the signal's unit or without. Null for anything else, such as `20,5` or `0x64`:
+ * the part of it that is a number is not what was meant.
+ */
+function parseSignalValue(sig: CanSignalDef, text: string): bigint | number | null {
+  const t = text.trim().toLowerCase();
+  const named = Object.entries(sig.values ?? {}).find(([, name]) => name.toLowerCase() === t);
+  if (named !== undefined) return BigInt(named[0]);
+  const [, digits, unit] = /^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)\s*(.*)$/.exec(t) ?? [];
+  const n = Number(digits);
+  if (!Number.isFinite(n) || (unit !== '' && unit !== sig.unit?.trim().toLowerCase())) return null;
+  return sig.values?.[String(n)] === undefined ? n : BigInt(n);
+}
+
+/** What can be typed for a signal, for the field that did not take it. */
+function valueHint(sig: CanSignalDef): string {
   const names = Object.values(sig.values ?? {});
-  const named = names.find((n) => n.toLowerCase() === t.toLowerCase());
-  if (named !== undefined) return named;
-  const n = Number(t.replace(/\s*[^\d.eE+-].*$/, ''));
-  if (t === '' || !Number.isFinite(n)) return null;
-  const byRaw = sig.values?.[String(n)];
-  return byRaw ?? n;
+  const some = names.slice(0, 8).join(', ');
+  if (names.length === 0) return 'Not a number. Example: 20.5';
+  return `Not a value of ${sig.name}. Type a number or one of: ${some}${names.length > 8 ? '…' : ''}`;
 }
 
 function Switch({
@@ -119,29 +138,40 @@ function MessageCard({
   decoded,
   last,
   playing,
+  setLimit,
 }: {
   m: CatalogMessage;
   live: LiveMessage | undefined;
   decoded: Map<string, CanDecoded> | undefined;
   last: LiveFrame | undefined;
   playing: boolean;
+  /** Changes the time limit; absent: it cannot be changed now. */
+  setLimit: ((ms: number, final: boolean) => void) | undefined;
 }) {
   const actions = useCanLive((s) => s.actions);
+  const simulation = usePlay((s) => s.simulation);
   const liveData = usePlay((s) => s.liveData);
   const [editing, setEditing] = useState<string | null>(null);
   const [text, setText] = useState('');
+  const [wrong, setWrong] = useState(false);
   const onWrite = m.def.cycleMs === 0;
   const used = m.fields.size > 0;
+  const limit = m.def.timeoutMs ?? 0;
   const send = (sig: CanSignalDef) => {
-    const value = parseSignalValue(sig, text);
+    const last = decoded?.get(sig.name);
+    // Left as it was, it goes out again as it came.
+    const value =
+      last !== undefined && text === editedValue(last) ? last.raw : parseSignalValue(sig, text);
+    setWrong(value === null);
+    if (value === null) return;
     setEditing(null);
-    if (value === null || !actions) return;
-    const values: Record<string, number | string | boolean> = {};
+    if (!actions) return;
+    const values: Record<string, CanInput> = {};
     for (const s of m.def.signals) {
       const d = decoded?.get(s.name);
       const field = m.fields.get(s.name);
       const fromField = field !== undefined ? liveData[field] : undefined;
-      if (d) values[s.name] = d.label ?? d.value;
+      if (d) values[s.name] = d.raw;
       else if (
         typeof fromField === 'number' ||
         typeof fromField === 'string' ||
@@ -150,6 +180,10 @@ function MessageCard({
         values[s.name] = fromField;
     }
     values[sig.name] = value;
+    // The page the signal is on, or the frame would go out without it.
+    const mux = m.def.signals.find((s) => s.multiplexer === true);
+    if (mux !== undefined && sig.multiplexValue !== undefined)
+      values[mux.name] = BigInt(sig.multiplexValue);
     actions.frame({
       id: m.def.id,
       ...(m.def.extended ? { extended: true } : {}),
@@ -179,11 +213,13 @@ function MessageCard({
             <Switch
               on={live?.simulated ?? false}
               label={`Simulate ${m.def.name}`}
-              disabled={!used || !actions}
+              disabled={!used || !actions || !simulation}
               title={
-                used
-                  ? 'Send it from its fields’ own values'
-                  : 'No field reads this message: nothing to simulate'
+                !simulation
+                  ? 'Simulation is off (Data panel)'
+                  : used
+                    ? 'Send it from its fields’ own values'
+                    : 'No field reads this message: nothing to simulate'
               }
               onChange={(on) => actions?.simulate(m.source, m.def.name, on)}
             />
@@ -200,11 +236,17 @@ function MessageCard({
             {editing === key ? (
               <input
                 className="can-edit"
+                data-enter-only
                 aria-label={`Send ${s.name}`}
+                aria-invalid={wrong}
+                title={wrong ? valueHint(s) : undefined}
                 autoFocus
                 value={text}
                 spellCheck={false}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  setWrong(false);
+                }}
                 onBlur={() => setEditing(null)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') send(s);
@@ -218,7 +260,8 @@ function MessageCard({
                 title="Click to send this message with another value"
                 disabled={!actions}
                 onClick={() => {
-                  setText(d ? (d.label ?? String(Number(d.value.toPrecision(12)))) : '');
+                  setText(d ? editedValue(d) : '');
+                  setWrong(false);
                   setEditing(key);
                 }}
               >
@@ -236,10 +279,36 @@ function MessageCard({
           </div>
         );
       })}
+      {!playing && used && (
+        <div className="can-limit">
+          <NumberField
+            label="Time limit"
+            value={limit}
+            min={0}
+            step={100}
+            digits={0}
+            suffix="ms"
+            disabled={setLimit === undefined}
+            title="Without a frame for this long, the message's values are gone and the design shows its fallback. 0: the last values stay for ever"
+            onChange={(ms, final) => setLimit?.(ms, final)}
+          />
+          {limit === 0 && <span className="muted">no limit</span>}
+        </div>
+      )}
+      {playing && live?.silent === true && (
+        <p className="can-silent" role="status">
+          {last === undefined
+            ? 'No frame yet'
+            : last.dir === 'sim'
+              ? 'No frame comes now'
+              : `No frame for ${limit} ms`}
+          : its fields have no value.
+        </p>
+      )}
       <footer>
         {last ? <span className="can-bytes">{spacedHex(last.data)}</span> : null}
         {last ? ' · ' : ''}
-        {onWrite ? 'on write' : `${m.def.cycleMs ?? 100} ms`}
+        {onWrite ? 'on write' : `every ${m.def.cycleMs ?? 100} ms`}
         {from ? ` · ${from}` : ''}
         {live && live.frames > 0
           ? ` · ${live.frames} ${live.frames === 1 ? 'frame' : 'frames'}`
@@ -289,6 +358,7 @@ export function CanPanel({ actions }: { actions: CanPanelActions }) {
   const hold = useCanLive((s) => s.hold);
   const replay = useCanLive((s) => s.replay);
   const playActions = useCanLive((s) => s.actions);
+  const simulation = usePlay((s) => s.simulation);
   const catalog = useMemo(
     () => (session ? projectCatalog(session.store) : { messages: [], byKey: new Map() }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -353,8 +423,10 @@ export function CanPanel({ actions }: { actions: CanPanelActions }) {
           <Switch
             on={anySimulated}
             label="Simulated bus"
-            disabled={!playActions || simulatable.length === 0}
-            title="The simulated bus for every message"
+            disabled={!playActions || simulatable.length === 0 || !simulation}
+            title={
+              simulation ? 'The simulated bus for every message' : 'Simulation is off (Data panel)'
+            }
             onChange={(on) => {
               for (const m of simulatable) playActions?.simulate(m.source, m.def.name, on);
             }}
@@ -442,6 +514,15 @@ export function CanPanel({ actions }: { actions: CanPanelActions }) {
             decoded={showLive ? decoded.get(m)?.signals : undefined}
             last={showLive ? decoded.get(m)?.last : undefined}
             playing={showLive}
+            setLimit={
+              actions.setCanTimeout && session?.store.readOnly === false
+                ? (ms, final) => {
+                    const error = actions.setCanTimeout?.(m.docId, m.def.name, ms);
+                    if (final) actions.breakCoalescing?.();
+                    if (error) toast(error, 'error');
+                  }
+                : undefined
+            }
           />
         ))}
       </div>

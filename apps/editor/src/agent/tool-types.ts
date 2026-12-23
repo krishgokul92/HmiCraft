@@ -56,6 +56,12 @@ export interface Tool {
  */
 export const MAX_TEXT = 48_000;
 
+/**
+ * Text as every reader takes it. A cut can go through the middle of an emoji, and Claude's API
+ * refuses the whole request for half a character.
+ */
+export const wellFormed = (t: string): string => t.replace(/\p{Surrogate}/gu, '\uFFFD');
+
 export function textResult(t: string): ToolResult {
   const cut =
     t.length <= MAX_TEXT

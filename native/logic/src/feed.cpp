@@ -9,7 +9,10 @@ namespace artz::logic {
 
 namespace {
 
-/** `^wss?:\/\/\S+$` without regard to case. */
+/**
+ * `^wss?:\/\/[^\s\\]+$` without regard to case. Browsers and Windows disagree about the computer
+ * that an address with a backslash names.
+ */
 bool isFeedUrl(const std::string& url) {
   std::string lower = url;
   for (char& c : lower) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
@@ -20,7 +23,9 @@ bool isFeedUrl(const std::string& url) {
   if (at >= url.size()) return false;
   for (size_t i = at; i < url.size(); i++) {
     const unsigned char c = static_cast<unsigned char>(url[i]);
-    if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v') return false;
+    if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v' || c == '\\') {
+      return false;
+    }
   }
   return true;
 }

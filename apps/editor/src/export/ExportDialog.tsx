@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 
+import { FeedAddresses } from '../play/FeedQuestion';
 import { useExportUi, type WebExporter } from './exporter';
 import type { ExportOptions } from './web-export';
 
@@ -117,6 +118,7 @@ function ExportForm({ exporter }: { exporter: WebExporter }) {
             />{' '}
             Data feeds (connect to the project’s external feeds)
           </label>
+          {options.dataFeeds && <FeedAddresses />}
           <label className="toggle">
             <input
               type="checkbox"

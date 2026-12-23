@@ -10,6 +10,7 @@ import type { Doc } from '@hmicraft/model';
 import { useState } from 'react';
 
 import { CheckboxField, FieldRow, NumberField, SelectField, TextField } from '../ui/fields';
+import { useTyped } from '../ui/typed-text';
 import type { AssetsActions } from './asset-controller';
 import { useAssetFiles } from './asset-files';
 import {
@@ -194,20 +195,11 @@ function MaxSizeField({
   disabled: boolean;
   onChange(v: number | undefined): void;
 }) {
-  const [text, setText] = useState(value === undefined ? '' : String(value));
-  const [editing, setEditing] = useState(false);
-  const shown = value === undefined ? '' : String(value);
-  if (!editing && text !== shown) setText(shown);
-  const commit = () => {
-    setEditing(false);
-    const t = text.trim();
-    if (t === '') onChange(undefined);
-    else {
-      const n = Math.round(Number(t));
-      if (Number.isFinite(n) && n >= 1) onChange(n);
-      else setText(shown);
-    }
-  };
+  const typed = useTyped(value === undefined ? '' : String(value), (text) => {
+    const n = Math.round(Number(text));
+    if (text.trim() === '') onChange(undefined);
+    else if (Number.isFinite(n) && n >= 1) onChange(n);
+  });
   return (
     <FieldRow label="maxSize" title="Longest side in px after decoding; empty = no limit">
       <input
@@ -216,13 +208,7 @@ function MaxSizeField({
         inputMode="numeric"
         placeholder="no limit"
         disabled={disabled}
-        value={text}
-        onFocus={() => setEditing(true)}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur();
-        }}
+        {...typed}
       />
     </FieldRow>
   );

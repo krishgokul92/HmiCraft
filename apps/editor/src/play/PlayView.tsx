@@ -3,9 +3,10 @@
  * that hosts the sandboxed player iframe (08 § 8.1). The iframe and its protocol session are
  * attached by `attachPlayer`, which the protocol integration provides.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { TIME_SCALES, usePlay, type PlayOptions } from '../state/play-store';
+import { FeedQuestion } from './FeedQuestion';
 import { LiveEditToggle } from './LiveEditToggle';
 
 /** Mounts a running prototype into `stage`; returns a cleanup. Set by the Play integration. */
@@ -35,6 +36,8 @@ export function PlayView({ attach }: { attach: PlayerAttach | null }) {
   const paused = usePlay((s) => s.paused);
   const timeScale = usePlay((s) => s.timeScale);
   const options = usePlay((s) => s.options);
+  /** "Not now" holds until Play stops: the view closes then. */
+  const [later, setLater] = useState(false);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -99,6 +102,7 @@ export function PlayView({ attach }: { attach: PlayerAttach | null }) {
         <span className="spacer" />
         <span className={`play-status ${status}`}>{statusText(status, error)}</span>
       </div>
+      {!later && <FeedQuestion onLater={() => setLater(true)} />}
       <div className="play-stage" ref={stageRef}>
         {!attach && (
           <p className="panel-empty">The Play runtime is not available in this build yet.</p>

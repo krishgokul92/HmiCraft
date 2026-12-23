@@ -6,7 +6,7 @@
 import { getInterpolation, getNodeTypeDef, getPropDef } from '@hmicraft/schema';
 import type { ReactNode } from 'react';
 
-import { ValueKindBadge, kindOf } from '../ui/value-kind';
+import { ValueKindBadge, kindOf, plainValue } from '../ui/value-kind';
 
 import { engineFor } from '../canvas/registry';
 import { findNode, rootNode, type NodeData } from '../project/nodes';
@@ -15,10 +15,12 @@ import { ComponentSection, type ComponentActions } from './ComponentSection';
 import { NavigatorSection, ScreenSection, type ScreenResources } from './ScreenSection';
 import { GridLineField, GridTracksField, layoutPropShown, trackList } from './GridSection';
 import { InstanceSection, RepeaterSection, type ParamsActions } from './ParamsSection';
+import { recordedProps } from './recorded-props';
 import { PathDataField, ShadowField, ViewBoxField } from './VectorFields';
 import { Inspector3D, ViewportSection, is3dType } from './Inspector3D';
 import { docView, useEditor } from '../state/editor-store';
 import { usePlay } from '../state/play-store';
+import { useRecording } from '../state/recording';
 import { PlayInspector } from '../play/PlayInspector';
 import { useLiveEdit } from '../play/live-edit';
 import { useStateMap } from '../state-map/map-store';
@@ -27,6 +29,7 @@ import { PaintField } from '../ui/PaintEditor';
 import { NineSliceField, SidesField } from '../ui/SidesField';
 import {
   CheckboxField,
+  CodeText,
   ColorField,
   ConstraintField,
   FieldRow,
@@ -177,6 +180,8 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
   // P1 live edit: the design stays editable while Play runs beside it.
   const liveEdit = useLiveEdit((s) => s.on);
   const mapFront = useStateMap((s) => s.front);
+  // Where edits go (07 § 7.5, 7.8): the design, the pinned state, or a key at the playhead.
+  const recording = useRecording(docId);
   const doc = docId ? session?.store.getDoc(docId) : undefined;
   const root = rootNode(doc);
   const nodes = selection
@@ -247,11 +252,13 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
   }
   /** A prop is shown when every selected node's type has it. */
   const has = (prop: string) => types.every((t) => getPropDef(t, prop) !== undefined);
-  const authored = (prop: string): unknown | Mixed => {
-    const vals = nodes.map((n) => (n.props && prop in n.props ? n.props[prop] : undefined));
-    const first = JSON.stringify(vals[0]);
-    return vals.every((v) => JSON.stringify(v) === first) ? vals[0] : MIXED;
-  };
+  const engine = engineFor(docId);
+  // Fields show the value that an edit of them starts from, so a gradient edited stop by stop
+  // keeps every stop.
+  const recorded = recordedProps(doc.data, recording, nodes, (id, prop) =>
+    engine?.displayed(id, prop),
+  );
+  const authored = recorded.all;
   const effective = (prop: string): unknown | Mixed => {
     const a = authored(prop);
     if (isMixed(a)) return a;
@@ -269,6 +276,29 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
     );
     if (final) actions.breakCoalescing();
   };
+  /**
+   * What an edit to "none" stores: in the design nothing, in a state or a key that there is none.
+   * Nothing there would mean the design's value.
+   */
+  const none = (prop: string): unknown =>
+    recorded.inDesign ? undefined : (getPropDef(types[0]!, prop)?.default ?? null);
+  /** Gives every node a value of its own. */
+  const setEach = (prop: string, value: (n: NodeData) => unknown) => {
+    actions.setProps(
+      docId,
+      nodes.map((n) => ({ nodeId: n.id, prop, value: value(n) })),
+      `Change ${prop}`,
+    );
+    actions.breakCoalescing();
+  };
+  /** What a node displays for a prop, as a plain value. */
+  const plain = (n: NodeData, prop: string): unknown => {
+    const shown = engine?.displayed(n.id, prop);
+    if (shown !== undefined) return shown;
+    const def = getPropDef(n.type, prop);
+    const own = recorded.value(n, prop);
+    return plainValue(own, String(def?.type), actions.valueKindSources()) ?? def?.default;
+  };
   const reset = (prop: string) => {
     actions.setProps(
       docId,
@@ -278,17 +308,14 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
     actions.breakCoalescing();
   };
 
-  const engine = engineFor(docId);
-  const measured = (prop: 'width' | 'height'): number | undefined => {
-    if (nodes.length !== 1) return undefined;
-    const b = engine?.layoutBox(nodes[0]!.id);
-    return b ? b[prop] : undefined;
-  };
-
   const field = (prop: string): ReactNode => {
     const def = getPropDef(types[0]!, prop);
     if (!def) return null;
     const a = authored(prop);
+    const resetAct = recorded.reset(prop, {
+      label: `Reset ${prop} to default`,
+      title: 'Reset to default',
+    });
     const kind = isMixed(a) ? 'literal' : kindOf(a);
     const v = effective(prop);
     const label = prop;
@@ -302,7 +329,7 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
             {typeof shownValue === 'string' && shownValue.startsWith('#') && (
               <span className="swatch" style={{ background: `#${shownValue.slice(1, 7)}` }} />
             )}
-            {describe(a)}
+            <CodeText text={describe(a)} />
             {kind !== 'token' && shownValue !== undefined && (
               <span className="muted">
                 {' '}
@@ -312,7 +339,10 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
                   : Array.isArray(shownValue)
                     ? // A repeater's items (02 § 2.6.11): the count, not the whole list.
                       `[${shownValue.length} ${shownValue.length === 1 ? 'item' : 'items'}]`
-                    : JSON.stringify(shownValue)}
+                    : typeof shownValue === 'number'
+                      ? // Without the noise of binary fractions: 0.2, not 0.19999999999999996.
+                        String(+shownValue.toPrecision(6))
+                      : JSON.stringify(shownValue)}
               </span>
             )}
           </span>
@@ -323,7 +353,7 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
         <ShadowField
           value={v}
           disabled={readOnly}
-          onChange={(next, final) => set(prop, next ?? undefined, final)}
+          onChange={(next, final) => set(prop, next ?? none(prop), final)}
         />
       );
     } else if (prop === 'd' && types.every((t) => t === 'path')) {
@@ -339,7 +369,7 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
         <ViewBoxField
           value={v}
           disabled={readOnly}
-          onChange={(vb) => set(prop, vb ?? undefined, true)}
+          onChange={(vb) => set(prop, vb ?? none(prop), true)}
         />
       );
     } else if (prop === 'nineSlice' && types.every((t) => t === 'image')) {
@@ -352,7 +382,7 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
           value={v}
           image={image}
           disabled={readOnly}
-          onChange={(next, final) => set(prop, next ?? undefined, final)}
+          onChange={(next, final) => set(prop, next ?? none(prop), final)}
         />
       );
     } else if (prop === 'guide' && def.nodeTypes !== undefined) {
@@ -364,7 +394,7 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
             aria-label={label}
             disabled={readOnly}
             value={isMixed(v) ? '(mixed)' : current}
-            onChange={(e) => set(prop, e.target.value || undefined, true)}
+            onChange={(e) => set(prop, e.target.value || none(prop), true)}
           >
             {isMixed(v) && <option value="(mixed)">Mixed</option>}
             <option value="">(none)</option>
@@ -387,7 +417,7 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
             aria-label={label}
             disabled={readOnly}
             value={isMixed(v) ? '' : String(v ?? '')}
-            onChange={(e) => set(prop, e.target.value || undefined, true)}
+            onChange={(e) => set(prop, e.target.value || none(prop), true)}
           >
             <option value="">(none)</option>
             {assets.map((x) => (
@@ -492,6 +522,28 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
             />
           );
           break;
+        case 'size': {
+          const size = prop === 'height' ? 'height' : 'width';
+          const measured = (n: NodeData) => engine?.layoutBox(n.id)?.[size];
+          const own = nodes.length === 1 ? measured(nodes[0]!) : undefined;
+          control = (
+            <SizeField
+              label={label}
+              disabled={readOnly}
+              value={
+                isMixed(v)
+                  ? v
+                  : typeof v === 'number' || v === 'hug' || v === 'fill'
+                    ? v
+                    : (own ?? 0)
+              }
+              measured={own}
+              onChange={(n, final) => set(prop, n, final)}
+              onFixed={() => setEach(prop, (n) => Math.round(measured(n) ?? 100))}
+            />
+          );
+          break;
+        }
         case 'corners':
         case 'insets':
           // One value, or one per corner ([tl, tr, br, bl]) or side ([t, r, b, l]).
@@ -518,7 +570,9 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
         key={prop}
         onContextMenu={(e) => {
           e.preventDefault();
-          if (!readOnly) ifConfirmed(`Reset ${prop} to its default?`, () => reset(prop));
+          if (readOnly) return;
+          if (recorded.inDesign) ifConfirmed(`Reset ${prop} to its default?`, () => reset(prop));
+          else if (resetAct) ifConfirmed(`${resetAct.label}?`, () => reset(prop));
         }}
       >
         <ValueKindBadge
@@ -526,16 +580,19 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
           propType={String(def.type)}
           displayed={nodes.length === 1 ? engine?.displayed(nodes[0]!.id, prop) : undefined}
           sources={actions.valueKindSources()}
+          place={{ docId, nodeId: nodes[0]!.id, prop }}
           disabled={readOnly || isMixed(a)}
           smoothable={types.every((t) => getInterpolation(t, prop) !== 'switch')}
           onSet={(next) => set(prop, next, true)}
+          onLiteral={() => setEach(prop, (n) => plain(n, prop))}
         />
         {control}
-        {!isMixed(a) && a !== undefined && (
+        {resetAct && (
           <button
             type="button"
             className="reset"
-            title="Reset to default"
+            title={resetAct.title}
+            aria-label={resetAct.label}
             disabled={readOnly}
             onClick={() => reset(prop)}
           >
@@ -580,11 +637,6 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
     const v = effective(prop);
     return isMixed(v) ? v : trackList(v);
   };
-  const sizeValue = (p: 'width' | 'height'): number | 'hug' | 'fill' | Mixed => {
-    const v = effective(p);
-    if (isMixed(v)) return v;
-    return typeof v === 'number' || v === 'hug' || v === 'fill' ? v : (measured(p) ?? 0);
-  };
 
   return (
     <div className="inspector">
@@ -612,26 +664,8 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
               {field('y')}
             </div>
           )}
-          <div className="prop-row">
-            <span className="kind-badge kind-literal">•</span>
-            <SizeField
-              label="width"
-              value={sizeValue('width')}
-              measured={measured('width')}
-              disabled={readOnly}
-              onChange={(v, final) => set('width', v, final)}
-            />
-          </div>
-          <div className="prop-row">
-            <span className="kind-badge kind-literal">•</span>
-            <SizeField
-              label="height"
-              value={sizeValue('height')}
-              measured={measured('height')}
-              disabled={readOnly}
-              onChange={(v, final) => set('height', v, final)}
-            />
-          </div>
+          {field('width')}
+          {field('height')}
           <ConstraintField
             h={effective('constraintH') as ConstraintH | Mixed}
             v={effective('constraintV') as ConstraintV | Mixed}
@@ -690,13 +724,13 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
             label="column"
             value={gridLine('gridColumn')}
             disabled={readOnly}
-            onChange={(v) => set('gridColumn', v === null ? undefined : v, true)}
+            onChange={(v) => set('gridColumn', v ?? none('gridColumn'), true)}
           />
           <GridLineField
             label="row"
             value={gridLine('gridRow')}
             disabled={readOnly}
-            onChange={(v) => set('gridRow', v === null ? undefined : v, true)}
+            onChange={(v) => set('gridRow', v ?? none('gridRow'), true)}
           />
           {['gridColumnSpan', 'gridRowSpan', 'alignSelf', 'ignoreLayout'].filter(has).map(field)}
         </section>
@@ -754,7 +788,9 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
                   label="Columns"
                   value={columns}
                   disabled={readOnly}
-                  onChange={(t) => set('gridColumns', t.length === 0 ? undefined : t, true)}
+                  onChange={(t) =>
+                    set('gridColumns', t.length === 0 ? none('gridColumns') : t, true)
+                  }
                 />
               ))}
             {grid &&
@@ -765,7 +801,7 @@ export function Inspector({ actions }: { actions: InspectorActions }) {
                   label="Rows"
                   value={rows}
                   disabled={readOnly}
-                  onChange={(t) => set('gridRows', t.length === 0 ? undefined : t, true)}
+                  onChange={(t) => set('gridRows', t.length === 0 ? none('gridRows') : t, true)}
                 />
               ))}
           </section>

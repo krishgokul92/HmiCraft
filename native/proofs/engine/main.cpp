@@ -23,7 +23,7 @@
  *
  * A task (written by native/tools/engine-golden.mts from a golden fixture):
  *   {package, out, mode, deviceProfile, locale, theme, seed, rootDocId, steps, calls, inputs,
- *    background, resolution, checkerboard, clock}
+ *    background, resolution, checkerboard, clock, simulate (false: as in a car without values)}
  * `out` gets the picture (int32 width, int32 height, RGBA rows from the top) at the size of the
  * device screen; `out`.json gets the errors and warnings of the project.
  */
@@ -75,7 +75,8 @@ bool call(artz::logic::Player& player, const std::string& name, const Value& arg
     return args.isList() && i < args.size() ? args.item(i) : Value::null();
   };
   if (name == "setDataOverride") {
-    player.setDataOverride(artz::logic::str(arg(0)), arg(1));
+    // Null clears an override (05 § 5.9).
+    player.setDataOverride(artz::logic::str(arg(0)), arg(1).isNull() ? artz::Value() : arg(1));
   } else if (name == "setTheme") {
     player.setTheme(artz::logic::str(arg(0)));
   } else if (name == "setLocale") {
@@ -101,6 +102,8 @@ std::string run(artz::engine::Engine& engine, const std::string& taskPath) {
 
   artz::engine::Options options;
   options.play = stringField(task, "mode") == "play";
+  const Value* simulate = field(task, "simulate");
+  options.simulate = simulate == nullptr || !simulate->isBoolean() || simulate->asBoolean();
   options.deviceProfile = stringField(task, "deviceProfile");
   options.width = num(field(task, "width"), 0);
   options.height = num(field(task, "height"), 0);
@@ -247,6 +250,7 @@ int damage(const artz::render::Gl& gl, int count, int first, int argc, char** ar
         return 1;
       }
       artz::engine::Options options;
+      options.simulate = true;
       options.clock = []() { return 0.0; };
       options.utcOffsetMinutes = [](double) { return 0.0; };
       if (!engine->load(std::move(bytes), options, error)) {
@@ -292,6 +296,7 @@ int soak(const artz::render::Gl& gl, int argc, char** argv) {
   }
   artz::engine::Options options;
   options.play = true;
+  options.simulate = true;
   if (!engine->load(std::move(package), options, error)) {
     std::fprintf(stderr, "%s\n", error.c_str());
     return 1;
@@ -384,6 +389,7 @@ int speed(const artz::render::Gl& gl, int argc, char** argv) {
   }
   artz::engine::Options options;
   options.play = true;
+  options.simulate = true;
   options.width = width;
   options.height = height;
   options.clock = []() { return 1768470060000.0; };

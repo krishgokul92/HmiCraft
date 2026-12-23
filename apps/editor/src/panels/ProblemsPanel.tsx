@@ -65,6 +65,7 @@ function FixControl({ fix }: { fix: QuickFixOffer }) {
     return (
       <input
         className="fix-input"
+        data-enter-only
         autoFocus
         aria-label="New name"
         placeholder="new name (blank = automatic)"
@@ -163,8 +164,14 @@ export function ProblemsPanel({ actions }: { actions: ProblemsActions }) {
                   title={`${p.code} at ${p.path || '/'}`}
                 >
                   <span className="sev">{ICON[p.severity] ?? '!'}</span>
-                  <span className="msg">{p.message}</span>
-                  {fix ? <FixControl fix={fix} /> : <span className="where">{p.nodeId ?? ''}</span>}
+                  <div className="problem-body">
+                    <span className="msg">{p.message}</span>
+                    {fix ? (
+                      <FixControl fix={fix} />
+                    ) : (
+                      <span className="where">{p.nodeId ?? ''}</span>
+                    )}
+                  </div>
                 </li>
               );
             })}

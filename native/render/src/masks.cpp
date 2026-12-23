@@ -39,7 +39,14 @@ MaskSheet::~MaskSheet() {
 }
 
 void MaskSheet::beginFrame() {
-  if (texels_ > kAlwaysKept && used_ < texels_ / 4) {
+  const bool unused = texels_ > kAlwaysKept && used_ < texels_ / 4;
+  // Some rows are left for the masks of a whole new screen. A drawing that fills the texture by
+  // itself gains nothing from starting again.
+  const bool nearlyFull = rows_ > 0 && rows_ > mostRows_ - mostRows_ / 8 &&
+                          used_ < size_t{kWidth} * static_cast<size_t>(rows_) / 2;
+  fresh_ = unused || nearlyFull || (missed_ && !fresh_);
+  missed_ = false;
+  if (fresh_) {
     shelves_.clear();
     free_.clear();
     rows_ = 0;
@@ -98,7 +105,10 @@ bool MaskSheet::place(MaskPart& part) {
       mostRows_ = std::min<int>(most, 8192);
     }
     const int height = (part.height + 3) / 4 * 4;
-    if (rows_ + height > mostRows_) return false;
+    if (rows_ + height > mostRows_) {
+      missed_ = true;
+      return false;
+    }
     shelves_.push_back({rows_, height, 0});
     rows_ += height;
     best = &shelves_.back();

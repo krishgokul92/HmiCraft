@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/krishgokul92/HmiCraft/releases/latest">Download for Windows</a> ·
-  <a href="CHANGELOG.md">What's new in 1.0</a> ·
+  <a href="CHANGELOG.md">What's new in 1.0.1</a> ·
   <a href="Docs/spec/README.md">Specification</a> ·
   <a href="LICENSE">License</a>
 </p>
@@ -128,20 +128,21 @@ Every edit Claude makes is one Undo step, and nothing is saved until you save.
 - **Not for safety functions.** HmiCraft has no functional-safety process. Use it for content
   without a safety rating (QM).
 - **Your work stays yours.** Projects are plain files in your folders. No account, no tracking,
-  and no network traffic unless you start it.
+  and no network traffic unless you start it. A data feed in a project that someone gave you waits
+  until you allow its address.
 
 ## How it is checked
 
 | Check                           | What it proves                                                                                                                                      |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit tests (`pnpm test`)        | The packages and the editor do what their tests say: 3,242 tests                                                                                    |
+| Unit tests (`pnpm test`)        | The packages and the editor do what their tests say: 3,993 tests                                                                                    |
 | Behavior tests                  | The engine's logic gives the answers the specification asks for                                                                                     |
 | Golden pictures (`pnpm golden`) | The engine's pictures have not changed                                                                                                              |
 | Outside check                   | The engine agrees with programs other people wrote: a browser's layout, text and colors, JavaScript's number and plural rules, a second PNG library |
 | Kit check                       | A deployed kit is complete, builds by itself and draws its reference frames                                                                         |
 | Desktop smoke test              | The built app starts, opens, plays, saves, previews and deploys                                                                                     |
 
-All of them pass for 1.0.0 ([status](Docs/acceptance/v1-status.md)).
+All of them pass for 1.0.1 ([status](Docs/acceptance/v1-status.md)).
 
 ## Build from source
 

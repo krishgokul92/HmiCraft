@@ -83,7 +83,9 @@ void canInsert(uint8_t* data, int bytes, int start, int length, bool big, uint64
   }
 }
 
-void CanBus::build(const std::vector<Value>& docs, std::vector<DataWarning>& warnings) {
+void CanBus::build(const std::vector<Value>& docs, bool simulated,
+                   std::vector<DataWarning>& warnings) {
+  simulated_ = simulated;
   messages_.clear();
   byId_.clear();
   bindings_.clear();
@@ -115,6 +117,7 @@ void CanBus::build(const std::vector<Value>& docs, std::vector<DataWarning>& war
       m.id = static_cast<uint32_t>(id);
       m.length = frameBytes(static_cast<int>(num(field(mv, "length"), 8)));
       m.cycleMs = std::max(0.0, num(field(mv, "cycleMs"), 100));
+      m.timeoutMs = std::max(0.0, num(field(mv, "timeoutMs"), 0));
       const Value* sigs = field(mv, "signals");
       for (uint32_t j = 0; sigs != nullptr && sigs->isList() && j < sigs->size(); j++) {
         const Value& sv = sigs->item(j);
@@ -235,6 +238,12 @@ std::string CanBus::sourceOf(const CanFrame& frame) const {
 
 namespace {
 
+/** The raw value of a signed signal: its bits as two's complement. */
+int64_t signedRaw(uint64_t raw, int length) {
+  const bool below = length < 64 && ((raw >> (length - 1)) & 1u);
+  return static_cast<int64_t>(below ? raw | ~mask(length) : raw);
+}
+
 /** The physical value of a raw value. */
 double physical(uint64_t raw, int length, bool isSigned, int valueType, double factor,
                 double offset) {
@@ -248,10 +257,8 @@ double physical(uint64_t raw, int length, bool isSigned, int valueType, double f
     double d;
     std::memcpy(&d, &raw, sizeof d);
     v = d;
-  } else if (isSigned && length < 64 && ((raw >> (length - 1)) & 1u)) {
-    v = static_cast<double>(static_cast<int64_t>(raw | ~mask(length)));
   } else if (isSigned) {
-    v = static_cast<double>(static_cast<int64_t>(raw));
+    v = static_cast<double>(signedRaw(raw, length));
   } else {
     v = static_cast<double>(raw);
   }
@@ -260,7 +267,7 @@ double physical(uint64_t raw, int length, bool isSigned, int valueType, double f
 
 }  // namespace
 
-std::vector<CanValue> CanBus::decode(const CanFrame& frame) const {
+std::vector<CanValue> CanBus::decode(const CanFrame& frame, double t) {
   std::vector<CanValue> out;
   const Message* m = messageOf(frame);
   if (m == nullptr || m->bound.empty()) return out;
@@ -275,26 +282,33 @@ std::vector<CanValue> CanBus::decode(const CanFrame& frame) const {
     }
   }
   for (const size_t bi : m->bound) {
-    const Binding& b = bindings_[bi];
+    Binding& b = bindings_[bi];
     const Signal& s = m->signals[b.signal];
     if (s.multiplexed && (!hasMux || s.multiplexValue != mux)) continue;
     uint64_t raw = 0;
     if (!canExtract(frame.data.data(), frame.length, s.start, s.length, s.big, &raw)) continue;
+    b.since = t;
+    b.gone = false;
     const double phys = physical(raw, s.length, s.isSigned, s.valueType, s.factor, s.offset);
     Value v;
-    if (b.type == "boolean") {
+    if (!std::isfinite(phys)) {
+      // "Not a number" in a float signal: the car has no value for it.
+      v = Value::null();
+    } else if (b.type == "boolean") {
       v = Value::boolean(raw != 0);
     } else if (b.type == "string") {
-      const int64_t r = static_cast<int64_t>(raw);
+      // Some files list the bits of a negative value as they are (255 for -1 in 8 bits).
+      const int64_t bits = static_cast<int64_t>(raw);
+      const int64_t r = s.isSigned ? signedRaw(raw, s.length) : bits;
       std::string name;
       for (const auto& kv : s.values) {
-        if (kv.first == r) name = kv.second;
+        if (kv.first == r || (kv.first == bits && name.empty())) name = kv.second;
       }
       v = text(name.empty() ? numberText(phys) : name);
     } else if (b.type == "integer") {
-      v = Value::number(std::isfinite(phys) ? roundHalfAway(phys) : 0);
+      v = Value::number(roundHalfAway(phys));
     } else {
-      v = std::isfinite(phys) ? Value::number(phys) : Value::null();
+      v = Value::number(phys);
     }
     out.push_back({b.path, v});
   }
@@ -304,6 +318,17 @@ std::vector<CanValue> CanBus::decode(const CanFrame& frame) const {
 void CanBus::heard(const CanFrame& frame) {
   const auto it = byId_.find(key(frame.id, frame.extended));
   if (it != byId_.end()) messages_[it->second].external = true;
+}
+
+std::vector<CanLoss> CanBus::lost(double t) {
+  std::vector<CanLoss> out;
+  for (Binding& b : bindings_) {
+    const Message& m = messages_[b.message];
+    if (b.gone || m.timeoutMs <= 0 || standsIn(m) || t - b.since < m.timeoutMs) continue;
+    b.gone = true;
+    out.push_back({b.path, m.source, m.name, m.timeoutMs, b.since != kNever});
+  }
+  return out;
 }
 
 bool CanBus::encode(const Message& m, const std::function<Value(const std::string&)>& valueOf,
@@ -384,7 +409,7 @@ std::vector<CanFrame> CanBus::due(double t, const std::function<Value(const std:
                                   std::vector<DataWarning>& warnings) {
   std::vector<CanFrame> out;
   for (Message& m : messages_) {
-    if (m.bound.empty() || m.external || m.off || m.cycleMs <= 0 || m.next > t) continue;
+    if (m.bound.empty() || !standsIn(m) || m.cycleMs <= 0 || m.next > t) continue;
     const bool hasMux = m.multiplexer >= 0 && !m.multiplexValues.empty();
     const int64_t mux = hasMux ? m.multiplexValues[m.turn % m.multiplexValues.size()] : 0;
     CanFrame f;
@@ -398,11 +423,14 @@ std::vector<CanFrame> CanBus::due(double t, const std::function<Value(const std:
   return out;
 }
 
-bool CanBus::written(const std::string& path, const std::function<Value(const std::string&)>& value,
-                     CanFrame* out, std::vector<DataWarning>& warnings) const {
+bool CanBus::written(const std::string& path, double t,
+                     const std::function<Value(const std::string&)>& value, CanFrame* out,
+                     std::vector<DataWarning>& warnings) {
   const auto it = byPath_.find(path);
   if (it == byPath_.end()) return false;
-  const Binding& b = bindings_[it->second];
+  Binding& b = bindings_[it->second];
+  b.since = t;
+  b.gone = false;
   const Message& m = messages_[b.message];
   const Signal& s = m.signals[b.signal];
   const bool hasMux = m.multiplexer >= 0 && !m.multiplexValues.empty();
@@ -410,14 +438,38 @@ bool CanBus::written(const std::string& path, const std::function<Value(const st
   return encode(m, value, hasMux, mux, out, warnings);
 }
 
-bool CanBus::simulate(const std::string& source, const std::string& message, bool on) {
+void CanBus::forget(Message& m, std::vector<std::string>* own) {
+  for (const size_t bi : m.bound) {
+    Binding& b = bindings_[bi];
+    b.since = kNever;
+    b.gone = false;
+    own->push_back(b.path);
+  }
+}
+
+bool CanBus::simulate(const std::string& source, const std::string& message, bool on,
+                      std::vector<std::string>* own) {
   for (Message& m : messages_) {
     if (m.source != source || m.name != message) continue;
     m.off = !on;
-    if (on) m.external = false;
+    if (on) {
+      // Frames that still come from elsewhere end the simulation again.
+      m.external = false;
+      forget(m, own);
+    }
     return true;
   }
   return false;
+}
+
+void CanBus::simulateAll(bool on, std::vector<std::string>* own) {
+  if (simulated_ == on) return;
+  simulated_ = on;
+  for (Message& m : messages_) {
+    if (m.external && !on) continue;
+    m.external = false;
+    forget(m, own);
+  }
 }
 
 void CanBus::log(double t, char dir, const CanFrame& frame) {
@@ -444,12 +496,15 @@ Value CanBus::state(double since) const {
   }
   std::vector<Value> messages;
   for (const Message& m : messages_) {
+    const bool silent = std::any_of(m.bound.begin(), m.bound.end(),
+                                    [this](size_t bi) { return bindings_[bi].gone; });
     messages.push_back(ObjectMaker()
                            .set("source", text(m.source))
                            .set("name", text(m.name))
                            .set("id", Value::number(m.id))
-                           .set("simulated", Value::boolean(!m.bound.empty() && !m.external &&
-                                                            !m.off && m.cycleMs > 0))
+                           .set("simulated", Value::boolean(!m.bound.empty() && standsIn(m) &&
+                                                            m.cycleMs > 0))
+                           .set("silent", Value::boolean(silent))
                            .set("frames", Value::number(static_cast<double>(m.seen)))
                            .finish());
   }

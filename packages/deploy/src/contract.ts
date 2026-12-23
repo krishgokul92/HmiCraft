@@ -6,6 +6,8 @@
  */
 import type { JsonObject, JsonValue } from '@hmicraft/model';
 
+import { cString, inComment, oneLine, plainJson } from './plain';
+
 export type ContractType =
   'number' | 'integer' | 'boolean' | 'string' | 'color' | 'list' | 'object';
 
@@ -32,6 +34,10 @@ export interface ContractValue {
     signal: string;
     factor: number;
     offset: number;
+    /** How often the message comes; 0: only when something changed. */
+    cycleMs?: number;
+    /** After that long without a frame the value is gone (null). Absent: the last one stays. */
+    timeoutMs?: number;
   };
   /** A `setData` action of the project writes it (or a part of it). */
   writtenByHmi: boolean;
@@ -56,6 +62,8 @@ interface CanMessage {
   name: string;
   id: number;
   extended: boolean;
+  cycleMs?: number;
+  timeoutMs?: number;
   signals: CanSignal[];
 }
 
@@ -96,7 +104,12 @@ function canMessages(data: JsonObject): CanMessage[] {
       }
       signals.push(entry);
     }
-    out.push({ name, id, extended: message['extended'] === true, signals });
+    const entry: CanMessage = { name, id, extended: message['extended'] === true, signals };
+    const cycleMs = num(message['cycleMs']);
+    const timeoutMs = num(message['timeoutMs']);
+    if (cycleMs !== undefined) entry.cycleMs = cycleMs;
+    if (timeoutMs !== undefined && timeoutMs > 0) entry.timeoutMs = timeoutMs;
+    out.push(entry);
   }
   return out;
 }
@@ -198,6 +211,8 @@ export function dataContract(
             factor: signal.factor,
             offset: signal.offset,
           };
+          if (message.cycleMs !== undefined) value.can.cycleMs = message.cycleMs;
+          if (message.timeoutMs !== undefined) value.can.timeoutMs = message.timeoutMs;
         }
         values.push(value);
       }
@@ -213,6 +228,34 @@ export function contractGaps(contract: DataContract): string[] {
     .filter((v) => (v.type === 'number' || v.type === 'integer') && v.kind === 'value')
     .filter((v) => v.unit === undefined && (v.min === undefined || v.max === undefined))
     .map((v) => v.path);
+}
+
+/**
+ * CAN messages of the contract whose last values stay when they stop coming: no time limit in the
+ * design, though they come in a cycle.
+ */
+export function messagesWithoutLimit(contract: DataContract): string[] {
+  const names = contract.values
+    .filter((v) => v.can !== undefined && v.can.timeoutMs === undefined && v.can.cycleMs !== 0)
+    .map((v) => v.can!.message);
+  return [...new Set(names)];
+}
+
+/**
+ * Values that show what the design starts with until the car sets them, and that can look real.
+ * Not what the HMI writes itself (its own settings), nor the fields of a CAN message with a time
+ * limit: those wait for their first frame.
+ */
+export function startValues(contract: DataContract): ContractValue[] {
+  return contract.values.filter(
+    (v) =>
+      v.kind === 'value' &&
+      !v.writtenByHmi &&
+      v.can?.timeoutMs === undefined &&
+      (typeof v.start === 'number' ||
+        v.start === true ||
+        (typeof v.start === 'string' && v.start !== '')),
+  );
 }
 
 /** `drive_demo` from "Drive Demo": a C name of lower-case letters, digits and `_`. */
@@ -235,18 +278,14 @@ export interface ContractJsonInfo {
 }
 
 export function contractJson(contract: DataContract, info: ContractJsonInfo): string {
-  return `${JSON.stringify(
-    {
-      format: 'hmicraft.contract',
-      formatVersion: 1,
-      project: contract.project,
-      package: info.package,
-      packageSha256: info.sha256,
-      values: contract.values,
-    },
-    null,
-    2,
-  )}\n`;
+  return `${plainJson({
+    format: 'hmicraft.contract',
+    formatVersion: 1,
+    project: contract.project,
+    package: info.package,
+    packageSha256: info.sha256,
+    values: contract.values,
+  })}\n`;
 }
 
 function comment(v: ContractValue): string {
@@ -270,18 +309,24 @@ function comment(v: ContractValue): string {
                 ? 'A list, as JSON'
                 : 'An object, as JSON',
   );
-  if (v.simulation !== undefined) parts.push(`In the editor: ${v.simulation}`);
-  if (v.start !== undefined && v.type !== 'list' && v.type !== 'object') {
-    parts.push(`At the start: ${JSON.stringify(v.start)}`);
+  if (v.simulation !== undefined) {
+    parts.push('No value until the car sets it', `In the editor and with --demo: ${v.simulation}`);
+  }
+  if (v.kind === 'value' && v.can?.timeoutMs !== undefined) {
+    parts.push('No value until its first frame');
+  } else if (v.start !== undefined && v.type !== 'list' && v.type !== 'object') {
+    parts.push(`At the start: ${oneLine(JSON.stringify(v.start))}`);
   }
   if (v.can !== undefined) {
     const id = `0x${v.can.id.toString(16).toUpperCase()}`;
+    const limit =
+      v.can.timeoutMs !== undefined ? `, no value after ${v.can.timeoutMs} ms without it` : '';
     parts.push(
-      `CAN: ${v.can.message}.${v.can.signal} (${id}${v.can.extended ? ', extended' : ''})`,
+      `CAN: ${v.can.message}.${v.can.signal} (${id}${v.can.extended ? ', extended' : ''})${limit}`,
     );
   }
   if (v.writtenByHmi) parts.push('The HMI writes it (artz_on_write)');
-  return parts.join('. ').replace(/\*\//g, '* /');
+  return inComment(parts.join('. '), 600);
 }
 
 /** The header `<prefix>_data.h`: a setter for every value, and the paths as macros. */
@@ -299,12 +344,14 @@ export function contractHeader(contract: DataContract, prefix: string): string {
   };
   const lines: string[] = [
     `/*`,
-    ` * ${prefix}_data.h: the data contract of "${contract.project.replace(/\*\//g, '')}", made by HmiCraft`,
+    ` * ${prefix}_data.h: the data contract of "${inComment(contract.project, 80)}", made by HmiCraft`,
     ` * from the project's data sources. Do not edit: deploy again when they change.`,
     ` *`,
     ` * A setter for every value the HMI reads, by name and type; call them from the thread of the`,
-    ` * graphics context (app/signals.cpp). The values the HMI writes back arrive through`,
-    ` * artz_on_write with their path: the macros below are the paths. Plain C; C++ can use it too.`,
+    ` * graphics context (app/signals.cpp). A value that is not known now, because a sensor or a`,
+    ` * service failed, is taken away with artz_set_none and its path; the macros below are the paths.`,
+    ` * The values the HMI writes back arrive through artz_on_write with their path. Plain C; C++ can`,
+    ` * use it too.`,
     ` */`,
     `#ifndef ${guard}`,
     `#define ${guard}`,
@@ -325,7 +372,7 @@ export function contractHeader(contract: DataContract, prefix: string): string {
       `${upper}_${cName(v.path.replace(/^data\./, ''), 'value').toUpperCase()}`,
     );
     const fn = `${prefix}_set_${macro.slice(upper.length + 1).toLowerCase()}`;
-    lines.push('', `/** ${comment(v)}. */`, `#define ${macro} "${v.path}"`);
+    lines.push('', `/** ${comment(v)}. */`, `#define ${macro} ${cString(v.path)}`);
     switch (v.type) {
       case 'number':
       case 'integer':
@@ -362,8 +409,7 @@ export function contractHeader(contract: DataContract, prefix: string): string {
         // A text field takes the name; a number field the physical value of the raw one.
         const factor = v.can?.factor ?? 1;
         const offset = v.can?.offset ?? 0;
-        const value =
-          v.type === 'string' ? JSON.stringify(name) : String(Number(raw) * factor + offset);
+        const value = v.type === 'string' ? cString(name) : String(Number(raw) * factor + offset);
         lines.push(`#define ${id} ${value}`);
       }
     }

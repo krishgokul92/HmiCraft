@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 
 import type { AgentServerInfo } from '../platform/types';
 import { addCommand, type AgentLink } from './agent-link';
+import { NumInput } from '../ui/fields';
 import { Icon } from '../ui/Icon';
 import { useAgent, validPort } from './agent-store';
 
@@ -173,16 +174,13 @@ export function AgentDialog({ link }: { link: AgentLink }) {
               <div className="preview-form">
                 <label>
                   Port{' '}
-                  <input
-                    aria-label="Port"
-                    type="number"
+                  <NumInput
+                    label="Port"
                     min={1024}
                     max={65535}
+                    step={1}
                     value={settings.port}
-                    onChange={(e) => {
-                      const port = Math.round(Number(e.target.value));
-                      if (validPort(port)) set({ port });
-                    }}
+                    onCommit={(port) => validPort(port) && set({ port })}
                   />
                 </label>
               </div>

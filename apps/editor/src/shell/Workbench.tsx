@@ -10,7 +10,15 @@ import {
   type IDockviewPanelProps,
 } from 'dockview-react';
 import 'dockview-react/dist/styles/dockview.css';
-import { useEffect, useLayoutEffect, useMemo, useRef, type FunctionComponent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type FunctionComponent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 
 import { CanvasView } from '../canvas/CanvasView';
 import { Inspector } from '../panels/Inspector';
@@ -64,6 +72,8 @@ import { DbcImportHost } from '../can/DbcImportDialog';
 import { hasCanCatalog } from '../can/catalog';
 import { useChat } from '../agent/chat/chat-store';
 import type { EditorController } from './editor-controller';
+import { watchFocus } from './focus-watch';
+import type { PanelKeys } from './key-target';
 import { Toolbar } from './Toolbar';
 import { TitleBar } from './TitleBar';
 import { MenuBar } from './MenuBar';
@@ -73,6 +83,7 @@ import { AppSettingsDialog, useAppSettings } from './AppSettings';
 import { useRecents } from '../state/recents-store';
 import { ProjectSettingsDialog } from './ProjectSettingsDialog';
 import { useProjectSettings } from '../state/settings-request';
+import { commitActiveField } from '../ui/commit-field';
 
 /** dockview's dark theme with the editor's colors (styles.css), by night and by day. */
 const DOCK_THEME: DockviewTheme = {
@@ -237,6 +248,19 @@ function showPanel(api: DockviewApi, id: string): void {
   api.getPanel(id)?.api.setActive();
 }
 
+/**
+ * Around a panel with things of its own to select (`key-target.ts`): the canvas does not hear the
+ * keys that are pressed there. Around States only Delete stays: the others are for the layer.
+ */
+const own = (panel: ReactNode, keys: PanelKeys = 'all') => <div data-keys={keys}>{panel}</div>;
+
+/** A click on a tab goes on into its panel. With the focus on the tab, Delete would close it. */
+function intoPanel(e: MouseEvent): void {
+  const tab = (e.target as Element).closest('.dv-tab');
+  const area = tab && document.getElementById(tab.getAttribute('aria-controls') ?? '');
+  area?.focus({ preventScroll: true });
+}
+
 function docTitle(c: EditorController, docId: string): string {
   const d = c.session.store.getDoc(docId);
   const name = d?.data.name;
@@ -258,6 +282,8 @@ export function Workbench({
   const selection = useEditor((s) => docView(s, s.activeDocId).selection);
   const view = useEditor((s) => docView(s, s.activeDocId).view);
 
+  useEffect(watchFocus, []);
+
   // The State map edits through the controller, and keeps where boxes were moved (07 § 7.22).
   useEffect(() => {
     const map = useStateMap.getState();
@@ -268,30 +294,30 @@ export function Workbench({
 
   const components = useMemo<Record<string, FunctionComponent<IDockviewPanelProps>>>(
     () => ({
-      project: () => <ProjectPanel actions={controller} />,
+      project: () => own(<ProjectPanel actions={controller} />),
       layers: () => <LayersPanel actions={controller} />,
-      states: () => <StatesPanel actions={controller} />,
-      data: () => <DataPanel actions={controller} />,
-      triggers: () => <TriggersPanel actions={controller} />,
-      timeline: () => <TimelinePanel actions={controller} />,
+      states: () => own(<StatesPanel actions={controller} />, 'delete'),
+      data: () => own(<DataPanel actions={controller} />),
+      triggers: () => own(<TriggersPanel actions={controller} />),
+      timeline: () => own(<TimelinePanel actions={controller} />),
       inspector: () => <Inspector actions={controller} />,
-      problems: () => <ProblemsPanel actions={controller} />,
-      assets: () => <AssetsPanel actions={controller.assets} />,
-      console: () => <ConsolePanel actions={controller} />,
-      play: () => <PlayView attach={controller.playAttach} />,
+      problems: () => own(<ProblemsPanel actions={controller} />),
+      assets: () => own(<AssetsPanel actions={controller.assets} />),
+      console: () => own(<ConsolePanel actions={controller} />),
+      play: () => own(<PlayView attach={controller.playAttach} />),
       // P1: Edit → History (07 § 7.17) and live edit's Live values tab (07 § 7.15).
-      history: () => <HistoryPanel />,
-      liveValues: () => <LiveValuesPanel />,
+      history: () => own(<HistoryPanel />),
+      liveValues: () => own(<LiveValuesPanel />),
       // P1 onboarding (07 § 7.21): the Learn panel's interactive tutorial.
       learn: () => <LearnPanel actions={controller} />,
       // The chat with Claude (11 § 11.7).
-      claude: () => <ChatPanel chat={controller.chat} />,
-      tokens: () => <TokenEditor actions={controller} />,
-      strings: () => <StringTable actions={controller} />,
+      claude: () => own(<ChatPanel chat={controller.chat} />),
+      tokens: () => own(<TokenEditor actions={controller} />),
+      strings: () => own(<StringTable actions={controller} />),
       // 07 § 7.22: the project's state machines as boxes and arrows.
-      stateMap: () => <StateMapView />,
+      stateMap: () => own(<StateMapView />),
       // P1 (07 § 7.23): the CAN bus of the project's signals.
-      can: () => <CanPanel actions={controller} />,
+      can: () => own(<CanPanel actions={controller} />),
       welcome: () => (
         <p className="panel-empty">
           Open a screen or component from the Project panel. Documents open as tabs here.
@@ -573,7 +599,8 @@ export function Workbench({
     showPanel(api, panelRequest.id);
   }, [panelRequest]);
 
-  // F5 plays or stops; Shift+F5 plays from the active screen.
+  // F5 plays or stops; Shift+F5 plays from the active screen. Heard before the field that has the
+  // focus: some fields keep their keys to themselves, and the web view would load the page again.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'F5') return;
@@ -587,10 +614,11 @@ export function Workbench({
       const active = st.activeDocId;
       const isScreen = active !== null && st.session?.store.getDoc(active)?.kind === 'screen';
       if (e.shiftKey && !isScreen) return;
+      commitActiveField();
       play.start(e.shiftKey ? active : null);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, []);
 
   // Command palette and quick open (07 § 7.18), wherever the focus is.
@@ -649,7 +677,7 @@ export function Workbench({
   const warnings = problems.filter((p) => p.severity === 'warning').length;
   const devices = controller.devices();
   const store = controller.session.store;
-  const dirty = store.dirtyDocs().length;
+  const dirty = store.readOnly ? 0 : store.dirtyDocs().length + store.removedDocs().length;
   void revision;
 
   return (
@@ -674,7 +702,7 @@ export function Workbench({
         onRedo={() => controller.redo()}
         onSettings={() => useProjectSettings.getState().show('devices')}
       />
-      <div className="dock">
+      <div className="dock" onClick={intoPanel}>
         <DockviewReact
           className="dockview"
           theme={DOCK_THEME}
@@ -695,12 +723,13 @@ export function Workbench({
       </footer>
       <DbcImportHost actions={controller} />
       <RecoveryDialog
-        onRestore={(c) => controller.restore(c)}
+        onRestore={(c) => void controller.restore(c)}
         onDiscard={() => void controller.discardRecovery()}
       />
       <ConflictDialog
         onKeepMine={(p, t) => controller.keepMine(p, t)}
         onTakeDisk={(p) => void controller.takeDisk(p)}
+        onLater={(p) => controller.decideLater(p)}
       />
       <CommandPalette
         commands={() => commands}

@@ -29,6 +29,7 @@ import { cloneJson, deepEqual, isJsonObject } from './json';
 import { assetFilePath, classifyDocument, kebabCase, normalizeRelPath } from './paths';
 import { typeInfo } from './props-info';
 import { roundNumber } from './serialize';
+import { pathTaken } from './snapshot';
 import { collectNodeIds, collectNodeNames, findNode } from './tree';
 import type { Command, DocId, DraftProject, JsonObject, JsonValue, ProjectSnapshot } from './types';
 
@@ -102,8 +103,7 @@ function displayName(stem: string): string {
 export function freeScenePath(project: DraftProject, name: string): string {
   const stem = `scenes/${kebabCase(name)}`;
   let path = `${stem}.scene3d.json`;
-  for (let n = 2; project.base.docByPath(path) !== undefined; n++)
-    path = `${stem}-${n}.scene3d.json`;
+  for (let n = 2; pathTaken(project.base, path); n++) path = `${stem}-${n}.scene3d.json`;
   return path;
 }
 

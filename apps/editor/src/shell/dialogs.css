@@ -1,3 +1,39 @@
+/* What was not saved (07 § 7.2): the files to restore, and the names before closing. */
+.recovery-files,
+.unsaved-names {
+  max-height: 40vh;
+  margin: 0 0 16px;
+  padding: 6px 10px;
+  overflow: auto;
+  list-style: none;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.recovery-files li,
+.unsaved-names li {
+  padding: 3px 0;
+  overflow-wrap: anywhere;
+}
+
+/* A long path and its note go on beside the check box, not below it. */
+.recovery-files li {
+  position: relative;
+  padding-left: 24px;
+}
+
+.recovery-files input {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  margin: 0;
+}
+
+.recovery-files li > .small {
+  margin-left: 8px;
+}
+
 /* Autosave recovery Compare (07 § 7.2, P1): a unified diff of autosave vs. disk. */
 .modal.recovery.comparing {
   width: min(960px, 94vw);

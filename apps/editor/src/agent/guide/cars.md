@@ -80,12 +80,13 @@ Put this over the view: speed, limit and the collision warning, all from the dri
             "props": {
               "width": 230,
               "height": 120,
-              "text": { "$bind": "fixed(data.drive.speed, 0)" },
+              "text": { "$bind": "fixed(data.drive.speed, 0)", "fallback": "--" },
               "fontSize": 110,
               "fontWeight": 300,
               "tabularNumbers": true,
               "color": {
-                "$bind": "data.drive.speed > data.drive.limit + 3 ? '#FFB347FF' : '#F4F8FFFF'"
+                "$bind": "data.drive.speed > data.drive.limit + 3 ? '#FFB347FF' : '#F4F8FFFF'",
+                "fallback": "#F4F8FFFF"
               }
             }
           },
@@ -116,7 +117,7 @@ Put this over the view: speed, limit and the collision warning, all from the dri
               "width": 84,
               "height": 40,
               "alignH": "center",
-              "text": { "$bind": "fixed(data.drive.limit, 0)" },
+              "text": { "$bind": "fixed(data.drive.limit, 0)", "fallback": "--" },
               "fontSize": 32,
               "fontWeight": 700,
               "color": "#14181FFF"
@@ -132,7 +133,7 @@ Put this over the view: speed, limit and the collision warning, all from the dri
           "y": 40,
           "width": 320,
           "height": 88,
-          "opacity": { "$bind": "data.drive.danger > 1 ? 1 : 0", "smoothMs": 120 }
+          "opacity": { "$bind": "data.drive.danger > 1 ? 1 : 0", "fallback": 0, "smoothMs": 120 }
         },
         "children": [
           {

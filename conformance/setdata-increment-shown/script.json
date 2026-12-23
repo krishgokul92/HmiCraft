@@ -1,0 +1,14 @@
+{
+  "steps": [10, 10, 10, 10, 10],
+  "inputs": [
+    { "type": "keyDown", "key": "a", "t": 11 },
+    { "type": "keyDown", "key": "b", "t": 31 }
+  ],
+  "calls": [
+    { "beforeStep": 1, "call": "canFrame", "args": [{ "id": 291, "data": "e803" }] },
+    { "beforeStep": 3, "call": "setDataOverride", "args": ["data.v.level", 40] },
+    { "beforeStep": 3, "call": "setDataOverride", "args": ["data.v.lamp", true] },
+    { "beforeStep": 5, "call": "setDataOverride", "args": ["data.v.level", null] },
+    { "beforeStep": 5, "call": "setDataOverride", "args": ["data.v.lamp", null] }
+  ]
+}

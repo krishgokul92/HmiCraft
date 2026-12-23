@@ -130,7 +130,11 @@ export function Minimap({
       onContextMenu={stop}
     >
       {/* A click here leaves the keys with the canvas: Delete, Shift+1… still work after it. */}
-      <div className="canvas-minimap-tools" onMouseDown={(e) => e.preventDefault()}>
+      <div
+        className="canvas-minimap-tools"
+        data-keeps-focus
+        onMouseDown={(e) => e.preventDefault()}
+      >
         <button
           type="button"
           title="Show everything (Shift+1)"
@@ -255,7 +259,10 @@ export function CanvasMinimap({
   device(): DeviceProfile;
 }) {
   const shown = useCanvasPrefs((s) => s.minimap);
-  const wanted = shown && engine !== null && controller !== null;
+  // Not behind another tab (no size): each picture is drawn by an engine of its own, and with
+  // several open tabs every edit would start one for each of them.
+  const inFront = size.width >= 1 && size.height >= 1;
+  const wanted = shown && inFront && engine !== null && controller !== null;
   const frame = engine?.frameRect() ?? null;
   const drawn = useCanvasMap(wanted, docId, controller, frame, deps, device);
   if (!wanted || engine === null || controller === null) return null;
@@ -289,7 +296,7 @@ interface CanvasMap {
 /**
  * Everything in the document and its picture, measured and drawn while the map is wanted: once
  * when it appears and again a moment after each change of the project, the screen size, the theme
- * or the language.
+ * or the language. A map that comes back unchanged keeps its picture.
  */
 function useCanvasMap(
   wanted: boolean,
@@ -308,15 +315,19 @@ function useCanvasMap(
   const busy = useRef(false);
   const again = useRef(false);
   const drawRef = useRef<() => void>(() => {});
+  /** What the last picture shows. */
+  const shows = JSON.stringify([docId, revision, theme, locale, appTheme, frame]);
+  const pictured = useRef<{ store: typeof store; shows: string } | null>(null);
 
   // The drawing with this render's project, theme and language, for the timer below.
   useEffect(() => {
     drawRef.current = () => {
-      if (store === null || controller === null) return;
+      if (!wanted || store === null || controller === null) return;
       if (busy.current) {
         again.current = true;
         return;
       }
+      pictured.current = { store, shows };
       const content = controller.contentBounds();
       const parked = controller.parkedBoxes();
       busy.current = true;
@@ -354,22 +365,12 @@ function useCanvasMap(
   const first = drawn === null;
   useEffect(() => {
     if (!wanted) return;
+    if (pictured.current?.store === store && pictured.current.shows === shows) return;
     const timer = setTimeout(() => drawRef.current(), first ? 0 : REDRAW_MS);
     return () => clearTimeout(timer);
     // `first` only decides the first wait; a new picture must not draw again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    wanted,
-    revision,
-    theme,
-    locale,
-    appTheme,
-    docId,
-    store,
-    controller,
-    frame?.width,
-    frame?.height,
-  ]);
+  }, [wanted, store, controller, shows]);
 
   return drawn;
 }

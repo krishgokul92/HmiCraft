@@ -1,0 +1,59 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "data": { "data.v.speed": 3, "data.v.gear": "N" },
+      "can": {
+        "frames": [{ "t": 10, "dir": "sim", "id": 291, "data": "1e0002" }],
+        "simulated": { "v.Status": true }
+      }
+    },
+    {
+      "afterStep": 7,
+      "data": { "data.v.speed": 100, "data.v.gear": "D" },
+      "values": {
+        "root/scr_main@0/n_text": { "text": { "value": "100", "layer": "authored" } },
+        "root/scr_main@0/n_needle": { "x": { "value": 100, "layer": "authored" } }
+      },
+      "can": { "silent": { "v.Status": false } }
+    },
+    {
+      "afterStep": 8,
+      "data": { "data.v.speed": null, "data.v.gear": null },
+      "values": {
+        "root/scr_main@0/n_text": { "text": { "value": "--", "layer": "authored" } },
+        "root/scr_main@0/n_needle": { "x": { "value": 7, "layer": "authored" } }
+      },
+      "can": { "simulated": { "v.Status": false }, "silent": { "v.Status": true } }
+    },
+    {
+      "afterStep": 10,
+      "data": { "data.v.speed": 10, "data.v.gear": "P" },
+      "values": {
+        "root/scr_main@0/n_text": { "text": { "value": "10", "layer": "authored" } },
+        "root/scr_main@0/n_needle": { "x": { "value": 10, "layer": "authored" } }
+      },
+      "can": { "silent": { "v.Status": false } }
+    },
+    { "afterStep": 14, "data": { "data.v.speed": 10, "data.v.gear": "P" } },
+    { "afterStep": 15, "data": { "data.v.speed": null, "data.v.gear": null } }
+  ],
+  "trace": [
+    { "t": 80, "kind": "warning", "path": "data.v", "code": "can.silent" },
+    {
+      "t": 80,
+      "kind": "error",
+      "path": "root/scr_main@0/n_needle",
+      "code": "expr.assign",
+      "prop": "x"
+    },
+    {
+      "t": 150,
+      "kind": "error",
+      "path": "root/scr_main@0/n_needle",
+      "code": "expr.assign",
+      "prop": "x"
+    }
+  ],
+  "traceKinds": ["warning", "error"]
+}

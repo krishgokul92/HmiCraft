@@ -17,6 +17,8 @@ struct Settings {
   int width = 0, height = 0;
   bool fullscreen = false;
   bool feeds = false;
+  /** `--demo`: a kit's app plays the editor's simulation, with values that are made up. */
+  bool demo = false;
   bool quiet = false;
   bool stats = false;
   bool writes = false;
@@ -31,7 +33,7 @@ struct Settings {
 
 /**
  * Reads `player.cfg` lines (`screen = scr_main`, `fullscreen = yes`, `feeds = on`,
- * `size = 1920x720`, `writes = on`…). A kit's app reads `app.cfg` the same way.
+ * `size = 1920x720`, `writes = on`, `demo = yes`…). A kit's app reads `app.cfg` the same way.
  */
 void readConfig(const std::filesystem::path& file, Settings& s);
 

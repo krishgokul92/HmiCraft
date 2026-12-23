@@ -14,7 +14,7 @@ import {
   type DataSourceCreated,
 } from './data-commands';
 import type { CanMessageDef, CanSignalDef } from './dbc';
-import { walkDataFields } from './can-checks';
+import { linkedSignals, usualCanTimeout, walkDataFields } from './can-checks';
 import { isIdentifier } from './ids';
 import { cloneJson, deepEqual, isJsonObject } from './json';
 import type { Command, DocId, JsonObject } from './types';
@@ -72,15 +72,20 @@ export function fieldForSignal(sig: CanSignalDef): JsonObject {
     : { kind: 'value', type: 'number', value: v };
 }
 
-function cleanMessage(m: CanMessageDef): JsonObject {
-  return cloneJson(m as unknown as JsonObject);
+/** A message as it goes into the catalog. It keeps the time limit it had there. */
+function cleanMessage(m: CanMessageDef, old?: JsonObject): JsonObject {
+  const out = cloneJson(m as unknown as JsonObject);
+  const had = old?.['timeoutMs'];
+  if (typeof had === 'number') out['timeoutMs'] = had;
+  return out;
 }
 
 /**
  * Imports messages into a data source's catalog and links fields to signals. Messages named
  * by `picks`, or already in the catalog, are written from `messages` (replacing the old
- * definitions); other messages already there stay, so links into them stay valid. A pick whose
- * field exists gets the link (its kind and value stay); a new field is made from the signal
+ * definitions, except their time limits); other messages already there stay, so links into them
+ * stay valid. A message whose cycle the file gives gets a time limit (`usualCanTimeout`). A pick
+ * whose field exists gets the link (its kind and value stay); a new field is made from the signal
  * (`fieldForSignal`). `catalog` records the file name. Fields in `unlink` lose their link (the
  * picker's unchecked signals). Throws for a pick naming no signal of `messages`, or a field path
  * that is not an identifier path.
@@ -121,7 +126,7 @@ export function importCanCatalog(
         if (!isJsonObject(m)) continue;
         const name = String(m['name']);
         const fresh = byName.get(name);
-        next.push(fresh !== undefined ? cleanMessage(fresh) : m);
+        next.push(fresh !== undefined ? cleanMessage(fresh, m) : m);
         if (fresh !== undefined) written.add(name);
       }
       for (const m of messages) {
@@ -155,6 +160,14 @@ export function importCanCatalog(
         if (opts.picks.some((p) => p.field === path)) continue;
         const f = fieldAt(data, path);
         if (Object.hasOwn(f, 'can')) delete f['can'];
+      }
+      // Last, as the usual limit goes by the signals that are linked.
+      const linked = linkedSignals(data);
+      for (const m of (data['can'] as { messages: JsonObject[] }).messages) {
+        const name = String(m['name']);
+        if (!written.has(name) || m['timeoutMs'] !== undefined) continue;
+        if (typeof m['cycleMs'] === 'number' && m['cycleMs'] > 0)
+          m['timeoutMs'] = usualCanTimeout(m, linked.get(name));
       }
     },
   };
@@ -194,6 +207,42 @@ export function setDataFieldCan(docId: DocId, fieldPath: string, link: CanLink |
         if (!deepEqual(f['can'], next)) f['can'] = next;
       }
     },
+  };
+}
+
+/**
+ * Sets how long the values of messages stand without a frame, in ms by name (05 § 5.9.1); 0: for
+ * ever. Throws when the catalog has no such message.
+ */
+export function setCanTimeouts(docId: DocId, limits: ReadonlyMap<string, number>): Command {
+  for (const timeoutMs of limits.values()) {
+    if (!Number.isFinite(timeoutMs) || timeoutMs < 0)
+      throw new Error('A time limit is 0 or more milliseconds');
+  }
+  return {
+    label: 'Set CAN time limits',
+    run(draft) {
+      const find = (data: JsonObject, message: string): JsonObject | undefined => {
+        const can = data['can'];
+        const list = isJsonObject(can) && Array.isArray(can['messages']) ? can['messages'] : [];
+        return list.filter(isJsonObject).find((m) => m['name'] === message);
+      };
+      for (const [message, timeoutMs] of limits) {
+        const base = find(checkDataDoc(draft, docId), message);
+        if (base === undefined) throw new Error(`No CAN message "${message}"`);
+        if (base['timeoutMs'] === timeoutMs) continue;
+        find(draftData(draft, docId), message)!['timeoutMs'] = timeoutMs;
+      }
+    },
+  };
+}
+
+/** `setCanTimeouts` for one message. */
+export function setCanTimeout(docId: DocId, message: string, timeoutMs: number): Command {
+  return {
+    ...setCanTimeouts(docId, new Map([[message, timeoutMs]])),
+    label: 'Set CAN time limit',
+    coalesceKey: `can:${docId}:${message}:timeout`,
   };
 }
 

@@ -67,6 +67,8 @@ void measureSpeed(app_platform* platform, const Settings& s, std::vector<std::st
   const artz_options options = engineOptions(s);
   artz_engine* engine = artz_create(&options);
   if (engine == nullptr) return;
+  // The simulation gives the HMI as much to do as a car does.
+  artz_simulate(engine, 1);
   if (artz_load(engine, s.package.c_str()) == 0) {
     artz_destroy(engine);
     return;
@@ -100,6 +102,10 @@ void measureSpeed(app_platform* platform, const Settings& s, std::vector<std::st
                          width, height, first, logic / frames, logicMost, draw / frames) +
                   format(" (most %.2f); the longest gap between frames %.1f ms.", drawMost,
                          gapMost));
+#if (defined(__GNUC__) && !defined(__OPTIMIZE__)) || (defined(_MSC_VER) && !defined(NDEBUG))
+  lines.push_back("This program was built without optimization, so its speed says nothing about "
+                  "the product. Build it with CMAKE_BUILD_TYPE=Release.");
+#endif
 }
 
 int check(app_platform* platform, const Settings& s) {
@@ -175,6 +181,12 @@ int app_run(int argc, char** argv) {
     return 2;
   }
   artz_on_log(engine, onLog, nullptr);
+  // Off, the HMI shows only what the car gives it (signals.cpp).
+  artz_simulate(engine, s.demo ? 1 : 0);
+  if (s.demo) {
+    log(ARTZ_WARNING, "--demo: the simulation of the editor is on. Values that the car does not "
+                    "give are made up.");
+  }
   if (artz_load(engine, s.package.c_str()) == 0) {
     log(ARTZ_ERROR, "The package " + s.package + " cannot be played: " + artz_error(engine));
     artz_destroy(engine);

@@ -91,6 +91,49 @@ std::string limitsText(const CheckList& list) {
   return out;
 }
 
+/** The square with the most pixels that are more than `step` apart, wherever it lies. */
+void worstSquare(const std::vector<uint8_t>& apart, int width, int height, const CheckSquare& square,
+                 Comparison& c) {
+  const int w = std::min(square.size, width), h = std::min(square.size, height);
+  if (w <= 0 || h <= 0) return;
+  const auto beyond = [&](int x, int y) {
+    return apart[static_cast<size_t>(y) * width + x] > square.step ? 1 : 0;
+  };
+  // The pixels beyond the step in the `h` rows that end at `y`, column by column.
+  std::vector<int> columns(static_cast<size_t>(width), 0);
+  for (int y = 0; y < height; y++) {
+    int inside = 0;
+    for (int x = 0; x < width; x++) {
+      int& column = columns[static_cast<size_t>(x)];
+      column += beyond(x, y);
+      if (y >= h) column -= beyond(x, y - h);
+      inside += column;
+      if (x >= w) inside -= columns[static_cast<size_t>(x - w)];
+      if (y >= h - 1 && x >= w - 1 && inside > c.squarePixels) {
+        c.squarePixels = inside;
+        c.squareX = x - w + 1;
+        c.squareY = y - h + 1;
+      }
+    }
+  }
+}
+
+/** A yellow frame, two pixels wide, around a square with some room, so that it is easy to find. */
+void markSquare(std::vector<uint8_t>& picture, int width, int height, const Comparison& c, int size) {
+  const int room = 6;
+  const int x0 = c.squareX - room, y0 = c.squareY - room;
+  const int x1 = c.squareX + size + room, y1 = c.squareY + size + room;
+  for (int y = std::max(0, y0); y < std::min(height, y1); y++) {
+    for (int x = std::max(0, x0); x < std::min(width, x1); x++) {
+      if (x >= x0 + 2 && x < x1 - 2 && y >= y0 + 2 && y < y1 - 2) continue;
+      uint8_t* p = picture.data() + (static_cast<size_t>(y) * width + x) * 4;
+      p[0] = 255;
+      p[1] = 220;
+      p[2] = 0;
+    }
+  }
+}
+
 }  // namespace
 
 bool parseCheckList(const std::string& text, CheckList& list, std::string& problem) {
@@ -98,6 +141,7 @@ bool parseCheckList(const std::string& text, CheckList& list, std::string& probl
   std::istringstream lines(text);
   std::string line;
   int number = 0;
+  CheckSquare square;
   const auto bad = [&](const std::string& why) {
     problem = "frames.txt, line " + std::to_string(number) + ": " + why;
     return false;
@@ -127,8 +171,14 @@ bool parseCheckList(const std::string& text, CheckList& list, std::string& probl
         return bad("limit needs a step of 0 to 255 and a share of 0 to 100 %");
       }
       list.limits.push_back(l);
+    } else if (key == "square") {
+      if (!(words >> square.size >> square.step >> square.pixels) || square.size < 1 ||
+          square.size > 1024 || square.step < 0 || square.step > 255 || square.pixels < 0) {
+        return bad("square needs a side of 1 to 1024 pixels, a step of 0 to 255 and a number of pixels");
+      }
     } else if (key == "frame") {
       CheckFrame f;
+      f.square = square;
       if (!(words >> f.name >> f.screen >> f.width >> f.height >> f.density >> f.steps)) {
         return bad("frame needs a name, screen, width, height, density and steps");
       }
@@ -153,9 +203,11 @@ bool parseCheckList(const std::string& text, CheckList& list, std::string& probl
   return true;
 }
 
-Comparison comparePictures(const CheckList& list, const uint8_t* reference, const uint8_t* drawn,
-                           size_t pixels, std::vector<uint8_t>* difference) {
+Comparison comparePictures(const CheckList& list, const CheckFrame& frame, const uint8_t* reference,
+                           const uint8_t* drawn, std::vector<uint8_t>* difference) {
   Comparison c;
+  const size_t pixels = static_cast<size_t>(frame.width) * static_cast<size_t>(frame.height);
+  std::vector<uint8_t> apart(pixels);
   std::vector<size_t> beyond(list.limits.size(), 0);
   if (difference != nullptr) difference->assign(pixels * 4, 255);
   const int first = list.limits.empty() ? 0 : list.limits.front().step;
@@ -165,6 +217,7 @@ Comparison comparePictures(const CheckList& list, const uint8_t* reference, cons
     int most = 0;
     for (int k = 0; k < 4; k++) most = std::max(most, a[k] > b[k] ? a[k] - b[k] : b[k] - a[k]);
     c.most = std::max(c.most, most);
+    apart[i] = static_cast<uint8_t>(most);
     for (size_t l = 0; l < list.limits.size(); l++) {
       if (most > list.limits[l].step) beyond[l]++;
     }
@@ -187,6 +240,11 @@ Comparison comparePictures(const CheckList& list, const uint8_t* reference, cons
     c.percents.push_back(percent);
     if (percent > list.limits[l].percent + 1e-9) c.pass = false;
   }
+  worstSquare(apart, frame.width, frame.height, frame.square, c);
+  if (c.squarePixels > frame.square.pixels) {
+    c.pass = false;
+    if (difference != nullptr) markSquare(*difference, frame.width, frame.height, c, frame.square.size);
+  }
   return c;
 }
 
@@ -208,6 +266,8 @@ bool drawCheckFrame(artz_gl_function gl, const std::string& package, const Check
   }
   std::vector<std::string> notes;
   artz_on_log(engine, onLog, &notes);
+  // The frames show the project with values, as the editor's Play does.
+  artz_simulate(engine, 1);
   bool ok = artz_load(engine, package.c_str()) != 0;
   if (!ok) problem = std::string("the package cannot be played: ") + artz_error(engine);
   if (ok) {
@@ -310,13 +370,15 @@ CheckResult runCheck(artz_gl_function gl, const std::string& package, const fs::
       continue;
     }
     std::vector<uint8_t> difference;
-    const Comparison c = comparePictures(list, reference.data(), drawn.data(),
-                                         static_cast<size_t>(width) * height, &difference);
+    const Comparison c = comparePictures(list, f, reference.data(), drawn.data(), &difference);
     std::string line = (c.pass ? "PASS " : "FAIL ") + f.name + ": the largest difference " +
                        std::to_string(c.most) + " of 255";
     for (size_t l = 0; l < c.percents.size(); l++) {
       line += format("; %.3f %% beyond %g", c.percents[l], list.limits[l].step);
     }
+    line += format("; in one square of %g px, %g pixels beyond %g (at most %g)", f.square.size,
+                   c.squarePixels, f.square.step, f.square.pixels);
+    if (c.squarePixels > f.square.pixels) line += format(", at x %g, y %g", c.squareX, c.squareY);
     line += format("; ready in %.0f ms (start, package, logic steps, drawing)", ms);
     r.lines.push_back(line);
     if (!c.pass) {

@@ -20,6 +20,7 @@ import type { CanvasActions } from '../canvas/controller';
 import { findNode, freeName, topmost, type NodeData } from '../project/nodes';
 import { docView, useEditor } from '../state/editor-store';
 import { pasteableNodes, setNodeClipboard, type NodePlacement } from '../state/node-clipboard';
+import { editStartsNow } from '../state/recording';
 import {
   applyLocalRotate,
   applyMove,
@@ -86,6 +87,7 @@ import {
   hasTransform,
   nodeFrame,
   reparentNode,
+  trsOf,
   type NodeFrame,
   type PropReader,
 } from './transform3d';
@@ -568,8 +570,9 @@ export class SceneController {
     const frames = ids
       .map((id) => nodeFrame(root, id, this.read))
       .filter((f): f is NodeFrame => f !== null);
+    const starts = editStartsNow(this.docId, (id, name) => this.engine.displayed(id, name));
     const bound = frames.find((f) => {
-      const v = f.node.props?.[prop];
+      const v = starts.value(f.node, prop);
       return v !== undefined && asVec3(v) === null;
     });
     if (bound) {
@@ -590,7 +593,11 @@ export class SceneController {
       mode,
       space,
       view,
-      items: frames.map((frame) => ({ nodeId: frame.node.id, frame })),
+      // From what is stored where the edits go: an animation on show can have the node elsewhere.
+      items: frames.map((frame) => ({
+        nodeId: frame.node.id,
+        frame: { ...frame, own: trsOf(frame.node, (n, p) => starts.value(n, p)) },
+      })),
       key: `scene-gizmo:${this.docId}:${++gestureSeq}`,
       label,
       angle: 0,
@@ -751,13 +758,7 @@ export class SceneController {
       useEditor.getState().toast('Only nodes with the same parent can be grouped.');
       return;
     }
-    const id = this.actions.newNodeId();
-    this.actions.groupNodes(
-      ids,
-      { id, type: 'group3d', name: freeName(root, 'group'), props: {} },
-      [],
-    );
-    selectNodes(this.docId, [id]);
+    selectNodes(this.docId, [this.actions.groupNodes(ids, { name: freeName(root, 'group') })]);
   }
 
   /** Ctrl+Shift+G: dissolves the selected groups; their children keep their place in the world. */
@@ -770,7 +771,7 @@ export class SceneController {
     });
     if (groups.length === 0) return;
     const freed = groups.flatMap((g) => (findNode(root, g)?.node.children ?? []).map((c) => c.id));
-    for (const g of groups) this.actions.ungroupNode(g, []);
+    this.actions.ungroupNodes(groups);
     const after = this.root();
     selectNodes(
       this.docId,

@@ -1,0 +1,87 @@
+/* Track lists and cell placement of grids (07 § 7.6, P1 grid layout 02 § 2.6.3). */
+.grid-tracks {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  min-height: 26px;
+  padding: 1px 22px 1px 24px;
+}
+
+.grid-tracks > .field-label {
+  padding-top: 4px;
+}
+
+.grid-track-list {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  min-height: 24px;
+}
+
+/* One track: its size and, close to it, what removes it. */
+.grid-track-item {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.grid-track-item:focus-within {
+  border-color: var(--accent);
+}
+
+.grid-track {
+  width: 40px;
+  padding: 0 0 0 6px;
+  background: none;
+  border: 0;
+}
+
+.grid-track:focus-visible {
+  outline: none;
+}
+
+.grid-track.invalid {
+  color: var(--danger);
+}
+
+.grid-track-item .icon-btn {
+  width: 16px;
+  height: 100%;
+  padding: 0;
+  font-size: 9px;
+  color: var(--muted);
+  background: none;
+  border-radius: 0;
+}
+
+.grid-track-list > .small-btn {
+  height: 24px;
+}
+
+/* A line of the grid, or "auto"; in line with the rows that have a value-kind badge. */
+.grid-line-field {
+  padding: 0 22px 0 24px;
+}
+
+.grid-line-field .field-control {
+  gap: 8px;
+}
+
+.inline-check {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.inline-check > input {
+  margin: 0;
+}

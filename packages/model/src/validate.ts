@@ -31,6 +31,8 @@ export const MODEL_CODES = {
   kindMismatch: 'format.kindMismatch',
   /** An older `formatVersion` without a registered migration. */
   noMigration: 'format.noMigration',
+  /** A file whose text cannot be had: locked, or not UTF-8. */
+  unreadableFile: 'load.unreadable',
   /** A document without a usable id (no `id` field, or a strings file without a locale). */
   missingId: 'load.missingId',
   /** Two documents share an id: the second one loaded is ignored (04 § 4.1). */

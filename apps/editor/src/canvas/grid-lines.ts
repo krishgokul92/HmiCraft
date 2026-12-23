@@ -1,8 +1,9 @@
 /**
  * Grid feedback on the canvas (07 § 7.3, P1 grid layout 05 § 5.4.3): the track lines and gaps of
  * a selected grid container, in its box space, from the tracks the runtime laid it out with
- * (`Player.getGridTracks`).
+ * (`Player.getGridTracks`), and which of its cells a child is in.
  */
+import type { Bounds, Cells } from '@hmicraft/model';
 import type { GridTracks } from '@hmicraft/runtime-core';
 
 export type Vec2 = [number, number];
@@ -50,4 +51,40 @@ export function gridFeedback(t: GridTracks | null): GridFeedback {
     if (b.start > end) gaps.push([left, end, right - left, b.start - end]);
   }
   return { lines, gaps };
+}
+
+/**
+ * The cells that a child of a grid is in: at the lines that its props name, or else those whose
+ * side it is aligned to. `shown` gives its props as the canvas shows them.
+ */
+export function cellsOf(t: GridTracks, box: Bounds, shown: (prop: string) => unknown): Cells {
+  const align = shown('alignSelf');
+  /** The part of the box that lies at the same part of its cells. */
+  const part = align === 'center' ? 0.5 : align === 'end' ? 1 : 0;
+  const count = (prop: string): number => {
+    const v = shown(prop);
+    return typeof v === 'number' && v >= 1 ? Math.floor(v) : 0;
+  };
+  const along = (tracks: GridTracks['columns'], prop: string, at: number, size: number) => {
+    const line = count(prop);
+    const span = Math.max(1, count(`${prop}Span`));
+    if (line > 0) return { line, span, start: tracks[line - 1]?.start ?? at };
+    const n = Math.min(span, tracks.length);
+    const off = tracks.slice(0, tracks.length - n + 1).map(({ start }, i) => {
+      const last = tracks[i + n - 1]!;
+      return Math.abs(start + (last.start + last.size - start) * part - (at + size * part));
+    });
+    const best = off.indexOf(Math.min(...off));
+    return { line: best + 1, span: n, start: tracks[best]?.start ?? at };
+  };
+  const column = along(t.columns, 'gridColumn', box.x, box.width);
+  const row = along(t.rows, 'gridRow', box.y, box.height);
+  return {
+    column: column.line,
+    columnSpan: column.span,
+    row: row.line,
+    rowSpan: row.span,
+    x: column.start,
+    y: row.start,
+  };
 }

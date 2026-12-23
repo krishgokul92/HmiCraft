@@ -242,3 +242,20 @@
 .param-row > .param-type {
   flex: 1;
 }
+
+/* Snap points of a scrollable (02 § 2.8.3): the mode and, for "every n px", the number. */
+.snap-control {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+
+.snap-control > select {
+  flex: 1;
+  min-width: 0;
+}
+
+.snap-control > input {
+  flex: 0 0 64px;
+  width: 64px;
+}

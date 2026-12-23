@@ -83,13 +83,21 @@ void artz_resize(artz_engine* engine, int width, int height, double density);
 
 /**
  * Values from outside, by their path in the data (`data.vehicle.speed`). They act as the editor's
- * Live values do: they stand until they are cleared.
+ * Live values do: they stand until they are set again, taken away or cleared. A number that is
+ * none (NaN, infinite) is `artz_set_none`.
  */
 void artz_set_number(artz_engine* engine, const char* path, double value);
 void artz_set_bool(artz_engine* engine, const char* path, int value);
 void artz_set_text(artz_engine* engine, const char* path, const char* value);
-/** Any value as JSON text. 0 if it is not JSON. */
+/** Any value as JSON text; "null" is `artz_set_none`. 0 if it is not JSON. */
 int artz_set_json(artz_engine* engine, const char* path, const char* json);
+/**
+ * The value is not known now: a sensor fault, a bus that is silent. The design sees no value
+ * (null) and shows what its author chose for that, such as "--". An old value must not stay on
+ * the screen as if it were true.
+ */
+void artz_set_none(artz_engine* engine, const char* path);
+/** Takes back what was set: the field shows its CAN value again, or what the project gives it. */
 void artz_clear(artz_engine* engine, const char* path);
 /** A value of the data as JSON text, or NULL. Valid until the next call. */
 const char* artz_get_json(artz_engine* engine, const char* path);
@@ -97,14 +105,15 @@ const char* artz_get_json(artz_engine* engine, const char* path);
 /** The project wrote to its data: the path and the value as JSON text. */
 typedef void (*artz_write_function)(void* user, const char* path, const char* json);
 void artz_on_write(artz_engine* engine, artz_write_function function, void* user);
-/** Errors and warnings of the project. */
+/** Errors and warnings of the project, with the screen or component and the node they are about. */
 typedef void (*artz_log_function)(void* user, int level, const char* message);
 void artz_on_log(artz_engine* engine, artz_log_function function, void* user);
 
 /**
  * CAN (P1, 05 § 5.9.1). A frame from the car's bus, decoded with the project's signal catalog in
  * the next frame. `extended`: 1 for a 29-bit id. `length`: 0 to 8 bytes, or a CAN FD length up
- * to 64. Frames of messages the project does not know are kept in its bus log only.
+ * to 64. Frames of messages the project does not know are kept in its bus log only. When the
+ * frames of a message with a time limit stop, its values go after that time (null).
  */
 void artz_can_frame(artz_engine* engine, unsigned id, int extended, const unsigned char* data,
                   size_t length);
@@ -112,10 +121,16 @@ void artz_can_frame(artz_engine* engine, unsigned id, int extended, const unsign
 typedef void (*artz_can_function)(void* user, unsigned id, int extended, const unsigned char* data,
                                 size_t length);
 void artz_on_can_send(artz_engine* engine, artz_can_function function, void* user);
+
 /**
- * The simulated bus of the editor: 1 (the default) sends each message from its fields' own values
- * until a real frame of it comes; 0 shows only real frames. Applies to projects loaded later too.
+ * The editor's simulation of the car: signal waves, CSV recordings and the simulated CAN bus.
+ *
+ * 0 (the default): none of it. A field that only the simulation feeds has no value (null) until
+ * `artz_set_…`, a CAN frame or a data feed gives it one. 1: as in the editor's Play, with values
+ * that are made up: for a show without a car, never in one. Applies to projects loaded later too.
  */
+void artz_simulate(artz_engine* engine, int on);
+/** The older name of `artz_simulate`. */
 void artz_can_simulate(artz_engine* engine, int on);
 
 /** A finger, mouse or pen. `button`: 0 the main one, 1 the middle, 2 the other. */

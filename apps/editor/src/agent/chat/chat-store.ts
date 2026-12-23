@@ -7,6 +7,7 @@ import { create } from 'zustand';
 
 import type { ChatInfo } from './chat-files';
 import type { PlanStep, Question } from './harness';
+import type { AddedImage } from './images';
 import { CHAT_MODELS, DEFAULT_MODEL } from './models';
 import {
   DEFAULT_PERMISSIONS,
@@ -152,13 +153,16 @@ interface ChatState {
   asking: boolean;
   /** Saved chats of this project, newest first. */
   saved: readonly ChatInfo[];
+  /** The message being written, and its pictures. */
   draft: string;
+  pictures: readonly AddedImage[];
   /** Increments on every request to show the panel. */
   showSeq: number;
   show(): void;
   /** Shows the panel with a message to check and send. */
   compose(text: string): void;
   setDraft(draft: string): void;
+  setPictures(pictures: readonly AddedImage[]): void;
   setKey(key: string | null): void;
   setBusy(busy: boolean): void;
   setPlan(plan: readonly PlanStep[]): void;
@@ -190,10 +194,12 @@ export const useChat = create<ChatState>()((set) => ({
   asking: false,
   saved: [],
   draft: '',
+  pictures: [],
   showSeq: 0,
   show: () => set((s) => ({ showSeq: s.showSeq + 1 })),
   compose: (draft) => set((s) => ({ draft, showSeq: s.showSeq + 1 })),
   setDraft: (draft) => set({ draft }),
+  setPictures: (pictures) => set({ pictures }),
   setKey: (key) => set({ key }),
   setBusy: (busy) => set({ busy }),
   setPlan: (plan) => set({ plan }),
@@ -203,9 +209,9 @@ export const useChat = create<ChatState>()((set) => ({
     set({ rows: rows.map((r) => ({ ...r, id: ++nextRow })), usd, plan, asking: false }),
   setSettings: (patch) =>
     set((s) => {
-      const settings = { ...s.settings, ...patch };
-      write(SETTINGS_KEY, settings);
-      return { settings };
+      // Another window may have stored something else since; only the change goes over it.
+      write(SETTINGS_KEY, { ...loadChatSettings(), ...patch });
+      return { settings: { ...s.settings, ...patch } };
     }),
   add: (row) => {
     const id = ++nextRow;
@@ -240,3 +246,13 @@ export const useChat = create<ChatState>()((set) => ({
     ),
   clear: () => set({ rows: [], usd: 0, busy: false, plan: [], asking: false }),
 }));
+
+/**
+ * A limit or a permission set in one window holds in all of them at once. Model, effort and mode
+ * are each window's own; a new one starts with the last choice.
+ */
+window.addEventListener('storage', (e) => {
+  if (e.key !== SETTINGS_KEY) return;
+  const { limitUsd, permissions } = loadChatSettings();
+  useChat.setState((s) => ({ settings: { ...s.settings, limitUsd, permissions } }));
+});

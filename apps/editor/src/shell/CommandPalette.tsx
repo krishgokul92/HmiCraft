@@ -119,7 +119,12 @@ function PaletteBody({
             } else if (e.key === 'ArrowUp') {
               e.preventDefault();
               setIndex((i) => Math.max(0, i - 1));
-            } else if (e.key === 'Enter') pick(items[index]);
+            } else if (e.key === 'Enter') {
+              // The same press must not reach what the command opens: a question that puts the
+              // focus on one of its buttons would be answered at once.
+              e.preventDefault();
+              pick(items[index]);
+            }
           }}
         />
         <ul role="listbox">

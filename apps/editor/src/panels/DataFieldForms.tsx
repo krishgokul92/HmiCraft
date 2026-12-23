@@ -7,7 +7,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 
 import { evalArithmetic } from '../ui/arith';
-import { normalizeColor } from '../ui/fields';
+import { ColorPicker, normalizeColor } from '../ui/fields';
 import type { CsvAssetInfo } from './DataSequence';
 import { Sparkline } from './DataSequence';
 import { DataListEditor } from './DataListEditor';
@@ -76,8 +76,10 @@ export function CommitText({
       disabled={disabled}
       placeholder={placeholder}
       value={text}
-      onFocus={() => setEditing(true)}
-      onChange={(e) => setText(e.target.value)}
+      onChange={(e) => {
+        setEditing(true);
+        setText(e.target.value);
+      }}
       onBlur={() => {
         setEditing(false);
         if (text !== value) onCommit(text);
@@ -154,8 +156,10 @@ export function CommitNumber({
         placeholder={placeholder}
         aria-invalid={error !== null}
         value={text}
-        onFocus={() => setEditing(true)}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setEditing(true);
+          setText(e.target.value);
+        }}
         onBlur={commit}
         onKeyDown={(e) => {
           if (e.key === 'Enter') e.currentTarget.blur();
@@ -188,17 +192,9 @@ export function ColorInput({
   onChange(color: string, final: boolean): void;
 }) {
   const hex = normalizeColor(value);
-  const alpha = hex ? hex.slice(7, 9) : 'FF';
   return (
     <span className="data-color">
-      <input
-        type="color"
-        aria-label={`${label} picker`}
-        disabled={disabled}
-        value={hex ? hex.slice(0, 7) : '#000000'}
-        onChange={(e) => onChange(`${e.target.value.toUpperCase()}${alpha}`, false)}
-        onBlur={() => hex && onChange(hex, true)}
-      />
+      <ColorPicker label={`${label} picker`} hex={hex} disabled={disabled} onChange={onChange} />
       <CommitText
         label={label}
         value={hex ?? value}

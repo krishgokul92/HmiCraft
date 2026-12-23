@@ -57,7 +57,7 @@ function backend(): Awaited<ReturnType<EngineDeps['createBackend']>> {
 }
 
 export function testHost(store: ProjectStore = demoStore()): TestHost {
-  const platform = new MemoryPlatform({ files: { '/projects/Test/.keep': '' } });
+  const platform = new MemoryPlatform({ files: { '/projects/Test/project.hmc.json': '' } });
   const host: TestHost = {
     store,
     platform,

@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react';
 
 import type { NodeData } from '../project/nodes';
+import { NumInput } from '../ui/fields';
 
 export type BehaviorName = 'pressable' | 'draggable' | 'scrollable' | 'focusable';
 export type BehaviorConfig = Record<string, unknown>;
@@ -16,6 +17,8 @@ interface FieldSpec {
   /** `snap`: the scrollable's snap points (P1): none, an interval, or the children. */
   type: 'number' | 'boolean' | 'enum' | 'snap';
   options?: readonly string[];
+  /** Numbers: the smallest one; none without it. */
+  min?: number;
   /** Only shown when this predicate holds for the config. */
   when?: (c: BehaviorConfig) => boolean;
   /** Booleans: the value when the field is absent (default true). */
@@ -51,7 +54,7 @@ const isValue = (c: BehaviorConfig) => (c.mode ?? 'value') === 'value';
 
 const FIELDS: Record<BehaviorName, readonly FieldSpec[]> = {
   pressable: [
-    { key: 'longPressMs', label: 'Long press ms', type: 'number' },
+    { key: 'longPressMs', label: 'Long press ms', type: 'number', min: 0 },
     {
       key: 'swipe',
       label: 'Swipe (P1)',
@@ -65,7 +68,7 @@ const FIELDS: Record<BehaviorName, readonly FieldSpec[]> = {
     { key: 'axis', label: 'Axis', type: 'enum', options: ['x', 'y', 'both'] },
     { key: 'min', label: 'Min', type: 'number', when: isValue },
     { key: 'max', label: 'Max', type: 'number', when: isValue },
-    { key: 'step', label: 'Step', type: 'number', when: isValue },
+    { key: 'step', label: 'Step', type: 'number', min: 0, when: isValue },
     {
       key: 'bounds',
       label: 'Bounds',
@@ -135,16 +138,12 @@ function SnapControl({
         <option value="children">children</option>
       </select>
       {mode === 'interval' && (
-        <input
-          type="number"
-          aria-label="Snap interval"
+        <NumInput
+          label="Snap interval"
           min={1}
           disabled={disabled}
-          value={typeof interval === 'number' ? interval : ''}
-          onChange={(e) => {
-            const n = Number(e.target.value);
-            if (Number.isFinite(n) && n > 0) onChange({ interval: n });
-          }}
+          value={typeof interval === 'number' ? interval : undefined}
+          onCommit={(n) => n !== undefined && onChange({ interval: n })}
         />
       )}
     </span>
@@ -239,19 +238,15 @@ export function BehaviorsSection({
                       }
                     />
                   ) : f.type === 'number' ? (
-                    <input
-                      type="number"
+                    <NumInput
+                      label={f.label}
+                      min={f.min ?? null}
+                      step={f.key === 'longPressMs' ? 10 : 1}
                       disabled={readOnly}
-                      value={typeof config[f.key] === 'number' ? (config[f.key] as number) : ''}
-                      onChange={(e) =>
-                        onChange(
-                          name,
-                          normalizeBehavior(name, {
-                            ...config,
-                            [f.key]: e.target.value === '' ? undefined : Number(e.target.value),
-                          }),
-                        )
+                      value={
+                        typeof config[f.key] === 'number' ? (config[f.key] as number) : undefined
                       }
+                      onCommit={(n) => onChange(name, withKey(config, f.key, n))}
                     />
                   ) : f.type === 'boolean' ? (
                     <input

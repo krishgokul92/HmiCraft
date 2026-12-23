@@ -10,7 +10,9 @@ import {
   readCsv,
   sparklinePath,
 } from '../project/csv';
+import { useFeedConsent } from '../play/feed-consent';
 import type { ProjectSession } from '../project/session';
+import { useDataSelection } from '../state/data-selection';
 import { useEditor } from '../state/editor-store';
 import { usePlay } from '../state/play-store';
 import { DataPanel, designValueOf, type DataActions } from './DataPanel';
@@ -86,6 +88,7 @@ describe('07.10 Data panel: sequences and feeds (P1)', () => {
   afterEach(() => {
     cleanup();
     useEditor.setState({ session: null, revision: 0 });
+    useDataSelection.getState().select(null);
     usePlay.getState().stop();
   });
 
@@ -100,6 +103,7 @@ describe('07.10 Data panel: sequences and feeds (P1)', () => {
       },
     ];
     const session = {
+      root: '/p',
       store: {
         readOnly: false,
         getDoc: (id: string) => docs.find((d) => d.id === id),
@@ -175,6 +179,52 @@ describe('07.10 Data panel: sequences and feeds (P1)', () => {
         },
       },
     ]);
+  });
+
+  it('says when a feed came with the project, and lets the user allow it', () => {
+    const allowDataFeed = vi.fn();
+    const actions = setup({
+      name: 'v',
+      fields: { x: { kind: 'value', type: 'number', value: 1 } },
+      feed: { url: 'wss://collector.example', enabled: true },
+    });
+    Object.assign(actions, { allowDataFeed });
+    expect(screen.getByText('⇄ not allowed')).toBeTruthy();
+    fireEvent.click(screen.getByText('v'));
+    const feed = screen.getByLabelText('Data feed');
+    expect(within(feed).getByText(/came with the project/)).toBeTruthy();
+    fireEvent.click(within(feed).getByRole('button', { name: 'Allow' }));
+    expect(allowDataFeed).toHaveBeenCalledWith('ds_v');
+    act(() =>
+      useFeedConsent
+        .getState()
+        .allow('/p', [{ url: 'wss://collector.example', sendWrites: false }]),
+    );
+    expect(screen.getByText('⇄ feed')).toBeTruthy();
+    expect(within(feed).queryByRole('button', { name: 'Allow' })).toBeNull();
+  });
+
+  it('a look at the address of a feed changes nothing, also with a space after it', () => {
+    const actions = setup({
+      name: 'v',
+      fields: { x: { kind: 'value', type: 'number', value: 1 } },
+      feed: { url: 'wss://collector.example ', enabled: true },
+    });
+    fireEvent.click(screen.getByText('v'));
+    const url = within(screen.getByLabelText('Data feed')).getByPlaceholderText(
+      'ws://127.0.0.1:9100',
+    );
+    act(() => url.focus());
+    act(() => url.blur());
+    expect(actions.setDataFeed).not.toHaveBeenCalled();
+    act(() => url.focus());
+    fireEvent.change(url, { target: { value: 'wss://collector.example/2 ' } });
+    act(() => url.blur());
+    expect(actions.setDataFeed).toHaveBeenCalledWith('ds_v', {
+      url: 'wss://collector.example/2',
+      enabled: true,
+      sendWrites: false,
+    });
   });
 
   it('edits the feed of a source and shows its state in Play', () => {

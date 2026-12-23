@@ -400,10 +400,14 @@ bool Animator::blendStep(AnimInst& a) {
     if (done) a.hasFade = false;
   }
   if (!a.leaving) return true;
-  AnimInst* u = a.until.get();
-  while (u != nullptr && u->until) u = u->until.get();
+  // It stays until the run that replaced it has faded in, or one that replaced that. When an
+  // animation starts again and again within its `fadeInMs`, the newest run never gets so far.
+  AnimInst* u = nullptr;
+  for (AnimInst* next = a.until.get(); next != nullptr; next = next->until.get()) {
+    u = next;
+    if (u->done || u->share >= 1) return false;
+  }
   if (u == nullptr) return a.hasFade;
-  if (u->done || u->share >= 1) return false;
   if (u->leaving) {
     // What replaced it blends out before it had faded in: they leave together.
     const double ms = u->def->fadeOutMs;

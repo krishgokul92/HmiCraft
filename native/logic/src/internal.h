@@ -282,8 +282,15 @@ struct NodeInst {
   std::vector<NodeInst*> yogaKids;
   /** -1: none; 0: column; 1: row. */
   int yogaRow = -1;
+  /** The root of a Yoga tree: when it was calculated last, without which sizes, what is stale. */
+  int islandPass = 0;
+  bool openWidth = false;
+  bool openHeight = false;
+  bool staleStarts = false;
   bool bodyDirty = true;
   bool inFlow = false;
+  /** It left the flow of its stack since the last layout: the others move up. */
+  bool leftFlow = false;
   bool layoutQueued = false;
   bool rootMarked = false;
   TextCache textNatural;
@@ -318,6 +325,8 @@ struct DocInst {
   /** Named nodes, the first of each name, in creation order. */
   std::unordered_map<std::string, NodeInst*> byName;
   std::vector<std::string> names;
+  /** Nodes came, went, moved or were renamed since: the next step looks them up anew. */
+  bool namesStale = false;
   /** `state` (03 § 3.4): group → state. */
   Value states;
   std::vector<std::string> stateDeps;
@@ -378,8 +387,14 @@ struct Scheduled {
   /** kWait. */
   ActionContext ctx;
   std::vector<ActionFrame> frames;
-  /** kCall. */
+  /**
+   * kCall. What `run` points at must be in `doc`, `ctx`, `nav`, `trans` or `overlay`: the player
+   * frees what nothing names (`sweep`), and a function does not say what it holds.
+   */
   std::function<void()> run;
+  Navigator* nav = nullptr;
+  std::shared_ptr<NavTransition> trans;
+  std::shared_ptr<OverlayInst> overlay;
 };
 
 /** Where an expression is evaluated (06 § 6.4). */

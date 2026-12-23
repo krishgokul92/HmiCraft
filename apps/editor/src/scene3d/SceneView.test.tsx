@@ -141,8 +141,8 @@ function setup(opts: { with3d?: boolean; selection?: string[]; profile?: boolean
     removeNodes: vi.fn(),
     duplicateNodes: vi.fn(() => []),
     pasteNodes: vi.fn(() => ['n_pasted']),
-    groupNodes: vi.fn(),
-    ungroupNode: vi.fn(),
+    groupNodes: vi.fn(() => 'n_group'),
+    ungroupNodes: vi.fn(),
     newNodeId: () => 'n_new',
   };
   const view = render(
@@ -414,11 +414,7 @@ describe('07.14 scene tab', () => {
     expect(useEditor.getState().docViews[DOC]?.selection).toEqual(['n_pasted']);
     useEditor.getState().setSelection(DOC, ['n_box', 'n_cam']);
     fireEvent.keyDown(document.body, { key: 'g', ctrlKey: true });
-    expect(actions.groupNodes).toHaveBeenCalledWith(
-      ['n_box', 'n_cam'],
-      expect.objectContaining({ type: 'group3d' }),
-      [],
-    );
+    expect(actions.groupNodes).toHaveBeenCalledWith(['n_box', 'n_cam'], { name: 'group' });
     useEditor.getState().setSelection(DOC, ['n_cam']);
     fireEvent.keyDown(document.body, { key: 'x', ctrlKey: true });
     expect(nodeClipboard()?.nodes.map((n) => n.id)).toEqual(['n_cam']);

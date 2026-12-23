@@ -39,6 +39,15 @@ export interface Navigation {
   host: string | null;
 }
 
+/** A param that a binding gives to a placed component or scene, when it reads data or a param. */
+export interface GivenParam {
+  /** The component or scene. */
+  host: DocId;
+  param: string;
+  source: string;
+  fallback?: JsonValue;
+}
+
 /** What a document uses, for the "unused" lint rules. */
 export interface UsageFacts {
   assets: string[];
@@ -62,6 +71,8 @@ export interface DocFacts {
   shadowMap: number;
   /** `navigate` actions with a literal target, for the screens a navigator node can show. */
   navigations: Navigation[];
+  /** Bindings of params, for the values that can be missing in a component (no-value.ts). */
+  given: GivenParam[];
   /** Names of the tokens the document uses (`$token`), sorted. */
   tokens: string[];
   usage: UsageFacts;
@@ -71,6 +82,8 @@ const ASSET_ID_RE = /^ast_[A-Za-z0-9]{1,32}$/;
 const COMPONENT_ID_RE = /^cmp_[A-Za-z0-9]{1,32}$/;
 /** An id as a text inside an expression: `param.kind == 'van' ? 'ast_van' : 'ast_car'`. */
 const QUOTED_ID_RE = /['"]((?:ast|cmp)_[A-Za-z0-9]{1,32})['"]/g;
+/** An expression that reads the data tree or a param. */
+export const READS_VALUES = /(?<![\w.$])(?:data|param)\b/;
 const DATA_NAME_RE = /(?<![A-Za-z0-9_.$])data\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)/g;
 
 function str(v: unknown): string | undefined {
@@ -121,6 +134,7 @@ function computeFacts(doc: Doc): DocFacts {
     if (isJsonObject(settings)) eachString(settings['fontFallback'], (s) => fonts.add(s));
   }
   const placements: Placement[] = [];
+  const given: GivenParam[] = [];
   const models: string[] = [];
   let shadowMap = 0;
   const navigations: Navigation[] = [];
@@ -140,6 +154,17 @@ function computeFacts(doc: Doc): DocFacts {
       const scene = str(node['scene']);
       if (scene !== undefined && node['type'] === 'viewport3d')
         placements.push({ kind: 'scene', ref: scene, visible, nodeId });
+      const host = component ?? scene;
+      const params = node[node['type'] === 'repeater' ? 'itemParams' : 'params'];
+      if (host !== undefined && isJsonObject(params))
+        for (const [param, v] of Object.entries(params)) {
+          const source = isJsonObject(v) ? v['$bind'] : undefined;
+          if (!isJsonObject(v) || typeof source !== 'string' || !READS_VALUES.test(source))
+            continue;
+          const g: GivenParam = { host, param, source };
+          if (v['fallback'] !== undefined) g.fallback = v['fallback'];
+          given.push(g);
+        }
       const initial = str(props?.['initialScreen']);
       if (initial !== undefined && node['type'] === 'navigator')
         placements.push({ kind: 'navigator', ref: initial, visible, nodeId });
@@ -170,6 +195,7 @@ function computeFacts(doc: Doc): DocFacts {
     models,
     shadowMap,
     navigations,
+    given,
     tokens: sorted(tokens),
     usage: {
       assets: sorted(assets),

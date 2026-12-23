@@ -54,9 +54,13 @@ export interface Toast {
   kind: 'info' | 'error';
 }
 
+/** A document that changed here and on disk (07 § 7.2 "External changes"). */
 export interface Conflict {
   path: string;
+  /** Null: the file was deleted. */
   diskText: string | null;
+  /** Why the file on disk cannot be read as a document. */
+  problem: string | null;
 }
 
 export interface EditorState {
@@ -163,6 +167,14 @@ export const useEditor = create<EditorState>()((set, get) => ({
       previewTheme: null,
       previewLocale: null,
       pinned: {},
+      // What was asked for in the last project is not asked for in the next one: its token
+      // editor would open here too.
+      auxRequest: null,
+      panelRequest: null,
+      palette: null,
+      contextMenu: null,
+      cursor: null,
+      tool: 'select',
     }),
   bump: () => set((s) => ({ revision: s.revision + 1 })),
   openDoc: (docId) =>

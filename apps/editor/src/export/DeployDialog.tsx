@@ -8,6 +8,7 @@
 import { kitFolderName, kitPrefix, packageName, type KitTarget } from '@hmicraft/deploy';
 import { useEffect, useState } from 'react';
 
+import { FeedAddresses } from '../play/FeedQuestion';
 import type { WebExporter } from './exporter';
 import {
   useDeployUi,
@@ -273,6 +274,7 @@ function DeployForm({ deployer, choices }: { deployer: NativeDeployer; choices: 
                   />{' '}
                   Data feeds (connect to the project’s external feeds)
                 </label>
+                {options.feeds && <FeedAddresses />}
               </section>
             ) : (
               <section>
@@ -298,6 +300,7 @@ function DeployForm({ deployer, choices }: { deployer: NativeDeployer; choices: 
                   />{' '}
                   Desk mode: the app connects the project’s data feeds
                 </label>
+                {options.feeds && <FeedAddresses />}
               </section>
             )}
 
@@ -446,7 +449,10 @@ function KitDone({ summary }: { summary: KitSummary }) {
         HmiCraft
       </li>
       {summary.appKept && (
-        <li>app/ of the earlier kit was kept: it may hold a port. The rest is new.</li>
+        <li>
+          app/ of the earlier kit was kept: it may hold a port. The rest is new. If the earlier kit
+          is from HmiCraft 1.0.0, README.md says which line app/app.cpp needs for --demo.
+        </li>
       )}
       <li className="muted">
         Next: on the machine with {sdkName(summary.target)}, give the folder to a coding agent, or

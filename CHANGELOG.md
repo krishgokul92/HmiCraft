@@ -1,5 +1,149 @@
 # Changelog
 
+## 1.0.1 — 23 December 2026
+
+This release repairs what a review of 1.0.0 found. Projects open as before, and 1.0.0 can still open
+what 1.0.1 saves.
+
+**If you have made a kit, a Windows deploy or a web export with 1.0.0, make it again**: it contains
+the old engine. A kit's HMI shows less by itself now, as the first part says.
+
+### In a car, nothing is made up
+
+- **A kit no longer simulates the car.** The editor's waves, recordings and CAN frames also ran in
+  an exported kit, so the HMI went on moving when nothing came from the car. They are off there now.
+  `--demo` (`artz_simulate` in the engine's C interface) turns them on for a show. **Simulation** in
+  the Data panel shows in Play what the kit shows before the car's values come.
+- **A missing value shows as missing.** Every binding has a field **Without a value**; a new text
+  gets `--` there, a gauge the start of its scale. A condition that cannot be decided is not met, so
+  a warning does not show by accident. Problems lists the bindings that look real without a value,
+  with a quick fix, and `artz_set_none` takes a value away when a sensor fails.
+- **CAN messages have a time limit.** When a message stays away longer, its values are gone instead
+  of standing still. Importing a DBC file sets a limit for every message with a send interval, and
+  the CAN tab changes it. In older projects Problems offers a limit for all messages at once.
+- **The templates keep to it.** The machine panel said RUNNING and counted parts, and the car app said
+  _Unlocked_, without a connection. The driver assistance view drew lanes and cars it did not know of.
+- A number from the car that is no number (NaN) counts as a missing value.
+
+### Fast and steady
+
+- Live CAN values are fast: a bus with 160 signals takes the engine 0.6 ms a frame instead of 240.
+- The engine's memory no longer grows in long runs. Changing glows and shadows, texts in many sizes,
+  animations that start again and again, layers that went while an action waited, and repeated
+  warnings all left something behind.
+- Starting Play again with the pointer on a button, or changing the project's settings during Play,
+  used memory that was free already. That can end in a crash.
+- Letters no longer disappear after a while on graphics chips that allow only small textures.
+
+### A stricter check for kits
+
+- `--check` also compares every square of 16 × 16 pixels. A missing warning lamp or a wrong digit is
+  small for a whole screen, and passed before; now it fails, and the difference picture has a yellow
+  frame around the place.
+- A kit builds with optimization unless you say otherwise. With Ninja or Make, the commands of its
+  README made a slow engine before.
+
+### Projects from someone else
+
+- A data feed that came with a project waits until you allow its address: in Play, on a previewed
+  device and in HmiCraft Player. Before, Play connected to it without a word.
+- The names, units and CAN names in a project cannot become build commands, code or settings of a
+  kit any more, and a kit's texts hold no characters that nobody sees.
+- A kit, a Windows deploy and a web export hold a feed's address only when you turn on their
+  data feed option, and never the name of the DBC file or the comments in it.
+
+### Your work is safe
+
+- **Restore** after a crash brings back new and renamed documents too, not only changed ones, and
+  the autosave keeps them until they are saved. Files can be chosen one by one; one that is newer on
+  disk starts unticked.
+- A file that cannot be read (the marks of a merge conflict, broken JSON) is never overwritten: it
+  is listed under Problems, and a save asks first.
+- One file that cannot be written no longer stops the others, and the next save goes on from there.
+- Closing with unsaved changes asks _Save_, _Don’t save_ or _Cancel_ and names what is unsaved.
+- A field that only has the focus follows its value. When a file changed on disk or a change was
+  undone meanwhile, leaving the field put the old value back.
+- `Ctrl+S` and `F5` take over a value that is still being typed.
+- A save asks before it replaces a file that somebody else changed, also while another question is
+  open. The version that is given up is kept in `.hmicraft/backup/`. _Undo_ takes back your changes,
+  never theirs.
+- Documents follow their files when those are renamed or moved outside HmiCraft. When the whole
+  project folder is moved while it is open, a save says so and writes nothing into the old place.
+- An imported file never replaces one that is there. It gets a free name.
+- Numbers keep their digits: CAN factors, coordinates and positions in 3D scenes are no longer
+  rounded to four decimals. Only pixels are rounded, to two.
+
+### Edits do what you see
+
+- **Recording a state** adds up. A second drag, an arrow key or another stop of a gradient started
+  from the design's value again and took the step before back. Auto-key had the same mistake.
+- **None is recorded too.** Taking a shadow, a picture or a motion guide away in a state or at a key
+  changed nothing. Now the state or the key says that there is none.
+- **A typed value stays where it was typed.** Pressing another key of the Timeline or another layer
+  gave it to that one, and closing the tab or the dialog lost it.
+- **Dragging keeps bindings and tokens.** A layer whose `y` follows a signal lost the binding when it
+  was dragged sideways. Now it moves on the free axis only, and a note says why.
+- **Delete** removes what you clicked last. With an asset selected it also deleted the layer on the
+  canvas, even after _Cancel_, and so did a second `Delete` after a key, a token or an asset was gone.
+- After a text was edited on the canvas, the first click into a field gave the keys back to the
+  canvas: `Ctrl+A` and `Backspace` then deleted every layer.
+- **Dropped things** go where they belong. A component or a picture dropped on Layers moved the
+  selected layer, and a file dropped beside the canvas could take the place of the whole editor.
+- **Escape** in a field drops what was typed. It was stored before.
+- **Ctrl+Z** works right after a click on a checkbox, on a list or in a field.
+- **Numbers** can be typed as they are written: `0.05` as a trigger's value became 5. A trigger can
+  also set a text to an empty one.
+- **Copies belong together.** The button in a pasted group works on the pasted lamp, no longer on the
+  original one. The same goes for expressions, motion guides and duplicated documents.
+- **Group**, **Ungroup** and **Create component** leave every layer where it is, also inside a stack or
+  a grid, in states and in animations. Only what the group itself had, such as its rotation or scale,
+  goes with _Ungroup_. **Wrap in stack** goes by how the layers lie: side by side or one below the
+  other, in the order you see.
+- **Literal** keeps the color of each selected layer. With several layers all of them lost theirs.
+- A binding on another layer (`nodes.<name>`) stays right when that layer is grouped, renamed or shows
+  another component. It went blank until the project was opened again.
+- The label of a component's number can be dragged like every other.
+- `Delete` removes a stop of a gradient, and a color dragged in the token editor is one undo step.
+- Undoing a new screen closes its tab, which stayed as a black view.
+- The arrows of a 3D scene move a node from its own place, not from where an animation on show has it.
+- A press on the word _shadow_ in the Inspector removed the shadow.
+
+### The Claude panel keeps to what you set
+
+- The **limit per message** holds also when replies break off: each repeat was paid without asking.
+- **Permissions** go by what an edit does. Claude could delete a layer without the question by naming
+  its place instead of the layer.
+- When a request is refused or declined in the middle of a job, the work stays and _Try again_ goes on
+  from there. Before, Claude forgot the job, and doing it again cost again.
+- A chat is saved after every step, and closing the project while Claude works keeps it.
+- A limit or permission set in one window holds in the others at once.
+- A message that goes back into the box takes its pictures along.
+
+### Fixed
+
+- In a stack, the others did not move up when a layer was hidden. After a stack had been hidden and
+  shown again, its buttons no longer reacted. A component with a free layout kept its old size when
+  its label changed. This was wrong in Play, in HmiCraft Player and in kits: deploy a kit again.
+- The canvas of a new project stayed black after the token editor had been open, screens that were
+  opened together came up empty or far off, and a 3D scene stayed blank after opening the project
+  again.
+- With several tabs open the canvas turned white after some edits: every edit drew the overview map
+  of every open tab, and the browser took the canvas's graphics context away. Now only the tab in
+  front draws its map, which also makes editing with many open tabs faster.
+- Changing the expression of a binding left its text or color empty on the canvas until the next
+  change.
+- The value menu (_Bind_, _Token_ …), the grid fields, the shadow list and the color code had lost
+  their styles.
+- Recording a state keeps gradients and other fills that belong together as one override.
+- The first lesson left its own gauge invisible: its steps now say which value each key gets, and
+  are done only when the animation shows something in the end.
+- The names of negative CAN values, such as `R` for −1, were never shown.
+- In the CAN tab a typed value such as `20,5` was sent as another number. Now it stays in the field,
+  marked, and nothing is sent.
+- The charger template counted the energy 60 times too high with a real signal for the power.
+- Documents and kits with a name that Windows keeps for a device, such as `AUX`, can be saved and
+  built.
+
 ## 1.0.0 — 19 December 2026
 
 The first release of HmiCraft: an editor to design, try and hand over car and embedded HMIs, on

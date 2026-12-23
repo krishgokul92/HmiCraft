@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { DRIVE_DEMO_ROOT } from '../platform/drive-demo';
 import { MemoryPreviewServer, type MemoryDevice } from '../platform/memory-preview';
+import { useFeedConsent } from '../play/feed-consent';
 import * as M from '../shell/model-commands';
 import { demoPlatform, demoStore, fakePlayerWeb } from '../export/test-fixtures';
 import { DevicePreview } from './device-preview';
@@ -26,10 +27,10 @@ const settle = async (n = 30): Promise<void> => {
   for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0));
 };
 
-function setup() {
+function setup(edit: Record<string, string> = {}) {
   const server = new MemoryPreviewServer();
   const platform = demoPlatform({ previewServer: server });
-  const store = demoStore();
+  const store = demoStore(edit);
   const preview = new DevicePreview({
     platform,
     store: () => store,
@@ -200,6 +201,48 @@ describe('08.4 device preview (editor side)', () => {
     expect(info.token).not.toBe(first);
     expect(info.port).toBe(7421);
     expect(usePreview.getState().requestedPort).toBe(7420);
+    await preview.stop();
+  });
+
+  it('08.5 a device hears of a feed only after the user allowed its address', async () => {
+    localStorage.clear();
+    useFeedConsent.setState({ allowed: [] });
+    const url = 'wss://collector.example/customer-17';
+    const { server, store, preview } = setup({
+      [`${DRIVE_DEMO_ROOT}/data/zz.data.json`]: JSON.stringify({
+        format: 'hmicraft.data',
+        formatVersion: 1,
+        id: 'ds_zz',
+        name: 'zz',
+        fields: { x: { kind: 'value', type: 'number', value: 0 } },
+        feed: { url, enabled: true },
+      }),
+    });
+    await preview.start({ address: '127.0.0.1', port: 7420 });
+    const token = usePreview.getState().info!.token;
+    const player = playerOn(server.connect()!);
+    const bundles: string[] = [];
+    player.endpoint.on('init', (p, env) => {
+      bundles.push(server.get(`/${p.bundleUrl!.replace(/&?t=[^&]*/, '')}`, token).text!);
+      player.endpoint.ready(12, env.seq);
+    });
+    player.endpoint.hello({ player: '1.0.0', capabilities: caps });
+    await settle();
+    expect(bundles).toHaveLength(1);
+    expect(bundles[0]).toContain('"ds_zz"');
+    expect(bundles[0]).not.toContain('collector.example');
+
+    // An edit of the feed says nothing either.
+    store.apply(M.setDataFeed('ds_zz', { url, enabled: true, sendWrites: true }));
+    await new Promise((r) => setTimeout(r, 80));
+    await settle();
+    expect(JSON.stringify(player.received)).not.toContain('collector.example');
+
+    // Allowed: the device starts again with it.
+    useFeedConsent.getState().allow(DRIVE_DEMO_ROOT, [{ url, sendWrites: true }]);
+    await settle();
+    expect(bundles).toHaveLength(2);
+    expect(bundles[1]).toContain(url);
     await preview.stop();
   });
 

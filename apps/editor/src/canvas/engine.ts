@@ -95,6 +95,11 @@ export class CanvasEngine {
       return;
     }
     this.backend = backend;
+    // The tab may have been laid out while the backend was made: a tab that starts behind another
+    // one has no size until it comes to the front.
+    const now = this.size;
+    if (now.width !== width || now.height !== height || now.dpr !== dpr)
+      backend.resize(now.width, now.height, now.dpr);
     container.appendChild(backend.canvas);
     this.reload();
     const offStore = this.store.subscribe((c) => this.onChange(c));

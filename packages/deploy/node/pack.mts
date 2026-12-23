@@ -1,9 +1,11 @@
 /**
  * Packs a project folder into one file for the native engine.
  *
- *   corepack pnpm --filter @hmicraft/schema exec tsx <this file> <folder> <out.hcpkg> [--compact]
+ *   corepack pnpm --filter @hmicraft/schema exec tsx <this file> <folder> <out.hcpkg>
+ *     [--compact] [--feeds]
  *
  * `--compact` lets pictures be compressed for the graphics chip where that cannot be seen.
+ * `--feeds` keeps the project's data feeds, with their addresses, for a program that connects them.
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -17,12 +19,13 @@ import { nodeHost, readProjectFiles } from './host';
 const args = process.argv.slice(2);
 const [folder, out] = args.filter((a) => !a.startsWith('--'));
 if (folder === undefined || out === undefined) {
-  console.error('Usage: pack.mts <folder> <out.hcpkg> [--compact]');
+  console.error('Usage: pack.mts <folder> <out.hcpkg> [--compact] [--feeds]');
   process.exit(2);
 }
 const { store } = loadProject(readProjectFiles(resolve(folder)));
 const result = await packProject(store, nodeHost(resolve(folder), await loadPrepare()), {
   pictures: args.includes('--compact') ? 'auto' : 'exact',
+  feeds: args.includes('--feeds'),
 });
 const problems = result.ok ? result.report.problems : result.problems;
 for (const p of problems) {

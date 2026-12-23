@@ -8,6 +8,7 @@ import {
   canLinksOf,
   fieldForSignal,
   fieldNameOf,
+  usualCanTimeout,
   walkDataFields,
   type CanImportOptions,
   type CanImportPick,
@@ -37,6 +38,8 @@ export interface DbcSource {
   catalog?: string;
   /** Field path → kind and type, and the signal it reads. */
   fields: ReadonlyMap<string, { kind: string; type?: string; message?: string; signal?: string }>;
+  /** Messages of its catalog with a time limit, in ms. */
+  limits: ReadonlyMap<string, number>;
 }
 
 const NEW = '\u0000new';
@@ -61,12 +64,17 @@ export function dbcSources(
         ...(link ? { message: link.message, signal: link.signal } : {}),
       });
     });
-    const can = d.data['can'] as { catalog?: unknown } | undefined;
+    const can = d.data['can'] as { catalog?: unknown; messages?: CanMessageDef[] } | undefined;
     return {
       id: d.id,
       name: typeof d.data['name'] === 'string' ? d.data['name'] : d.id,
       ...(typeof can?.catalog === 'string' ? { catalog: can.catalog } : {}),
       fields,
+      limits: new Map(
+        (can?.messages ?? []).flatMap((m) =>
+          m.timeoutMs === undefined ? [] : [[m.name, m.timeoutMs] as const],
+        ),
+      ),
     };
   });
 }
@@ -208,6 +216,14 @@ export function DbcImportDialog({
               ? `"${objectField.field}" is an object field`
               : null;
   const messageCount = new Set(pickList.map((p) => p.message)).size;
+  /** The time limit a message has after Import: the one it has now, else the usual one. */
+  const limitOf = (m: CanMessageDef): number => {
+    const signals = pickList.filter((p) => p.message === m.name).map((p) => p.signal);
+    return (
+      (target === NEW ? undefined : source?.limits.get(m.name)) ??
+      ((m.cycleMs ?? 0) > 0 ? usualCanTimeout(m, new Set(signals)) : 0)
+    );
+  };
 
   const doImport = () => {
     if (problem !== null || (pickList.length === 0 && unlink.length === 0)) return;
@@ -391,6 +407,9 @@ export function DbcImportDialog({
                 <br />
                 Fields that exist keep their kind and value and take the signal. New fields get the
                 type the signal gives.
+                {limitOf(msg) > 0
+                  ? ` When the message stops coming for ${limitOf(msg)} ms, its fields have no value until it is back; the CAN tab changes that time.`
+                  : ''}
               </p>
             )}
             {request.warnings.length > 0 && (

@@ -143,7 +143,7 @@ The traveled part is the same path, trimmed at the same value.
               "stroke": "#3D8BFF",
               "strokeWidth": 10,
               "lineCap": "round",
-              "trimEnd": { "$bind": "data.trip.progress" }
+              "trimEnd": { "$bind": "data.trip.progress", "fallback": 0 }
             }
           },
           {
@@ -155,7 +155,7 @@ The traveled part is the same path, trimmed at the same value.
               "d": "M0 0 L44 16 L0 32 L10 16 Z",
               "fill": "#FFFFFF",
               "guide": "routeLine",
-              "guideProgress": { "$bind": "data.trip.progress" }
+              "guideProgress": { "$bind": "data.trip.progress", "fallback": 0 }
             }
           }
         ]

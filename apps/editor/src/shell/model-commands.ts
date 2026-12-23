@@ -6,8 +6,6 @@
 import {
   buildBundle,
   classifyDocument,
-  collectNodeIds,
-  collectNodeNames,
   createDocument,
   deleteDocument as modelDeleteDocument,
   duplicateDocument,
@@ -22,6 +20,7 @@ import {
   KIND_SUFFIX,
   loadProject,
   moveNodes as modelMoveNodes,
+  pasteNodes as modelPasteNodes,
   removeNodes as modelRemoveNodes,
   renameDocument,
   renameNode as modelRenameNode,
@@ -29,8 +28,6 @@ import {
   setDocField as modelSetDocField,
   setNodeEditorFlags,
   setProps as modelSetProps,
-  ungroupNodes,
-  uniqueName,
   nodePointer,
   escapePointerSegment,
   createComponentFromSelection,
@@ -39,13 +36,16 @@ import {
   renameDuplicateFix,
   tokenUsages,
   type TokenUsage,
-  addStringKey as modelAddStringKey,
+  pathTaken,
   setString as modelSetString,
+  type Boxes,
   type Command,
   type Doc,
   type DocKind,
+  type GroupOptions,
   type JsonObject,
   type JsonValue,
+  type Position,
   type PropChange,
   type Problem,
   type ProjectStore,
@@ -61,6 +61,7 @@ export const modelApi: ModelApi = {
   loadProject: (files) => loadProject(files),
   classifyDocument,
   isIgnoredPath,
+  pathTaken,
 };
 
 export function newId(prefix: string): string {
@@ -95,8 +96,14 @@ export function setDocField(
   pointer: string,
   value: unknown,
   label: string,
+  coalesceKey?: string,
 ): Command {
-  return modelSetDocField(docId, pointer, value as JsonValue | undefined, { label });
+  return modelSetDocField(
+    docId,
+    pointer,
+    value as JsonValue | undefined,
+    coalesceKey === undefined ? { label } : { label, coalesceKey },
+  );
 }
 
 export function insertNode(
@@ -154,20 +161,6 @@ export function duplicateNodes(
   return store.apply(cmd) ? cmd.result.newIds : [];
 }
 
-/** Gives a node subtree fresh ids and names that are free in the document. */
-function reidentify(node: NodeData, takenIds: Set<string>, takenNames: Set<string>): NodeData {
-  const copy = JSON.parse(JSON.stringify(node)) as NodeData;
-  const visit = (n: NodeData) => {
-    n.id = generateUniqueId('n', (id) => takenIds.has(id));
-    takenIds.add(n.id);
-    n.name = uniqueName(n.name, (name) => takenNames.has(name));
-    takenNames.add(n.name);
-    for (const c of n.children ?? []) visit(c);
-  };
-  visit(copy);
-  return copy;
-}
-
 let batchSeq = 0;
 
 /**
@@ -191,54 +184,35 @@ function applyBatch(
   return changed;
 }
 
-/** Inserts copies of clipboard nodes (new ids, free names) on top of `parentId`; returns their ids. */
+/**
+ * Inserts copies of clipboard nodes (new ids, free names) on top of `parentId`, moved by `offset`;
+ * returns their ids.
+ */
 export function pasteNodes(
   store: ProjectStore,
   docId: string,
   parentId: string,
   nodes: readonly NodeData[],
+  offset?: Position,
 ): string[] {
-  const doc = store.getDoc(docId);
-  if (!doc) return [];
-  const takenIds = new Set(collectNodeIds(doc.data as JsonObject));
-  const takenNames = new Set(collectNodeNames(doc.data as JsonObject));
-  const copies = nodes.map((n) => reidentify(n, takenIds, takenNames));
-  const label = copies.length === 1 ? 'Paste' : `Paste ${copies.length} nodes`;
-  const ok = applyBatch(
-    store,
-    label,
-    copies.map((c) => () => modelInsertNode(docId, parentId, c as unknown as JsonObject)),
-  );
-  return ok ? copies.map((c) => c.id) : [];
+  const cmd = modelPasteNodes(docId, parentId, nodes as unknown as JsonObject[], {
+    ...(offset && { offset }),
+  });
+  return store.apply(cmd) ? cmd.result.newIds : [];
 }
 
+export { ungroupNodes } from '@hmicraft/model';
+
+/** Wraps sibling nodes in a new group (07 § 7.3); returns its id. */
 export function groupNodes(
+  store: ProjectStore,
   docId: string,
   ids: readonly string[],
-  group: NodeData,
-  childPositions: readonly { id: string; x: number; y: number }[],
-): Command {
-  const x = typeof group.props?.x === 'number' ? group.props.x : 0;
-  const y = typeof group.props?.y === 'number' ? group.props.y : 0;
-  return modelGroupNodes(docId, ids, {
-    x,
-    y,
-    id: group.id,
-    name: group.name,
-    childPositions: Object.fromEntries(childPositions.map((p) => [p.id, { x: p.x, y: p.y }])),
-  });
-}
-
-export function ungroupNode(
-  docId: string,
-  id: string,
-  childPositions: readonly { id: string; x: number; y: number }[],
-): Command {
-  return ungroupNodes(
-    docId,
-    [id],
-    Object.fromEntries(childPositions.map((p) => [p.id, { x: p.x, y: p.y }])),
-  );
+  opts: GroupOptions,
+): string {
+  const cmd = modelGroupNodes(docId, ids, opts);
+  store.apply(cmd);
+  return cmd.result.groupId;
 }
 
 /**
@@ -278,26 +252,48 @@ export function reorderNodes(
   );
 }
 
-/** Replaces documents with their autosaved text, as one undoable change. */
+/**
+ * Brings the project back to its autosaved state, as one undoable change: documents that were
+ * edited, renamed or new then, and those that were deleted. Throws if one cannot be read.
+ */
 export function restoreDocuments(
-  _store: ProjectStore,
+  store: ProjectStore,
   candidates: readonly RecoveryCandidate[],
 ): Command {
+  const docs: Doc[] = [];
+  const gone = new Set<string>();
+  for (const { path, text } of candidates) {
+    if (text === null) {
+      const doc = store.docByPath(path);
+      if (doc) gone.add(doc.id);
+      continue;
+    }
+    const { store: one, problems } = loadProject([{ path, text }]);
+    const [doc] = one.listDocs();
+    if (!doc)
+      throw new Error(`${path} cannot be restored: ${problems[0]?.message ?? 'no document'}`);
+    docs.push(doc);
+    gone.add(doc.id);
+  }
   return {
     label: 'Restore autosave',
     run(draft) {
-      for (const c of candidates) {
-        const doc = draft.base.docByPath(c.path);
-        const target = doc ? draft.doc(doc.id) : undefined;
-        if (!target) continue;
-        let data: JsonObject;
-        try {
-          data = JSON.parse(c.text) as JsonObject;
-        } catch {
-          continue;
-        }
-        for (const k of Object.keys(target)) delete target[k];
-        Object.assign(target, data);
+      const others = new Map<string, string>();
+      for (const d of draft.base.listDocs())
+        if (gone.has(d.id)) draft.removeDoc(d.id);
+        else others.set(d.path.toLowerCase(), d.id);
+      for (const { id, kind, path, data } of docs) {
+        // Someone else's document may have the name by now. Some kinds have only that one name.
+        const other = others.get(path.toLowerCase());
+        const suffix = KIND_SUFFIX[kind];
+        const free = ['screen', 'component', 'scene3d', 'data'].includes(kind);
+        let name = path;
+        if (other !== undefined && !free) draft.removeDoc(other);
+        else
+          for (let i = 2; others.has(name.toLowerCase()); i++)
+            name = `${path.slice(0, -suffix.length)}-${i}${suffix}`;
+        others.set(name.toLowerCase(), id);
+        draft.addDoc({ id, kind, path: name, data, replaceFile: true });
       }
     },
   };
@@ -307,7 +303,7 @@ function freePath(store: ProjectStore, kind: DocKind, name: string, subfolder = 
   const folder = subfolder === '' ? KIND_FOLDER[kind] : `${KIND_FOLDER[kind]}/${subfolder}`;
   const base = `${folder}/${kebabCase(name)}`;
   let path = `${base}${KIND_SUFFIX[kind]}`;
-  for (let i = 2; store.docByPath(path); i++) path = `${base}-${i}${KIND_SUFFIX[kind]}`;
+  for (let i = 2; pathTaken(store, path); i++) path = `${base}-${i}${KIND_SUFFIX[kind]}`;
   return path;
 }
 
@@ -383,7 +379,7 @@ export function renameHostDocument(
         : `${KIND_FOLDER[doc.kind]}/${subfolder}/`;
   const base = `${folder}${kebabCase(name)}`;
   let path = `${base}${KIND_SUFFIX[doc.kind]}`;
-  for (let i = 2; store.docByPath(path) && path !== doc.path; i++)
+  for (let i = 2; path !== doc.path && pathTaken(store, path, docId); i++)
     path = `${base}-${i}${KIND_SUFFIX[doc.kind]}`;
   store.apply(renameDocument(docId, path, { name }));
 }
@@ -469,11 +465,6 @@ export function tokensFor(
     .filter(([, t]) => allowed.includes(String(t.type)))
     .map(([name, t]) => ({ name, type: String(t.type), resolved: resolve(name) }))
     .sort((a, b) => (a.name < b.name ? -1 : 1));
-}
-
-/** Adds a string key to every locale file (07 § 7.6 "New key…"); see the model's `addStringKey`. */
-export function addStringKey(store: ProjectStore, key: string, text: string): void {
-  store.apply(modelAddStringKey(key, text));
 }
 
 /** A file-name form of a name (`Drive Demo` → `drive-demo`). */
@@ -583,6 +574,7 @@ export function tokenUsagesOf(store: ProjectStore, name: string): readonly Token
 export {
   addEvent,
   addParam,
+  addStringKey,
   deleteStringKey,
   deleteToken,
   exposeAsParam,
@@ -593,6 +585,7 @@ export {
   renameToken,
   setString,
   setToken,
+  stringsPath,
   setTokenValue,
   updateParam,
 } from '@hmicraft/model';
@@ -603,6 +596,7 @@ export {
   addDataField,
   createDataSource,
   kebabCase,
+  pathTaken,
   renameDataSource,
   addState,
   addStateGroup,
@@ -639,11 +633,16 @@ export {
   importCanCatalog,
   importCanCatalogNew,
   removeCanCatalog,
+  setCanTimeout,
   setDataFieldCan,
   type CanImportOptions,
   type CanLink,
   type CanMessageDef,
 } from '@hmicraft/model';
+
+// ---- What a binding shows while it has no value (05 § 5.2, 07 § 7.6) ---------------------------
+
+export { canLackValue, suggestFallback } from '@hmicraft/model';
 
 // ---- P0 behavior authoring: event args, from → to transitions -------------------------------
 
@@ -739,12 +738,12 @@ export function createComponent(
   docId: string,
   nodeIds: readonly string[],
   name: string,
-  bounds: { x: number; y: number; width: number; height: number },
+  boxes: Boxes,
 ): { componentId: string; instanceId: string } | null {
   const cmd = createComponentFromSelection(docId, nodeIds, {
     name,
     path: freePath(store, 'component', name),
-    bounds,
+    boxes,
   });
   return store.apply(cmd) ? cmd.result : null;
 }

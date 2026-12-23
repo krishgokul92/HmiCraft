@@ -10,9 +10,10 @@ import { createPortal } from 'react-dom';
 import { useEditor } from '../state/editor-store';
 import { useRevealRequest } from '../state/reveal-request';
 import { useProjectSettings } from '../state/settings-request';
-import { normalizeColor } from '../ui/fields';
+import { ColorPicker, normalizeColor } from '../ui/fields';
 import { PaintField, type PaintToken } from '../ui/PaintEditor';
 import { describePaint, isGradient, paintCss } from '../ui/paint';
+import { leaveByKey, useTyped } from '../ui/typed-text';
 import { ifConfirmed } from '../ui/confirm';
 
 export type TokenType = 'color' | 'paint' | 'number' | 'string' | 'assetRef';
@@ -25,6 +26,8 @@ export interface TokenDef {
 
 export interface TokenActions {
   tokensDoc(): { tokens: Record<string, TokenDef> } | null;
+  /** Why `themes/tokens.json` is not in the project, although it is there. */
+  tokensProblem?(): string | null;
   themes(): string[];
   /** The project's default theme, marked in its column header. */
   defaultTheme?(): string;
@@ -141,40 +144,20 @@ function Cell({
   type: TokenType;
   value: unknown;
   inherited: boolean;
-  onChange(v: unknown): void;
+  /** `final` is false for the colors on the way in the picker. */
+  onChange(v: unknown, final?: boolean): void;
   onJump(name: string): void;
-  /** Paint tokens: the gradient editor (title, stop tokens, live edits). */
-  paint?:
-    | {
-        title: string;
-        colorTokens: readonly PaintToken[];
-        onChange(v: unknown, final: boolean): void;
-        disabled: boolean;
-      }
-    | undefined;
+  /** Paint tokens: the gradient editor (title, stop tokens). */
+  paint?: { title: string; colorTokens: readonly PaintToken[]; disabled: boolean } | undefined;
 }) {
-  const [text, setText] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  if (isAlias(value)) {
-    return (
-      <button
-        type="button"
-        className="link alias"
-        title="Go to the aliased token"
-        onClick={() => onJump(value.$token)}
-      >
-        → {value.$token}
-      </button>
-    );
-  }
   const shown =
     value === undefined || value === null
       ? ''
       : typeof value === 'string'
         ? value
         : JSON.stringify(value);
-  const commit = (raw: string) => {
-    setText(null);
+  const typed = useTyped(shown, (raw) => {
     if (raw === shown) return;
     if (raw.trim() === '') return onChange(undefined);
     if (raw.startsWith('@')) return onChange({ $token: raw.slice(1) });
@@ -197,7 +180,19 @@ function Cell({
       return;
     }
     onChange(raw);
-  };
+  });
+  if (isAlias(value)) {
+    return (
+      <button
+        type="button"
+        className="link alias"
+        title="Go to the aliased token"
+        onClick={() => onJump(value.$token)}
+      >
+        → {value.$token}
+      </button>
+    );
+  }
   return (
     <span className={`token-cell ${inherited ? 'inherited' : ''}`}>
       {type === 'paint' && paint && (
@@ -220,31 +215,19 @@ function Cell({
             title={paint.title}
             value={value}
             colorTokens={paint.colorTokens}
-            onChange={paint.onChange}
+            onChange={onChange}
             onClose={() => setEditing(false)}
           />,
           document.body,
         )}
       {(type === 'color' || type === 'paint') && typeof value === 'string' && (
-        <input
-          type="color"
-          aria-label="Pick color"
-          value={(normalizeColor(value) ?? '#000000FF').slice(0, 7)}
-          onChange={(e) =>
-            onChange(
-              `${e.target.value.toUpperCase()}${(normalizeColor(value) ?? '#000000FF').slice(7)}`,
-            )
-          }
-        />
+        <ColorPicker label="Pick color" hex={normalizeColor(value)} onChange={onChange} />
       )}
       <input
         aria-label="Token value"
-        value={text ?? shown}
         placeholder={inherited ? '(default)' : ''}
         title="A value, or @token.name for an alias. Empty removes this theme's value."
-        onChange={(e) => setText(e.target.value)}
-        onBlur={(e) => commit(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        {...typed}
       />
     </span>
   );
@@ -280,17 +263,29 @@ export function TokenEditor({ actions }: { actions: TokenActions }) {
     return [...by.entries()];
   })();
 
-  if (!doc) return <p className="panel-empty">This project has no themes/tokens.json.</p>;
+  if (!doc) {
+    const problem = actions.tokensProblem?.();
+    return (
+      <p className="panel-empty">
+        {problem
+          ? `themes/tokens.json cannot be used (${problem}). Repair the file: it is read again when it changes.`
+          : 'This project has no themes/tokens.json.'}
+      </p>
+    );
+  }
 
-  /** Gradient editing of a paint token's value in one theme (or all themes). */
+  /** Editing of a token's value in one theme (or all themes): a drag is one undo step. */
+  const setValue =
+    (name: string, theme: string | null) =>
+    (v: unknown, final = true) => {
+      actions.setTokenValue(name, theme, v, `token:${name}:${theme ?? ''}`);
+      if (final) actions.breakCoalescing();
+    };
+  /** The gradient editor of a paint token. */
   const paintEditing = (name: string, theme: string | null) => ({
     title: `${name} — ${theme ?? 'all themes'}`,
     colorTokens: colorTokensFor(tokens, theme, themes),
     disabled: readOnly,
-    onChange: (v: unknown, final: boolean) => {
-      actions.setTokenValue(name, theme, v, `tokenpaint:${name}:${theme ?? ''}`);
-      if (final) actions.breakCoalescing();
-    },
   });
 
   const jump = (name: string) => {
@@ -387,7 +382,7 @@ export function TokenEditor({ actions }: { actions: TokenActions }) {
                             actions.renameToken(name, v);
                           else e.target.value = name;
                         }}
-                        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                        onKeyDown={leaveByKey}
                       />
                     </td>
                     <td className="muted">{def.type}</td>
@@ -397,7 +392,7 @@ export function TokenEditor({ actions }: { actions: TokenActions }) {
                         value={def.value}
                         inherited={false}
                         onJump={jump}
-                        onChange={(v) => actions.setTokenValue(name, null, v)}
+                        onChange={setValue(name, null)}
                         paint={def.type === 'paint' ? paintEditing(name, null) : undefined}
                       />
                     </td>
@@ -408,7 +403,7 @@ export function TokenEditor({ actions }: { actions: TokenActions }) {
                           value={def.values?.[t] ?? def.value}
                           inherited={def.values?.[t] === undefined}
                           onJump={jump}
-                          onChange={(v) => actions.setTokenValue(name, t, v)}
+                          onChange={setValue(name, t)}
                           paint={def.type === 'paint' ? paintEditing(name, t) : undefined}
                         />
                       </td>

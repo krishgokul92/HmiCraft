@@ -684,7 +684,7 @@ std::string run(const std::string& taskPath) {
         a.set("feeds", f.isNone() ? Value::null() : f);
       }
       if (const Value* want = field(cp, "can")) {
-        // P1 (05 § 5.9.1): the bus log as `{t, dir, id, data}`, and simulated flags.
+        // P1 (05 § 5.9.1): the bus log as `{t, dir, id, data}`, and the messages' flags.
         const Value can = player->canState(0);
         ObjectMaker canOut;
         if (field(*want, "frames") != nullptr) {
@@ -701,14 +701,15 @@ std::string run(const std::string& taskPath) {
           }
           canOut.set("frames", artz::logic::listOf(frames));
         }
-        if (field(*want, "simulated") != nullptr) {
+        for (const char* flag : {"simulated", "silent"}) {
+          if (field(*want, flag) == nullptr) continue;
           ObjectMaker s;
           const Value* list = can.isNone() ? nullptr : field(can, "messages");
           for (uint32_t i = 0; list != nullptr && i < list->size(); i++) {
             const Value& m = list->item(i);
-            s.set(utf8(*field(m, "source")) + "." + utf8(*field(m, "name")), *field(m, "simulated"));
+            s.set(utf8(*field(m, "source")) + "." + utf8(*field(m, "name")), *field(m, flag));
           }
-          canOut.set("simulated", s.finish());
+          canOut.set(flag, s.finish());
         }
         a.set("can", canOut.finish());
       }
@@ -792,11 +793,13 @@ std::string run(const std::string& taskPath) {
       const Value* args = field(call, "args");
       const Value arg0 = args != nullptr && args->isList() && args->size() > 0 ? args->item(0) : Value();
       const Value arg1 = args != nullptr && args->isList() && args->size() > 1 ? args->item(1) : Value();
-      if (name == "setDataOverride") player->setDataOverride(utf8(arg0), arg1);
+      // Null clears an override (05 § 5.9).
+      if (name == "setDataOverride") player->setDataOverride(utf8(arg0), arg1.isNull() ? Value() : arg1);
       else if (name == "setTheme") player->setTheme(utf8(arg0));
       else if (name == "setLocale") player->setLocale(utf8(arg0));
       else if (name == "control") player->control(arg0);
       else if (name == "resetRoot") player->resetRoot(utf8(arg0));
+      else if (name == "simulate") player->simulate(arg0.isBoolean() && arg0.asBoolean());
       else if (name == "canFrame") player->canFrame(arg0);
       else if (name == "canReplay") {
         const Value arg2 = args != nullptr && args->isList() && args->size() > 2 ? args->item(2) : Value();

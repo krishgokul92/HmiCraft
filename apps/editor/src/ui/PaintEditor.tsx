@@ -13,9 +13,18 @@
  * into one undo entry; discrete edits (add/remove a stop, switch type) are final at once.
  */
 import { useRef, useState, type PointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 
 import { evalArithmetic } from './arith';
-import { ColorField, MIXED, NumberField, isMixed, normalizeColor, type Mixed } from './fields';
+import {
+  ColorField,
+  ColorPicker,
+  MIXED,
+  NumberField,
+  isMixed,
+  normalizeColor,
+  type Mixed,
+} from './fields';
 import {
   GRADIENT_TYPES,
   PAINT_DEFAULTS,
@@ -38,6 +47,7 @@ import {
   type PaintStop,
   type TokenResolver,
 } from './paint';
+import { useTyped } from './typed-text';
 import './paint-editor.css';
 
 /** A color token stops can use, with its color in the previewed theme. */
@@ -198,6 +208,19 @@ function GradientEditor({
     last.current = next;
     onChange(next, final);
   };
+  /** The selected stop has the focus: Delete and the arrow keys are for it, not for the layer. */
+  const focusSelected = () =>
+    ramp.current?.querySelector<HTMLElement>('.paint-stop.selected')?.focus();
+  /** Adds or removes a stop, and selects one. */
+  const setStops = ({ gradient, index }: { gradient: GradientValue; index: number }) => {
+    flushSync(() => {
+      setSelected(index);
+      emit(gradient, true);
+    });
+    focusSelected();
+  };
+  const remove = (i: number) =>
+    setStops({ gradient: removeStop(g, i), index: Math.min(i, g.stops.length - 2) });
   const at = (e: PointerEvent<HTMLElement>, el: HTMLElement): [number, number] => {
     const r = el.getBoundingClientRect();
     return [
@@ -310,6 +333,8 @@ function GradientEditor({
           setSelected(index);
           emit(gradient, true);
         }}
+        // After the press, with which the browser moves the focus.
+        onClick={(e) => e.target === e.currentTarget && focusSelected()}
       >
         <span className="paint-ramp-fill" style={{ background: rampCss(g.stops, resolve) }} />
         {g.stops.map((s, i) => (
@@ -342,11 +367,13 @@ function GradientEditor({
             onPointerUp={endGesture}
             onPointerCancel={endGesture}
             onKeyDown={(e) => {
-              // ←/→ nudge the stop by 1% (Shift: 10%).
-              if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+              // ←/→ nudge the stop by 1% (Shift: 10%), Delete removes it. Not the layer either way.
+              const nudge = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+              if (nudge === 0 && e.key !== 'Delete' && e.key !== 'Backspace') return;
               e.preventDefault();
-              const step = (e.shiftKey ? 0.1 : 0.01) * (e.key === 'ArrowLeft' ? -1 : 1);
-              emit(setStop(g, i, { at: s.at + step }), true);
+              if (nudge !== 0)
+                emit(setStop(g, i, { at: s.at + nudge * (e.shiftKey ? 0.1 : 0.01) }), true);
+              else if (g.stops.length > 2) remove(i);
             }}
           />
         ))}
@@ -364,10 +391,7 @@ function GradientEditor({
             resolve={resolve}
             onSelect={() => setSelected(index)}
             onChange={(patch, final) => emit(setStop(g, index, patch), final)}
-            onRemove={() => {
-              setSelected(0);
-              emit(removeStop(g, index), true);
-            }}
+            onRemove={() => remove(index)}
           />
         ))}
       </ul>
@@ -375,11 +399,7 @@ function GradientEditor({
         type="button"
         className="link-btn"
         disabled={disabled}
-        onClick={() => {
-          const { gradient, index } = addStop(g, undefined, resolve);
-          setSelected(index);
-          emit(gradient, true);
-        }}
+        onClick={() => setStops(addStop(g, undefined, resolve))}
       >
         + Stop
       </button>
@@ -414,16 +434,16 @@ function StopRow({
   const token = isTokenRef(stop.color) ? stop.color.$token : null;
   const [picking, setPicking] = useState(false);
   const hex = stopHex(stop.color, resolve);
-  const [hexText, setHexText] = useState<string | null>(null);
+  const typedHex = useTyped(hex ?? '', (text) => {
+    const c = normalizeColor(text);
+    if (c && c !== hex) onChange({ color: c }, true);
+  });
   const pct = String(Math.round(stop.at * 1000) / 10);
-  const [pctText, setPctText] = useState<string | null>(null);
-  const name = `Stop ${n}`;
-
-  const commitPct = () => {
-    const v = pctText === null ? null : evalArithmetic(pctText);
-    setPctText(null);
+  const typedPct = useTyped(pct, (text) => {
+    const v = evalArithmetic(text);
     if (v !== null && String(v) !== pct) onChange({ at: v / 100 }, true);
-  };
+  });
+  const name = `Stop ${n}`;
 
   return (
     <li
@@ -458,32 +478,13 @@ function StopRow({
         </select>
       ) : (
         <>
-          <input
-            type="color"
-            aria-label={`${name} color`}
+          <ColorPicker
+            label={`${name} color`}
+            hex={hex ?? '#808080FF'}
             disabled={disabled}
-            value={(hex ?? '#808080FF').slice(0, 7)}
-            onChange={(e) =>
-              onChange(
-                { color: `${e.target.value.toUpperCase()}${(hex ?? '#808080FF').slice(7, 9)}` },
-                false,
-              )
-            }
-            onBlur={() => hex && onChange({ color: hex }, true)}
+            onChange={(color, final) => onChange({ color }, final)}
           />
-          <input
-            className="hex"
-            aria-label={`${name} hex`}
-            disabled={disabled}
-            value={hexText ?? hex ?? ''}
-            onChange={(e) => setHexText(e.target.value)}
-            onBlur={() => {
-              const c = hexText === null ? null : normalizeColor(hexText);
-              setHexText(null);
-              if (c && c !== hex) onChange({ color: c }, true);
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-          />
+          <input className="hex" aria-label={`${name} hex`} disabled={disabled} {...typedHex} />
           <button
             type="button"
             className="icon-btn"
@@ -500,10 +501,7 @@ function StopRow({
         className="num paint-pos"
         aria-label={`${name} position`}
         disabled={disabled}
-        value={pctText ?? pct}
-        onChange={(e) => setPctText(e.target.value)}
-        onBlur={commitPct}
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        {...typedPct}
       />
       <span className="muted">%</span>
       <button

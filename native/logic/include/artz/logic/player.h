@@ -165,6 +165,11 @@ struct PlayerOptions {
   Backend* backend = nullptr;
   /** Data feeds (P1); null: none. */
   FeedTransport* feeds = nullptr;
+  /**
+   * Play mode: the simulation of the car runs from the start (`simulate`): signal waves, CSV
+   * sequences and the simulated CAN bus (05 § 5.9).
+   */
+  bool simulate = true;
   /** Minutes by which local time is ahead of UTC at a time (`formatTime`). */
   std::function<double(double)> utcOffsetMinutes;
   /** Milliseconds since 1970 for `time.now` (06 § 6.4); none: always 0. */
@@ -209,7 +214,16 @@ class Player {
   virtual FrameStats step(double dtMs) = 0;
   /** An input event: `{ type, t, … }` (05 § 5.7). Play mode only. */
   virtual void dispatch(const Value& input) = 0;
+  /**
+   * A value from outside (05 § 5.9), from phase 4 of the next step on. Null: it is not known now;
+   * none clears it. Play mode only.
+   */
   virtual void setDataOverride(const std::string& path, const Value& value) = 0;
+  /**
+   * Turns the whole simulation of the car on or off (05 § 5.9), from the next step on. Off, a
+   * field that only the simulation feeds has no value (null) until one comes from outside.
+   */
+  virtual void simulate(bool on) = 0;
   /**
    * A CAN frame from elsewhere (P1, 05 § 5.9.1): `{id, extended?, data}` with hex bytes;
    * decoded in phase 4 of the next step. Play mode only.
@@ -266,7 +280,7 @@ class Player {
   virtual void resetRoot(const std::string& screenId) = 0;
   /** Current state of every state group: instance path → group → state. */
   virtual Value states() = 0;
-  /** Play controls as they stand: `{paused, timeScale}` (08 § 8.3 `snapshot`). */
+  /** Play controls as they stand: `{paused, timeScale, simulated}` (08 § 8.3 `snapshot`). */
   virtual Value playState() = 0;
   /** Virtual time, ms. */
   virtual double time() = 0;

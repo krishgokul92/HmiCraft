@@ -150,6 +150,13 @@ describe('08.5 feeds', () => {
     expect(feeds.opened.map((c) => c.url)).toEqual(['ws://127.0.0.1:9100']);
   });
 
+  it('do not connect to an address that a browser and Windows read as two computers', () => {
+    const feeds = new FakeFeeds();
+    const odd = { ...feed, url: 'wss://127.0.0.1\\@evil.example/x' };
+    loadPlayer(bundle(docs(odd), { assets }), { mode: 'play', feeds });
+    expect(feeds.opened).toEqual([]);
+  });
+
   it('closes connections on dispose and on a new load; late messages are ignored', () => {
     const feeds = new FakeFeeds();
     const { player, backend } = loadPlayer(bundle(docs(feed), { assets }), {

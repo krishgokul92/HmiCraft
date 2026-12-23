@@ -144,11 +144,6 @@ const ForcedAxis* forcedOf(const NodeInst* n, bool h) {
   return f.set ? &f : nullptr;
 }
 
-bool hugsOn(const NodeInst* n, bool h) {
-  if (n->screenRoot) return false;
-  return forcedOf(n, h) == nullptr && sizeProp(n, h).kind == AxisSize::kHug;
-}
-
 Num sizeAtReference(LayoutEnv& env, NodeInst* n, bool h);
 
 Num childRef(LayoutEnv& env, NodeInst* n, bool h) {
@@ -347,6 +342,7 @@ class EnvHooks final : public StackHooks {
     return logic::childRef(env_, n, h);
   }
   bool refsChanged(NodeInst* n) override { return logic::refsChanged(env_, n); }
+  int pass() override { return env_.pass; }
 
  private:
   LayoutEnv& env_;
@@ -998,9 +994,40 @@ void syncStack(LayoutEnv& env, NodeInst* n) {
   env.stack().sync(n, hooks);
 }
 
+/**
+ * True if what `n` holds decides its size on an axis that it fills: when its stack or grid is
+ * itself as large as its content there, `n` is measured like a node that hugs (05 § 5.4.2).
+ */
+static bool fillsByContent(const NodeInst* n, bool h) {
+  const NodeInst* p = n->parent;
+  if (p == nullptr || !inFlowOf(n)) return false;
+  if (n->docRoot && p->type == "instance") {
+    return sizeProp(p, h).kind != AxisSize::kNumber && fillsByContent(p, h);
+  }
+  if (isGrid(p)) return true;
+  if (!isStack(p)) return false;
+  const Value& wrap = propValue(p, "wrap");
+  const bool across = propIs(p, "direction", "row") != h;
+  if (across && wrap.isBoolean() && wrap.asBoolean()) return true;
+  return sizedByContent(p, h);
+}
+
+bool sizedByContent(const NodeInst* n, bool h) {
+  if (n->screenRoot) return false;
+  // A component is as large as its instance says, unless that takes the root's size (02 § 2.6.10).
+  // What size the root got the last time does not count.
+  if (n->docRoot && n->parent != nullptr && n->parent->type == "instance") {
+    const AxisSize outer = sizeProp(n->parent, h);
+    if (outer.kind == AxisSize::kNumber) return false;
+    if (outer.kind == AxisSize::kFill) return fillsByContent(n->parent, h);
+  }
+  const AxisSize own = sizeProp(n, h);
+  return own.kind == AxisSize::kHug || (own.kind == AxisSize::kFill && fillsByContent(n, h));
+}
+
 bool sizedByChildren(LayoutEnv& env, NodeInst* p) {
   static_cast<void>(env);
-  if (isContainerType(p)) return isGrid(p) || hugsOn(p, true) || hugsOn(p, false);
+  if (isContainerType(p)) return isGrid(p) || sizedByContent(p, true) || sizedByContent(p, false);
   if (p->type == "instance" && isLiveHost(p)) {
     return sizeProp(p, true).kind == AxisSize::kHug || sizeProp(p, false).kind == AxisSize::kHug;
   }

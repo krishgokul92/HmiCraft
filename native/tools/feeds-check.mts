@@ -214,7 +214,7 @@ json('screens/main.screen.json', {
   ],
 });
 const { store } = model.loadProject(readProjectFiles(folder));
-const packed = await packProject(store, nodeHost(folder, await loadPrepare()));
+const packed = await packProject(store, nodeHost(folder, await loadPrepare()), { feeds: true });
 if (!packed.ok) throw new Error('The project cannot be packed');
 const pkg = join(OUT, 'feeds.hcpkg');
 writeFileSync(pkg, packed.bytes);

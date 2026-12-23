@@ -36,7 +36,7 @@ import {
 } from './asset-info';
 import {
   folderOf,
-  freeAssetPath,
+  freeAssetFile,
   isCompanionFile,
   prepareAsset,
   refreshedFields,
@@ -162,7 +162,7 @@ export class AssetController implements AssetsActions {
     };
     const taken = new Set<string>();
     const isTaken = (rel: string) =>
-      taken.has(rel) || this.store.docByPath(`${rel}.meta.json`) !== undefined;
+      taken.has(rel.toLowerCase()) || M.pathTaken(this.store, `${rel}.meta.json`);
     const commands: { cmd: ReturnType<typeof M.createAssetMetaCommand>; name: string }[] = [];
     for (const source of sources) {
       const kind = assetKindOfFile(source.name);
@@ -177,14 +177,15 @@ export class AssetController implements AssetsActions {
         problem(`Import failed for ${source.name}: ${message(e)}`);
         continue;
       }
-      const rel = freeAssetPath(folderOf(kind), prepared.fileName, isTaken);
+      let rel: string;
       try {
-        await this.write(rel, prepared.bytes);
+        rel = await this.freeFile(folderOf(kind), prepared, isTaken);
+        await this.session.writeAsset(rel, prepared.bytes);
       } catch (e) {
         problem(`Import failed for ${source.name}: ${message(e)}`);
         continue;
       }
-      taken.add(rel);
+      taken.add(rel.toLowerCase());
       for (const w of prepared.warnings) problem(`${source.name}: ${w}`);
       commands.push({ cmd: M.createAssetMetaCommand(rel, prepared.meta), name: source.name });
     }
@@ -214,10 +215,14 @@ export class AssetController implements AssetsActions {
     return ids;
   }
 
-  /** Writes an asset file and tells the session, so its watcher event is not a change. */
-  private async write(rel: string, bytes: Uint8Array): Promise<void> {
-    await this.session.platform.fs.writeBinaryAtomic(joinPath(this.session.root, rel), bytes);
-    this.session.noteAssetBytes(rel, bytes);
+  /** Where a new file goes: a path that neither a document nor a file on disk has. */
+  private freeFile(
+    folder: string,
+    file: PreparedAsset,
+    taken = (rel: string) => M.pathTaken(this.store, `${rel}.meta.json`),
+  ): Promise<string> {
+    const { fs } = this.session.platform;
+    return freeAssetFile(fs, this.session.root, folder, file.fileName, file.bytes, taken);
   }
 
   // ---- re-link and hot reload -----------------------------------------------------------------
@@ -256,15 +261,10 @@ export class AssetController implements AssetsActions {
     const current = assetFile(doc);
     const sameType = extensionOf(current) === extensionOf(prepared.fileName);
     const folder = current.slice(0, current.lastIndexOf('/'));
-    const rel = sameType
-      ? current
-      : freeAssetPath(
-          folder,
-          prepared.fileName,
-          (r) => this.store.docByPath(`${r}.meta.json`) !== undefined,
-        );
+    let rel = current;
     try {
-      await this.write(rel, prepared.bytes);
+      if (!sameType) rel = await this.freeFile(folder, prepared);
+      await this.session.writeAsset(rel, prepared.bytes);
     } catch (e) {
       this.toast(`Re-link failed for ${source.name}: ${message(e)}`, 'error');
       return false;

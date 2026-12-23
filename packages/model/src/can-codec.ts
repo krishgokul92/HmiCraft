@@ -68,6 +68,10 @@ export function canInsert(
 
 const roundHalfAway = (v: number): number => Math.sign(v) * Math.round(Math.abs(v));
 
+/** Raw bits as the number a DBC means by them: below zero where the signal is signed. */
+const rawNumber = (sig: CanSignalDef, raw: bigint): bigint =>
+  sig.signed === true ? BigInt.asIntN(sig.length, raw) : raw;
+
 /** The physical value of raw bits (05 § 5.9.1). */
 export function canPhysical(sig: CanSignalDef, raw: bigint): number {
   let v: number;
@@ -79,10 +83,8 @@ export function canPhysical(sig: CanSignalDef, raw: bigint): number {
     const view = new DataView(new ArrayBuffer(8));
     view.setBigUint64(0, raw & mask(64));
     v = view.getFloat64(0);
-  } else if (sig.signed === true) {
-    v = Number(BigInt.asIntN(sig.length, raw));
   } else {
-    v = Number(raw);
+    v = Number(rawNumber(sig, raw));
   }
   return v * (sig.factor ?? 1) + (sig.offset ?? 0);
 }
@@ -138,37 +140,47 @@ export function canDecode(msg: CanMessageDef, data: Uint8Array): CanDecoded[] {
     const raw = canExtract(data, sig.start, sig.length, sig.byteOrder === 'big');
     if (raw === null) continue;
     const d: CanDecoded = { signal: sig, raw, value: canPhysical(sig, raw) };
-    const label = sig.values?.[raw.toString()];
+    // Some files list the bits of a negative value as they are (`255` for -1 in 8 bits).
+    const label = sig.values?.[rawNumber(sig, raw).toString()] ?? sig.values?.[raw.toString()];
     if (label !== undefined) d.label = label;
     out.push(d);
   }
   return out;
 }
 
+/** A signal's value for `canEncode`: a physical number, a name of its `values`, or its raw bits. */
+export type CanInput = number | string | boolean | bigint;
+
+/** The bits of a value; without one those of `min`, else 0, as the player sends them. */
+function rawOf(sig: CanSignalDef, v: CanInput | undefined): bigint {
+  if (typeof v === 'bigint') return BigInt.asUintN(sig.length, v);
+  if (typeof v === 'boolean') return canRaw(sig, v ? 1 : 0);
+  if (typeof v !== 'string') return canRaw(sig, v ?? sig.min ?? 0);
+  const entry = Object.entries(sig.values ?? {}).find(([, name]) => name === v);
+  return entry === undefined ? 0n : BigInt.asUintN(sig.length, BigInt(entry[0]));
+}
+
 /**
- * A frame of the message from signal values (physical numbers, or names of `values`); signals
- * without a value get their `min`, else 0, as the player sends them. The multiplexer's value
- * (0 when not given) picks the multiplexed signals that go in.
+ * A frame of the message from signal values. The multiplexer's value (when not given, the lowest
+ * one that a signal has) picks the multiplexed signals that go in.
  */
 export function canEncode(
   msg: CanMessageDef,
-  values: Readonly<Record<string, number | string | boolean>>,
+  values: Readonly<Record<string, CanInput>>,
 ): Uint8Array {
   const data = new Uint8Array(msg.length ?? 8);
   const muxSig = msg.signals.find((s) => s.multiplexer === true);
-  const muxValue = muxSig === undefined ? undefined : values[muxSig.name];
-  const mux =
-    muxSig === undefined ? null : typeof muxValue === 'number' ? BigInt(Math.round(muxValue)) : 0n;
+  const pages = msg.signals.flatMap((s) => s.multiplexValue ?? []);
+  let mux: bigint | null = null;
+  if (muxSig !== undefined) {
+    const given = values[muxSig.name];
+    mux =
+      given === undefined && pages.length > 0 ? BigInt(Math.min(...pages)) : rawOf(muxSig, given);
+  }
   for (const sig of msg.signals) {
     if (sig.multiplexValue !== undefined && (mux === null || BigInt(sig.multiplexValue) !== mux))
       continue;
-    const v = values[sig.name];
-    let raw: bigint;
-    if (typeof v === 'string') {
-      const entry = Object.entries(sig.values ?? {}).find(([, name]) => name === v);
-      raw = entry !== undefined ? BigInt.asUintN(sig.length, BigInt(entry[0])) : 0n;
-    } else if (typeof v === 'boolean') raw = canRaw(sig, v ? 1 : 0);
-    else raw = canRaw(sig, v ?? sig.min ?? 0);
+    const raw = sig === muxSig && mux !== null ? mux : rawOf(sig, values[sig.name]);
     canInsert(data, sig.start, sig.length, sig.byteOrder === 'big', raw);
   }
   return data;
@@ -190,7 +202,7 @@ export function canBytes(hex: string): Uint8Array | null {
 
 /** A signal's value as the CAN tab shows it: `87.38 km/h`, `D (3)`. */
 export function canValueText(d: CanDecoded): string {
-  if (d.label !== undefined) return `${d.label} (${d.raw.toString()})`;
+  if (d.label !== undefined) return `${d.label} (${rawNumber(d.signal, d.raw).toString()})`;
   const factor = d.signal.factor ?? 1;
   const decimals = Number.isInteger(factor)
     ? 0

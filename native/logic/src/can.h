@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <limits>
 #include <map>
 #include <set>
 #include <string>
@@ -32,29 +33,59 @@ struct CanValue {
   Value value;
 };
 
+/** A field that has no value from the bus any more. */
+struct CanLoss {
+  std::string path;
+  /** The message that did not come (and its data document's name), and how long it may stay away. */
+  std::string source;
+  std::string message;
+  double timeoutMs = 0;
+  /** A frame gave the field a value before. */
+  bool heard = false;
+};
+
 class CanBus {
  public:
-  /** The catalogs of the data documents and the fields that read them. */
-  void build(const std::vector<Value>& docs, std::vector<DataWarning>& warnings);
+  /**
+   * The catalogs of the data documents and the fields that read them. `simulated`: the simulated
+   * bus stands in for the car until its frames come.
+   */
+  void build(const std::vector<Value>& docs, bool simulated, std::vector<DataWarning>& warnings);
   bool empty() const { return messages_.empty(); }
   /** Some field reads a signal: the bus runs. */
   bool active() const { return !bindings_.empty(); }
 
-  /** The field values a frame gives (frames of no message give none). */
-  std::vector<CanValue> decode(const CanFrame& frame) const;
+  /** The field values a frame gives at virtual time `t` (frames of no message give none). */
+  std::vector<CanValue> decode(const CanFrame& frame, double t);
   /** A frame from elsewhere: its message is no longer simulated. */
   void heard(const CanFrame& frame);
+  /**
+   * The fields whose value went by `t`, each once: their message has a time limit (`timeoutMs`),
+   * no frame carried them for that long (or none ever did), and the simulated bus does not stand
+   * in for the car.
+   */
+  std::vector<CanLoss> lost(double t);
   /**
    * The simulated frames due at virtual time `t`, encoded from the fields' own values. Each
    * message sends at most one frame per call.
    */
   std::vector<CanFrame> due(double t, const std::function<Value(const std::string&)>& own,
                             std::vector<DataWarning>& warnings);
-  /** The frame a write of `path` sends (false: the path reads no signal). */
-  bool written(const std::string& path, const std::function<Value(const std::string&)>& value,
-               CanFrame* out, std::vector<DataWarning>& warnings) const;
-  /** Turns the simulated bus on or off for one message. False: no such message. */
-  bool simulate(const std::string& source, const std::string& message, bool on);
+  /**
+   * The frame a write of `path` at `t` sends (false: the path reads no signal). The time limit of
+   * the field starts again.
+   */
+  bool written(const std::string& path, double t,
+               const std::function<Value(const std::string&)>& value, CanFrame* out,
+               std::vector<DataWarning>& warnings);
+  /**
+   * Turns the simulated bus on or off for one message. False: no such message. `own` gets the
+   * fields that show their own value again until the next frame.
+   */
+  bool simulate(const std::string& source, const std::string& message, bool on,
+                std::vector<std::string>* own);
+  /** The same for the whole bus; off, a message of the car keeps what its frames gave. */
+  void simulateAll(bool on, std::vector<std::string>* own);
   /** The data document (its name) of the message a frame belongs to, or "". */
   std::string sourceOf(const CanFrame& frame) const;
 
@@ -100,6 +131,8 @@ class CanBus {
     bool extended = false;
     int length = 8;
     double cycleMs = 100;
+    /** How long a value stands without a frame, ms; 0: for ever. */
+    double timeoutMs = 0;
     std::vector<Signal> signals;
     int multiplexer = -1;
     std::vector<int64_t> multiplexValues;
@@ -117,11 +150,21 @@ class CanBus {
     size_t signal = 0;
     /** The field's type: number, integer, boolean or string. */
     std::string type;
+    /** Virtual time of the last frame or write that gave it a value. */
+    double since = kNever;
+    /** The time limit is over: `lost` told. */
+    bool gone = false;
   };
+
+  static constexpr double kNever = -std::numeric_limits<double>::infinity();
 
   static uint64_t key(uint32_t id, bool extended) {
     return (static_cast<uint64_t>(extended) << 32) | id;
   }
+  /** The simulated bus stands in for the car. */
+  bool standsIn(const Message& m) const { return simulated_ && !m.external && !m.off; }
+  /** Forgets what frames gave the message's fields. */
+  void forget(Message& m, std::vector<std::string>* own);
   const Message* messageOf(const CanFrame& frame) const;
   bool encode(const Message& m, const std::function<Value(const std::string&)>& valueOf,
               bool hasMux, int64_t mux, CanFrame* out, std::vector<DataWarning>& warnings) const;
@@ -130,6 +173,7 @@ class CanBus {
   std::map<uint64_t, size_t> byId_;
   std::vector<Binding> bindings_;
   std::map<std::string, size_t> byPath_;
+  bool simulated_ = true;
 
   std::deque<std::pair<uint64_t, std::pair<double, std::pair<char, CanFrame>>>> log_;
   uint64_t seq_ = 0;

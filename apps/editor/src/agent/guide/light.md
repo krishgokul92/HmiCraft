@@ -524,10 +524,12 @@ Power grows up the right side, recovered energy up the left side. Each is a path
               "lineCap": "round",
               "trimEnd": {
                 "$bind": "max(0.001, data.drive.power)",
+                "fallback": 0,
                 "smoothMs": 120
               },
               "opacity": {
                 "$bind": "data.drive.power > 0.01 ? 1 : 0",
+                "fallback": 0,
                 "smoothMs": 200
               },
               "glow": 70,
@@ -566,10 +568,12 @@ Power grows up the right side, recovered energy up the left side. Each is a path
               "lineCap": "round",
               "trimEnd": {
                 "$bind": "max(0.001, -data.drive.power)",
+                "fallback": 0,
                 "smoothMs": 120
               },
               "opacity": {
                 "$bind": "data.drive.power < -0.01 ? 1 : 0",
+                "fallback": 0,
                 "smoothMs": 200
               },
               "glow": 70,
@@ -1021,6 +1025,7 @@ A scale made of bars, for revs, load or temperature. All bars are one path, from
               "strokeWidth": 7,
               "trimEnd": {
                 "$bind": "clamp(data.engine.rpm / 8000, 0.001, 1)",
+                "fallback": 0,
                 "smoothMs": 90
               },
               "glow": 30,
@@ -1071,7 +1076,8 @@ A scale made of bars, for revs, load or temperature. All bars are one path, from
             "name": "revValue",
             "props": {
               "text": {
-                "$bind": "fixed(data.engine.rpm / 1000, 1)"
+                "$bind": "fixed(data.engine.rpm / 1000, 1)",
+                "fallback": "--"
               },
               "fontSize": 120,
               "color": "#F7EFE6FF",
@@ -1171,7 +1177,8 @@ Change `from`, `to` and `radius` for a ring or a flatter arch; `start` and `end`
               "stroke": "#FF5A1FFF",
               "strokeWidth": 116,
               "trimEnd": {
-                "$bind": "max(0.001, floor(72 * clamp(data.rev.load, 0, 1)) / 72)"
+                "$bind": "max(0.001, floor(72 * clamp(data.rev.load, 0, 1)) / 72)",
+                "fallback": 0
               },
               "blur": 120,
               "opacity": 0.7
@@ -1251,7 +1258,8 @@ Change `from`, `to` and `radius` for a ring or a flatter arch; `start` and `end`
               "x": 200,
               "y": 140,
               "trimEnd": {
-                "$bind": "max(0.001, floor(72 * clamp(data.rev.load, 0, 1)) / 72)"
+                "$bind": "max(0.001, floor(72 * clamp(data.rev.load, 0, 1)) / 72)",
+                "fallback": 0
               }
             }
           },

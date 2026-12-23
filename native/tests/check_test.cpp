@@ -173,6 +173,20 @@ TEST_CASE("frames.txt: settings, frames, defaults and mistakes") {
   REQUIRE(list.limits.size() == 2);
   CHECK(list.limits[0].step == 4);
   CHECK(list.limits[1].percent == doctest::Approx(0.2));
+  CHECK(list.frames[0].square.size == 16);
+  CHECK(list.frames[0].square.step == 64);
+  CHECK(list.frames[0].square.pixels == 32);
+
+  // The limit of a square holds for the frames after it.
+  REQUIRE(artz::player::parseCheckList("frame a s 10 10 1 0\nsquare 16 32 12\nframe b s 10 10 1 0\n"
+                                     "frame c s 10 10 1 0\nsquare 24 64 40\nframe d s 10 10 1 0\n",
+                                     list, problem));
+  REQUIRE(list.frames.size() == 4);
+  CHECK(list.frames[0].square.step == 64);
+  CHECK(list.frames[1].square.step == 32);
+  CHECK(list.frames[2].square.pixels == 12);
+  CHECK(list.frames[3].square.size == 24);
+  CHECK(list.frames[3].square.pixels == 40);
 
   CHECK_FALSE(artz::player::parseCheckList("frame a b 10 10 1 0\nfame x\n", list, problem));
   CHECK(problem == "frames.txt, line 2: unknown setting fame");
@@ -181,6 +195,8 @@ TEST_CASE("frames.txt: settings, frames, defaults and mistakes") {
   CHECK_FALSE(artz::player::parseCheckList("frame a b 10 10 1 0\nframe a c 5 5 1 0\n", list, problem));
   CHECK(problem == "frames.txt, line 2: two frames are called a");
   CHECK_FALSE(artz::player::parseCheckList("limit 4\n", list, problem));
+  CHECK_FALSE(artz::player::parseCheckList("square 16 32\nframe a b 10 10 1 0\n", list, problem));
+  CHECK_FALSE(artz::player::parseCheckList("square 0 32 8\nframe a b 10 10 1 0\n", list, problem));
   CHECK_FALSE(artz::player::parseCheckList("clock 5\n", list, problem));
   CHECK(problem == "frames.txt lists no frames");
 }
@@ -190,13 +206,14 @@ TEST_CASE("comparing pictures: within the limits, beyond them, and the differenc
   std::string problem;
   REQUIRE(artz::player::parseCheckList("limit 4 2\nlimit 16 0.5\nframe a s 10 10 1 0\n", list,
                                      problem));
+  const artz::player::CheckFrame& frame = list.frames[0];
   std::vector<uint8_t> a(10 * 10 * 4, 100), b = a;
-  auto same = artz::player::comparePictures(list, a.data(), b.data(), 100, nullptr);
+  auto same = artz::player::comparePictures(list, frame, a.data(), b.data(), nullptr);
   CHECK(same.pass);
   CHECK(same.most == 0);
   // One pixel of 100 (1 %) 10 apart: within 2 % beyond 4, and none beyond 16.
   b[0] = 110;
-  auto small = artz::player::comparePictures(list, a.data(), b.data(), 100, nullptr);
+  auto small = artz::player::comparePictures(list, frame, a.data(), b.data(), nullptr);
   CHECK(small.pass);
   CHECK(small.most == 10);
   CHECK(small.percents[0] == doctest::Approx(1.0));
@@ -204,10 +221,91 @@ TEST_CASE("comparing pictures: within the limits, beyond them, and the differenc
   // The same pixel 40 apart: 1 % beyond 16 is more than 0.5 %.
   b[0] = 140;
   std::vector<uint8_t> difference;
-  auto big = artz::player::comparePictures(list, a.data(), b.data(), 100, &difference);
+  auto big = artz::player::comparePictures(list, frame, a.data(), b.data(), &difference);
   CHECK_FALSE(big.pass);
   REQUIRE(difference.size() == a.size());
   CHECK(difference[0] == 255);
   CHECK(difference[1] == 0);
   CHECK(difference[4] == difference[5]);
+}
+
+namespace {
+
+/** A picture of one gray, with rectangles in white. */
+struct Canvas {
+  int width, height;
+  std::vector<uint8_t> rgba;
+  Canvas(int w, int h) : width(w), height(h), rgba(static_cast<size_t>(w) * h * 4, 40) {}
+  Canvas& fill(int x, int y, int w, int h, uint8_t value) {
+    for (int j = y; j < y + h; j++) {
+      for (int i = x; i < x + w; i++) {
+        for (int k = 0; k < 3; k++) rgba[(static_cast<size_t>(j) * width + i) * 4 + k] = value;
+      }
+    }
+    return *this;
+  }
+};
+
+artz::player::Comparison compare(const std::string& limits, const Canvas& a, const Canvas& b,
+                                 std::vector<uint8_t>* difference = nullptr) {
+  CheckList list;
+  std::string problem;
+  REQUIRE(artz::player::parseCheckList(limits + "\nframe a s " + std::to_string(a.width) + " " +
+                                           std::to_string(a.height) + " 1 0\n",
+                                       list, problem));
+  return artz::player::comparePictures(list, list.frames[0], a.rgba.data(), b.rgba.data(), difference);
+}
+
+}  // namespace
+
+TEST_CASE("comparing pictures: a lamp that is missing fails, though it is small for the screen") {
+  // Three lamps of 24 x 24 px on a cluster of 1920 x 720: each is 0.04 % of the screen.
+  const std::string limits = "limit 4 2\nlimit 16 0.2\nsquare 16 32 12";
+  Canvas cluster(1920, 720), two(1920, 720);
+  cluster.fill(300, 40, 24, 24, 220).fill(340, 40, 24, 24, 220).fill(380, 40, 24, 24, 220);
+  two.fill(300, 40, 24, 24, 220).fill(380, 40, 24, 24, 220);
+  CHECK(compare(limits, cluster, cluster).pass);
+  std::vector<uint8_t> difference;
+  const auto c = compare(limits, cluster, two, &difference);
+  CHECK_FALSE(c.pass);
+  // The shares of the whole screen say nothing: well within their limits.
+  CHECK(c.percents[1] < 0.05);
+  CHECK(c.squarePixels == 256);
+  CHECK(c.squareX >= 340);
+  CHECK(c.squareX + 16 <= 364);
+  CHECK(c.squareY >= 40);
+  CHECK(c.squareY + 16 <= 64);
+  // The difference picture has the lamp in red, in a yellow frame.
+  const auto at = [&](int x, int y) { return difference.data() + (static_cast<size_t>(y) * 1920 + x) * 4; };
+  CHECK(at(c.squareX + 8, c.squareY + 8)[0] == 255);
+  CHECK(at(c.squareX + 8, c.squareY + 8)[1] == 0);
+  CHECK(at(c.squareX - 6, c.squareY)[0] == 255);
+  CHECK(at(c.squareX - 6, c.squareY)[1] == 220);
+  // Any corner of the picture counts too, also where a square would not fit around the lamp.
+  Canvas corner(1920, 720);
+  corner.fill(1916, 716, 4, 4, 220);
+  const auto edge = compare(limits, Canvas(1920, 720), corner);
+  CHECK_FALSE(edge.pass);
+  CHECK(edge.squarePixels == 16);
+  CHECK(edge.squareX == 1904);
+  CHECK(edge.squareY == 704);
+}
+
+TEST_CASE("comparing pictures: other edges pass, and a picture may be smaller than a square") {
+  // What graphics chips do differently on the edges of a 3D model: a line of single pixels.
+  Canvas model(640, 360), line(640, 360);
+  for (int i = 0; i < 100; i++) line.fill(200 + i, 100 + i, 1, 1, 220);
+  CHECK(compare("square 16 64 32", model, line).squarePixels == 16);
+  CHECK(compare("square 16 64 32", model, line).pass);
+  CHECK_FALSE(compare("square 16 64 12", model, line).pass);
+  // Differences up to the step do not count, however many.
+  Canvas brighter(640, 360);
+  brighter.fill(0, 0, 100, 10, 40 + 64);
+  CHECK(compare("limit 4 2\nsquare 16 64 0", model, brighter).pass);
+  CHECK_FALSE(compare("limit 4 2\nsquare 16 63 0", model, brighter).pass);
+  Canvas small(5, 3), other(5, 3);
+  other.fill(1, 1, 2, 2, 255);
+  const auto c = compare("limit 4 100\nsquare 16 32 3", small, other);
+  CHECK(c.squarePixels == 4);
+  CHECK_FALSE(c.pass);
 }

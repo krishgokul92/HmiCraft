@@ -5,6 +5,7 @@
  *
  * The conversation only ever grows at its end. The API caches it by its start, and ties Claude's
  * reasoning to everything before it, so a change further up would cost money and lose reasoning.
+ * What was refused is at the end too: only that is ever taken out or made shorter.
  */
 import Anthropic from '@anthropic-ai/sdk';
 
@@ -13,6 +14,7 @@ import { checkArgs } from '../json-args';
 import type { ToolContent } from '../tool-types';
 import { TOOLS, type ToolActivity, type ToolSet } from '../tools';
 import { apiFetch } from './api-fetch';
+import { isBlank } from './chat-files';
 import type { ChatRow, ChatSettings, NoticeAction } from './chat-store';
 import {
   CHAT_TOOLS,
@@ -58,6 +60,8 @@ export interface ChatEngineOptions {
   review: WorkReview;
   /** An earlier conversation to go on with. */
   earlier?: { messages: readonly MessageParam[]; plan: readonly PlanStep[] };
+  /** After every step, when the conversation can be sent, and so also be saved. */
+  onStep?: () => void;
   /** Waits before a repeated request. */
   wait?: (ms: number) => Promise<void>;
 }
@@ -75,6 +79,10 @@ const MAX_CHECKS = 2;
 const SHOW_EVERY_MS = 50;
 /** For replies that broke off: the API reports their length only at the end. */
 const CHARS_PER_TOKEN = 3.5;
+/** Start of the line that stands for a result the API or Claude did not take. */
+const LEFT_OUT = 'Result left out: ';
+/** What a second model does not see of the first one's reply; the API wants it left out. */
+const LEFT_BEHIND: ReadonlySet<string> = new Set(['tool_use', 'thinking', 'redacted_thinking']);
 
 const BETAS = [
   'thinking-display-updates-2026-08-18',
@@ -95,6 +103,12 @@ export interface TurnResult {
 
 type Outcome = 'done' | 'stopped' | 'paused';
 
+/** A reply; `toolRows` are the rows of its tool calls. */
+interface Answer {
+  message: Reply;
+  toolRows: readonly number[];
+}
+
 class Declined extends Error {}
 
 const dataUrl = (c: { mimeType: string; data: string }): string =>
@@ -102,7 +116,7 @@ const dataUrl = (c: { mimeType: string; data: string }): string =>
 
 function resultBlock(c: ToolContent): Anthropic.Beta.BetaTextBlockParam | ImageBlock {
   return c.type === 'text'
-    ? { type: 'text', text: c.text === '' ? '(nothing)' : c.text }
+    ? { type: 'text', text: c.text.trim() === '' ? '(nothing)' : c.text }
     : imageBlock(c.mimeType, c.data);
 }
 
@@ -119,11 +133,12 @@ function imageBlock(mime: string, data: string): ImageBlock {
   };
 }
 
-/** The API's own words about an error, without the JSON around them. */
+/** The API's own words about an error, as one sentence and without the JSON around them. */
 function apiMessage(e: InstanceType<typeof Anthropic.APIError>): string {
   const body = e.error as { error?: { message?: unknown } } | undefined;
   const message = body?.error?.message;
-  return typeof message === 'string' ? message : e.message;
+  const said = (typeof message === 'string' ? message : e.message).trim().slice(0, 400);
+  return /[.!?]$/.test(said) ? said : `${said}.`;
 }
 
 /** An error in plain words, and what the user can do about it. */
@@ -165,8 +180,12 @@ export function explainError(e: unknown): { text: string; action: NoticeAction }
   return { text: e instanceof Error ? e.message : String(e), action: 'retry' };
 }
 
-/** The API cannot take this conversation as it is. */
-function refused(e: unknown): boolean {
+/**
+ * The API did not take the request. Something in the conversation can be the reason, but also the
+ * account: a spending limit set in the Console comes with the same status, and only the words of
+ * the message differ.
+ */
+function refused(e: unknown): e is InstanceType<typeof Anthropic.APIError> {
   return e instanceof Anthropic.APIError && (e.status === 400 || e.status === 413);
 }
 
@@ -181,6 +200,28 @@ function brokeOff(e: unknown, begun: boolean): boolean {
   return begun && e.status === undefined;
 }
 
+/**
+ * A reply as it goes into the conversation, and how many of its first calls must not run. When a
+ * second model took over in the middle, it went on from the first one's text only: what the first
+ * had thought and called is left out. So is a text without a word, which Claude may write but the
+ * API does not take back.
+ */
+function keptOf(reply: Reply['content']): { kept: Block[]; dropped: number } {
+  const content = reply as Block[];
+  const handover = content.map((b) => b.type).lastIndexOf('fallback');
+  const gone = content.slice(0, Math.max(0, handover)).filter((b) => LEFT_BEHIND.has(b.type));
+  return {
+    kept: content.filter((b) => !gone.includes(b) && !isBlank(b)),
+    dropped: gone.filter((b) => b.type === 'tool_use').length,
+  };
+}
+
+const aborted = (signal: AbortSignal): Promise<void> =>
+  new Promise((done) => {
+    if (signal.aborted) done();
+    else signal.addEventListener('abort', () => done(), { once: true });
+  });
+
 export class ChatEngine {
   readonly messages: MessageParam[];
   private plan: readonly PlanStep[];
@@ -190,9 +231,15 @@ export class ChatEngine {
   private readonly wait: (ms: number) => Promise<void>;
   private readonly deadEnd = new DeadEnd();
   private lastActivity: ToolActivity | null = null;
-  private abort: AbortController | null = null;
   /** Where the user's last message begins, to take it out if Claude or the API refuses it. */
   private turnStart = 0;
+  /** Where the message begins whose work Claude declined to go on with, until it goes on. */
+  private declinedFrom: number | null = null;
+  /** Claude set or changed its plan in this message, so the plan is about it. */
+  private planned = false;
+  /** The checks before the end of this message, and what Claude was told in them. */
+  private checks = 0;
+  private told = new Set<string>();
   /** Set when the API refused the request's extras; then this chat goes on without them. */
   private plain = false;
 
@@ -222,9 +269,17 @@ export class ChatEngine {
     this.wait = options.wait ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
   }
 
-  /** Sends a message and works on it until Claude is done, pauses or is stopped. */
-  async send(note: string, text: string, images: readonly ChatImage[]): Promise<TurnResult> {
+  /** Sends a message and works on it until Claude is done, pauses or is stopped by the signal. */
+  async send(
+    note: string,
+    text: string,
+    images: readonly ChatImage[],
+    signal: AbortSignal,
+  ): Promise<TurnResult> {
     this.turnStart = this.messages.length;
+    this.planned = false;
+    this.checks = 0;
+    this.told = new Set();
     this.messages.push({
       role: 'user',
       content: [
@@ -232,79 +287,150 @@ export class ChatEngine {
         { type: 'text', text: `${note}\n\n${text}` },
       ],
     });
-    return this.work();
+    return this.work(signal, () => this.options.review.begin());
   }
 
   /** Goes on after a pause or an error, with the conversation as it is. */
-  async resume(): Promise<TurnResult> {
+  async resume(signal: AbortSignal): Promise<TurnResult> {
     const last = this.messages[this.messages.length - 1];
     if (last === undefined) return { usd: 0, removed: false };
     if (last.role === 'assistant') this.messages.push({ role: 'user', content: 'Go on.' });
-    return this.work();
+    return this.work(signal, () => this.options.review.resume());
   }
 
-  /** Ends the reply; a tool call that runs finishes first. */
-  stop(): void {
-    this.abort?.abort();
-  }
-
-  private async work(): Promise<TurnResult> {
+  private async work(signal: AbortSignal, watch: () => void): Promise<TurnResult> {
     const { view, review } = this.options;
-    const abort = new AbortController();
-    this.abort = abort;
     let usd = 0;
     let removed = false;
-    review.begin();
     try {
-      const outcome = await this.loop(abort.signal, (more) => {
+      watch();
+      const outcome = await this.loop(signal, (more) => {
         usd += more;
         if (more > 0) view.addCost(more);
         return usd;
       });
       if (outcome === 'stopped') view.add({ kind: 'notice', tone: 'info', text: 'Stopped.' });
     } catch (e) {
-      const { text, action } = explainError(e);
-      // With the message still in it, every later request would be refused again.
-      removed = e instanceof Declined || refused(e);
-      if (removed) this.messages.length = this.turnStart;
-      view.add({
-        kind: 'notice',
-        tone: 'error',
-        text: removed ? `${text} Your message was taken out of the conversation.` : text,
-        ...(removed ? {} : { action }),
-      });
+      const { text, action } = this.settle(e);
+      removed = action === null;
+      view.add({ kind: 'notice', tone: 'error', text, ...(action === null ? {} : { action }) });
     } finally {
-      this.abort = null;
       review.end();
     }
     return { usd, removed };
   }
 
+  /**
+   * After an error: what stays of the conversation, and what the user reads. A message that never
+   * got an answer is taken out (then there is no `action`), or every later request would be
+   * refused with it. Work that has begun stays, because doing it again would cost again.
+   */
+  private settle(e: unknown): { text: string; action: NoticeAction | null } {
+    const begun = this.messages.length > this.turnStart + 1;
+    if (e instanceof Declined) return this.settleDeclined(begun);
+    const { text, action } = explainError(e);
+    if (!refused(e)) return { text, action };
+    if (begun)
+      return {
+        text: `${text} Nothing is lost: press Try again when that is solved.`,
+        action: 'retry',
+      };
+    this.messages.length = this.turnStart;
+    return { text: `${text} Your message was taken out of the conversation.`, action: null };
+  }
+
+  /**
+   * What Claude declines, it declines again while it is in the conversation. In the middle of the
+   * work that is most likely the newest result, so only that goes first.
+   */
+  private settleDeclined(begun: boolean): { text: string; action: NoticeAction | null } {
+    const from = this.declinedFrom;
+    if (begun && from === null) {
+      this.declinedFrom = this.turnStart;
+      if (typeof this.messages.at(-1)?.content === 'string') this.messages.pop();
+      else this.leaveOutResults('Claude declined to go on after it.');
+      return {
+        text: 'Claude declined to go on here. What it did so far stays, in the project and in this chat. Try again, or say in other words what to do next.',
+        action: 'retry',
+      };
+    }
+    this.declinedFrom = null;
+    this.messages.length = from ?? this.turnStart;
+    if (from !== null)
+      return {
+        text: 'Claude declined again, so this part was taken out of the conversation. Its edits stay in the project. Try other words.',
+        action: null,
+      };
+    // After a pause or a Stop it may as well have been a result that was still waiting.
+    const waiting = this.leaveOutResults('Claude declined to go on after it.') !== null;
+    return {
+      text: `Claude declined to answer this, so your message was taken out of the conversation${waiting ? ', and the last results of its work with it' : ''}. Try other words.`,
+      action: null,
+    };
+  }
+
+  /**
+   * Puts one line in place of each result Claude has not answered yet, also when the user has
+   * written since, after a pause or a Stop. Returns the messages from there on as they were, or
+   * null when there is nothing to leave out.
+   */
+  private leaveOutResults(why: string): MessageParam[] | null {
+    const from = this.messages.map((m) => m.role).lastIndexOf('assistant') + 1;
+    const waiting = this.messages.slice(from);
+    let some = false;
+    const without = waiting.map((m): MessageParam => {
+      if (m.role !== 'user' || typeof m.content === 'string') return m;
+      const content = m.content.map((b): Block => {
+        if (b.type !== 'tool_result') return b;
+        if (typeof b.content === 'string' && b.content.startsWith(LEFT_OUT)) return b;
+        some = true;
+        const how = b.is_error === true ? 'The call failed.' : 'The call ran.';
+        return { ...b, content: `${LEFT_OUT}${why} ${how}` };
+      });
+      return { ...m, content };
+    });
+    if (!some) return null;
+    this.messages.splice(from, waiting.length, ...without);
+    return waiting;
+  }
+
+  /** Pauses when the message has cost its limit (11 § 11.7.3); `why` comes before the reason. */
+  private atLimit(cost: number, why = ''): boolean {
+    const limit = this.options.settings().limitUsd;
+    if (cost < limit) return false;
+    this.options.view.add({
+      kind: 'notice',
+      tone: 'info',
+      text: `${why}Paused: this message has cost ${money(cost)}, and your limit is ${money(limit)} per message.`,
+      action: 'continue',
+    });
+    return true;
+  }
+
   private async loop(signal: AbortSignal, charge: (usd: number) => number): Promise<Outcome> {
-    const { view, settings, review } = this.options;
-    let checks = 0;
-    const told = new Set<string>();
+    const { view, review } = this.options;
     for (let n = 1; ; n++) {
       if (signal.aborted) return 'stopped';
       const reply = await this.request(signal, charge);
-      if (reply === null) return 'stopped';
+      if (reply === 'stopped' || reply === 'paused') return reply;
       const { message, toolRows } = reply;
-      const cost = charge(0);
 
       // The declined text is not part of the conversation, nor is a call it was writing.
       if (message.stop_reason === 'refusal') {
         view.remove(toolRows);
-        throw new Declined(
-          'Claude declined to answer this. Edits it made before stay. Try other words.',
-        );
+        throw new Declined();
       }
-      if (message.content.length > 0)
-        this.messages.push({ role: 'assistant', content: message.content as Block[] });
+      this.declinedFrom = null;
+      const { kept, dropped } = keptOf(message.content);
+      view.remove(toolRows.slice(0, dropped));
+      if (kept.length > 0) this.messages.push({ role: 'assistant', content: kept });
 
-      const calls = message.content.filter((b): b is ToolUse => b.type === 'tool_use');
-      if (calls.length > 0)
-        await this.runTools(calls, toolRows, message.stop_reason === 'max_tokens', signal);
-      else if (message.stop_reason === 'max_tokens') {
+      const calls = kept.filter((b): b is ToolUse => b.type === 'tool_use');
+      if (calls.length > 0) {
+        const cutOff = message.stop_reason === 'max_tokens';
+        await this.runTools(calls, toolRows.slice(dropped), cutOff, signal);
+        this.options.onStep?.();
+      } else if (message.stop_reason === 'max_tokens') {
         view.add({
           kind: 'notice',
           tone: 'info',
@@ -313,30 +439,28 @@ export class ChatEngine {
         });
         return 'paused';
       } else if (message.stop_reason !== 'pause_turn') {
-        const findings = review.findings(this.plan);
+        // The plan of an earlier job says nothing about this message.
+        const findings = review.findings(this.planned ? this.plan : []);
         if (findings.length === 0) return 'done';
         const short = findings.map((f) => f.short).join(', ');
         // What Claude was told and left as it is has a reason, which its answer gives.
-        if (checks >= MAX_CHECKS || findings.every((f) => told.has(f.key))) {
+        if (this.checks >= MAX_CHECKS || findings.every((f) => this.told.has(f.key))) {
           view.add({ kind: 'notice', tone: 'info', text: `Still open: ${short}.` });
           return 'done';
         }
-        checks++;
-        for (const f of findings) told.add(f.key);
+        this.checks++;
+        for (const f of findings) this.told.add(f.key);
         view.add({ kind: 'note', text: `Check before the end: ${short}.` });
         this.messages.push({ role: 'user', content: checkMessage(findings) });
       }
 
       if (signal.aborted) return 'stopped';
-      const limit = settings().limitUsd;
-      if (cost >= limit || n >= MAX_REQUESTS) {
+      if (this.atLimit(charge(0))) return 'paused';
+      if (n >= MAX_REQUESTS) {
         view.add({
           kind: 'notice',
           tone: 'info',
-          text:
-            cost >= limit
-              ? `Paused: this message has cost ${money(cost)}, and your limit is ${money(limit)} per message.`
-              : `Paused after ${MAX_REQUESTS} steps.`,
+          text: `Paused after ${MAX_REQUESTS} steps.`,
           action: 'continue',
         });
         return 'paused';
@@ -344,21 +468,41 @@ export class ChatEngine {
     }
   }
 
-  /** One reply; null when the user stopped it. `toolRows` are the rows of its tool calls. */
+  /**
+   * One reply. A refused request is free, so before the work stops it goes out once more without
+   * the extras, and once more without the newest results: a picture or a text in them may be what
+   * the API cannot take. If neither helps, the conversation stays as it was.
+   */
   private async request(
     signal: AbortSignal,
     charge: (usd: number) => number,
-  ): Promise<{ message: Reply; toolRows: number[] } | null> {
-    let withoutExtras = false;
+  ): Promise<Answer | 'stopped' | 'paused'> {
+    const { view, settings } = this.options;
+    let { plain } = this;
+    let triedPlain = plain;
+    /** The end of the conversation as it was, while the request goes out without its results. */
+    let whole: MessageParam[] | null = null;
+    let why = '';
     for (let repeats = 0; ;) {
-      const reply = new ReplyRows(this.options.view);
-      const { model } = this.options.settings();
+      const reply = new ReplyRows(view);
+      const { model } = settings();
       let usage: Partial<Anthropic.Beta.BetaUsage> | null = null;
       let chars = 0;
       try {
-        const stream = this.client.beta.messages.stream(this.params(), { signal });
+        const stream = this.client.beta.messages.stream(this.params(plain), { signal });
         for await (const event of stream) {
-          if (event.type === 'message_start') usage = event.message.usage;
+          if (event.type === 'message_start') {
+            usage = event.message.usage;
+            // Taken like this, so the chat goes on like this.
+            this.plain = plain;
+            if (whole !== null)
+              view.add({
+                kind: 'notice',
+                tone: 'info',
+                text: `Anthropic did not take the last result, so Claude goes on without it. (${why})`,
+              });
+            whole = null;
+          }
           chars += reply.show(event);
         }
         const message = await stream.finalMessage();
@@ -375,36 +519,45 @@ export class ChatEngine {
               output_tokens: Math.ceil(chars / CHARS_PER_TOKEN),
             }),
           );
-        if (signal.aborted) {
+        const stopped = signal.aborted;
+        if (refused(e) && !stopped) {
+          if (!triedPlain && this.mayBeExtras(e)) {
+            plain = triedPlain = true;
+            continue;
+          }
+          // Refused without the extras too: they were not the reason.
+          plain = this.plain;
+          if (whole === null) {
+            why = apiMessage(e);
+            whole = this.leaveOutResults(`Anthropic's API did not take it (${why})`);
+            if (whole !== null) continue;
+          }
+        }
+        if (whole !== null) this.messages.splice(-whole.length, whole.length, ...whole);
+        if (stopped) {
           // What Claude had written stays to read; a call it was writing never ran.
           reply.finish();
-          this.options.view.remove(reply.toolRows);
-          return null;
+          view.remove(reply.toolRows);
+          return 'stopped';
         }
         reply.drop();
-        if (this.refusedExtras(e)) {
-          this.plain = withoutExtras = true;
-          continue;
-        }
-        if (!brokeOff(e, usage !== null) || repeats >= MAX_REPEATS) {
-          // Refused without the extras too: they were not the reason.
-          if (withoutExtras && refused(e)) this.plain = false;
-          throw e;
-        }
+        if (!brokeOff(e, usage !== null) || repeats >= MAX_REPEATS) throw e;
+        // Asking again costs again.
+        if (this.atLimit(charge(0), 'A reply broke off and has to be asked for again. '))
+          return 'paused';
         repeats++;
-        await this.wait(1000 * 2 ** repeats);
+        await Promise.race([this.wait(1000 * 2 ** repeats), aborted(signal)]);
+        if (signal.aborted) return 'stopped';
       }
     }
   }
 
   /**
    * The extras (notes between steps, a second model, summaries) are in beta: a model or an
-   * account may not take one of them. A refused request is free, so it goes out once more without
-   * them, unless the conversation already holds blocks that need them.
+   * account may not take one of them. The conversation may already hold blocks that need them.
    */
-  private refusedExtras(e: unknown): boolean {
+  private mayBeExtras(e: unknown): boolean {
     return (
-      !this.plain &&
       e instanceof Anthropic.BadRequestError &&
       !this.messages.some(
         (m) =>
@@ -414,7 +567,7 @@ export class ChatEngine {
     );
   }
 
-  private params(): Params {
+  private params(plain: boolean): Params {
     const { model, effort } = this.options.settings();
     const base = {
       model,
@@ -425,7 +578,7 @@ export class ChatEngine {
       cache_control: CACHE,
       output_config: { effort },
     };
-    if (this.plain) return { ...base, thinking: { type: 'adaptive' } };
+    if (plain) return { ...base, thinking: { type: 'adaptive' } };
     return {
       ...base,
       thinking: {
@@ -530,6 +683,7 @@ export class ChatEngine {
     if (row !== undefined) view.remove([row]);
     if (call.name === 'plan') {
       this.plan = (call.input as { steps: PlanStep[] }).steps;
+      this.planned = true;
       view.setPlan(this.plan);
       return { text: 'Shown.', isError: false };
     }
@@ -574,13 +728,7 @@ class ReplyRows {
         });
         this.toolRows.push(id);
         this.open = { kind: 'tool', id, text: '' };
-      } else if (block.type === 'compaction')
-        this.add({
-          kind: 'notice',
-          tone: 'info',
-          text: 'The chat has become long, so its older part was summarized for Claude.',
-        });
-      else if (block.type === 'fallback')
+      } else if (block.type === 'fallback')
         this.add({
           kind: 'notice',
           tone: 'info',
@@ -588,6 +736,13 @@ class ReplyRows {
         });
     } else if (event.type === 'content_block_delta') {
       const d = event.delta;
+      // Without content there is no summary, and nothing changed.
+      if (d.type === 'compaction_delta' && d.content !== null)
+        this.add({
+          kind: 'notice',
+          tone: 'info',
+          text: 'The chat has become long, so its older part was summarized for Claude.',
+        });
       const text =
         d.type === 'text_delta'
           ? d.text

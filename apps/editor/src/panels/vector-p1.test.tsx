@@ -11,6 +11,7 @@ import type { CanvasEngine } from '../canvas/engine';
 import type { NodeData } from '../project/nodes';
 import type { ProjectSession } from '../project/session';
 import { useEditor, type Tool } from '../state/editor-store';
+import { editStarts } from '../state/recording';
 import { Inspector, type InspectorActions } from './Inspector';
 import { StringTable, type StringActions } from './StringTable';
 import { NEW_SHADOW, parseViewBox } from './VectorFields';
@@ -206,6 +207,7 @@ describe('07.3 Path tool and point editing (P1)', () => {
       },
       snapping: () => false,
       grid: () => null,
+      starts: () => editStarts(undefined, { key: null, state: null }, () => undefined),
       actions: {
         setProps,
         insertNode: (parentId: string, node: NodeData) => inserted.push({ parentId, node }),

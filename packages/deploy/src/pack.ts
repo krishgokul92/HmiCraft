@@ -3,7 +3,7 @@
  * the form the engine uses it. Runs in the editor and in Node; what differs between the two comes
  * from a `DeployHost`. The same project and options always give the same bytes.
  */
-import type { Doc, ProjectSnapshot } from '@hmicraft/model';
+import { deliveredData, type Doc, type ProjectSnapshot } from '@hmicraft/model';
 
 import { prepareAsset } from './assets';
 import { writeData } from './data';
@@ -40,6 +40,11 @@ export interface DeployHost {
 export interface PackOptions {
   /** `exact` keeps every pixel, `auto` lets pictures be compressed for the graphics chip. */
   pictures?: 'exact' | 'auto';
+  /**
+   * Whose external feeds (08 § 8.5) the program may connect, by their data document. Without it
+   * none: the package then holds no feed's address.
+   */
+  feeds?: boolean | ((dataDocId: string) => boolean);
 }
 
 export interface PackProblem {
@@ -191,12 +196,19 @@ class Packer {
     out.v(all.length);
     for (const { doc, number } of all) {
       const body = new Writer();
-      this.values.document(body, doc.data as Readonly<Record<string, Json>>);
+      this.values.document(body, this.delivered(doc) as Readonly<Record<string, Json>>);
       out.u8(number);
       out.v(body.size);
       out.bytes(body.finish());
     }
     return out.finish();
+  }
+
+  /** The document as the program gets it: data documents leave some of the editor's behind. */
+  private delivered(doc: Doc): Doc['data'] {
+    if (doc.kind !== 'data') return doc.data;
+    const { feeds = false } = this.options;
+    return deliveredData(doc.data, { feed: typeof feeds === 'function' ? feeds(doc.id) : feeds });
   }
 
   private languages(): Language[] {

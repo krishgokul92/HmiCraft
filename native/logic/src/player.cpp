@@ -221,10 +221,14 @@ ActionFail fail(std::string message, std::string code = "action.failed") {
 /** Why targets change (05 § 5.2): the transition a prop's new target starts, or none. */
 using Cause = std::function<bool(const std::string& prop, TransitionSpec* out)>;
 
-/** What an action started that `await` can wait for (P1): a key, and how it can end. */
+/**
+ * What an action started that `await` can wait for (P1): a key, how it can end, and the node that
+ * `over` looks at, if any.
+ */
 struct Awaited {
   const void* key = nullptr;
   std::function<bool()> over;
+  NodeInst* host = nullptr;
 };
 
 /** The rest of an action list, held by `await` (03 § 3.3). */
@@ -283,13 +287,6 @@ class Scheduler {
     }
     return out;
   }
-  /** Whether a delayed call waits: its closure may hold anything (the player's `sweep`). */
-  bool hasCalls() const {
-    for (const auto& item : items_) {
-      if (!item->cancelled && item->kind == Scheduled::kCall) return true;
-    }
-    return false;
-  }
   /** Drops what `next` would drop unrun when it comes due: cancelled items, gone instances. */
   void dropDead() {
     items_.erase(std::remove_if(items_.begin(), items_.end(),
@@ -299,13 +296,7 @@ class Scheduler {
                                 }),
                  items_.end());
   }
-  /** The document instances and nodes the waiting timers and waits hold. */
-  void forEachHeld(const std::function<void(NodeInst*, DocInst*)>& fn) const {
-    for (const auto& item : items_) {
-      fn(nullptr, item->doc);
-      fn(item->ctx.node, item->ctx.doc);
-    }
-  }
+  const std::vector<std::shared_ptr<Scheduled>>& items() const { return items_; }
   /** The next due item queued before this pass, or null. */
   std::shared_ptr<Scheduled> next(double t, int passSeq) {
     for (size_t i = 0; i < items_.size(); i++) {
@@ -384,9 +375,12 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     counts_.clear();
     derived_.clear();
     pendingData_.clear();
+    pendingAt_.clear();
     writtenPaths_.clear();
     inputQueue_.clear();
     overrideQueue_.clear();
+    canOwn_.clear();
+    simulateChanged_ = false;
     hasModel_ = false;
     scheduler_.clear();
     transNodes_.clear();
@@ -423,9 +417,16 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
   }
 
   void setDataOverride(const std::string& path, const Value& value) override {
-    // 05 § 5.9: applied in phase 4 of the next step; null clears. Play mode only.
+    // 05 § 5.9: applied in phase 4 of the next step; none clears. Play mode only.
     if (design_ || !hasModel_) return;
     overrideQueue_.push_back({path, value});
+  }
+
+  void simulate(bool on) override {
+    // As the overrides: in phase 4 of the next step.
+    if (options_.simulate == on) return;
+    options_.simulate = on;
+    simulateChanged_ = !simulateChanged_;
   }
 
   // CAN signals (P1, 05 § 5.9.1) ------------------------------------------------------------------
@@ -441,7 +442,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
   }
 
   bool canSimulate(const std::string& source, const std::string& message, bool on) override {
-    return !design_ && can_.simulate(source, message, on);
+    return !design_ && can_.simulate(source, message, on, &canOwn_);
   }
 
   Value canState(double since) override {
@@ -589,6 +590,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     return ObjectMaker()
         .set("paused", Value::boolean(paused_))
         .set("timeScale", Value::number(timeScale_))
+        .set("simulated", Value::boolean(options_.simulate))
         .finish();
   }
 
@@ -628,10 +630,30 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
       return out;
     }
     out.code = exprErrorName(error.code);
-    out.message = out.code;
+    out.message = std::string(exprErrorText(error.code)) + " (" + out.code + ")";
     out.start = error.start;
     out.end = error.end;
     return out;
+  }
+
+  /** What went wrong in an expression, for the Console: the package has no texts of its own. */
+  static const char* exprErrorText(ExprErrorCode code) {
+    switch (code) {
+      case ExprErrorCode::kUnknownName:
+        return "a name in the expression is not known";
+      case ExprErrorCode::kType:
+        return "a value in the expression is missing or has the wrong type";
+      case ExprErrorCode::kIndex:
+        return "an index in the expression is outside of the list";
+      case ExprErrorCode::kDivideByZero:
+        return "the expression divides by zero";
+      case ExprErrorCode::kArgument:
+        return "a function in the expression cannot use what it is given";
+      case ExprErrorCode::kTooDeep:
+        return "the expression is nested too deep";
+      default:
+        return "the expression cannot be worked out";
+    }
   }
 
   /** The text of name `i` of the expression module, made once. */
@@ -798,11 +820,23 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     emit("error", path, ObjectMaker().set("code", text(code)).set("message", text(message)).finish());
   }
 
+  /**
+   * Whether a message is new at its place. A message may name a value, and a value from the car is
+   * another one in every frame: after `kMostMessages` a place has said enough. Lists with new items
+   * make new places all the time, so there is a limit for them too.
+   */
+  bool firstTime(const std::string& place, const std::string& message) {
+    constexpr size_t kMostMessages = 20;
+    constexpr size_t kMostPlaces = 5000;
+    if (warned_.size() >= kMostPlaces && warned_.count(place) == 0) warned_.clear();
+    std::set<std::string>& said = warned_[place];
+    return said.size() < kMostMessages && said.insert(message).second;
+  }
+
   void warnOnce(const std::string& path, const std::string& code, const std::string& message,
                 const std::string* prop = nullptr) {
-    const std::string key =
-        path + '\0' + code + '\0' + (prop == nullptr ? std::string() : *prop) + '\0' + message;
-    if (!warned_.insert(key).second) return;
+    const std::string place = path + '\0' + code + '\0' + (prop == nullptr ? std::string() : *prop);
+    if (!firstTime(place, message)) return;
     ObjectMaker d;
     d.set("code", text(code)).set("message", text(message));
     if (prop != nullptr) d.set("prop", text(*prop));
@@ -810,8 +844,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
   }
 
   void errorOnce(const std::string& path, const std::string& code, const std::string& message) {
-    const std::string key = "error" + std::string(1, '\0') + path + '\0' + code + '\0' + message;
-    if (!warned_.insert(key).second) return;
+    if (!firstTime("error" + std::string(1, '\0') + path + '\0' + code, message)) return;
     emit("error", &path, ObjectMaker().set("code", text(code)).set("message", text(message)).finish());
   }
 
@@ -833,7 +866,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
       emit("error", &path,
            ObjectMaker()
                .set("code", text(e.code))
-               .set("message", text(e.message))
+               .set("message", text("\"" + e.prop + "\": " + e.message))
                .set("prop", text(e.prop))
                .set("start", Value::number(e.start))
                .set("end", Value::number(e.end))
@@ -998,14 +1031,18 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     const double s = seed.isNumber() ? seed.asNumber() : 0;
     model_.build(bundle_->dataDocs(),
                  static_cast<uint32_t>(static_cast<int64_t>(std::trunc(std::isfinite(s) ? s : 0))),
-                 tableLookup(), warnings);
+                 tableLookup(), options_.simulate, warnings);
     if (t_ > 0) {
       model_.updateSignals(t_);
       model_.updateSequences(t_);
     }
     for (const auto& k : kept) model_.setOverride(k.first, k.second);
     hasModel_ = true;
-    can_.build(bundle_->dataDocs(), warnings);
+    simulateChanged_ = false;
+    canOwn_.clear();
+    can_.build(bundle_->dataDocs(), options_.simulate, warnings);
+    // Without the simulated bus, a message that the car must keep sending has no values yet.
+    for (const CanLoss& l : can_.lost(t_)) model_.setCan(l.path, Value::null());
     for (const DataWarning& w : warnings) warnOnce(w.path, w.code, w.message);
     feedHub_.sync(bundle_->dataDocs(), options_.feeds);
   }
@@ -1386,6 +1423,8 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
       if (const Value* s = field(supplied, name)) {
         base.name = site + "." + name;
         value = tryValue(base, *s);
+        // A binding in error gives no value. The default would look like one (02 § 2.9).
+        if (value.isNone() && isBinding(*s)) value = Value::null();
       }
       if (value.isNone()) {
         if (const Value* d = field(decl, "default")) {
@@ -1895,6 +1934,9 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
       if (doc->byName.emplace(nm, n).second) {
         doc->names.push_back(nm);
         propsGen_++;
+      } else if (doc->root != nullptr) {
+        // Added to a document that is shown: it may come before the other one.
+        namesChanged(doc);
       }
     }
     if (!known) {
@@ -2197,10 +2239,18 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
       const std::string nm = utf8(*name);
       const auto b = n->doc->byName.find(nm);
       if (b != n->doc->byName.end() && b->second == n) {
-        n->doc->byName.erase(b);
-        n->doc->names.erase(std::remove(n->doc->names.begin(), n->doc->names.end(), nm),
-                            n->doc->names.end());
+        // The node may be built again already, in its place or in a group: that one has the name.
+        const auto again = byPath_.find(n->path);
+        if (again != byPath_.end() && !again->second->destroyed &&
+            sameField(again->second->source, n->source, "name")) {
+          b->second = again->second;
+        } else {
+          n->doc->byName.erase(b);
+          n->doc->names.erase(std::remove(n->doc->names.begin(), n->doc->names.end(), nm),
+                              n->doc->names.end());
+        }
         propsGen_++;
+        namesChanged(n->doc);
       }
     }
     if (n->docRoot) {
@@ -2229,19 +2279,17 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
    * Frees what closed screens and overlays (and other removals) left behind. A removed node is
    * only marked (`destroyed`), and a document instance that went is no longer `alive`; both stay
    * in `nodes_` and `docs_` until nothing points at them. Called at the start of a step once
-   * enough were removed, and not while a delayed call, an `await` or a queued event waits (their
-   * closures may hold one). Caches and queues forget them; whatever gives such a pointer a
-   * meaning (a live node or document, a navigator, an overlay, an animation, a gesture, focus, a
-   * timer or wait) keeps it, with its parents and documents, for a later sweep.
+   * enough were removed. Caches and queues forget them; whatever gives such a pointer a meaning (a
+   * live node or document, a navigator, an overlay, an animation, a gesture, focus, a timer, a
+   * delayed call, an `await` or a queued event) keeps it, with its parents and documents, for a
+   * later sweep.
    */
   void sweep() {
     // ARTZ_SWEEP_ALWAYS (tests under the address checker): at every step, so that a pointer kept
     // after its node was freed shows at once.
     static const bool always = std::getenv("ARTZ_SWEEP_ALWAYS") != nullptr;
     if (removedSince_ == 0 || (!always && removedSince_ < kSweepAfter)) return;
-    if (!completions_.empty() || !awaits_.empty() || !derived_.empty()) return;
     scheduler_.dropDead();
-    if (scheduler_.hasCalls()) return;
     std::unordered_set<const void*> held;
     const auto holdNode = [&](NodeInst* n) {
       if (n != nullptr && n->destroyed) held.insert(n);
@@ -2279,32 +2327,45 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
         if (tr) holdNode(tr->node);
       }
     };
+    std::function<void(const Scheduled&)> waiting;
     const auto entry = [&](const std::shared_ptr<NavEntry>& e) {
       if (!e) return;
       holdDoc(e->doc);
       for (const auto& s : e->suspendedItems) {
-        if (!s.first) continue;
-        holdDoc(s.first->doc);
-        holdDoc(s.first->ctx.doc);
-        holdNode(s.first->ctx.node);
+        if (s.first) waiting(*s.first);
+      }
+    };
+    const auto transition = [&](const std::shared_ptr<NavTransition>& tr) {
+      if (!tr) return;
+      entry(tr->inRole);
+      entry(tr->outRole);
+      entry(tr->incoming);
+      entry(tr->outgoing);
+      for (const auto& e : tr->removed) entry(e);
+      for (const auto& a : tr->driven) held3(a);
+    };
+    waiting = [&](const Scheduled& item) {
+      holdDoc(item.doc);
+      holdDoc(item.ctx.doc);
+      holdNode(item.ctx.node);
+      if (item.nav != nullptr) holdNode(item.nav->host);
+      transition(item.trans);
+      if (item.overlay) {
+        holdDoc(item.overlay->doc);
+        holdDoc(item.overlay->opener);
       }
     };
     // A navigator whose host went goes with it; the others keep their screens.
     const auto goneNav = [&](const std::unique_ptr<Navigator>& nav) {
       return nav.get() != rootNav_ && nav->host != nullptr && nav->host->destroyed;
     };
+    const auto screens = [&](const Navigator& nav) {
+      for (const auto& e : nav.stack) entry(e);
+      for (const auto& e : nav.pending) entry(e);
+      transition(nav.trans);
+    };
     for (const auto& nav : navs_) {
-      if (goneNav(nav)) continue;
-      for (const auto& e : nav->stack) entry(e);
-      for (const auto& e : nav->pending) entry(e);
-      if (const auto& tr = nav->trans) {
-        entry(tr->inRole);
-        entry(tr->outRole);
-        entry(tr->incoming);
-        entry(tr->outgoing);
-        for (const auto& e : tr->removed) entry(e);
-        for (const auto& a : tr->driven) held3(a);
-      }
+      if (!goneNav(nav)) screens(*nav);
     }
     anim_.forEachHeld([&](NodeInst* n, DocInst* d) {
       holdNode(n);
@@ -2312,11 +2373,21 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     });
     input_.forEachHeld(holdNode);
     holdNode(focus_.held());
-    scheduler_.forEachHeld([&](NodeInst* n, DocInst* d) {
-      holdNode(n);
-      holdDoc(d);
-    });
-    // What is held keeps its parents, hosts and documents: code that still reads it may follow them.
+    for (const auto& item : scheduler_.items()) waiting(*item);
+    for (const auto& item : completions_) waiting(*item);
+    for (const Waiting& w : awaits_) {
+      holdNode(w.host);
+      for (const Continuation& c : w.conts) {
+        holdDoc(c.ctx.doc);
+        holdNode(c.ctx.node);
+      }
+    }
+    for (const Derived& d : derived_) {
+      holdNode(d.node);
+      holdDoc(d.doc);
+    }
+    // What is held keeps its parents, hosts, documents and screens: code that still reads it may
+    // follow them.
     for (bool grew = true; grew;) {
       grew = false;
       const size_t before = held.size();
@@ -2331,7 +2402,11 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
         DocInst* d = up.get();
         if (d->alive || held.count(d) == 0) continue;
         holdNode(d->host);
+        holdNode(d->root);
         holdDoc(d->parentDoc);
+      }
+      for (const auto& nav : navs_) {
+        if (goneNav(nav) && held.count(nav->host) > 0) screens(*nav);
       }
       grew = held.size() != before;
     }
@@ -2355,6 +2430,11 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     }
     for (auto it = docsByPath_.begin(); it != docsByPath_.end();) {
       it = goneDoc(it->second) ? docsByPath_.erase(it) : std::next(it);
+    }
+    for (auto it = bindErrors_.begin(); it != bindErrors_.end();) {
+      const std::string path = it->first.substr(0, it->first.find('\0'));
+      const bool known = byPath_.count(path) > 0 || docsByPath_.count(path) > 0;
+      it = known ? std::next(it) : bindErrors_.erase(it);
     }
     for (auto it = byRenderId_.begin(); it != byRenderId_.end();) {
       it = goneNode(it->second) ? byRenderId_.erase(it) : std::next(it);
@@ -2899,10 +2979,11 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
   }
 
   /** Queues a completion event for phase 3 of the next step, in queueing order (05 § 5.3). */
-  void queueCompletion(DocInst* doc, std::function<void()> run) {
+  void queueCompletion(DocInst* doc, std::function<void()> run, const ActionContext& ctx = {}) {
     auto item = std::make_shared<Scheduled>();
     item->kind = Scheduled::kCall;
     item->run = std::move(run);
+    item->ctx = ctx;
     item->due = t_;
     item->seq = scheduler_.reserve();
     item->doc = doc;
@@ -3485,6 +3566,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     auto item = std::make_shared<Scheduled>();
     item->kind = Scheduled::kCall;
     item->run = [this, n, name, payload]() { bubble(n, name, payload); };
+    item->ctx.node = n;
     scheduler_.add(t_, n->doc, item);
   }
 
@@ -4028,7 +4110,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     // `await` (P1): until `pageShown`; a navigator node destroyed mid-transition ends it too.
     if (nav->trans) {
       NodeInst* host = nav->host;
-      *started = {nav->trans.get(), [host]() { return host != nullptr && host->destroyed; }};
+      *started = {nav->trans.get(), [host]() { return host != nullptr && host->destroyed; }, host};
     }
     return {};
   }
@@ -4233,6 +4315,8 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
       auto item = std::make_shared<Scheduled>();
       item->kind = Scheduled::kCall;
       item->run = [this, nav, tr]() { completeNav(nav, tr, true); };
+      item->nav = nav;
+      item->trans = tr;
       scheduler_.add(t_, nullptr, item);
     }
   }
@@ -4611,6 +4695,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
                  ObjectMaker().set("id", text(ov->id)).set("result", ov->result).finish());
       }
     };
+    item->overlay = ov;
     scheduler_.add(t_, nullptr, item);
     // An awaited `openOverlay` (P1) resumes right after `overlayClosed`.
     endAwait(ov.get(), false);
@@ -4743,7 +4828,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
   void holdAwait(const ActionContext& ctx, std::vector<ActionFrame> frames, const Awaited& started) {
     Continuation cont{ctx, std::move(frames)};
     if (started.over && started.over()) {
-      queueCompletion(ctx.doc, [this, cont]() { resumeHeld(cont); });
+      queueCompletion(ctx.doc, [this, cont]() { resumeHeld(cont); }, ctx);
       return;
     }
     for (auto& w : awaits_) {
@@ -4752,7 +4837,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
         return;
       }
     }
-    awaits_.push_back({started.key, {cont}, started.over});
+    awaits_.push_back({started.key, {cont}, started.over, started.host});
   }
 
   /** Ends the wait for `started`: its continuations resume now (`direct`) or in phase 3. */
@@ -4771,7 +4856,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
   void resumeAll(const std::vector<Continuation>& conts, bool direct) {
     for (const Continuation& c : conts) {
       if (direct) resumeHeld(c);
-      else queueCompletion(c.ctx.doc, [this, c]() { resumeHeld(c); });
+      else queueCompletion(c.ctx.doc, [this, c]() { resumeHeld(c); }, c.ctx);
     }
   }
 
@@ -5334,7 +5419,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
                   if (n->destroyed || !p || p->finished) return true;
                   const auto& list = n->model->clips.clips;
                   return std::find(list.begin(), list.end(), p) == list.end();
-                }};
+                }, n};
     return {};
   }
 
@@ -6302,7 +6387,8 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
       NodeInst* p = x->parent;
       if (p == nullptr) break;
       if (isStack(p)) {
-        if (x->inFlow || inFlowOf(x)) {
+        if (x->inFlow || x->leftFlow || inFlowOf(x)) {
+          x->leftFlow = false;
           syncStack(*this, x);
           stack_.contentChanged(x);
           x = p;
@@ -6312,6 +6398,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
         if (!x->parentFrame) {
           // A new out-of-flow child: its stack lays it out.
           x = p;
+          x->bodyDirty = true;
           continue;
         }
         break;
@@ -7307,6 +7394,10 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     if (parts.size() < 2 || parts[i++] != "root") return false;
     while (i + 1 < parts.size() && parts[i] == "children") i += 2;
     if (i >= parts.size() || parts[i] != "props") return false;
+    // Inside a binding, a token or a translated text: the packer writes those.
+    for (size_t k = i + 1; k < parts.size(); k++) {
+      if (parts[k] == "$bind" || parts[k] == "$t" || parts[k] == "$token") return false;
+    }
     const Value* value = field(op, "value");
     if (kind != "remove" && (value == nullptr || !plainLiteral(*value))) return false;
     return patchAt(doc, parts, 0, kind, kind == "remove" ? Value() : *value, out);
@@ -7658,12 +7749,42 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     return false;
   }
 
-  /** The `name` of an authored node, or none. */
-  static bool nodeName(const Value& src, std::string* out) {
-    const Value* v = src.isObject() ? field(src, "name") : nullptr;
-    if (v == nullptr || !v->isString()) return false;
-    *out = utf8(*v);
-    return true;
+  /** Nodes with names came, went, moved or were renamed: `renewNames` at the next step. */
+  void namesChanged(DocInst* doc) {
+    doc->namesStale = true;
+    namesStale_ = true;
+  }
+
+  /**
+   * Looks the names of nodes up anew where they changed: the first of each name in tree order, as
+   * in a document that was just built. What reads nodes is evaluated again, and the viewport of a
+   * scene chooses its camera again (02 § 2.6.13).
+   */
+  void renewNames() {
+    if (!namesStale_) return;
+    namesStale_ = false;
+    for (const auto& up : docs_) {
+      DocInst* d = up.get();
+      if (!d->namesStale) continue;
+      d->namesStale = false;
+      if (!d->alive || d->root == nullptr) continue;
+      d->byName.clear();
+      d->names.clear();
+      nameNodes(d, d->root);
+      touchViewport(d);
+      propsGen_++;
+      epoch_++;
+    }
+  }
+
+  void nameNodes(DocInst* doc, NodeInst* n) {
+    if (n->doc != doc) return;
+    const Value* name = field(n->source, "name");
+    if (name != nullptr && name->isString()) {
+      const std::string nm = utf8(*name);
+      if (doc->byName.emplace(nm, n).second) doc->names.push_back(nm);
+    }
+    for (NodeInst* c : n->children) nameNodes(doc, c);
   }
 
   /**
@@ -7674,28 +7795,9 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     const Value old = n->source;
     if (old.identical(src) || jsonEqual(old, src)) return;
     n->source = src;
-    std::string oldName, newName;
-    const bool hadName = nodeName(old, &oldName);
-    const bool hasName = nodeName(src, &newName);
-    if (hadName != hasName || oldName != newName) {
-      DocInst* d = n->doc;
-      if (hadName) {
-        const auto it = d->byName.find(oldName);
-        if (it != d->byName.end() && it->second == n) {
-          d->byName.erase(it);
-          d->names.erase(std::remove(d->names.begin(), d->names.end(), oldName), d->names.end());
-        }
-      }
-      if (hasName && d->byName.count(newName) == 0) {
-        d->byName[newName] = n;
-        d->names.push_back(newName);
-      }
-      propsGen_++;
-    }
+    if (!sameField(src, old, "name")) namesChanged(n->doc);
     if (!sameField(src, old, "props")) reresolve(n);
     if (n->destroyed) return;
-    // A renamed camera may change which camera a viewport views through (02 § 2.6.13).
-    if (n->type == "camera" && (hadName != hasName || oldName != newName)) touchViewport(n->doc);
     const Value* editor = field(src, "editor");
     const Value* hiddenField = editor == nullptr ? nullptr : field(*editor, "hidden");
     const bool hidden = hiddenField != nullptr && hiddenField->isBoolean() && hiddenField->asBoolean();
@@ -7787,6 +7889,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     }
     if (next == old) return;
     n->children = next;
+    namesChanged(n->doc);
     if (backend_ != nullptr) {
       std::vector<int> ids;
       for (NodeInst* k : next) ids.push_back(k->renderId);
@@ -7916,6 +8019,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     const double now = sampleClock();
     const bool ticked = now != now_;
     now_ = now;
+    renewNames();
     refreshNodeReaders();
     if (ticked && timeReaders_) refreshTimeReaders();
     // Clip previews (07 § 7.14) play in design mode.
@@ -7997,11 +8101,15 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     teardownTree();
     inputQueue_.clear();
     scheduler_.clear();
+    completions_.clear();
+    input_.reset();
+    focus_.reset();
     derived_.clear();
     derivedSeq_ = 0;
     hasModel_ = false;
     overrideQueue_.clear();
     pendingData_.clear();
+    pendingAt_.clear();
     writtenPaths_.clear();
     timeMsDirty_ = false;
     actionCount_ = 0;
@@ -8035,6 +8143,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     now_ = now;
     actionCount_ = 0;
     runaway_ = false;
+    renewNames();
     stepEpoch_ = epoch_;
     // Phase 2: input, in arrival order (triggers run synchronously). Hit testing needs boxes.
     if (!inputQueue_.empty()) ensureLayout();
@@ -8106,6 +8215,13 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
       }
     }
     applyFeedItems();
+    if (simulateChanged_) {
+      simulateChanged_ = false;
+      can_.simulateAll(options_.simulate, &canOwn_);
+      for (const DataChange& c : model_.simulate(options_.simulate, t_)) {
+        dataWritten(c.path, c.previous, c.value, false);
+      }
+    }
     if (model_.hasSignals()) {
       for (const DataChange& c : model_.updateSignals(t_)) {
         dataWritten(c.path, c.previous, c.value, false);
@@ -8121,9 +8237,14 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
 
   /**
    * Phase 4, CAN (05 § 5.9.1): frames from elsewhere (feeds, the editor, a replay), then the
-   * simulated bus, each decoded into its fields.
+   * simulated bus, each decoded into its fields; last the values whose time limit is over.
    */
   void canStep() {
+    std::vector<std::string> own;
+    own.swap(canOwn_);
+    for (const std::string& path : own) {
+      canChange(path, [&]() { return model_.clearCan(path); });
+    }
     std::vector<CanFrame> in;
     std::vector<Value> queued;
     queued.swap(canQueue_);
@@ -8143,23 +8264,36 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     }
     if (!can_.active()) return;
     std::vector<DataWarning> warnings;
-    const auto own = [this](const std::string& path) { return model_.own(path); };
-    for (const CanFrame& f : can_.due(t_, own, warnings)) {
+    const auto ownValue = [this](const std::string& path) { return model_.own(path); };
+    for (const CanFrame& f : can_.due(t_, ownValue, warnings)) {
       can_.log(t_, 's', f);
       applyCan(f);
     }
     for (const DataWarning& w : warnings) warnOnce(w.path, w.code, w.message);
+    for (const CanLoss& l : can_.lost(t_)) {
+      canChange(l.path, [&]() { return model_.setCan(l.path, Value::null()); });
+      if (!l.heard) continue;
+      warnOnce("data." + l.source, "can.silent",
+               "CAN message \"" + l.message + "\" did not come for " + numberText(l.timeoutMs) +
+                   " ms: its fields have no value until it comes again");
+    }
   }
 
   void applyCan(const CanFrame& frame) {
-    for (const CanValue& v : can_.decode(frame)) {
-      Value before = model_.get(v.path);
-      if (before.isNone()) before = Value::null();
-      if (!model_.setCan(v.path, v.value)) continue;
-      Value after = model_.get(v.path);
-      if (after.isNone()) after = Value::null();
-      dataWritten(v.path, before, after, false);
+    for (const CanValue& v : can_.decode(frame, t_)) {
+      canChange(v.path, [&]() { return model_.setCan(v.path, v.value); });
     }
+  }
+
+  /** Changes what the CAN bus gives a field (`change` answers if it did), and tells its readers. */
+  template <class Change>
+  void canChange(const std::string& path, const Change& change) {
+    Value before = model_.get(path);
+    if (before.isNone()) before = Value::null();
+    if (!change()) return;
+    Value after = model_.get(path);
+    if (after.isNone()) after = Value::null();
+    dataWritten(path, before, after, false);
   }
 
   /** Phase 4: values the feeds sent since the last step, as overrides (08 § 8.5). */
@@ -8178,7 +8312,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
       }
       std::string err;
       if (item.value.isNull()) {
-        err = model_.setOverride(item.path, Value::null());
+        err = model_.setOverride(item.path, Value());
       } else {
         Value checked;
         err = model_.checkFeedValue(item.path, toValue(item.value), &checked);
@@ -8198,14 +8332,9 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
                    bool traced = true) {
     if (previous.identical(value)) return;
     writtenPaths_.push_back(path);
-    bool found = false;
-    for (auto& p : pendingData_) {
-      if (p.path == path) {
-        p.value = value;
-        found = true;
-      }
-    }
-    if (!found) pendingData_.push_back({path, previous, value});
+    const auto pending = pendingAt_.emplace(path, pendingData_.size());
+    if (pending.second) pendingData_.push_back({path, previous, value});
+    else pendingData_[pending.first->second].value = value;
     // Explicit writes only (`setData`, overrides): simulated signals would flood the trace.
     if (traced) {
       emit("data", &path, ObjectMaker().set("value", value).set("previous", previous).finish());
@@ -8278,6 +8407,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
       }
     }
     pendingData_.clear();
+    pendingAt_.clear();
     std::vector<Derived> batch;
     batch.swap(derived_);
     std::stable_sort(batch.begin(), batch.end(), [](const Derived& a, const Derived& b) {
@@ -8985,8 +9115,12 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     if (can_.active()) {
       CanFrame frame;
       std::vector<DataWarning> warnings;
-      const auto current = [this](const std::string& p) { return model_.get(p); };
-      if (can_.written(path, current, &frame, warnings)) {
+      // A field of the message without a value goes out as its own one, not as 0.
+      const auto current = [this](const std::string& p) {
+        const Value v = model_.get(p);
+        return v.isNull() ? model_.own(p) : v;
+      };
+      if (can_.written(path, t_, current, &frame, warnings)) {
         can_.log(t_, 'o', frame);
         const Value v = CanBus::frameValue(frame);
         if (feedHub_.size() > 0) feedHub_.writeCan(can_.sourceOf(frame), v);
@@ -9036,7 +9170,8 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
   std::vector<std::function<void(const TraceEntry&)>> listeners_;
   std::vector<std::function<void(const LogEntry&)>> logListeners_;
   std::vector<std::function<void(const std::string&, const Value&)>> writeListeners_;
-  std::set<std::string> warned_;
+  /** The messages of `warnOnce` and `errorOnce`, by their places. */
+  std::map<std::string, std::set<std::string>> warned_;
   std::unordered_map<std::string, std::string> bindErrors_;
   std::unordered_map<std::string, uint32_t> counts_;
   ExprEvaluator evaluator_;
@@ -9059,6 +9194,8 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
   std::vector<std::string> depNames_;
   /** Counts the times a node's `self` object went out of date (`nodesValue`). */
   uint64_t propsGen_ = 0;
+  /** A document instance has `namesStale`. */
+  bool namesStale_ = false;
   int readersEpoch_ = 0;
   int stepEpoch_ = 0;
   double timeScale_ = 1;
@@ -9068,6 +9205,8 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
   std::vector<Derived> derived_;
   int derivedSeq_ = 0;
   std::vector<PendingData> pendingData_;
+  /** Where each path is in `pendingData_`. */
+  std::unordered_map<std::string, size_t> pendingAt_;
   std::vector<std::string> writtenPaths_;
   int actionCount_ = 0;
   bool runaway_ = false;
@@ -9114,6 +9253,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     const void* key;
     std::vector<Continuation> conts;
     std::function<bool()> over;
+    NodeInst* host;
   };
   std::vector<Waiting> awaits_;
   /** Live nodes with a `guide`, in insertion order. */
@@ -9141,6 +9281,10 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
   std::map<std::string, TableState> tables_;
   CanBus can_;
   std::vector<Value> canQueue_;
+  /** Fields that show their own value again from the next step on. */
+  std::vector<std::string> canOwn_;
+  /** `simulate` was called since the last step. */
+  bool simulateChanged_ = false;
   std::vector<std::function<void(const Value&)>> canListeners_;
   FeedHub feedHub_{FeedHost{
       [this](const std::string& level, const std::string& code, const std::string& message,

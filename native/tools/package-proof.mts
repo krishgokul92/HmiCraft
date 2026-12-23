@@ -97,7 +97,8 @@ function expected(doc: Doc, ctx: unknown, sources: readonly string[]): Json {
     if (typeof v['$t'] === 'string') out['args'] ??= {};
     return out;
   };
-  const kept = Object.entries(doc.data as Obj).filter(
+  const data = doc.kind === 'data' ? model.deliveredData(doc.data, { feed: true }) : doc.data;
+  const kept = Object.entries(data as Obj).filter(
     ([k]) => !['format', 'formatVersion', 'editor', '$schema'].includes(k),
   );
   return walk(Object.fromEntries(kept), []);
@@ -166,7 +167,7 @@ for (const folder of folders) {
   const files = readProjectFiles(folder);
   const pack = async (): ReturnType<typeof packProject> => {
     const { store } = model.loadProject(files);
-    return packProject(store, nodeHost(folder, prepare, full));
+    return packProject(store, nodeHost(folder, prepare, full), { feeds: true });
   };
   const start = performance.now();
   const result = await pack();

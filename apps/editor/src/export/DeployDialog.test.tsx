@@ -5,6 +5,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ProjectSession } from '../project/session';
+import { useEditor } from '../state/editor-store';
 import type { WebExporter } from './exporter';
 import { DeployDialog } from './DeployDialog';
 import { useDeployUi, type DeployOptions, type NativeDeployer } from './native-deploy';
@@ -91,6 +93,19 @@ describe('the Deploy dialog', () => {
     expect(screen.getByText('Drive Demo for Windows')).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: /Start on the whole screen/ })).toBeTruthy();
     expect(screen.queryByText(/coding agent/)).toBeNull();
+  });
+
+  it('names the addresses that Desk mode puts into the kit', async () => {
+    const feed = { url: 'ws://user:secret@10.1.2.3:9100', enabled: true };
+    const docs = [{ id: 'ds_v', kind: 'data', data: { name: 'v', fields: {}, feed } }];
+    const session = { root: '/p', store: { listDocs: () => docs } };
+    useEditor.setState({ session: session as unknown as ProjectSession });
+    await open('qnx');
+    expect(screen.queryByText(/10\.1\.2\.3/)).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Desk mode/ }));
+    expect(screen.getByText('ws://user:•••@10.1.2.3:9100')).toBeTruthy();
+    expect(screen.getByText(/holds a password/)).toBeTruthy();
+    useEditor.setState({ session: null });
   });
 
   it('turns the button off for a kit when the shell has no kit source', async () => {

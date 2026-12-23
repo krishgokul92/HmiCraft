@@ -353,21 +353,6 @@ struct Engine::Impl : logic::Backend {
   std::vector<std::function<void(const std::string&, const Value&)>> writeListeners;
   std::vector<std::function<void(const logic::LogEntry&)>> logListeners;
   std::vector<std::function<void(uint32_t, bool, const uint8_t*, size_t)>> canListeners;
-  bool canSimulated = true;
-
-  /** Applies `canSimulated` to every message of the loaded project's catalogs. */
-  void applyCanSimulate() {
-    if (!open) return;
-    const Value state = player->canState(1e18);
-    const Value* messages = state.isObject() ? logic::field(state, "messages") : nullptr;
-    for (uint32_t i = 0; messages != nullptr && i < messages->size(); i++) {
-      const Value& m = messages->item(i);
-      const Value* source = logic::field(m, "source");
-      const Value* name = logic::field(m, "name");
-      if (source == nullptr || name == nullptr) continue;
-      player->canSimulate(logic::utf8(*source), logic::utf8(*name), canSimulated);
-    }
-  }
 
   // -------------------------------------------------------------- the logic's backend
 
@@ -694,6 +679,7 @@ bool Engine::load(std::vector<uint8_t> bytes, const Options& options, std::strin
   po.backend = &e;
   po.clock = options.clock ? options.clock : systemClockMs;
   po.utcOffsetMinutes = options.utcOffsetMinutes ? options.utcOffsetMinutes : localOffsetMinutes;
+  po.simulate = options.simulate;
   if (options.feeds) {
     e.feeds = Feeds::create();
     po.feeds = e.feeds.get();
@@ -720,7 +706,6 @@ bool Engine::load(std::vector<uint8_t> bytes, const Options& options, std::strin
     entry.message = "This engine was built without data feeds: the project's feeds stay off.";
     for (auto& fn : impl_->logListeners) fn(entry);
   }
-  if (!e.canSimulated) e.applyCanSimulate();
   e.pump();
   return true;
 }
@@ -827,7 +812,7 @@ void Engine::key(bool down, const std::string& key, int modifiers, bool repeat, 
 }
 
 void Engine::setValue(const std::string& path, const Value& value) {
-  if (impl_->open) impl_->player->setDataOverride(path, value.isNone() ? Value::null() : value);
+  if (impl_->open) impl_->player->setDataOverride(path, value);
 }
 
 void Engine::onWrite(std::function<void(const std::string&, const Value&)> listener) {
@@ -852,9 +837,9 @@ void Engine::onCanSend(std::function<void(uint32_t, bool, const uint8_t*, size_t
   impl_->canListeners.push_back(std::move(listener));
 }
 
-void Engine::canSimulate(bool on) {
-  impl_->canSimulated = on;
-  impl_->applyCanSimulate();
+void Engine::simulate(bool on) {
+  impl_->options.simulate = on;
+  if (impl_->open) impl_->player->simulate(on);
 }
 
 void Engine::step(double dtMs) {

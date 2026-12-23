@@ -167,6 +167,43 @@ describe('08.6 web export', () => {
     expect(text(withFeeds, 'bundle.json')).toContain('"feed":{"url":"ws://127.0.0.1:9100"');
   });
 
+  it('leaves the notes of a CAN catalog behind', async () => {
+    const files = await exportFiles(
+      demoPlatform(),
+      { dataFeeds: true },
+      {
+        [`${ROOT}/data/zz.data.json`]: JSON.stringify({
+          format: 'hmicraft.data',
+          formatVersion: 1,
+          id: 'ds_zz',
+          name: 'zz',
+          fields: {
+            cell: {
+              kind: 'value',
+              type: 'number',
+              value: 0,
+              can: { message: 'BMS', signal: 'Max' },
+            },
+          },
+          can: {
+            catalog: 'OEM_Powertrain_v7.dbc',
+            messages: [
+              {
+                name: 'BMS',
+                id: 801,
+                comment: 'internal: cell limits',
+                signals: [{ name: 'Max', start: 0, length: 16, comment: 'not for suppliers' }],
+              },
+            ],
+          },
+        }),
+      },
+    );
+    const bundle = text(files, 'bundle.json');
+    expect(bundle).toContain('"name":"Max"');
+    expect(bundle).not.toMatch(/OEM_Powertrain|cell limits|not for suppliers/);
+  });
+
   it('strips only editor-only `editor` objects', () => {
     expect(
       stripEditorMeta({

@@ -1,0 +1,10 @@
+{
+  "steps": [10, 10, 10, 10, 10],
+  "inputs": [],
+  "calls": [
+    { "beforeStep": 2, "call": "canFrame", "args": [{ "id": 256, "data": "ffff0000c03f" }] },
+    { "beforeStep": 3, "call": "canFrame", "args": [{ "id": 256, "data": "00010000c07f" }] },
+    { "beforeStep": 4, "call": "canFrame", "args": [{ "id": 256, "data": "fefe0000807f" }] },
+    { "beforeStep": 5, "call": "canFrame", "args": [{ "id": 256, "data": "010000000000" }] }
+  ]
+}

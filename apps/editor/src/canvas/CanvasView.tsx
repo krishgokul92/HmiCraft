@@ -11,15 +11,16 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 
-import { findNode, rootNode, type NodeData } from '../project/nodes';
+import { findNode, rootNode } from '../project/nodes';
+import { canvasKey } from '../shell/key-target';
 import { useCanvasPrefs } from '../state/canvas-prefs';
 import { docView, useEditor } from '../state/editor-store';
 import { pickedTarget, usePickTarget } from '../state/pick-target';
 import { useTransitionPreview } from '../state/state-preview';
 import { useTimeline, type TimelineState } from '../state/timeline-store';
+import { canvasContext, scopeOf } from './context';
 import {
   CanvasController,
-  type CanvasContext,
   type PointerInfo,
   type PointerTarget,
   type Transient,
@@ -27,6 +28,7 @@ import {
 import { CanvasEngine, type EngineDeps } from './engine';
 import { gridFeedback } from './grid-lines';
 import { add, apply as applyMat, scale as scaleVec, sub, type Quad, type Vec2 } from './geometry';
+import { useHasEngine } from './live-tabs';
 import { DOC_DRAG_TYPE, registerController, registerEngine } from './registry';
 import { ASSET_DRAG_TYPE, assetHost } from '../assets/asset-controller';
 import { SceneView } from '../scene3d/SceneView';
@@ -127,17 +129,29 @@ function CanvasView2D({ docId, deps, actions, device, pickImage }: CanvasViewPro
   const [size, setSize] = useState({ width: 1, height: 1 });
   const [failure, setFailure] = useState<string | null>(null);
 
-  // Engine lifecycle.
+  // Engine lifecycle. A tab that was long behind others has none until it is seen again.
+  const hasEngine = useHasEngine(docId, areaRef);
   useEffect(() => {
     const canvasHost = canvasHostRef.current;
     const area = areaRef.current;
-    if (!session || !canvasHost || !area) return;
+    if (!hasEngine || !session || !canvasHost || !area) return;
     const e = new CanvasEngine(session.store, docId, deps, device, () => {
       const st = useEditor.getState();
       return { theme: st.previewTheme, locale: st.previewLocale };
     });
     let alive = true;
     const rect = area.getBoundingClientRect();
+    // The first fit waits for a real size: a tab restored behind another one has none until it
+    // comes to the front, and a fit to nothing would leave the design off screen at 10 %.
+    let shown = rect.width >= 1 && rect.height >= 1 ? rect : null;
+    let ready = false;
+    const fitFirst = () => {
+      if (!ready || shown === null) return;
+      const st = useEditor.getState();
+      if (docView(st, docId).view !== null) return;
+      const frame = e.frameRect();
+      if (frame) st.setView(docId, fitView(frame, { width: shown.width, height: shown.height }));
+    };
     void e
       .init(
         canvasHost,
@@ -149,13 +163,12 @@ function CanvasView2D({ docId, deps, actions, device, pickImage }: CanvasViewPro
         () => {
           if (!alive) return;
           setEngine(e);
+          setFailure(null);
           registerEngine(docId, e);
-          const st = useEditor.getState();
-          const existing = docView(st, docId).view;
-          const frame = e.frameRect();
+          const existing = docView(useEditor.getState(), docId).view;
           if (existing) e.setView(existing);
-          else if (frame)
-            st.setView(docId, fitView(frame, { width: rect.width, height: rect.height }));
+          ready = true;
+          fitFirst();
         },
         (err: unknown) => {
           if (alive) setFailure(err instanceof Error ? err.message : String(err));
@@ -167,6 +180,9 @@ function CanvasView2D({ docId, deps, actions, device, pickImage }: CanvasViewPro
       const { width, height } = entry.contentRect;
       setSize({ width, height });
       e.resize(Math.max(1, width), Math.max(1, height), window.devicePixelRatio || 1);
+      if (width < 1 || height < 1) return;
+      shown = entry.contentRect;
+      fitFirst();
     });
     ro.observe(area);
     return () => {
@@ -177,7 +193,7 @@ function CanvasView2D({ docId, deps, actions, device, pickImage }: CanvasViewPro
       e.dispose();
       setEngine(null);
     };
-  }, [session, docId, deps, device]);
+  }, [hasEngine, session, docId, deps, device]);
 
   useEffect(() => {
     if (engine && dv.view) engine.setView(dv.view);
@@ -214,56 +230,25 @@ function CanvasView2D({ docId, deps, actions, device, pickImage }: CanvasViewPro
     });
   }, [engine, docId]);
 
-  // Previewing another theme or locale reloads the player with new options.
+  // Previewing another theme or locale reloads the player (it loaded with the current ones).
   const previewTheme = useEditor((s) => s.previewTheme);
   const previewLocale = useEditor((s) => s.previewLocale);
+  const loadedPreview = useRef<string | null>(null);
   useEffect(() => {
-    engine?.reload();
+    if (!engine) return;
+    const key = `${previewTheme ?? ''}|${previewLocale ?? ''}`;
+    if (loadedPreview.current !== null && loadedPreview.current !== key) engine.reload();
+    loadedPreview.current = key;
   }, [engine, previewTheme, previewLocale]);
 
   const controller = useMemo(() => {
     if (!engine) return null;
-    const st = () => useEditor.getState();
-    const ctx: CanvasContext = {
-      engine,
-      doc: () => rootNode(st().session?.store.getDoc(docId)),
-      guides: () => {
-        const g = (
-          st().session?.store.getDoc(docId)?.data as
-            { editor?: { guides?: { x?: number[]; y?: number[] } } } | undefined
-        )?.editor?.guides;
-        return { x: [...(g?.x ?? [])], y: [...(g?.y ?? [])] };
-      },
-      getView: () => docView(st(), docId).view ?? { scale: 1, x: 0, y: 0 },
-      setView: (v) => st().setView(docId, v),
-      selection: () => docView(st(), docId).selection,
-      setSelection: (ids) => st().setSelection(docId, ids),
-      scope: () => docView(st(), docId).scope,
-      setScope: (id) => st().setScope(docId, id),
-      tool: () => st().tool,
-      setTool: (t) => st().setTool(t),
-      snapping: () => st().snapping,
-      grid: () => (st().grid.snap ? st().grid.size : null),
+    const ctx = canvasContext(docId, engine, {
       actions,
-      onTransient: (t) => setTransient((prev) => ({ ...prev, ...t })),
       pickImage,
-      imageSize: (id) => {
-        const s = st().session?.store.getDoc(id)?.data.stats as
-          { width?: unknown; height?: unknown } | undefined;
-        return typeof s?.width === 'number' && typeof s.height === 'number'
-          ? { width: s.width, height: s.height }
-          : null;
-      },
-      openDoc: (id) => {
-        if (st().session?.store.getDoc(id)) st().openDoc(id);
-      },
-      editText: (id) => {
-        const n = findNode(rootNode(st().session?.store.getDoc(docId)), id)?.node;
-        const text = n?.props?.text;
-        if (text === undefined || typeof text === 'string') setEditing({ id, value: text ?? '' });
-        else st().toast('This text is a token, translation or binding: edit it in the Inspector.');
-      },
-    };
+      onTransient: (t) => setTransient((prev) => ({ ...prev, ...t })),
+      editText: (id, value) => setEditing({ id, value }),
+    });
     return new CanvasController(ctx);
   }, [engine, docId, actions, pickImage]);
 
@@ -380,15 +365,17 @@ function CanvasView2D({ docId, deps, actions, device, pickImage }: CanvasViewPro
       ? engine.worldQuad(transient.hover)
       : null;
   const single = quads.length === 1 && dv.selection[0] !== root?.id ? quads[0]!.q : null;
-  const scopeQuad = engine && dv.scope ? engine.worldQuad(dv.scope) : null;
+  const scope = scopeOf(root, dv);
+  const scopeQuad = engine && scope ? engine.worldQuad(scope) : null;
   let rotateAt: Vec2 | null = null;
   let topMid: Vec2 | null = null;
   let pivotAt: Vec2 | null = null;
   if (single) {
-    const pn = findNode(root, dv.selection[0]!)?.node;
-    const pxv = typeof pn?.props?.pivotX === 'number' ? pn.props.pivotX : 0.5;
-    const pyv = typeof pn?.props?.pivotY === 'number' ? pn.props.pivotY : 0.5;
-    pivotAt = quadPoint(single, pxv, pyv);
+    const at = (prop: 'pivotX' | 'pivotY'): number => {
+      const v = engine?.displayed(dv.selection[0]!, prop);
+      return typeof v === 'number' ? v : 0.5;
+    };
+    pivotAt = quadPoint(single, at('pivotX'), at('pivotY'));
     topMid = handleOnQuad(single, 'n');
     const center = handleOnQuad(single, 's');
     const up = sub(topMid, center);
@@ -563,6 +550,8 @@ function CanvasView2D({ docId, deps, actions, device, pickImage }: CanvasViewPro
           // 07 § 7.11: OS files are imported; images become image nodes, a glTF offers a scene.
           const assetId = e.dataTransfer.getData(ASSET_DRAG_TYPE);
           const files = [...(e.dataTransfer.files ?? [])];
+          // What is dropped is selected: the next key is for it, not for the panel it came from.
+          areaRef.current?.parentElement?.focus();
           if (!readOnly && controller && (assetId || files.length > 0)) {
             e.preventDefault();
             const r = areaRef.current!.getBoundingClientRect();
@@ -792,18 +781,19 @@ function CanvasView2D({ docId, deps, actions, device, pickImage }: CanvasViewPro
             quad={engine.worldQuad(editing.id)}
             view={view}
             initial={editing.value}
-            onDone={(value) => {
+            onDone={(value, byKey) => {
               setEditing(null);
               if (value !== null && value !== editing.value)
                 actions.setProps([{ nodeId: editing.id, prop: 'text', value }], 'Edit text');
-              areaRef.current?.parentElement?.focus();
+              // Left with a press, the focus is for what was pressed.
+              if (byKey) areaRef.current?.parentElement?.focus();
             }}
           />
         )}
         <CanvasHints
           drawing={tool !== 'select'}
           selected={dv.selection.map((id) => findNode(root, id)?.node.type ?? '')}
-          inGroup={dv.scope !== null && dv.scope !== root?.id}
+          inGroup={scope !== null && scope !== root?.id}
         />
         <CanvasMinimap
           docId={docId}
@@ -816,7 +806,7 @@ function CanvasView2D({ docId, deps, actions, device, pickImage }: CanvasViewPro
           device={device}
         />
       </div>
-      <CanvasKeys docId={docId} controller={controller} root={root} />
+      <CanvasKeys docId={docId} controller={controller} />
     </div>
   );
 }
@@ -831,7 +821,7 @@ function TextEditBox({
   quad: Quad | null;
   view: ViewState;
   initial: string;
-  onDone(value: string | null): void;
+  onDone(value: string | null, byKey: boolean): void;
 }) {
   const [value, setValue] = useState(initial);
   const done = useRef(false);
@@ -841,10 +831,10 @@ function TextEditBox({
   const ys = pts.map((p) => p[1]);
   const left = Math.min(...xs);
   const top = Math.min(...ys);
-  const finish = (v: string | null) => {
+  const finish = (v: string | null, byKey: boolean) => {
     if (done.current) return;
     done.current = true;
-    onDone(v);
+    onDone(v, byKey);
   };
   return (
     <textarea
@@ -860,13 +850,13 @@ function TextEditBox({
       value={value}
       onFocus={(e) => e.currentTarget.select()}
       onChange={(e) => setValue(e.target.value)}
-      onBlur={() => finish(value)}
+      onBlur={() => finish(value, false)}
       onKeyDown={(e) => {
         e.stopPropagation();
-        if (e.key === 'Escape') finish(null);
+        if (e.key === 'Escape') finish(null, true);
         else if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
-          finish(value);
+          finish(value, true);
         }
       }}
     />
@@ -895,40 +885,27 @@ function MarqueeRect({
 }
 
 /** Keyboard handling while this canvas's document is active (07 § 7.3, § 7.18). */
-function CanvasKeys({
-  docId,
-  controller,
-  root,
-}: {
-  docId: string;
-  controller: CanvasController | null;
-  root: NodeData | null;
-}) {
+function CanvasKeys({ docId, controller }: { docId: string; controller: CanvasController | null }) {
   useEffect(() => {
     if (!controller) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (useEditor.getState().activeDocId !== docId) return;
-      const t = e.target as HTMLElement | null;
-      if (
-        t &&
-        (t.tagName === 'INPUT' ||
-          t.tagName === 'TEXTAREA' ||
-          t.tagName === 'SELECT' ||
-          t.isContentEditable)
-      )
-        return;
+    /** Keys that only move the view; they work from every panel. */
+    const viewKey = (e: KeyboardEvent): boolean => {
       const ctrl = e.ctrlKey || e.metaKey;
-      if (e.type === 'keyup') {
-        if (e.code === 'Space') controller.spaceDown = false;
-        return;
-      }
-      // P1 Path tool: Enter/Escape finish, Backspace removes the last anchor while drawing.
-      if (!ctrl && controller.pathKey(e.key)) {
-        e.preventDefault();
-        return;
-      }
+      if (ctrl && e.key === '0') controller.fit();
+      else if (!ctrl && e.shiftKey && e.code === 'Digit2') controller.zoomToSelection();
+      else if (!ctrl && e.shiftKey && e.code === 'Digit1') controller.showAll();
+      else if (ctrl && e.key === '1') controller.zoom100();
+      else if (ctrl && (e.key === '=' || e.key === '+')) controller.zoomStep(1);
+      else if (ctrl && e.key === '-') controller.zoomStep(-1);
+      else return false;
+      return true;
+    };
+    const editKey = (e: KeyboardEvent): boolean => {
+      const ctrl = e.ctrlKey || e.metaKey;
+      const k = e.key.toLowerCase();
       const step = e.shiftKey ? 10 : 1;
-      let handled = true;
+      // P1 Path tool: Enter/Escape finish, Backspace removes the last anchor while drawing.
+      if (!ctrl && controller.pathKey(e.key)) return true;
       if (e.code === 'Space') controller.spaceDown = true;
       else if (e.key === 'ArrowLeft') controller.nudge(-step, 0);
       else if (e.key === 'ArrowRight') controller.nudge(step, 0);
@@ -938,47 +915,40 @@ function CanvasKeys({
       else if (e.key === 'Escape') {
         // Esc clears the selection, then leaves the scope; once nothing is left, it unpins (07 § 7.5).
         const st = useEditor.getState();
-        const dv = docView(st, docId);
-        if (dv.selection.length === 0 && dv.scope === null && st.pinned[docId])
-          st.setPinned(docId, null);
-        else controller.escape();
-      } else if (ctrl && e.key.toLowerCase() === 'a') controller.selectAll();
-      else if (ctrl && e.key.toLowerCase() === 'd') controller.duplicateSelection();
-      else if (ctrl && e.altKey && e.key.toLowerCase() === 'k')
-        controller.createComponentFromSelection();
-      else if (ctrl && e.key.toLowerCase() === 'c') controller.copy();
-      else if (ctrl && e.key.toLowerCase() === 'x') controller.cut();
-      else if (ctrl && e.key.toLowerCase() === 'v') controller.paste(e.shiftKey);
-      else if (ctrl && e.key.toLowerCase() === 'g') {
+        if (!controller.escape() && st.pinned[docId]) st.setPinned(docId, null);
+      } else if (ctrl && k === 'a') controller.selectAll();
+      else if (ctrl && k === 'd') controller.duplicateSelection();
+      else if (ctrl && e.altKey && k === 'k') controller.createComponentFromSelection();
+      else if (ctrl && k === 'c') controller.copy();
+      else if (ctrl && k === 'x') controller.cut();
+      else if (ctrl && k === 'v') controller.paste(e.shiftKey);
+      else if (ctrl && k === 'g') {
         if (e.shiftKey) controller.ungroup();
         else controller.group();
       } else if (ctrl && (e.key === ']' || e.code === 'BracketRight'))
         controller.reorder(e.shiftKey ? Infinity : 1);
       else if (ctrl && (e.key === '[' || e.code === 'BracketLeft'))
         controller.reorder(e.shiftKey ? -Infinity : -1);
-      else if (ctrl && e.key.toLowerCase() === 'l') controller.toggleFlag('locked');
-      else if (ctrl && e.shiftKey && e.key.toLowerCase() === 'h') controller.toggleFlag('hidden');
-      else if (ctrl && e.key === '0') controller.fit();
-      else if (!ctrl && e.shiftKey && e.code === 'Digit2') controller.zoomToSelection();
-      else if (!ctrl && e.shiftKey && e.code === 'Digit1') controller.showAll();
-      else if (ctrl && e.key === '1') controller.zoom100();
-      else if (ctrl && (e.key === '=' || e.key === '+')) controller.zoomStep(1);
-      else if (ctrl && e.key === '-') controller.zoomStep(-1);
-      else handled = false;
-      if (handled) e.preventDefault();
-      if (e.key.startsWith('Arrow') && !e.repeat) return;
+      else if (ctrl && k === 'l') controller.toggleFlag('locked');
+      else if (ctrl && e.shiftKey && k === 'h') controller.toggleFlag('hidden');
+      else return false;
+      return true;
     };
-    const onKeyUpNudge = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
+      const place = canvasKey(e, docId);
+      if (place === null) return;
+      if (viewKey(e) || (place === 'edit' && editKey(e))) e.preventDefault();
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'Space') controller.spaceDown = false;
       if (e.key.startsWith('Arrow')) useEditor.getState().session?.store.breakCoalescing();
     };
     window.addEventListener('keydown', onKey);
-    window.addEventListener('keyup', onKey);
-    window.addEventListener('keyup', onKeyUpNudge);
+    window.addEventListener('keyup', onKeyUp);
     return () => {
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener('keyup', onKey);
-      window.removeEventListener('keyup', onKeyUpNudge);
+      window.removeEventListener('keyup', onKeyUp);
     };
-  }, [controller, docId, root]);
+  }, [controller, docId]);
   return null;
 }

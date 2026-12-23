@@ -112,7 +112,7 @@ describe('10.3 corrupt, missing and newer-version documents (04.6, 04.5)', () =>
   it('04.6 the intact golden demo opens with no load problems and plays', async () => {
     const { session, load } = await open(new MemoryPlatform({ files: demoFiles() }));
     expect(load.problems).toEqual([]);
-    expect(session.problems(load).filter((p) => p.severity === 'error')).toEqual([]);
+    expect(session.problems().filter((p) => p.severity === 'error')).toEqual([]);
     expect(playHeadless(session)).toEqual({ errors: [], frames: 30 });
   });
 
@@ -143,7 +143,7 @@ describe('10.3 corrupt, missing and newer-version documents (04.6, 04.5)', () =>
       // Everything else is loaded; references to the broken document are reported, not thrown.
       expect(session.store.getDoc('scr_home')).toBeUndefined();
       expect(session.store.getDoc('scr_shell')).toBeDefined();
-      const problems = session.problems(load);
+      const problems = session.problems();
       expect(problems.some((p) => p.code === 'ref.unknownDoc' && p.docId === 'scr_shell')).toBe(
         true,
       );
@@ -173,7 +173,7 @@ describe('10.3 corrupt, missing and newer-version documents (04.6, 04.5)', () =>
     const { session, load } = await open(platform);
     expect(load.problems).toEqual([]);
     const codes = session
-      .problems(load)
+      .problems()
       .filter((p) => p.docId === 'scr_home')
       .map((p) => p.code);
     expect(codes).toContain('schema.required');
@@ -189,7 +189,7 @@ describe('10.3 corrupt, missing and newer-version documents (04.6, 04.5)', () =>
     });
     const { session, load } = await open(platform);
     expect(load.problems).toEqual([]);
-    const unknown = session.problems(load).filter((p) => p.code === 'ref.unknownDoc');
+    const unknown = session.problems().filter((p) => p.code === 'ref.unknownDoc');
     expect(unknown.length).toBeGreaterThan(0);
     expect(new Set(unknown.map((p) => p.severity))).toEqual(new Set(['error']));
     expect(playHeadless(session).frames).toBe(30);
@@ -204,7 +204,7 @@ describe('10.3 corrupt, missing and newer-version documents (04.6, 04.5)', () =>
     const { session, load } = await open(platform);
     expect(load.problems).toEqual([]);
     expect(session.store.listDocs('project')).toEqual([]);
-    expect(() => session.problems(load)).not.toThrow();
+    expect(() => session.problems()).not.toThrow();
   });
 
   it('04.5 a newer-version document opens the project read-only and is reported', async () => {
@@ -218,7 +218,7 @@ describe('10.3 corrupt, missing and newer-version documents (04.6, 04.5)', () =>
     expect(session.store.readOnly).toBe(true);
     expect(
       session
-        .problems(load)
+        .problems()
         .filter((p) => p.docId === 'scr_home')
         .map((p) => p.code),
     ).toEqual(['format.unsupportedVersion']);
@@ -313,19 +313,9 @@ describe('10.3 killing the editor mid-edit loses at most 30 s (07.2, 09.6)', () 
     // The next open offers the autosaved work.
     const second = await open(platform);
     expect(second.recovery.map((r) => r.path)).toEqual([HOME]);
-    second.session.restore(second.recovery, (cands) => ({
-      label: 'Restore autosave',
-      run(draft) {
-        for (const c of cands) {
-          const doc = draft.base.docByPath(c.path);
-          const target = doc && draft.doc(doc.id);
-          if (!target) continue;
-          const data = JSON.parse(c.text) as JsonObject;
-          for (const k of Object.keys(target)) delete target[k];
-          Object.assign(target, data);
-        }
-      },
-    }));
+    await second.session.restore(second.recovery, (cands) =>
+      M.restoreDocuments(second.session.store, cands),
+    );
     expect(second.session.store.getDoc('scr_home')?.data['name']).toBe('Third edit');
     expect(second.session.isDirty()).toBe(true);
   });
@@ -344,7 +334,7 @@ describe('10.3 killing the editor mid-edit loses at most 30 s (07.2, 09.6)', () 
     expect(second.session.store.getDoc('scr_home')?.data['name']).toBe('Saved edit');
   });
 
-  it('07.2 a file saved on disk after the autosave wins: no recovery offered', async () => {
+  it('07.2 a file that is newer than the autosave is marked in the recovery', async () => {
     const platform = new MemoryPlatform({ files: demoFiles(), now });
     const { session } = await open(platform, { autosaveIntervalMs: AUTOSAVE_INTERVAL_MS });
     session.store.apply(setHomeName('Autosaved'));
@@ -357,7 +347,7 @@ describe('10.3 killing the editor mid-edit loses at most 30 s (07.2, 09.6)', () 
       (DRIVE_DEMO_FILES[abs(HOME)] as string).replace('"name": "Home"', '"name": "External"'),
     );
     const second = await open(platform);
-    expect(second.recovery).toEqual([]);
+    expect(second.recovery).toMatchObject([{ path: HOME, newerOnDisk: true }]);
   });
 });
 

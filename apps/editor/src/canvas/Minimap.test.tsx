@@ -1,11 +1,21 @@
 /** 07 § 7.3, § 7.22: the minimap of an infinite canvas, as the user works it. */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { DeviceProfile } from '@hmicraft/schema';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { drawThumbnail } from '../agent/render';
+import type { ProjectSession } from '../project/session';
 import { useCanvasPrefs } from '../state/canvas-prefs';
-import { Minimap, type MapShape } from './Minimap';
+import { useEditor } from '../state/editor-store';
+import type { CanvasController } from './controller';
+import type { CanvasEngine, EngineDeps } from './engine';
+import { CanvasMinimap, Minimap, type MapShape } from './Minimap';
 import { centerAt, mapFrame, viewCenter, visibleRect, type MapFrame } from './map-geometry';
 import type { ViewState } from './viewport';
+
+vi.mock('../agent/render', () => ({
+  drawThumbnail: vi.fn(async () => ({ toDataURL: () => 'data:image/png;base64,AA==' })),
+}));
 
 const SIZE = { width: 900, height: 520 };
 const CONTENT = { x: -700, y: 0, width: 2620, height: 1400 };
@@ -153,5 +163,79 @@ describe('07.3 the minimap of the infinite canvas', () => {
   it('stays away from a canvas too small to have room for it', () => {
     setup(VIEW, { width: 320, height: 200 });
     expect(screen.queryByRole('group', { name: 'Minimap' })).toBeNull();
+  });
+});
+
+describe("the picture in the canvas's map", () => {
+  const FRAME = { x: 0, y: 0, width: 1920, height: 1080 };
+  const engine = { frameRect: () => FRAME, worldQuad: () => null } as unknown as CanvasEngine;
+  const controller = {
+    contentBounds: () => CONTENT,
+    parkedBoxes: () => [],
+  } as unknown as CanvasController;
+  const deps = {} as EngineDeps;
+  const device = () => ({ width: 1920, height: 1080 }) as DeviceProfile;
+  const map = (size: { width: number; height: number }) => (
+    <CanvasMinimap
+      docId="scr_main"
+      engine={engine}
+      controller={controller}
+      selection={[]}
+      view={VIEW}
+      size={size}
+      deps={deps}
+      device={device}
+    />
+  );
+  const HIDDEN = { width: 0, height: 0 };
+  const later = () => act(() => vi.advanceTimersByTimeAsync(2000));
+  const edit = () => act(() => useEditor.setState((s) => ({ revision: s.revision + 1 })));
+  const drawings = () => vi.mocked(drawThumbnail).mock.calls.length;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.mocked(drawThumbnail).mockClear();
+    useEditor.setState({ session: { store: {} } as unknown as ProjectSession, revision: 1 });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    useEditor.setState({ session: null, revision: 0 });
+  });
+
+  it('is drawn once, and once after a run of changes', async () => {
+    render(map(SIZE));
+    await later();
+    expect(drawings()).toBe(1);
+    expect(document.querySelector('image')?.getAttribute('href')).toContain('data:image/png');
+    for (let i = 0; i < 5; i++) edit();
+    await later();
+    expect(drawings()).toBe(2);
+  });
+
+  it('is not drawn while the tab is behind another one', async () => {
+    const ui = render(map(HIDDEN));
+    await later();
+    edit();
+    await later();
+    expect(drawings()).toBe(0);
+    ui.rerender(map(SIZE));
+    await later();
+    expect(drawings()).toBe(1);
+  });
+
+  it('is kept when the tab comes back and nothing changed, else drawn again', async () => {
+    const ui = render(map(SIZE));
+    await later();
+    ui.rerender(map(HIDDEN));
+    await later();
+    ui.rerender(map(SIZE));
+    await later();
+    expect(drawings()).toBe(1);
+    expect(document.querySelector('image')).not.toBeNull();
+    ui.rerender(map(HIDDEN));
+    edit();
+    ui.rerender(map(SIZE));
+    await later();
+    expect(drawings()).toBe(2);
   });
 });

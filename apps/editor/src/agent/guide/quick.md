@@ -44,6 +44,8 @@ Transitions of pages: `none fade slideLeft slideRight slideUp slideDown push cov
 
 `value`, `signal` (made by a wave) and `sequence` (a CSV column over time) fields. Only `value` fields can be written. Give a `sequence` a `designValue`: it also stands in until the file is loaded.
 
+In a car nothing simulates: a `signal` and a `sequence` have no value until the first frame, and a field whose CAN message stopped has none again. Say in `fallback` what shows then: `--` in a text (`-- km/h`), the start of the scale for a needle, an arc or a bar, `false` or 0 for a warning. Never a number that looks real. A param passes the gap on: give its binding no `fallback`, and those inside the component one.
+
 ## Easings
 
 `linear`, `easeInQuad` … `easeInOutCubic`, `easeOutBack`, also `{"cubicBezier": [x1, y1, x2, y2]}` and `{"spring": {…}}`.

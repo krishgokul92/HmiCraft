@@ -2,12 +2,18 @@
  * Canvas interactions (07 § 7.3): selection, move, resize, rotate, marquee, drawing tools,
  * zoom and pan, nudging. Framework-free: the React view forwards pointer and key events here.
  */
+import type { Boxes, GroupOptions, Position } from '@hmicraft/model';
+
 import type { NodeData } from '../project/nodes';
 import { ancestry, findNode, freeName, isContainer, topmost } from '../project/nodes';
 import type { Tool } from '../state/editor-store';
 import { useEditor } from '../state/editor-store';
 import { pasteableNodes, setNodeClipboard } from '../state/node-clipboard';
+import type { EditStarts } from '../state/recording';
+import { kindOf } from '../ui/value-kind';
 import type { CanvasEngine } from './engine';
+import { GestureEdits, linkedNote, type NumberStart, type PropEdit } from './gesture-edits';
+import { cellsOf } from './grid-lines';
 import { PathEditing, type PathDraftView } from './path-editing';
 import {
   add,
@@ -33,6 +39,7 @@ import {
 } from './align';
 import {
   authoredDelta,
+  handleDir,
   nodeMatrix,
   repivot,
   resizeBox,
@@ -58,27 +65,26 @@ export interface CanvasActions {
     coalesceKey?: string,
   ): void;
   insertNode(parentId: string, node: NodeData): void;
-  /** Inserts copies of nodes (new ids) into `parentId`; returns the new ids. */
-  pasteNodes(parentId: string, nodes: readonly NodeData[]): string[];
+  /** Inserts copies of nodes (new ids) into `parentId`, moved by `offset`; returns the new ids. */
+  pasteNodes(parentId: string, nodes: readonly NodeData[], offset?: Position): string[];
   removeNodes(ids: readonly string[]): void;
   duplicateNodes(ids: readonly string[]): string[];
-  /** Wraps siblings in a new group at `box` (parent space); children get the given positions. */
-  groupNodes(
-    ids: readonly string[],
-    group: NodeData,
-    childPositions: readonly { id: string; x: number; y: number }[],
-  ): void;
-  /** Moves a group's children to its parent at the given positions, then removes the group. */
-  ungroupNode(id: string, childPositions: readonly { id: string; x: number; y: number }[]): void;
+  /** Wraps siblings in a new group where they are; returns its id. */
+  groupNodes(ids: readonly string[], opts: GroupOptions): string;
+  /**
+   * Replaces groups by their children, which stay where they are. For that 2D groups need the
+   * measured boxes of both, each in its parent.
+   */
+  ungroupNodes(ids: readonly string[], boxes?: Boxes): void;
   /** Moves nodes within their parent: +1/-1 one step, +Infinity/-Infinity to front/back. */
   reorderNodes(ids: readonly string[], step: number): void;
   /** Moves nodes into `parentId` before the child currently at `index` (paint order). */
   moveNodes(ids: readonly string[], parentId: string, index: number): void;
   /**
-   * Create component from selection (07 § 7.13): sibling nodes in `bounds` (parent space) move
-   * into a new component. Returns the new instance's id, or null if cancelled or refused.
+   * Create component from selection (07 § 7.13): sibling nodes with these measured boxes move into
+   * a new component. Returns the new instance's id, or null if refused.
    */
-  createComponent(ids: readonly string[], bounds: Rect): string | null;
+  createComponent(ids: readonly string[], boxes: Boxes): string | null;
   setEditorFlags(ids: readonly string[], flags: { locked?: boolean; hidden?: boolean }): void;
   setGuides(guides: { x: number[]; y: number[] }): void;
   breakCoalescing(): void;
@@ -88,6 +94,8 @@ export interface CanvasActions {
 export interface CanvasContext {
   engine: CanvasEngine;
   doc(): NodeData | null;
+  /** The screen size that the numbers of the root's children are meant for (05 § 5.4.1). */
+  designSize(): readonly [number, number] | null;
   guides(): { x: number[]; y: number[] };
   getView(): ViewState;
   setView(v: ViewState): void;
@@ -99,6 +107,8 @@ export interface CanvasContext {
   setTool(t: Tool): void;
   snapping(): boolean;
   grid(): number | null;
+  /** The values edits start from: the design's, or what a pinned state or auto-key records. */
+  starts(): EditStarts;
   actions: CanvasActions;
   /** Transient visuals (marquee, guides, previews) changed. */
   onTransient(t: Transient): void;
@@ -155,6 +165,8 @@ const round4 = (v: number): number => Math.round(v * 10000) / 10000;
 /** Snap distance in screen px. */
 const SNAP_PX = 6;
 const DRAG_THRESHOLD_PX = 3;
+/** How far a drag goes along an axis, in screen px, before it says that a binding holds it. */
+const LINKED_NOTE_PX = 12;
 
 type Gesture =
   | { kind: 'pan'; last: Vec2 }
@@ -172,14 +184,26 @@ type Gesture =
       kind: 'move';
       key: string;
       startDesign: Vec2;
+      edits: GestureEdits;
       items: MoveItem[];
+      /** False for an axis on which nothing that is dragged can move. */
+      free: readonly [boolean, boolean];
       startBox: Rect;
       targets: SnapTargets;
       /** Siblings' root-space bounds, for equal-spacing hints. */
       siblingRects: Rect[];
     }
-  | { kind: 'along'; key: string; items: AlongItem[] }
-  | { kind: 'resize'; key: string; handle: Handle; item: TransformItem; targets: SnapTargets }
+  | { kind: 'along'; key: string; edits: GestureEdits; items: AlongItem[] }
+  | {
+      kind: 'resize';
+      key: string;
+      /** The handle dragged. */
+      handle: Handle;
+      /** The part of it that can move; null when a binding holds it all. */
+      free: Handle | null;
+      item: TransformItem;
+      targets: SnapTargets;
+    }
   | { kind: 'rotate'; key: string; item: TransformItem; startParent: Vec2 }
   | { kind: 'pivot'; key: string; item: TransformItem }
   | { kind: 'marquee'; startDesign: Vec2; base: readonly string[] }
@@ -195,8 +219,8 @@ type Gesture =
 
 interface MoveItem {
   id: string;
-  x: number;
-  y: number;
+  x: NumberStart;
+  y: NumberStart;
   parentInv: Mat;
   scaleX: number;
   scaleY: number;
@@ -207,7 +231,11 @@ interface AlongItem {
   id: string;
   /** From the pointer to the node's pivot, root design px. */
   grab: Vec2;
+  progress: NumberStart;
 }
+
+/** What moving, resizing, turning and re-pivoting a node changes. */
+const BOX_PROPS = ['x', 'y', 'width', 'height', 'rotation', 'pivotX', 'pivotY'] as const;
 
 /** Node types that can be a motion guide, the most likely one first. */
 const GUIDE_TYPES = ['path', 'arc', 'ellipse', 'rect'];
@@ -216,9 +244,13 @@ interface TransformItem {
   id: string;
   /** P1: on a motion guide. Its x and y do nothing, and the guide adds `turn` degrees. */
   guide: { turn: number } | null;
+  /** Its parent lays it out (a stack or a grid): its x and y do nothing. */
+  flowed: boolean;
+  /** Where it is on the canvas. */
   start: BoxParams;
-  /** Authored values at gesture start. */
-  authored: { x: number; y: number; width: number; height: number };
+  edits: GestureEdits;
+  /** The recorded values that the gesture changes. */
+  at: Record<(typeof BOX_PROPS)[number], NumberStart>;
   parentWorld: Mat;
   parentInv: Mat;
   scaleX: number;
@@ -324,10 +356,12 @@ export class CanvasController {
     const parent = hit?.parent;
     if (!hit || !parent) return { sx: 1, sy: 1 };
     const box = this.ctx.engine.layoutBox(parent.id);
-    const refW = typeof parent.props?.width === 'number' ? parent.props.width : undefined;
-    const refH = typeof parent.props?.height === 'number' ? parent.props.height : undefined;
-    const ch = String(hit.node.props?.constraintH ?? 'left');
-    const cv = String(hit.node.props?.constraintV ?? 'top');
+    const design = parent === this.ctx.doc() ? this.ctx.designSize() : null;
+    const [w, h] = design ?? [this.shown(parent, 'width'), this.shown(parent, 'height')];
+    const refW = typeof w === 'number' ? w : undefined;
+    const refH = typeof h === 'number' ? h : undefined;
+    const ch = String(this.shown(hit.node, 'constraintH') ?? 'left');
+    const cv = String(this.shown(hit.node, 'constraintV') ?? 'top');
     return {
       sx: authoredDelta(1, ch, box?.width ?? 1, refW ?? box?.width ?? 1),
       sy: authoredDelta(1, cv, box?.height ?? 1, refH ?? box?.height ?? 1),
@@ -345,7 +379,6 @@ export class CanvasController {
     const parentWorld = this.parentMatrix(id);
     const parentInv = invert(parentWorld) ?? [1, 0, 0, 1, 0, 0];
     const { sx, sy } = this.constraintScale(id);
-    const p = node.props ?? {};
     const start: BoxParams = {
       x: box.x,
       y: box.y,
@@ -357,36 +390,86 @@ export class CanvasController {
       pivotX: num('pivotX', 0.5),
       pivotY: num('pivotY', 0.5),
     };
+    // Where the edits start: `hug` and `fill` sizes at what they measure.
+    const edits = new GestureEdits(this.ctx.starts());
+    const fallback = { ...start, x: 0, y: 0 };
+    const at = Object.fromEntries(
+      BOX_PROPS.map((prop) => [prop, edits.number(node, prop, fallback[prop])]),
+    ) as TransformItem['at'];
     let guide: TransformItem['guide'] = null;
     const world = this.ctx.engine.worldMatrix(id);
     if (world && this.ctx.engine.guideOf(id)) {
       // The gesture works on the place and direction the guide gives the node.
-      const at = apply(
+      const pivot = apply(
         parentInv,
         apply(world, [start.pivotX * box.width, start.pivotY * box.height]),
       );
       const ax = applyLinear(parentInv, applyLinear(world, [start.scaleX < 0 ? -1 : 1, 0]));
       const total = (Math.atan2(ax[1], ax[0]) * 180) / Math.PI;
       guide = { turn: total - start.rotation };
-      start.x = at[0] - start.pivotX * box.width;
-      start.y = at[1] - start.pivotY * box.height;
+      start.x = pivot[0] - start.pivotX * box.width;
+      start.y = pivot[1] - start.pivotY * box.height;
       start.rotation = total;
     }
     return {
       id,
       guide,
+      flowed: this.flowOf(id) !== null,
       start,
-      authored: {
-        x: typeof p.x === 'number' ? p.x : 0,
-        y: typeof p.y === 'number' ? p.y : 0,
-        width: typeof p.width === 'number' ? p.width : box.width,
-        height: typeof p.height === 'number' ? p.height : box.height,
-      },
+      edits,
+      at,
       parentWorld,
       parentInv,
       scaleX: sx,
       scaleY: sy,
     };
+  }
+
+  /**
+   * The stack or grid that lays a node out, as the canvas shows it (a pinned state can change the
+   * layout, and take the node out of it), else null. In one, the node's own x and y do nothing.
+   */
+  private flowOf(id: string): { parent: NodeData; layout: 'stack' | 'grid' } | null {
+    const hit = findNode(this.ctx.doc(), id);
+    const parent = hit?.parent;
+    if (!hit || !parent) return null;
+    const layout = this.shown(parent, 'layout');
+    if (layout !== 'stack' && layout !== 'grid') return null;
+    return this.shown(hit.node, 'ignoreLayout') === true ? null : { parent, layout };
+  }
+
+  /** A prop as the canvas shows it; before it has a picture, as it is stored. */
+  private shown(node: NodeData, prop: string): unknown {
+    const now = this.ctx.engine.displayed(node.id, prop);
+    return now === undefined ? node.props?.[prop] : now;
+  }
+
+  /** Writes what a gesture has changed, and says which values it leaves alone. */
+  private write(edits: GestureEdits, label: string, coalesceKey?: string): void {
+    const list = edits.take();
+    if (list.length > 0) this.ctx.actions.setProps(list, label, coalesceKey);
+    const linked = edits.takeLinked();
+    if (linked.length === 0) return;
+    const note = linkedNote(linked, (id) => this.node(id)?.name ?? id);
+    const st = useEditor.getState();
+    // Said once while it can still be read: arrow keys come many times.
+    if (!st.toasts.some((t) => t.text === note)) st.toast(note);
+  }
+
+  /**
+   * The part of a resize handle that can move. An edge stays when a token or a binding gives the
+   * size, or the place of a left or top edge.
+   */
+  private freeHandle(item: TransformItem, handle: Handle): Handle | null {
+    const placed = item.guide === null && !item.flowed;
+    const { x, y, width, height } = item.at;
+    const [dx, dy] = handleDir(handle);
+    const heldX = width.link !== null || (dx < 0 && placed && x.link !== null);
+    const heldY = height.link !== null || (dy < 0 && placed && y.link !== null);
+    const vertical = heldY || dy === 0 ? '' : dy < 0 ? 'n' : 's';
+    const horizontal = heldX || dx === 0 ? '' : dx < 0 ? 'w' : 'e';
+    const free = `${vertical}${horizontal}`;
+    return free === '' ? null : (free as Handle);
   }
 
   // ---- pointer --------------------------------------------------------------------------------
@@ -417,6 +500,7 @@ export class CanvasController {
           kind: 'resize',
           key: `resize:${++gestureSeq}`,
           handle: e.target.handle,
+          free: this.freeHandle(item, e.target.handle),
           item,
           targets: this.snapTargets(item.id, sel),
         };
@@ -528,50 +612,32 @@ export class CanvasController {
         return this.doResize(g, d, e);
       case 'pivot': {
         // New pivot in the node's own box space, clamped to the box.
-        const inv = invert(nodeMatrix(g.item.start));
+        const { start, at, edits } = g.item;
+        const inv = invert(nodeMatrix(start));
         if (!inv) return;
         const local = apply(inv, apply(g.item.parentInv, d));
-        const w = g.item.start.width || 1;
-        const h = g.item.start.height || 1;
-        const px = Math.round(Math.min(1, Math.max(0, local[0] / w)) * 100) / 100;
-        const py = Math.round(Math.min(1, Math.max(0, local[1] / h)) * 100) / 100;
-        const pos = repivot(g.item.start, px, py);
-        const a = g.item.authored;
-        const pivot = [
-          { nodeId: g.item.id, prop: 'pivotX', value: px },
-          { nodeId: g.item.id, prop: 'pivotY', value: py },
-        ];
-        if (g.item.guide) {
-          this.ctx.actions.setProps(pivot, 'Move pivot', g.key);
-          return;
+        const within = (v: number, size: number) =>
+          Math.round(Math.min(1, Math.max(0, v / (size || 1))) * 100) / 100;
+        const px = at.pivotX.link === null ? within(local[0], start.width) : start.pivotX;
+        const py = at.pivotY.link === null ? within(local[1], start.height) : start.pivotY;
+        edits.wants(at.pivotX);
+        edits.wants(at.pivotY);
+        edits.set(at.pivotX, px);
+        edits.set(at.pivotY, py);
+        if (g.item.guide === null && !g.item.flowed) {
+          const pos = repivot(start, px, py);
+          edits.add(at.x, (pos.x - start.x) * g.item.scaleX, round);
+          edits.add(at.y, (pos.y - start.y) * g.item.scaleY, round);
         }
-        this.ctx.actions.setProps(
-          [
-            ...pivot,
-            {
-              nodeId: g.item.id,
-              prop: 'x',
-              value: round(a.x + (pos.x - g.item.start.x) * g.item.scaleX),
-            },
-            {
-              nodeId: g.item.id,
-              prop: 'y',
-              value: round(a.y + (pos.y - g.item.start.y) * g.item.scaleY),
-            },
-          ],
-          'Move pivot',
-          g.key,
-        );
+        this.write(edits, 'Move pivot', g.key);
         return;
       }
       case 'rotate': {
         let rot = rotateBox(g.item.start, g.startParent, apply(g.item.parentInv, d), e.shift);
         if (g.item.guide) rot = round((((rot - g.item.guide.turn + 180) % 360) + 360) % 360) - 180;
-        this.ctx.actions.setProps(
-          [{ nodeId: g.item.id, prop: 'rotation', value: rot }],
-          'Rotate',
-          g.key,
-        );
+        g.item.edits.wants(g.item.at.rotation);
+        g.item.edits.set(g.item.at.rotation, rot);
+        this.write(g.item.edits, 'Rotate', g.key);
         return;
       }
       case 'marquee': {
@@ -664,14 +730,12 @@ export class CanvasController {
     });
   }
 
-  /** Layout of a node's parent when it is a stack (and the node takes part in it), else null. */
+  /** A node's parent when it is a stack (and the node takes part in it), else null. */
   private stackParent(id: string): { parent: NodeData; row: boolean } | null {
-    const hit = findNode(this.ctx.doc(), id);
-    const parent = hit?.parent;
-    if (!hit || !parent) return null;
-    const layout = parent.props?.layout ?? (parent.type === 'repeater' ? 'stack' : 'absolute');
-    if (layout !== 'stack' || hit.node.props?.ignoreLayout === true) return null;
-    return { parent, row: parent.props?.direction === 'row' };
+    const flow = this.flowOf(id);
+    return flow?.layout === 'stack'
+      ? { parent: flow.parent, row: this.shown(flow.parent, 'direction') === 'row' }
+      : null;
   }
 
   private startMove(ids: readonly string[], startDesign: Vec2, pullOut = false): Gesture {
@@ -683,27 +747,38 @@ export class CanvasController {
       if (!pullOut) {
         return { kind: 'stackMove', ids, parentId: first.parent.id, row: first.row, index: null };
       }
-      const edits: { nodeId: string; prop: string; value: unknown }[] = [];
+      const starts = this.ctx.starts();
+      const edits: PropEdit[] = [];
       for (const id of ids) {
+        const node = this.node(id);
         const box = this.ctx.engine.layoutBox(id);
         edits.push({ nodeId: id, prop: 'ignoreLayout', value: true });
-        if (box) {
-          edits.push({ nodeId: id, prop: 'x', value: round(box.x) });
-          edits.push({ nodeId: id, prop: 'y', value: round(box.y) });
-        }
+        if (!node || !box) continue;
+        // It starts where the stack had it, unless a token or a binding gives its place.
+        for (const prop of ['x', 'y'] as const)
+          if (kindOf(starts.value(node, prop)) === 'literal')
+            edits.push({ nodeId: id, prop, value: round(box[prop]) });
       }
       this.ctx.actions.setProps(edits, 'Pull out of stack');
       this.ctx.actions.breakCoalescing();
     }
+    const edits = new GestureEdits(this.ctx.starts());
     // Nodes on a motion guide are dragged along it (07 § 7.3).
     const along = ids.flatMap((id): AlongItem[] => {
+      const node = this.node(id);
       const pivot = this.pivotOf(id);
-      return pivot && !this.isLocked(id) && this.ctx.engine.guideOf(id)
-        ? [{ id, grab: sub(pivot, startDesign) }]
+      return node && pivot && !this.isLocked(id) && this.ctx.engine.guideOf(id)
+        ? [
+            {
+              id,
+              grab: sub(pivot, startDesign),
+              progress: edits.number(node, 'guideProgress', 0),
+            },
+          ]
         : [];
     });
     if (along.length > 0 && along.length === ids.length) {
-      return { kind: 'along', key: `along:${++gestureSeq}`, items: along };
+      return { kind: 'along', key: `along:${++gestureSeq}`, edits, items: along };
     }
     const items: MoveItem[] = [];
     const rects: Rect[] = [];
@@ -713,8 +788,8 @@ export class CanvasController {
       const { sx, sy } = this.constraintScale(id);
       items.push({
         id,
-        x: typeof node.props?.x === 'number' ? node.props.x : 0,
-        y: typeof node.props?.y === 'number' ? node.props.y : 0,
+        x: edits.number(node, 'x', 0),
+        y: edits.number(node, 'y', 0),
         parentInv: invert(this.parentMatrix(id)) ?? [1, 0, 0, 1, 0, 0],
         scaleX: sx,
         scaleY: sy,
@@ -725,11 +800,18 @@ export class CanvasController {
     const startBox = bounds(
       rects.flatMap((r) => [[r.x, r.y] as Vec2, [r.x + r.width, r.y + r.height] as Vec2]),
     );
+    // Nothing moves (or snaps) along an axis that a token or a binding gives everywhere.
+    const upright = items.every(
+      (it) => Math.abs(it.parentInv[1]) < 1e-9 && Math.abs(it.parentInv[2]) < 1e-9,
+    );
+    const isFree = (axis: 'x' | 'y') => !upright || items.some((it) => it[axis].link === null);
     return {
       kind: 'move',
       key: `move:${++gestureSeq}`,
       startDesign,
+      edits,
       items,
+      free: [isFree('x'), isFree('y')],
       startBox,
       targets: items[0] ? this.snapTargets(items[0].id, ids) : { xs: [], ys: [] },
       siblingRects: items[0] ? this.siblingRects(items[0].id, ids) : [],
@@ -750,18 +832,14 @@ export class CanvasController {
 
   /** Moves nodes to the place on their guide nearest to the pointer. */
   private doAlong(g: Extract<Gesture, { kind: 'along' }>, d: Vec2): void {
-    const edits: { nodeId: string; prop: string; value: unknown }[] = [];
     for (const it of g.items) {
       const guide = this.ctx.engine.guideOf(it.id);
       if (!guide) continue;
       const p = add(d, it.grab);
-      edits.push({
-        nodeId: it.id,
-        prop: 'guideProgress',
-        value: this.progressNear(it.id, guide.nearest(p[0], p[1]), guide.closed),
-      });
+      g.edits.wants(it.progress);
+      g.edits.set(it.progress, this.progressNear(it.id, guide.nearest(p[0], p[1]), guide.closed));
     }
-    if (edits.length > 0) this.ctx.actions.setProps(edits, 'Move along guide', g.key);
+    this.write(g.edits, 'Move along guide', g.key);
   }
 
   /**
@@ -791,7 +869,7 @@ export class CanvasController {
     let line: { from: Vec2; to: Vec2 } | null = null;
     for (let i = 0; i < kids.length; i++) {
       const k = kids[i]!;
-      if (g.ids.includes(k.id) || k.props?.ignoreLayout === true) continue;
+      if (g.ids.includes(k.id) || this.shown(k, 'ignoreLayout') === true) continue;
       const r = this.worldRect(k.id);
       if (!r) continue;
       const mid = axis === 0 ? r.x + r.width / 2 : r.y + r.height / 2;
@@ -811,44 +889,58 @@ export class CanvasController {
   }
 
   private doMove(g: Extract<Gesture, { kind: 'move' }>, d: Vec2, noSnap: boolean): void {
-    let delta = sub(d, g.startDesign);
+    const view = this.ctx.getView();
+    const pointer = sub(d, g.startDesign);
+    const onFree = (v: Vec2): Vec2 => [g.free[0] ? v[0] : 0, g.free[1] ? v[1] : 0];
+    let delta = onFree(pointer);
     let guides: SnapGuide[] = [];
     if (this.ctx.snapping() && !noSnap) {
-      const threshold = SNAP_PX / this.ctx.getView().scale;
+      const threshold = SNAP_PX / view.scale;
       const moved = { ...g.startBox, x: g.startBox.x + delta[0], y: g.startBox.y + delta[1] };
       const s = snapMove(moved, g.targets, threshold, this.ctx.grid());
-      delta = add(delta, [s.dx, s.dy]);
-      guides = s.guides;
+      delta = add(delta, onFree([s.dx, s.dy]));
+      guides = s.guides.filter((x) => g.free[x.axis === 'x' ? 0 : 1]);
     }
     const moved = { ...g.startBox, x: g.startBox.x + delta[0], y: g.startBox.y + delta[1] };
-    const hints = equalSpacingHints(moved, g.siblingRects, 0.5 / this.ctx.getView().scale).map(
-      (h) => ({
-        axis: h.axis,
-        spans: h.spans,
-        at: h.axis === 'x' ? moved.y + moved.height / 2 : moved.x + moved.width / 2,
-      }),
-    );
-    const edits: { nodeId: string; prop: string; value: unknown }[] = [];
+    const hints = equalSpacingHints(moved, g.siblingRects, 0.5 / view.scale).map((h) => ({
+      axis: h.axis,
+      spans: h.spans,
+      at: h.axis === 'x' ? moved.y + moved.height / 2 : moved.x + moved.width / 2,
+    }));
+    const px = (v: number) => this.px(v);
     for (const it of g.items) {
       const local = applyLinear(it.parentInv, delta);
-      edits.push({ nodeId: it.id, prop: 'x', value: this.px(it.x + local[0] * it.scaleX) });
-      edits.push({ nodeId: it.id, prop: 'y', value: this.px(it.y + local[1] * it.scaleY) });
+      g.edits.add(it.x, local[0] * it.scaleX, px);
+      g.edits.add(it.y, local[1] * it.scaleY, px);
+      // A hand is never quite straight: only a clear pull along a held axis is worth a word.
+      const pulled = applyLinear(it.parentInv, pointer);
+      const unit = Math.hypot(it.parentInv[0], it.parentInv[1]) || 1;
+      if ((Math.abs(pulled[0]) / unit) * view.scale > LINKED_NOTE_PX) g.edits.wants(it.x);
+      if ((Math.abs(pulled[1]) / unit) * view.scale > LINKED_NOTE_PX) g.edits.wants(it.y);
     }
-    if (edits.length > 0)
-      this.ctx.actions.setProps(
-        edits,
-        g.items.length === 1 ? 'Move' : `Move ${g.items.length} nodes`,
-        g.key,
-      );
+    this.write(g.edits, g.items.length === 1 ? 'Move' : `Move ${g.items.length} nodes`, g.key);
     this.ctx.onTransient({ snapGuides: guides, spacing: hints });
   }
 
   private doResize(g: Extract<Gesture, { kind: 'resize' }>, d: Vec2, e: PointerInfo): void {
     const it = g.item;
-    let next = resizeBox(it.start, g.handle, apply(it.parentInv, d), {
-      keepAspect: e.shift,
-      fromCenter: e.alt,
-    });
+    const { x, y, width, height } = it.at;
+    const placed = it.guide === null && !it.flowed;
+    const [hx, hy] = handleDir(g.handle);
+    // What a token or a binding gives stays: the handle moves the rest, if there is any.
+    if (hx !== 0) it.edits.wants(width);
+    if (hy !== 0) it.edits.wants(height);
+    if (placed && hx < 0) it.edits.wants(x);
+    if (placed && hy < 0) it.edits.wants(y);
+    if (g.free === null) {
+      this.write(it.edits, 'Resize', g.key);
+      return;
+    }
+    const handle = g.free;
+    const keepAspect = e.shift && width.link === null && height.link === null;
+    const fromCenter =
+      e.alt && (!placed || ((hx === 0 || x.link === null) && (hy === 0 || y.link === null)));
+    let next = resizeBox(it.start, handle, apply(it.parentInv, d), { keepAspect, fromCenter });
     let guides: SnapGuide[] = [];
     const axisAligned =
       Math.abs(it.start.rotation % 90) < 1e-9 &&
@@ -862,8 +954,7 @@ export class CanvasController {
         next.y + next.height * next.scaleY,
       ]);
       const box = rectFromPoints(tl, br);
-      const dirX = g.handle.includes('w') ? -1 : g.handle.includes('e') ? 1 : 0;
-      const dirY = g.handle.includes('n') ? -1 : g.handle.includes('s') ? 1 : 0;
+      const [dirX, dirY] = handleDir(handle);
       const s = snapResize(
         box,
         dirX,
@@ -873,37 +964,22 @@ export class CanvasController {
         this.ctx.grid(),
       );
       if (s.dx !== 0 || s.dy !== 0) {
-        next = resizeBox(it.start, g.handle, apply(it.parentInv, add(d, [s.dx, s.dy])), {
+        next = resizeBox(it.start, handle, apply(it.parentInv, add(d, [s.dx, s.dy])), {
           keepAspect: false,
-          fromCenter: e.alt,
+          fromCenter,
         });
       }
       guides = s.guides;
     }
-    const a = it.authored;
-    const place = it.guide
-      ? []
-      : [
-          { nodeId: it.id, prop: 'x', value: this.px(a.x + (next.x - it.start.x) * it.scaleX) },
-          { nodeId: it.id, prop: 'y', value: this.px(a.y + (next.y - it.start.y) * it.scaleY) },
-        ];
-    this.ctx.actions.setProps(
-      [
-        ...place,
-        {
-          nodeId: it.id,
-          prop: 'width',
-          value: this.px(Math.max(1, a.width + (next.width - it.start.width) * it.scaleX)),
-        },
-        {
-          nodeId: it.id,
-          prop: 'height',
-          value: this.px(Math.max(1, a.height + (next.height - it.start.height) * it.scaleY)),
-        },
-      ],
-      'Resize',
-      g.key,
-    );
+    const px = (v: number) => this.px(v);
+    const size = (v: number) => this.px(Math.max(1, v));
+    if (placed) {
+      it.edits.add(x, (next.x - it.start.x) * it.scaleX, px);
+      it.edits.add(y, (next.y - it.start.y) * it.scaleY, px);
+    }
+    it.edits.add(width, (next.width - it.start.width) * it.scaleX, size);
+    it.edits.add(height, (next.height - it.start.height) * it.scaleY, size);
+    this.write(it.edits, 'Resize', g.key);
     this.ctx.onTransient({ snapGuides: guides });
   }
 
@@ -1171,36 +1247,30 @@ export class CanvasController {
   /** Arrow-key nudge (1 px, 10 px with Shift) in each node's parent space. */
   nudge(dx: number, dy: number): void {
     const ids = topmost(this.ctx.doc(), this.ctx.selection()).filter((id) => !this.isLocked(id));
-    const edits: { nodeId: string; prop: string; value: unknown }[] = [];
+    const edits = new GestureEdits(this.ctx.starts());
     for (const id of ids) {
       const n = this.node(id);
       if (!n) continue;
       const guide = this.ctx.engine.guideOf(id);
       if (guide) {
         // Right and down go on along the guide, left and up go back.
-        const now = this.ctx.engine.displayed(id, 'guideProgress');
-        const next = (typeof now === 'number' ? now : 0) + (dx + dy) / guide.length;
-        edits.push({
-          nodeId: id,
-          prop: 'guideProgress',
-          value: round4(guide.closed ? next : Math.min(1, Math.max(0, next))),
-        });
+        const at = edits.number(n, 'guideProgress', 0);
+        const next = at.start + (dx + dy) / guide.length;
+        edits.wants(at);
+        edits.set(at, round4(guide.closed ? next : Math.min(1, Math.max(0, next))));
         continue;
       }
-      if (dx !== 0)
-        edits.push({
-          nodeId: id,
-          prop: 'x',
-          value: round((typeof n.props?.x === 'number' ? n.props.x : 0) + dx),
-        });
-      if (dy !== 0)
-        edits.push({
-          nodeId: id,
-          prop: 'y',
-          value: round((typeof n.props?.y === 'number' ? n.props.y : 0) + dy),
-        });
+      for (const [prop, by] of [
+        ['x', dx],
+        ['y', dy],
+      ] as const) {
+        if (by === 0) continue;
+        const at = edits.number(n, prop, 0);
+        edits.wants(at);
+        edits.add(at, by, round);
+      }
     }
-    if (edits.length > 0) this.ctx.actions.setProps(edits, 'Nudge', 'nudge');
+    this.write(edits, 'Nudge', 'nudge');
   }
 
   /** Double-click: enter a group (07 § 7.3); finishes a path being drawn (P1). */
@@ -1228,8 +1298,8 @@ export class CanvasController {
     }
   }
 
-  /** Esc: select the parent, or leave the current scope. */
-  escape(): void {
+  /** Esc: select the parent, or leave the current scope. False when there is nothing to leave. */
+  escape(): boolean {
     const sel = this.ctx.selection();
     const root = this.ctx.doc();
     if (sel.length > 0) {
@@ -1237,14 +1307,14 @@ export class CanvasController {
       if (parent && root && parent.id !== root.id && parent.id !== this.ctx.scope())
         this.ctx.setSelection([parent.id]);
       else this.ctx.setSelection([]);
-      return;
+      return true;
     }
     const scope = this.ctx.scope();
-    if (scope !== null) {
-      const parent = findNode(root, scope)?.parent;
-      this.ctx.setScope(parent && root && parent.id !== root.id ? parent.id : null);
-      this.ctx.setSelection([scope]);
-    }
+    if (scope === null) return false;
+    const parent = findNode(root, scope)?.parent;
+    this.ctx.setScope(parent && root && parent.id !== root.id ? parent.id : null);
+    this.ctx.setSelection([scope]);
+    return true;
   }
 
   selectAll(): void {
@@ -1302,68 +1372,63 @@ export class CanvasController {
     }
     const parent = this.ctx.scope() ?? this.ctx.doc()?.id;
     if (!parent) return;
-    const nodes = clip.entry.nodes.map((n) => {
-      const c = JSON.parse(JSON.stringify(n)) as NodeData;
-      if (!inPlace) {
-        c.props = { ...(c.props ?? {}) };
-        if (typeof c.props.x === 'number') c.props.x += 10;
-        if (typeof c.props.y === 'number') c.props.y += 10;
-      }
-      return c;
-    });
-    this.ctx.setSelection(this.ctx.actions.pasteNodes(parent, nodes));
+    const offset = inPlace ? undefined : { x: 10, y: 10 };
+    this.ctx.setSelection(this.ctx.actions.pasteNodes(parent, clip.entry.nodes, offset));
   }
 
-  /** Ctrl+G: wraps selected siblings in a hug group placed at their bounding box. */
-  group(): void {
+  /** The selected layers for a container of their own. They must have one parent. */
+  private siblings(what: string): string[] | null {
     const root = this.ctx.doc();
     const ids = topmost(root, this.ctx.selection()).filter(
       (id) => id !== root?.id && !this.isLocked(id),
     );
-    if (ids.length === 0) return;
-    const parentId = findNode(root, ids[0]!)?.parent?.id;
-    if (!parentId || ids.some((id) => findNode(root, id)?.parent?.id !== parentId)) return;
-    const boxes = ids.map((id) => ({ id, box: this.ctx.engine.layoutBox(id) }));
-    if (boxes.some((b) => b.box === null)) return;
-    const minX = Math.min(...boxes.map((b) => b.box!.x));
-    const minY = Math.min(...boxes.map((b) => b.box!.y));
-    const id = this.ctx.actions.newNodeId();
-    const group: NodeData = {
-      id,
-      type: 'group',
-      name: freeName(root, 'group'),
-      props: { x: round(minX), y: round(minY) },
-    };
-    const positions = ids.map((nid) => {
-      const n = this.node(nid);
-      const x = typeof n?.props?.x === 'number' ? n.props.x : 0;
-      const y = typeof n?.props?.y === 'number' ? n.props.y : 0;
-      return { id: nid, x: round(x - minX), y: round(y - minY) };
-    });
-    this.ctx.actions.groupNodes(ids, group, positions);
-    this.ctx.setSelection([id]);
+    if (ids.length === 0) return null;
+    if (new Set(ids.map((id) => findNode(root, id)?.parent?.id)).size === 1) return ids;
+    useEditor.getState().toast(`Only layers with the same parent can ${what}.`);
+    return null;
+  }
+
+  /**
+   * Where layers are in their parents, at rest: without what the pinned state or the animation
+   * on show does to their `x` and `y`. Hidden layers have no box.
+   */
+  private boxes(ids: readonly string[]): Boxes {
+    const out: Record<string, Boxes[string]> = {};
+    for (const id of ids) {
+      const box = this.ctx.engine.layoutBox(id);
+      const n = this.node(id);
+      if (!box || !n) continue;
+      const { sx, sy } = this.constraintScale(id);
+      const rest = (prop: 'x' | 'y', scale: number): number => {
+        const [own, shown] = [n.props?.[prop] ?? 0, this.ctx.engine.displayed(id, prop)];
+        return typeof own === 'number' && typeof shown === 'number' ? (own - shown) / scale : 0;
+      };
+      const flow = this.flowOf(id);
+      const tracks = flow?.layout === 'grid' ? this.ctx.engine.gridTracks(flow.parent.id) : null;
+      if (flow === null) out[id] = { ...box, x: box.x + rest('x', sx), y: box.y + rest('y', sy) };
+      else if (tracks === null) out[id] = box;
+      else out[id] = { ...box, cells: cellsOf(tracks, box, (prop) => this.shown(n, prop)) };
+    }
+    return out;
+  }
+
+  /** Ctrl+G: wraps selected siblings in a group around them. */
+  group(): void {
+    const ids = this.siblings('be grouped');
+    if (!ids) return;
+    const name = freeName(this.ctx.doc(), 'group');
+    this.ctx.setSelection([this.ctx.actions.groupNodes(ids, { name, boxes: this.boxes(ids) })]);
   }
 
   /** Ctrl+Shift+G: dissolves selected groups, keeping their children where they are. */
   ungroup(): void {
-    const root = this.ctx.doc();
     const groups = this.ctx.selection().filter((id) => {
-      const n = this.node(id);
-      return n !== null && n.type === 'group' && id !== root?.id && !this.isLocked(id);
+      return this.node(id)?.type === 'group' && id !== this.ctx.doc()?.id && !this.isLocked(id);
     });
-    const freed: string[] = [];
-    for (const gid of groups) {
-      const g = this.node(gid);
-      const box = this.ctx.engine.layoutBox(gid);
-      if (!g || !box) continue;
-      const positions = (g.children ?? []).map((c) => {
-        const cb = this.ctx.engine.layoutBox(c.id);
-        return { id: c.id, x: round(box.x + (cb?.x ?? 0)), y: round(box.y + (cb?.y ?? 0)) };
-      });
-      this.ctx.actions.ungroupNode(gid, positions);
-      freed.push(...positions.map((p) => p.id));
-    }
-    if (groups.length > 0) this.ctx.setSelection(freed);
+    if (groups.length === 0) return;
+    const freed = groups.flatMap((id) => (this.node(id)?.children ?? []).map((c) => c.id));
+    this.ctx.actions.ungroupNodes(groups, this.boxes([...groups, ...freed]));
+    this.ctx.setSelection(freed.filter((id) => !groups.includes(id)));
   }
 
   reorder(step: number): void {
@@ -1539,21 +1604,25 @@ export class CanvasController {
 
   /** Applies root-space position deltas, converting each to its node's parent space. */
   private applyDeltas(deltas: Map<string, [number, number]>, label: string): void {
-    const edits: { nodeId: string; prop: string; value: unknown }[] = [];
+    const edits = new GestureEdits(this.ctx.starts());
+    const px = (v: number) => this.px(v);
     for (const [id, [dx, dy]] of deltas) {
       const n = this.node(id);
       if (!n) continue;
       const local = applyLinear(invert(this.parentMatrix(id)) ?? [1, 0, 0, 1, 0, 0], [dx, dy]);
       const { sx, sy } = this.constraintScale(id);
-      const x = typeof n.props?.x === 'number' ? n.props.x : 0;
-      const y = typeof n.props?.y === 'number' ? n.props.y : 0;
-      if (local[0] !== 0) edits.push({ nodeId: id, prop: 'x', value: this.px(x + local[0] * sx) });
-      if (local[1] !== 0) edits.push({ nodeId: id, prop: 'y', value: this.px(y + local[1] * sy) });
+      for (const [prop, by] of [
+        ['x', local[0] * sx],
+        ['y', local[1] * sy],
+      ] as const) {
+        if (Math.abs(by) < 1e-6) continue;
+        const at = edits.number(n, prop, 0);
+        edits.wants(at);
+        edits.add(at, by, px);
+      }
     }
-    if (edits.length > 0) {
-      this.ctx.actions.setProps(edits, label);
-      this.ctx.actions.breakCoalescing();
-    }
+    this.write(edits, label);
+    this.ctx.actions.breakCoalescing();
   }
 
   private selectedBoxes(): Box[] {
@@ -1579,31 +1648,37 @@ export class CanvasController {
     const ids = this.movable();
     const key = ids[0] ? this.ctx.engine.layoutBox(ids[0]) : null;
     if (!key) return;
-    const edits = ids.slice(1).map((id) => ({ nodeId: id, prop: axis, value: round(key[axis]) }));
-    if (edits.length > 0) {
-      this.ctx.actions.setProps(edits, axis === 'width' ? 'Match width' : 'Match height');
-      this.ctx.actions.breakCoalescing();
+    const edits = new GestureEdits(this.ctx.starts());
+    for (const id of ids.slice(1)) {
+      const n = this.node(id);
+      if (!n) continue;
+      // A `hug` or `fill` size becomes a fixed one, also when it measures the same.
+      const at = edits.number(n, axis, NaN);
+      edits.wants(at);
+      edits.set(at, round(key[axis]));
     }
+    this.write(edits, axis === 'width' ? 'Match width' : 'Match height');
+    this.ctx.actions.breakCoalescing();
   }
 
-  /** Wrap in stack (07 § 7.3 context menu): groups the selection into a stack container. */
+  /** Wrap in stack (07 § 7.3 context menu): a stack around the selection, in the order seen. */
   wrapInStack(): void {
-    const boxes = this.selectedBoxes();
-    if (boxes.length === 0) return;
-    const wide = Math.max(...boxes.map((b) => b.x + b.width)) - Math.min(...boxes.map((b) => b.x));
-    const tall = Math.max(...boxes.map((b) => b.y + b.height)) - Math.min(...boxes.map((b) => b.y));
-    this.group();
-    const groupId = this.ctx.selection()[0];
-    if (!groupId) return;
-    this.ctx.actions.setProps(
-      [
-        { nodeId: groupId, prop: 'layout', value: 'stack' },
-        { nodeId: groupId, prop: 'direction', value: wide >= tall ? 'row' : 'column' },
-        { nodeId: groupId, prop: 'gap', value: 8 },
-      ],
-      'Wrap in stack',
-    );
-    this.ctx.actions.breakCoalescing();
+    const ids = this.siblings('be wrapped in a stack');
+    if (!ids) return;
+    const boxes = this.boxes(ids);
+    const middles = (at: 'x' | 'y', size: 'width' | 'height'): number[] =>
+      Object.values(boxes).map((b) => b[at] + b[size] / 2);
+    const spread = (v: number[]): number => Math.max(...v) - Math.min(...v);
+    const row = spread(middles('x', 'width')) > spread(middles('y', 'height'));
+    const start = (id: string): number => boxes[id]?.[row ? 'x' : 'y'] ?? Infinity;
+    const stack = this.ctx.actions.groupNodes(ids, {
+      name: freeName(this.ctx.doc(), 'stack'),
+      boxes,
+      props: { layout: 'stack', direction: row ? 'row' : 'column', gap: 8 },
+      order: [...ids].sort((a, b) => start(a) - start(b)),
+      label: 'Wrap in stack',
+    });
+    this.ctx.setSelection([stack]);
   }
 
   /**
@@ -1654,25 +1729,36 @@ export class CanvasController {
   }
 
   canLeaveGuide(): boolean {
-    return this.ctx.selection().some((id) => typeof this.node(id)?.props?.guide === 'string');
+    return this.guided().length > 0;
+  }
+
+  /** The selected nodes that follow a guide, in the design or in the state that is recorded. */
+  private guided(): string[] {
+    const starts = this.ctx.starts();
+    return this.ctx.selection().filter((id) => {
+      const node = this.node(id);
+      return node !== null && typeof starts.value(node, 'guide') === 'string';
+    });
   }
 
   /** *Leave guide*: the selected nodes stay where they are, with their own x and y again. */
   leaveGuide(): void {
-    const edits: { nodeId: string; prop: string; value: unknown }[] = [];
-    for (const id of this.ctx.selection()) {
-      if (typeof this.node(id)?.props?.guide !== 'string' || this.isLocked(id)) continue;
+    const edits: PropEdit[] = [];
+    const { inDesign } = this.ctx.starts();
+    for (const id of this.guided()) {
+      if (this.isLocked(id)) continue;
       const it = this.transformItem(id);
       if (it?.guide) {
-        edits.push(
-          { nodeId: id, prop: 'x', value: round(it.start.x) },
-          { nodeId: id, prop: 'y', value: round(it.start.y) },
-        );
-        if (Math.abs(it.guide.turn) > 1e-6)
-          edits.push({ nodeId: id, prop: 'rotation', value: round(it.start.rotation) });
+        for (const prop of ['x', 'y', 'rotation'] as const)
+          // A place or a turn that a token or a binding gives applies again.
+          if (it.at[prop].link === null && (prop !== 'rotation' || Math.abs(it.guide.turn) > 1e-6))
+            edits.push({ nodeId: id, prop, value: round(it.start[prop]) });
       }
-      for (const prop of ['guide', 'guideProgress', 'guideRotate', 'guideOffset'])
-        edits.push({ nodeId: id, prop, value: undefined });
+      // A state or a key stores that there is none.
+      if (!inDesign) edits.push({ nodeId: id, prop: 'guide', value: null });
+      else
+        for (const prop of ['guide', 'guideProgress', 'guideRotate', 'guideOffset'])
+          edits.push({ nodeId: id, prop, value: undefined });
     }
     if (edits.length === 0) return;
     this.ctx.actions.setProps(edits, 'Leave guide');
@@ -1702,26 +1788,9 @@ export class CanvasController {
 
   /** Ctrl+Alt+K: create a component from the selected siblings (07 § 7.13). */
   createComponentFromSelection(): void {
-    const root = this.ctx.doc();
-    const ids = topmost(root, this.ctx.selection()).filter(
-      (id) => id !== root?.id && !this.isLocked(id),
-    );
-    if (ids.length === 0) return;
-    const parentId = findNode(root, ids[0]!)?.parent?.id;
-    if (!parentId || ids.some((id) => findNode(root, id)?.parent?.id !== parentId)) return;
-    const boxes = ids.map((id) => this.ctx.engine.layoutBox(id));
-    if (boxes.some((b) => b === null)) return;
-    const x = Math.min(...boxes.map((b) => b!.x));
-    const y = Math.min(...boxes.map((b) => b!.y));
-    const r = Math.max(...boxes.map((b) => b!.x + b!.width));
-    const bt = Math.max(...boxes.map((b) => b!.y + b!.height));
-    const instanceId = this.ctx.actions.createComponent(ids, {
-      x: round(x),
-      y: round(y),
-      width: round(r - x),
-      height: round(bt - y),
-    });
-    if (instanceId) this.ctx.setSelection([instanceId]);
+    const ids = this.siblings('become a component');
+    const instance = ids && this.ctx.actions.createComponent(ids, this.boxes(ids));
+    if (instance) this.ctx.setSelection([instance]);
   }
 
   toggleFlag(flag: 'locked' | 'hidden'): void {

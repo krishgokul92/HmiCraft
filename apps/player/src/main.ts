@@ -6,7 +6,9 @@ import { messagePortPort } from '@hmicraft/protocol';
 
 import { connectFromParent } from './connect';
 import { showMessagePage, startPlayer } from './dom-shell';
+import { ignoreDrops } from './drop-guard';
 
+ignoreDrops(window);
 if (window.parent === window) {
   document.body.style.margin = '0';
   showMessagePage(

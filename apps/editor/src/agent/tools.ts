@@ -12,7 +12,7 @@ import { editTools } from './tools-edit';
 import { libraryTools } from './tools-library';
 import { readTools } from './tools-read';
 import { svgTools } from './tools-svg';
-import { MAX_TEXT, type AgentHost, type Tool, type ToolResult } from './tool-types';
+import { MAX_TEXT, wellFormed, type AgentHost, type Tool, type ToolResult } from './tool-types';
 import { viewTools } from './tools-view';
 
 export const TOOLS: readonly Tool[] = [
@@ -148,7 +148,12 @@ export class ToolSet {
         changed,
         ms: Math.round(performance.now() - started),
       });
-      return result;
+      return {
+        ...result,
+        content: result.content.map((c) =>
+          c.type === 'text' ? { ...c, text: wellFormed(c.text) } : c,
+        ),
+      };
     };
     const fail = (message: string): ToolResult =>
       done(
@@ -163,7 +168,10 @@ export class ToolSet {
     const problem = checkArgs(tool.inputSchema, args);
     if (problem !== null) return fail(`Bad arguments. ${problem}`);
     if (tool.edits === true && this.options.gate !== undefined) {
-      const refusal = await this.options.gate(tool.name, args as Record<string, unknown>);
+      // A gate that breaks lets nothing through.
+      const refusal = await this.options
+        .gate(tool.name, args as Record<string, unknown>)
+        .catch((e: unknown) => `Not run: ${e instanceof Error ? e.message : String(e)}`);
       if (refusal !== null) return fail(refusal);
     }
     const off = host.store.subscribe(() => {

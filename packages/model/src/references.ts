@@ -100,6 +100,8 @@ export interface DataFieldSummary {
   type?: string;
   /** Present (false) only for a value field with `writable: false`. */
   writable?: false;
+  /** The field's CAN message, if that has a time limit (02 § 2.13.1). */
+  canLimit?: { message: string; timeoutMs: number };
   fields?: Map<string, DataFieldSummary>;
 }
 
@@ -139,7 +141,22 @@ function str(v: unknown): string | undefined {
   return typeof v === 'string' ? v : undefined;
 }
 
-function summarizeDataFields(v: unknown): Map<string, DataFieldSummary> {
+/** The time limits of a data document's CAN messages, by name. */
+function canLimits(can: unknown): Map<string, number> {
+  const out = new Map<string, number>();
+  const messages = isJsonObject(can) && Array.isArray(can['messages']) ? can['messages'] : [];
+  for (const m of messages) {
+    if (!isJsonObject(m) || typeof m['name'] !== 'string') continue;
+    if (typeof m['timeoutMs'] === 'number' && m['timeoutMs'] > 0)
+      out.set(m['name'], m['timeoutMs']);
+  }
+  return out;
+}
+
+function summarizeDataFields(
+  v: unknown,
+  limits: ReadonlyMap<string, number>,
+): Map<string, DataFieldSummary> {
   const out = new Map<string, DataFieldSummary>();
   if (!isJsonObject(v)) return out;
   for (const [name, f] of Object.entries(v)) {
@@ -148,7 +165,10 @@ function summarizeDataFields(v: unknown): Map<string, DataFieldSummary> {
     const type = str(f['type']);
     if (type !== undefined) s.type = type;
     if (f['writable'] === false) s.writable = false;
-    if (s.kind === 'object') s.fields = summarizeDataFields(f['fields']);
+    const message = isJsonObject(f['can']) ? str(f['can']['message']) : undefined;
+    const timeoutMs = message === undefined ? undefined : limits.get(message);
+    if (message !== undefined && timeoutMs !== undefined) s.canLimit = { message, timeoutMs };
+    if (s.kind === 'object') s.fields = summarizeDataFields(f['fields'], limits);
     out.set(name, s);
   }
   return out;
@@ -256,7 +276,11 @@ function summarize(doc: Doc): Summary {
         themes: strings(d['themes']),
       };
     case 'data':
-      return { kind: 'data', name: str(d['name']), fields: summarizeDataFields(d['fields']) };
+      return {
+        kind: 'data',
+        name: str(d['name']),
+        fields: summarizeDataFields(d['fields'], canLimits(d['can'])),
+      };
   }
 }
 

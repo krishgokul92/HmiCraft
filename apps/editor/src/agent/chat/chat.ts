@@ -11,7 +11,7 @@ import { useChat, type ApprovalAnswer, type RunEdits } from './chat-store';
 import type { ChatEngine, TurnResult } from './engine';
 import { WorkReview, type Question } from './harness';
 import type { AddedImage } from './images';
-import { decide, deniedText, needsOf, type PermissionId } from './permissions';
+import { decide, deniedText, needsOf, type Approval, type PermissionId } from './permissions';
 
 /** The panel's mode as tool access: Ask looks only, Build may change the project. */
 const accessOfMode = (): AgentAccess =>
@@ -21,14 +21,26 @@ const accessOfMode = (): AgentAccess =>
 const ASK_MODE =
   'The Claude panel is in Ask mode: look, take pictures and play, but do not change the project. Describe the change instead; the user can switch to Build.';
 
+/** What a call says that Stop kept from running. */
+const STOPPED = 'Not run: the user pressed Stop.';
+
+/** How long closing the project waits for a tool call that runs. */
+const FINISH_MS = 4_000;
+
 /** Where a key is made and credit is added. */
 export const CONSOLE_URL = 'https://platform.claude.com/settings/keys';
 
 export class ClaudeChat {
   private readonly api: ClaudeApi | undefined;
   private readonly files: ChatFiles;
-  private engine: Promise<ChatEngine> | null = null;
+  private engine: ChatEngine | null = null;
   private disposed = false;
+  /** The work on a message, until it is over and saved. */
+  private working: Promise<void> | null = null;
+  /** Ends that work; a tool call that runs finishes first. */
+  private abort = new AbortController();
+  /** The user's last message, for when it leaves the conversation again. */
+  private sent: { text: string; images: readonly AddedImage[] } = { text: '', images: [] };
   /** Of the chat shown now; a new one gets its id with its first message. */
   private chat: { id: string; title: string } | null = null;
   /** A saved chat to go on with, until the engine is loaded. */
@@ -58,14 +70,22 @@ export class ClaudeChat {
   /** Looks for a stored key and for saved chats, when the panel opens. */
   async open(): Promise<void> {
     if (this.api === undefined) return;
-    const saved = await this.files.list();
-    if (!this.disposed) useChat.getState().setSaved(saved);
+    const ui = useChat.getState();
+    const tell = (text: string): void => {
+      if (!this.disposed) ui.add({ kind: 'notice', tone: 'error', text });
+    };
+    try {
+      const saved = await this.files.list();
+      if (!this.disposed) ui.setSaved(saved);
+    } catch (e) {
+      tell(`The earlier chats of this project cannot be read now: ${message(e)}`);
+    }
     if (useChat.getState().key !== undefined) return;
     try {
-      useChat.getState().setKey(await this.api.key());
+      ui.setKey(await this.api.key());
     } catch (e) {
-      useChat.getState().setKey(null);
-      useChat.getState().add({ kind: 'notice', tone: 'error', text: message(e) });
+      ui.setKey(null);
+      tell(message(e));
     }
   }
 
@@ -101,25 +121,24 @@ export class ClaudeChat {
       this.answer(text);
       return;
     }
-    const first = this.chat === null;
-    const result = await this.turn(
+    await this.turn(
       () => {
-        this.chat ??= { id: newId(), title: titleFrom(text) };
+        this.sent = { text, images };
         useChat.getState().add({ kind: 'user', text, images: images.map((i) => i.url) });
       },
-      async (engine) => {
+      async (engine, signal) => {
         const { editorNote, memoryNote, picturesNote } = await import('./prompt');
+        // Also when every message before this one was taken out again.
+        const first = engine.messages.length === 0;
+        if (first) this.chat = { id: this.chat?.id ?? newId(), title: titleFrom(text) };
         const notes = [
           first ? await memoryNote(this.host) : '',
           editorNote(this.host, accessOfMode()),
           picturesNote(await this.keepPictures(images)),
         ];
-        return engine.send(notes.filter((n) => n !== '').join('\n'), text, images);
+        return engine.send(notes.filter((n) => n !== '').join('\n'), text, images, signal);
       },
     );
-    // Back into the box, to change and send again.
-    if (result?.removed === true && useChat.getState().draft === '')
-      useChat.getState().setDraft(text);
   }
 
   /** Stores the pictures of a message as references (11 § 11.8), so Claude can measure them. */
@@ -144,8 +163,16 @@ export class ClaudeChat {
   async resume(): Promise<void> {
     await this.turn(
       () => {},
-      (engine) => engine.resume(),
+      (engine, signal) => engine.resume(signal),
     );
+  }
+
+  /** Puts the last message back into the box, to change and send again. */
+  private putBack(): void {
+    const { draft, pictures, setDraft, setPictures } = useChat.getState();
+    if (draft !== '') return;
+    setDraft(this.sent.text);
+    if (pictures.length === 0) setPictures(this.sent.images);
   }
 
   /** The user's answer to the open question. */
@@ -160,28 +187,38 @@ export class ClaudeChat {
 
   /**
    * Before a change runs (11 § 11.7.5): runs it, refuses it, or shows an approval card and waits
-   * for the user. Stop answers "no".
+   * for the user. The project may change while the card is open, so what was allowed is compared
+   * with what the call would do now.
    */
   private async gate(tool: string, args: Record<string, unknown>): Promise<string | null> {
-    const choice = decide(
-      needsOf(this.host, tool, args),
-      useChat.getState().settings.permissions,
-      this.allowed,
-    );
-    if (choice.do === 'run') return null;
-    if (choice.do === 'refuse') return choice.text;
-    const { approval } = choice;
+    const { signal } = this.abort;
+    for (let allowed = ''; ;) {
+      // Also when the call had to wait for one of the link's to finish.
+      if (signal.aborted) return STOPPED;
+      const needs = needsOf(this.host, tool, args);
+      const choice = decide(needs, useChat.getState().settings.permissions, this.allowed);
+      if (choice.do === 'run') return null;
+      if (choice.do === 'refuse') return choice.text;
+      const asked = JSON.stringify(needs);
+      if (asked === allowed) return null;
+      const { approval } = choice;
+      const answer = await this.approval(approval);
+      if (answer === 'deny') return signal.aborted ? STOPPED : deniedText(approval);
+      if (answer === 'chat') for (const id of approval.ids) this.allowed.add(id);
+      allowed = asked;
+    }
+  }
+
+  /** Shows an approval card and waits for the answer; Stop answers "no". */
+  private async approval(approval: Approval): Promise<ApprovalAnswer> {
     const ui = useChat.getState();
     const row = ui.add({ kind: 'approve', ...approval, answer: null, open: true });
     const answer = await new Promise<ApprovalAnswer>((resolve) => {
-      this.approveWith = (a) => {
-        this.approveWith = null;
-        resolve(a);
-      };
+      this.approveWith = resolve;
     });
+    this.approveWith = null;
     if (!this.disposed) ui.patch(row, { answer, open: false });
-    if (answer === 'chat') for (const id of approval.ids) this.allowed.add(id);
-    return answer === 'deny' ? deniedText(approval) : null;
+    return answer;
   }
 
   private ask(question: Question, signal: AbortSignal): Promise<string | null> {
@@ -205,41 +242,57 @@ export class ClaudeChat {
     });
   }
 
-  private async turn(
+  private turn(
     show: () => void,
-    work: (engine: ChatEngine) => Promise<TurnResult>,
-  ): Promise<TurnResult | null> {
+    work: (engine: ChatEngine, signal: AbortSignal) => Promise<TurnResult>,
+  ): Promise<void> {
+    const { api } = this;
     const ui = useChat.getState();
-    if (this.api === undefined || this.disposed || ui.busy) return null;
+    if (api === undefined || this.disposed || ui.busy) return Promise.resolve();
     ui.clearActions();
     ui.setBusy(true);
     show();
-    const before = this.host.store.history();
-    let result: TurnResult | null = null;
-    let engine: ChatEngine | null = null;
-    try {
-      engine = await (this.engine ??= this.load(this.api));
-      if (!this.disposed) result = await work(engine);
-    } catch (e) {
-      if (!this.disposed)
-        ui.add({ kind: 'notice', tone: 'error', text: message(e), action: 'retry' });
-    }
-    // A closed project's chat must not write into the next one's.
-    if (this.disposed) return null;
-    if (result !== null)
-      ui.add({ kind: 'end', usd: result.usd, edits: this.editsSince(before.applied) });
-    ui.setBusy(false);
-    if (engine !== null) await this.store(engine);
-    return result;
+    this.abort = new AbortController();
+    const { signal } = this.abort;
+    const working = this.run(async () => {
+      this.engine ??= await this.load(api);
+      return work(this.engine, signal);
+    }).finally(() => {
+      // The next message may be on its way while this one is saved.
+      if (this.working === working) this.working = null;
+    });
+    this.working = working;
+    return working;
   }
 
-  /** Saves the chat; a failure does not get in the way of the work. */
-  private async store(engine: ChatEngine): Promise<void> {
-    if (this.chat === null || this.host.store.readOnly || engine.messages.length === 0) return;
+  private async run(work: () => Promise<TurnResult>): Promise<void> {
+    const ui = useChat.getState();
+    const before = this.host.store.history();
+    let result: TurnResult | null = null;
+    try {
+      result = await work();
+    } catch (e) {
+      // Before the message was sent, so the conversation does not have it.
+      if (!this.disposed) ui.add({ kind: 'notice', tone: 'error', text: message(e) });
+    }
+    // A closed project's chat must not write into the next one's.
+    if (this.disposed) return;
+    if (result !== null)
+      ui.add({ kind: 'end', usd: result.usd, edits: this.editsSince(before.applied) });
+    if (result === null || result.removed) this.putBack();
+    ui.setBusy(false);
+    await this.store();
+  }
+
+  /** Saves the chat as it is now; a failure does not get in the way of the work. */
+  private async store(): Promise<void> {
+    const { chat, engine } = this;
+    if (chat === null || engine === null || engine.messages.length === 0) return;
+    if (this.disposed || this.host.store.readOnly) return;
     const { rows, usd, plan } = useChat.getState();
     try {
       await this.files.write({
-        ...this.chat,
+        ...chat,
         savedAt: new Date().toISOString(),
         usd,
         plan,
@@ -274,6 +327,8 @@ export class ClaudeChat {
         ),
       settings: () => useChat.getState().settings,
       review: new WorkReview(this.host),
+      // Whatever ends the app, what Claude did up to here is kept.
+      onStep: () => void this.store(),
       ...(earlier !== null ? { earlier } : {}),
       view: {
         add: live(ui.add, 0),
@@ -310,8 +365,21 @@ export class ClaudeChat {
   }
 
   stop(): void {
+    this.abort.abort();
     this.approveWith?.('deny');
-    void this.engine?.then((e) => e.stop());
+  }
+
+  /**
+   * Before the project closes (07 § 7.2): stops the work, so that what it did is in the project
+   * and in the saved chat. A tool call that runs finishes first, but never keeps the user long.
+   */
+  async finish(): Promise<void> {
+    const { working } = this;
+    if (working === null) return;
+    this.stop();
+    const inTime = working.then(() => true);
+    const late = new Promise<boolean>((done) => setTimeout(() => done(false), FINISH_MS));
+    if (!(await Promise.race([inTime, late]))) await this.store();
   }
 
   newChat(): void {
@@ -320,6 +388,7 @@ export class ClaudeChat {
     this.earlier = null;
     this.chat = null;
     this.allowed = new Set();
+    this.sent = { text: '', images: [] };
     useChat.getState().clear();
   }
 
@@ -341,6 +410,8 @@ export class ClaudeChat {
 
   dispose(): void {
     if (this.disposed) return;
+    // Closed without `finish`, or before the work came to its end.
+    if (this.working !== null) void this.store();
     this.disposed = true;
     this.stop();
     useChat.getState().clear();

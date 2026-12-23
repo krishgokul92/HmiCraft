@@ -47,7 +47,7 @@ Tell the user about anything you could not do or check. If one edit went wrong, 
       "type": "text",
       "name": "speed",
       "props": {
-        "text": { "$bind": "fixed(data.vehicle.speed, 0)" },
+        "text": { "$bind": "fixed(data.vehicle.speed, 0)", "fallback": "--" },
         "fontSize": 160,
         "color": { "$token": "color.onSurface" }
       }
@@ -73,7 +73,7 @@ Tell the user about anything you could not do or check. If one edit went wrong, 
 
 A prop takes a plain value or one of:
 
-- `{ "$bind": "<expression>", "fallback": …, "smoothMs": 150 }`: live. `smoothMs` eases number changes, e.g. needles.
+- `{ "$bind": "<expression>", "fallback": …, "smoothMs": 150 }`: live. `fallback` is what shows while there is no value (`quick`, "Data"). `smoothMs` eases number changes, e.g. needles.
 - `{ "$token": "color.accent" }`: a design token.
 - `{ "$t": "home.title", "args": {…} }`: a translated text.
 

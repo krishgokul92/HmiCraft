@@ -32,16 +32,19 @@ const errors = (store: Store): string[] =>
     .map((p) => `${p.code} ${p.file ?? ''}${p.path}`);
 
 describe('07.13 create component from selection', () => {
-  it('07.13 needs bounds when a size is not numeric (hug text) and uses them', () => {
+  it('07.13 needs measured boxes when a size is not numeric (hug text) and uses them', () => {
     const store = golden();
     expect(() =>
       store.apply(createComponentFromSelection('scr_home', ['n_gear'], { name: 'Gear' })),
-    ).toThrow(/pass bounds/);
+    ).toThrow(/pass boxes/);
     const cmd = createComponentFromSelection('scr_home', ['n_gear', 'n_range'], {
       name: 'Trip info',
       id: 'cmp_trip',
       rng: createSeededRng(7),
-      bounds: { x: 1500, y: 40, width: 300, height: 120 },
+      boxes: {
+        n_gear: { x: 1500, y: 40, width: 300, height: 60 },
+        n_range: { x: 1500, y: 120, width: 200, height: 40 },
+      },
     });
     const texts = applyWithUndoCheck(store, cmd);
     expect(cmd.label).toBe('Create component Trip info');
@@ -98,7 +101,7 @@ describe('07.13 create component from selection', () => {
     expect(nodeOf(store, 'scr_home', 'n_gear')).toBeDefined();
   });
 
-  it('07.13 computes bounds from numeric boxes (props.json defaults for missing sizes)', () => {
+  it('07.13 computes the size from numbers (props.json defaults for missing sizes)', () => {
     const store = golden();
     const cmd = createComponentFromSelection('scr_home', ['n_logo', 'n_gauge'], {
       name: 'Panel',

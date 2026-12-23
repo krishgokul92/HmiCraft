@@ -38,7 +38,7 @@
         "props": {
           "width": {
             "$bind": "clamp((param.value - param.min) / (param.max - param.min), 0, 1) * parent.layoutWidth",
-            "fallback": 192
+            "fallback": 0
           },
           "height": "fill",
           "fill": { "$token": "color.accent" },

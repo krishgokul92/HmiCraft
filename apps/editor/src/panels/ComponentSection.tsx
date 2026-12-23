@@ -22,6 +22,7 @@ import {
 } from '../ui/fields';
 import { PaintField } from '../ui/PaintEditor';
 import { SidesField } from '../ui/SidesField';
+import { leaveByKey } from '../ui/typed-text';
 import type { ValueKindSources } from '../ui/value-kind';
 import { DataListEditor } from './DataListEditor';
 import { ObjectValueEditor } from './DataFieldForms';
@@ -111,7 +112,7 @@ export function ComponentSection({
                   actions.renameParam(docId, name, v);
                 else e.target.value = name;
               }}
-              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              onKeyDown={leaveByKey}
             />
             <span className="muted param-type">{decl.type}</span>
             <button
@@ -717,7 +718,7 @@ function EventArgsEditor({
                 if (v !== arg && NAME_RE.test(v) && !(v in args)) replace(arg, v, decl);
                 else e.target.value = arg;
               }}
-              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              onKeyDown={leaveByKey}
             />
             <select
               aria-label={`Type of ${event} arg ${arg}`}

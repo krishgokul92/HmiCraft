@@ -1,0 +1,21 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_text",
+        "type": "text",
+        "name": "text",
+        "props": {
+          "text": { "$bind": "data.v.s ?? '--'" }
+        }
+      }
+    ]
+  }
+}

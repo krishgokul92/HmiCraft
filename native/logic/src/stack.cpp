@@ -52,6 +52,18 @@ bool needsYoga(const NodeInst* n) { return isStack(n) || inStack(n); }
 
 double finiteOr(double v, double fallback) { return std::isfinite(v) ? v : fallback; }
 
+/** The root of the Yoga tree that a node is in. */
+NodeInst* islandOf(NodeInst* n) {
+  while (n->yogaParent != nullptr) n = n->yogaParent;
+  return n;
+}
+
+/** A stack that leaves another one becomes the root of an island. */
+void leaves(NodeInst* stack) {
+  stack->yogaRow = -1;
+  stack->staleStarts = true;
+}
+
 YGAlign alignOf(const std::string& s, YGAlign fallback) {
   if (s == "start") return YGAlignFlexStart;
   if (s == "center") return YGAlignCenter;
@@ -111,6 +123,7 @@ void StackEngine::reset() {
   live_.clear();
   measured_.clear();
   styles_.clear();
+  tried_.clear();
   lastMeasured_ = nullptr;
 }
 
@@ -124,8 +137,7 @@ void StackEngine::measure(NodeInst* n, std::optional<double> w, std::optional<do
                           StackHooks& hooks, double* outW, double* outH) {
   StackScope scope(*this, hooks);
   ensureCreated(n);
-  setRootSize(n, w, h);
-  YGNodeCalculateLayout(yg(n), YGUndefined, YGUndefined, YGDirectionLTR);
+  calculate(n, w, h);
   lastMeasured_ = n;
   *outW = finiteOr(YGNodeLayoutGetWidth(yg(n)), 0);
   *outH = finiteOr(YGNodeLayoutGetHeight(yg(n)), 0);
@@ -139,12 +151,74 @@ void StackEngine::body(NodeInst* n, double w, double h, StackHooks& hooks) {
   const bool reuse = lastMeasured_ == n && static_cast<double>(YGNodeLayoutGetWidth(y)) == w &&
                      static_cast<double>(YGNodeLayoutGetHeight(y)) == h;
   lastMeasured_ = nullptr;
-  if (!reuse) {
-    setRootSize(n, w, h);
-    YGNodeCalculateLayout(y, YGUndefined, YGUndefined, YGDirectionLTR);
-  }
+  if (!reuse) calculate(n, w, h);
   YGNodeSetHasNewLayout(y, false);
   readKids(n, w, h);
+  // Leaves whose own size did not change after all: their children go back to it.
+  std::vector<NodeInst*> tried;
+  const auto own = std::stable_partition(tried_.begin(), tried_.end(),
+                                         [n](NodeInst* k) { return islandOf(k) != n; });
+  tried.assign(own, tried_.end());
+  tried_.erase(own, tried_.end());
+  for (NodeInst* k : tried) {
+    if (k->bodyDirty && k->hasBox) hooks.layoutLeafBody(k, k->box[2], k->box[3]);
+  }
+}
+
+void StackEngine::calculate(NodeInst* n, std::optional<double> w, std::optional<double> h) {
+  setRootSize(n, w, h);
+  // In a group that hugs, a stack that fills it is first laid out without a size.
+  const bool openW = !w || !std::isfinite(*w);
+  const bool openH = !h || !std::isfinite(*h);
+  const int pass = hooks_->pass();
+  if (n->islandPass != pass) {
+    n->islandPass = pass;
+    if (n->staleStarts || (n->openWidth && !openW) || (n->openHeight && !openH)) forgetStarts(n);
+    n->staleStarts = n->openWidth = n->openHeight = false;
+  }
+  if (openW) n->openWidth = true;
+  if (openH) n->openHeight = true;
+  YGNodeCalculateLayout(yg(n), YGUndefined, YGUndefined, YGDirectionLTR);
+}
+
+/**
+ * A child that fills starts to grow from 0, or from the size of its content if its stack hugs.
+ * Yoga keeps that start until the child itself changes, also when its stack no longer hugs. So the
+ * starts are forgotten when something changes that decides which stacks hug: what comes out must
+ * not depend on what was there before.
+ */
+void StackEngine::forgetStarts(NodeInst* c) {
+  for (NodeInst* k : c->yogaKids) {
+    const Styles& st = styles_[k];
+    if (st.set[kBasis] && st.value[kBasis].kind == 0) {
+      const float start = static_cast<float>(st.value[kBasis].v);
+      YGNodeStyleSetFlexBasis(yg(k), start + 1);
+      YGNodeStyleSetFlexBasis(yg(k), start);
+    }
+    if (isStack(k)) forgetStarts(k);
+  }
+}
+
+/** What of a node's style decides which stacks around and inside it hug. */
+int StackEngine::shapeOf(NodeInst* n) {
+  const Styles& st = styles_[n];
+  int shape = isStack(n) ? 1 : 0;
+  const auto add = [&shape](int count, int v) { shape = shape * count + v; };
+  const auto number = [&st](int key) { return st.set[key] ? static_cast<int>(st.value[key].v) : 0; };
+  add(4, number(kDirection));
+  add(9, number(kAlignItems));
+  add(3, number(kWrap));
+  add(2, propValue(n, "maxWidth").isNumber() ? 1 : 0);
+  add(2, propValue(n, "maxHeight").isNumber() ? 1 : 0);
+  if (!inStack(n)) return shape;
+  add(2, number(kDisplay));
+  add(9, number(kAlignSelf));
+  add(3, st.set[kWidth] ? st.value[kWidth].kind : 1);
+  add(3, st.set[kHeight] ? st.value[kHeight].kind : 1);
+  add(3, st.set[kBasis] ? st.value[kBasis].kind : 1);
+  add(2, st.set[kGrow] && st.value[kGrow].v > 0 ? 1 : 0);
+  add(2, st.set[kShrink] && st.value[kShrink].v > 0 ? 1 : 0);
+  return shape;
 }
 
 void StackEngine::sync(NodeInst* n, StackHooks& hooks) {
@@ -176,12 +250,14 @@ void StackEngine::release(NodeInst* n) {
     k->yogaParent = nullptr;
     // A child that is a stack container keeps its node as the root of its own island.
     if (!isStack(k)) release(k);
+    else leaves(k);
   }
   n->yogaKids.clear();
   n->hasYogaKids = false;
   n->yogaRow = -1;
   measured_.erase(n);
   styles_.erase(n);
+  tried_.erase(std::remove(tried_.begin(), tried_.end(), n), tried_.end());
   YGNodeFree(y);
   n->yoga = nullptr;
   live_.erase(std::remove(live_.begin(), live_.end(), n), live_.end());
@@ -196,6 +272,7 @@ void StackEngine::forget(const std::function<bool(NodeInst*)>& gone) {
     it = gone(it->first) ? styles_.erase(it) : std::next(it);
   }
   live_.erase(std::remove_if(live_.begin(), live_.end(), gone), live_.end());
+  tried_.erase(std::remove_if(tried_.begin(), tried_.end(), gone), tried_.end());
 }
 
 bool StackEngine::ensureCreated(NodeInst* n) {
@@ -229,10 +306,13 @@ void StackEngine::applyStyle(NodeInst* n) {
         if (k->yoga != nullptr) YGNodeRemoveChild(y, yg(k));
         k->yogaParent = nullptr;
         if (!isStack(k)) release(k);
+        else leaves(k);
       }
       n->yogaKids.clear();
       n->hasYogaKids = false;
     }
+    // A former stack's padding: what is measured has its own in it.
+    for (const int pad : {kPadTop, kPadRight, kPadBottom, kPadLeft}) put(n, pad, {2, 0});
     if (measured_.count(n) == 0) {
       YGNodeSetMeasureFunc(y, &measureFunc);
       measured_[n] = true;
@@ -246,6 +326,10 @@ void StackEngine::applyStyle(NodeInst* n) {
     n->yogaRow = -1;
   }
   if (stack) syncKids(n);
+  const int shape = shapeOf(n);
+  Styles& st = styles_[n];
+  if (st.shape != shape) islandOf(n)->staleStarts = true;
+  st.shape = shape;
 }
 
 void StackEngine::put(NodeInst* n, int key, StyleValue v) {
@@ -370,6 +454,7 @@ static double within(double v, double min, const Value& max) {
 
 void StackEngine::applyMemberStyle(NodeInst* n, bool row) {
   const bool flow = inFlowOf(n);
+  if (n->inFlow && !flow) n->leftFlow = true;
   n->inFlow = flow;
   n->yogaRow = row ? 1 : 0;
   put(n, kDisplay, {0, double(flow ? YGDisplayFlex : YGDisplayNone)});
@@ -417,10 +502,13 @@ void StackEngine::syncKids(NodeInst* c) {
   YGNodeRef y = yg(c);
   if (y == nullptr) return;
   const int row = propIs(c, "direction", "row") ? 1 : 0;
-  const std::vector<NodeInst*>& kids = c->children;
-  for (NodeInst* k : kids) {
+  std::vector<NodeInst*> kids;
+  for (NodeInst* k : c->children) {
     // The parent's direction changed: the fill mapping of the child changes with it.
     if (!ensureCreated(k) && k->yogaRow != row) applyStyle(k);
+    // A stack that is out of the flow is an island of its own. As a child it would take room
+    // here, because an island root shows (`setRootSize`).
+    if (!isStack(k) || inFlowOf(k)) kids.push_back(k);
   }
   if (c->hasYogaKids && c->yogaKids == kids) return;
   for (NodeInst* k : c->yogaKids) {
@@ -433,6 +521,7 @@ void StackEngine::syncKids(NodeInst* c) {
   }
   c->yogaKids = kids;
   c->hasYogaKids = true;
+  islandOf(c)->staleStarts = true;
 }
 
 void StackEngine::setRootSize(NodeInst* n, std::optional<double> w, std::optional<double> h) {
@@ -461,6 +550,11 @@ void StackEngine::measureLeaf(NodeInst* n, float w, int wm, float h, int hm, flo
   double cw = 0;
   double ch = 0;
   hooks_->measureLeaf(n, kw, kh, avail, &cw, &ch);
+  if (!n->children.empty()) {
+    // Its children now stand where they are for this size, which need not be the final one.
+    n->bodyDirty = true;
+    tried_.push_back(n);
+  }
   // Within the leaf's limits, for the same reason as fixed sizes (`applyMemberStyle`).
   if (inStack(n)) {
     cw = within(finiteOr(cw, 0), numProp(n, "minWidth", 0), propValue(n, "maxWidth"));
@@ -502,23 +596,25 @@ void StackEngine::readKids(NodeInst* c, double w, double h) {
     double crossValue = 0;
     hooks_->effectiveSize(k, crossH, &crossKind, &crossValue);
     const bool refs = !wraps && k->hasBox && crossKind == AxisSize::kFill && hooks_->refsChanged(k);
-    if (!fresh && !refs) continue;
+    // Something in a stack changed that Yoga does not know of: a child outside the flow.
+    const bool inside = k->bodyDirty && isStack(k);
+    // Without a box: the stack was hidden and shows again. Yoga still has the places.
     const bool hadBox = k->hasBox;
+    if (!fresh && !refs && !inside && hadBox) continue;
     const double old[4] = {k->box[0], k->box[1], k->box[2], k->box[3]};
     double box[4] = {old[0], old[1], old[2], old[3]};
-    if (fresh) {
+    if (fresh || !hadBox) {
       YGNodeSetHasNewLayout(y, false);
       box[0] = YGNodeLayoutGetLeft(y);
       box[1] = YGNodeLayoutGetTop(y);
       box[2] = YGNodeLayoutGetWidth(y);
       box[3] = YGNodeLayoutGetHeight(y);
-    } else if (!hadBox) {
-      continue;
     }
     const bool resized = !hadBox || old[2] != box[2] || old[3] != box[3];
     hooks_->visit(k, frame);
     if (isStack(k)) {
       readKids(k, box[2], box[3]);
+      k->bodyDirty = false;
     } else if (resized || k->bodyDirty || refs) {
       hooks_->layoutLeafBody(k, box[2], box[3]);
     }

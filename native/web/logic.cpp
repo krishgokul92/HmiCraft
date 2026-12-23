@@ -488,6 +488,8 @@ EMSCRIPTEN_KEEPALIVE const char* artz_logic_load(int p, const uint8_t* bytes, in
     return v != nullptr && v->isBoolean() && v->asBoolean();
   };
   if (flag("feeds")) po.feeds = &s->feeds;
+  const Value* simulate = field(o, "simulate");
+  po.simulate = simulate == nullptr || !simulate->isBoolean() || simulate->asBoolean();
   if (flag("clock")) po.clock = [p]() { return jsClock(p); };
   if (flag("utcOffset")) po.utcOffsetMinutes = [p](double epochMs) { return jsUtcOffset(p, epochMs); };
   // CSV files that are being read, or could not be read: `{id: {pending, silent, error}}`.
@@ -590,11 +592,14 @@ EMSCRIPTEN_KEEPALIVE const char* artz_logic_call(int p, const char* json, int si
   } else if (name == "dispatch") {
     player.dispatch(arg(1));
   } else if (name == "setDataOverride") {
-    player.setDataOverride(str(1), arg(2).isNone() ? Value::null() : arg(2));
+    // Null clears (05 § 5.9).
+    player.setDataOverride(str(1), arg(2).isNull() ? Value() : arg(2));
   } else if (name == "canFrame") {
     player.canFrame(arg(1));
   } else if (name == "canReplay") {
     player.canReplay(arg(1), arg(2).isNumber() ? num(2) : 1, arg(3).isBoolean() && arg(3).asBoolean());
+  } else if (name == "simulate") {
+    player.simulate(arg(1).isBoolean() && arg(1).asBoolean());
   } else if (name == "canSimulate") {
     return give(Value::boolean(player.canSimulate(str(1), str(2), arg(3).isBoolean() && arg(3).asBoolean())));
   } else if (name == "control") {
@@ -630,7 +635,8 @@ EMSCRIPTEN_KEEPALIVE const char* artz_logic_call(int p, const char* json, int si
     const bool isPaused = paused != nullptr && paused->isBoolean() && paused->asBoolean();
     out.set("t", Value::number(player.time()))
         .set("paused", *paused)
-        .set("timeScale", isPaused ? Value::number(0) : *field(play, "timeScale"));
+        .set("timeScale", isPaused ? Value::number(0) : *field(play, "timeScale"))
+        .set("simulated", *field(play, "simulated"));
     const Value clips = player.clips();
     if (!clips.isNone() && !clips.isNull()) out.set("clips", clips);
     const Value feeds = player.feeds();

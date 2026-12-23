@@ -36,7 +36,7 @@ const sources: PresetSources & ValueKindSources = {
   stateGroups: () => GROUPS,
   tokensFor: () => [],
   stringKeys: () => [],
-  addStringKey: () => {},
+  addStringKey: () => true,
 };
 
 const parses = (source: string): boolean => parse(source).ok;

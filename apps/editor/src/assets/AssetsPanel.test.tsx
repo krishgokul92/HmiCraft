@@ -165,7 +165,7 @@ describe('07.11 asset inspector', () => {
   };
 
   it('edits image maxSize, mipmaps and premultiplied (02 § 2.12)', () => {
-    const { actions } = mount();
+    const { actions, store } = mount();
     const insp = open('logo.png');
     expect(within(insp).getByText('Home')).toBeTruthy();
     // Its size, and the decoded size (the same without maxSize).
@@ -181,6 +181,11 @@ describe('07.11 asset inspector', () => {
       'asset:ast_logo:maxSize',
     );
     expect(actions.breakCoalescing).toHaveBeenCalled();
+    act(() => {
+      store.apply(M.setDocField('ast_logo', '/maxSize', 256, 'Change maxSize'));
+      useEditor.setState({ revision: 1 });
+    });
+    expect(maxSize.value).toBe('256');
     fireEvent.focus(maxSize);
     fireEvent.change(maxSize, { target: { value: '' } });
     fireEvent.blur(maxSize);

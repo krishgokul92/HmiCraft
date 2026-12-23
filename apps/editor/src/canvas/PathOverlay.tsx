@@ -6,6 +6,7 @@
 import { formatPathData, transformPath } from '@hmicraft/schema';
 
 import type { NodeData } from '../project/nodes';
+import { editStartsNow } from '../state/recording';
 import type { CanvasEngine } from './engine';
 import { apply } from './geometry';
 import type { PathDraftView } from './path-editing';
@@ -29,11 +30,14 @@ export function PathOverlay({
   const toScreen = (p: readonly [number, number]) => designToScreen(view, p);
   let anchors: React.ReactNode = null;
   if (editable && !draft && engine && selected?.type === 'path') {
-    const d = selected.props?.['d'];
+    // The path that dragging a point changes: a pinned state's or a key's, else the design's.
+    const starts = editStartsNow(engine.docId, (id, prop) => engine.displayed(id, prop));
+    const d = starts.value(selected, 'd');
     const box = engine.layoutBox(selected.id);
     const world = engine.worldMatrix(selected.id);
     if (typeof d === 'string' && box && world) {
-      const pts = pathAnchors(d, selected.props?.['viewBox'] ?? null, box.width, box.height);
+      const viewBox = starts.value(selected, 'viewBox') ?? null;
+      const pts = pathAnchors(d, viewBox, box.width, box.height);
       anchors = (
         <g className="path-anchors">
           {pts.map((a) => {

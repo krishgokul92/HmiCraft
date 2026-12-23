@@ -25,6 +25,12 @@
 .vec3-parts input.num {
   width: 100%;
   min-width: 0;
+  padding: 3px 4px;
+}
+
+/* Three numbers in a row need the room that other rows keep for the reset button. */
+.inspector .prop-row:has(.vec3-parts):not(:has(> .reset)) {
+  padding-right: 0;
 }
 
 /* Un-overridden material fields show the glTF value, greyed. */

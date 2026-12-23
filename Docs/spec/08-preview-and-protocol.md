@@ -72,6 +72,7 @@ The editor↔player protocol is the same over MessageChannel and WebSocket. On W
 | `canFrame` | `{ id, extended?, data }` | A CAN frame from the editor's CAN tab (P1, [05 § 5.9.1](05-runtime-semantics.md#591-can-signals-p1)); `data` is hex |
 | `canReplay` | `{ frames: [{ t, id, extended?, data }], speed?, loop? } \| null` | Plays a recording (P1): `t` in ms from its start, `speed` (`1`), `loop` (`false`); `null` stops it |
 | `canSimulate` | `{ message, source, on }` | Turns the simulated bus back on (or off) for one message of the data document named `source` (P1) |
+| `simulate` | `{ on }` | Turns all simulation on or off: signal waves, CSV sequences and the simulated bus (an extension, [05 § 5.9](05-runtime-semantics.md#59-data-simulation)). `init` can carry `simulate: false` to start without it |
 | `ping` | `{}` | |
 
 ### Player → editor
@@ -84,7 +85,7 @@ The editor↔player protocol is the same over MessageChannel and WebSocket. On W
 | `trace` | `{ t, kind: "event" \| "trigger" \| "action" \| "state" \| "nav" \| "data", path?, detail }`. `path` is the global instance or node path ([05 § 5.17](05-runtime-semantics.md#517-instance-and-node-paths)). Node events (pointer, drag, scroll, `emit`) are always traced; document-level events only when a trigger handles them; `data` only for explicit writes and overrides, not for simulated signal ticks. At most 200/s; the excess is collapsed into one `{ kind: "dropped", count }` per second. |
 | `perf` | `{ fps, frameP50, frameP95, drawCalls, triangles, textureMB, bindings, nodes? }` once per second, while `perfHud`, `perf` or `inspect` is on |
 | `picked` | `{ nodePath \| null, paths? }` (Inspect mode tap): the top-most node that can be hit, and every node under the tap, top-most first. A tap on a model in a `viewport3d` picks the scene node, or the glTF part as `…/<modelId>#<part>`. |
-| `snapshot` | `{ t, navigators: [{ host, stack }], states: { [instancePath]: { [group]: state } }, values: { [nodePath]: { [prop]: { value, layer } } }, data?: { [dataPath]: value }, overlays?: [{ id, component, path }], feeds?: [{ source, url, state, received }], can?: { seq, frames: [{ seq, t, dir, id, extended, data }], messages: [{ source, name, simulated, frames }] }, paused?, timeScale? }`. `feeds` and `can` are extensions (P1 data feeds and CAN): `can.frames` are the logged frames after `includeCan` (at most 500), `dir` is `sim`, `in` or `out`. |
+| `snapshot` | `{ t, navigators: [{ host, stack }], states: { [instancePath]: { [group]: state } }, values: { [nodePath]: { [prop]: { value, layer } } }, data?: { [dataPath]: value }, overlays?: [{ id, component, path }], feeds?: [{ source, url, state, received }], can?: { seq, frames: [{ seq, t, dir, id, extended, data }], messages: [{ source, name, simulated, silent?, frames }] }, paused?, timeScale?, simulated? }`. `feeds` and `can` are extensions (P1 data feeds and CAN): `can.frames` are the logged frames after `includeCan` (at most 500), `dir` is `sim`, `in` or `out`. |
 | `error` | `{ code, message }` (fatal: the player stopped) |
 | `pong` | `{}` |
 
@@ -130,7 +131,7 @@ Screen Wake Lock needs HTTPS, so it is unavailable. The URL page tells the user 
 
 ## 8.5 External data feed (P1)
 
-A data document can name a WebSocket feed ([02 § 2.13](02-data-model.md#213-data-sources)). The **player** connects to it as a client, which lets a simulator, test rig or bridge script push live values.
+A data document can name a WebSocket feed ([02 § 2.13](02-data-model.md#213-data-sources)). The **player** connects to it as a client, which lets a simulator, test rig or bridge script push live values. An address with a space or a backslash is refused: programs do not agree on which computer such an address names.
 
 **Feed → player:**
 
@@ -151,13 +152,15 @@ The player decodes incoming frames with the catalog of the feed's document; with
 
 Rules:
 
+- **The user allows an address before anything connects to it.** A project can come from someone else, and its feed names a computer that this one then calls, and may send what the prototype writes. So an enabled feed that came with the project waits: Play, "Preview on device" and _Play in a Windows program_ start without it, and the player does not hear of it. A bar above the prototype (and the preview dialog, and the Data panel) names the computer and the address, in the letters the network uses and without a password in it, and has **Allow**. Allowing it starts the prototype again, with the feed. An address that the user types in the Data panel, or turns on there, is allowed; Claude cannot turn a feed on ([11 § 11.4](11-agent.md#114-edits)).
+- The answer counts for one project folder and one address, and separately for **Send writes**. It is kept on this computer (as a hash, since an address may hold a password), never in the project: a project cannot bring its own.
 - Incoming values are applied as **overrides** ([05 § 5.9](05-runtime-semantics.md#59-data-simulation)) in phase 4.
 - Paths outside the document's branch, unknown paths and type mismatches are rejected with one `feed.rejected` warning per path. Messages that aren't valid `set`/`batch` JSON are ignored with a warning. `value: null` clears that path's feed override.
 - The player auto-reconnects (backoff from 0.5 s, doubling, max 5 s). Connection changes are traced as `feed.open`/`feed.closed` and logged. The Data panel shows each feed's state (`connecting`, `open`, `closed`) with message counts, from `snapshot.feeds`.
-- In-editor Play restarts when the set of enabled feed URLs changes, because the Play page's CSP is fixed when the page loads ([09 § 9.7](09-architecture.md#97-security-and-privacy)).
+- In-editor Play restarts when the set of feeds it connects changes, because the Play page's CSP is fixed when the page loads ([09 § 9.7](09-architecture.md#97-security-and-privacy)).
 - In device preview, `127.0.0.1` means the device itself. The editor warns when a feed URL uses loopback while devices are connected.
 - CAN frames come through `can` messages (above); `tools/can-bridge/` has an example bridge for python-can, which reaches most USB CAN adapters. Bridges to SOME/IP or VSS are **outside v1**: the feed's JSON shape is simple enough that a short script can adapt them.
-- **HmiCraft Player for Windows** (the native engine) connects feeds the same way: always in _Play › Play in a Windows program_, as Play in the editor does, and in a _Deploy › Windows_ folder when its **Data feeds** option is on (off by default, as in web export; `feeds = on` in `player.cfg`).
+- **HmiCraft Player for Windows** (the native engine) connects feeds the same way: in _Play › Play in a Windows program_ those the user allowed, as Play in the editor does, and in a _Deploy › Windows_ folder when its **Data feeds** option is on (off by default, as in web export; `feeds = on` in `player.cfg`). With the option off the package holds no feed's address; with it on, the dialog names the addresses.
 
 ## 8.6 Web export (P1)
 
@@ -176,7 +179,7 @@ export/
 - **Options:** start screen, device profile, theme, locale, data feeds on/off (off by default), and a "Prototype" badge (on by default).
 - **Output is deterministic:** the same project and options give byte-identical files.
 - **Serving:** must be served over HTTP(S). `file://` is not supported because browsers block `fetch` there; README.txt explains this.
-- No editor metadata (`editor` fields, guides) and no unused assets are exported. An asset is used if its id (for fonts, its family) appears in a bundled document or the project document. `player/decoders/` is included only when a model or `.ktx2` asset is used. With data feeds off, `feed` is removed from data documents.
+- No editor metadata (`editor` fields, guides) and no unused assets are exported. An asset is used if its id (for fonts, its family) appears in a bundled document or the project document. `player/decoders/` is included only when a model or `.ktx2` asset is used. With data feeds off, `feed` is removed from data documents; a feed that is not enabled always is. The notes of a CAN catalog are removed too: `catalog` (the DBC file's name) and every `comment`. The packages of a kit and of a Windows deploy follow the same rules.
 - The options are stored in a config script in `index.html`.
 - The target folder must be empty or hold an earlier export; the earlier export's leftover files go to the trash. A folder inside the project is refused.
 - A web export is a **prototype**, not a production runtime. The production runtime is v2 ([10 § 10.6](10-roadmap.md#106-v2-outlook)).

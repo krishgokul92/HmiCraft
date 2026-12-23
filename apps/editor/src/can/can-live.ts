@@ -21,6 +21,8 @@ export interface LiveMessage {
   name: string;
   id: number;
   simulated: boolean;
+  /** Its time limit is over: fields of it have no value (05 § 5.9.1). */
+  silent?: boolean;
   frames: number;
 }
 
@@ -134,6 +136,7 @@ function sameMessages(a: readonly LiveMessage[], b: readonly LiveMessage[]): boo
         m.source === b[i]!.source &&
         m.name === b[i]!.name &&
         m.simulated === b[i]!.simulated &&
+        m.silent === b[i]!.silent &&
         m.frames === b[i]!.frames,
     )
   );

@@ -29,10 +29,14 @@ import {
   removeGuidesTo,
   removeOverridesTargeting,
   removeTracksTargeting,
+  setAt,
 } from './draft-utils';
+import { isExpressionKey, renameNodesInExpression } from './expr-rewrite';
 import { nodeRenameEdits } from './node-rename';
 import { KIND_SUFFIX, docIdOf, normalizeRelPath } from './paths';
 import { typeInfo } from './props-info';
+import { inFlow, pack, unpack, withEdits, withValues, type Boxes, type Regrouped } from './regroup';
+import { pathTaken } from './snapshot';
 import {
   IDENTITY_MATRIX,
   invertAffine,
@@ -264,48 +268,88 @@ function countLabel(verb: string, locs: readonly { node: JsonObject }[]): string
     : `${verb} ${locs.length} nodes`;
 }
 
-/** Rewrites node references (`target`, `host` node paths, `guide`) to nodes that were remapped. */
-function remapRefs(value: JsonValue, map: ReadonlyMap<string, string>): JsonValue {
-  if (Array.isArray(value)) return value.map((v) => remapRefs(v, map));
+/** New ids and names of copied nodes, by their old ones. */
+interface Copied {
+  readonly ids: ReadonlyMap<string, string>;
+  readonly names: ReadonlyMap<string, string>;
+}
+
+/** Rewrites references to nodes that were copied: `target`, `host`, `guide` and `nodes.<name>`. */
+function remapRefs(value: JsonValue, to: Copied): JsonValue {
+  if (Array.isArray(value)) return value.map((v) => remapRefs(v, to));
   if (!isJsonObject(value)) return value;
   const out: JsonObject = {};
   for (const [k, v] of Object.entries(value)) {
-    if ((k === 'target' || k === 'host') && typeof v === 'string') {
-      const [first, ...rest] = v.split('/');
-      const mapped = first === undefined ? undefined : map.get(first);
-      out[k] = mapped === undefined ? v : [mapped, ...rest].join('/');
-    } else if (k === 'guide' && typeof v === 'string') out[k] = map.get(v) ?? v;
-    else out[k] = remapRefs(v, map);
+    if (typeof v !== 'string') out[k] = remapRefs(v, to);
+    else if (k === 'target' || k === 'host') {
+      const [first = '', ...rest] = v.split('/');
+      out[k] = [to.ids.get(first) ?? first, ...rest].join('/');
+    } else if (k === 'guide') out[k] = to.ids.get(v) ?? v;
+    else out[k] = (isExpressionKey(k) && renameNodesInExpression(v, to.names)) || v;
   }
   return out;
 }
 
-/**
- * Deep copy of a subtree with new node ids (unique in `ids`) and names made unique in `names`.
- * Both sets are updated. Returns the copy and the old → new id map.
- */
-function copySubtree(
-  node: JsonObject,
-  ids: Set<string>,
-  names: Set<string>,
+/** Deep copies of nodes with ids and names that are not taken; both sets are updated. */
+function renewed(
+  nodes: readonly JsonObject[],
+  takenIds: Set<string>,
+  takenNames: Set<string>,
   rng: Rng | undefined,
-  map: Map<string, string> = new Map(),
-): JsonObject {
-  const copy = cloneJson(node);
-  walkSubtree(copy, (n) => {
-    const oldId = n['id'];
-    const newId = generateUniqueId(ID_PREFIX.node, (id) => ids.has(id), rng);
-    ids.add(newId);
-    if (typeof oldId === 'string') map.set(oldId, newId);
-    n['id'] = newId;
-    const name = n['name'];
-    if (typeof name === 'string') {
-      const unique = uniqueName(name, (x) => names.has(x));
-      names.add(unique);
-      n['name'] = unique;
-    }
+): { copies: JsonObject[]; to: Copied } {
+  const ids = new Map<string, string>();
+  const names = new Map<string, string>();
+  const copies = nodes.map((node) => cloneJson(node));
+  for (const copy of copies)
+    walkSubtree(copy, (n) => {
+      const id = generateUniqueId(ID_PREFIX.node, (x) => takenIds.has(x), rng);
+      takenIds.add(id);
+      ids.set(String(n['id']), id);
+      n['id'] = id;
+      const name = n['name'];
+      if (typeof name !== 'string') return;
+      const free = uniqueName(name, (x) => takenNames.has(x));
+      takenNames.add(free);
+      if (!names.has(name)) names.set(name, free);
+      n['name'] = free;
+    });
+  return { copies, to: { ids, names } };
+}
+
+/**
+ * Copies of nodes for a document. What one of them refers to among them is the copy: a copied
+ * button works on the copied lamp.
+ */
+function copyNodes(base: JsonObject, nodes: readonly JsonObject[], rng?: Rng): JsonObject[] {
+  const { copies, to } = renewed(nodes, collectNodeIds(base), collectNodeNames(base), rng);
+  return copies.map((c) => remapRefs(c, to) as JsonObject);
+}
+
+/** A copy a little away from the original; not on an axis where something else decides. */
+function nudged(node: JsonObject, parent: JsonObject | undefined, by?: Position): JsonObject {
+  if (by === undefined || is3d(node) || (parent && inFlow(parent, node))) return node;
+  const props = isJsonObject(node['props']) ? node['props'] : {};
+  const next: JsonObject = {};
+  for (const pos of ['x', 'y'] as const) {
+    const v = props[pos] ?? 0;
+    if (typeof v === 'number') next[pos] = v + by[pos];
+  }
+  return { ...node, props: { ...props, ...next } };
+}
+
+/** Throws when a node, or one inside it, cannot be a child of `parent`. */
+function checkFits(node: JsonObject, parent: JsonObject): void {
+  const info = typeInfo(String(parent['type']));
+  if (!info.container) throw new Error(`"${String(parent['id'])}" cannot have children`);
+  walkSubtree(node, (n) => {
+    const t = String(n['type']);
+    if (getNodeTypeDef(t)?.rootOnly === true)
+      throw new Error(`A ${t} node can only be the root of its document`);
+    if (typeInfo(t).dimension !== info.dimension)
+      throw new Error(
+        `A ${typeInfo(t).dimension ?? 'unknown'} node (${t}) cannot go into a ${info.dimension ?? 'unknown'} parent`,
+      );
   });
-  return remapRefs(copy, map) as JsonObject;
 }
 
 // ---- nodes -------------------------------------------------------------------------------------
@@ -331,19 +375,11 @@ export function insertNode(
     run(draft) {
       const base = baseData(draft, docId);
       const parentLoc = locate(base, parentId);
-      const parentInfo = typeInfo(String(parentLoc.node['type']));
-      if (!parentInfo.container) throw new Error(`"${parentId}" cannot have children`);
+      checkFits(node, parentLoc.node);
       const ids = collectNodeIds(base);
       const names = collectNodeNames(base);
       const copy = cloneJson(node);
       walkSubtree(copy, (n) => {
-        const t = String(n['type']);
-        if (getNodeTypeDef(t)?.rootOnly === true)
-          throw new Error(`A ${t} node can only be the root of its document`);
-        if (typeInfo(t).dimension !== parentInfo.dimension)
-          throw new Error(
-            `A ${typeInfo(t).dimension ?? 'unknown'} node (${t}) cannot go into a ${parentInfo.dimension ?? 'unknown'} parent`,
-          );
         const nid = n['id'];
         if (typeof nid !== 'string' || ids.has(nid))
           throw new Error(`Node id "${String(nid)}" is already used`);
@@ -434,6 +470,34 @@ export function moveNodes(
   };
 }
 
+/**
+ * Pastes copies of nodes, on top in `parentId`, with new ids and free names (04 § 4.2). They may
+ * come from another document. One undo entry.
+ */
+export function pasteNodes(
+  docId: DocId,
+  parentId: string,
+  nodes: readonly JsonObject[],
+  opts: { rng?: Rng; offset?: Position } = {},
+): CommandWithResult<{ newIds: string[] }> {
+  const result = { newIds: [] as string[] };
+  return {
+    label: nodes.length === 1 ? 'Paste' : `Paste ${nodes.length} nodes`,
+    result,
+    run(draft) {
+      const base = baseData(draft, docId);
+      const parent = locate(base, parentId);
+      for (const n of nodes) checkFits(n, parent.node);
+      const copies = copyNodes(base, nodes, opts.rng);
+      result.newIds = copies.map((c) => String(c['id']));
+      if (copies.length > 0)
+        ensureChildren(at(draftData(draft, docId), parent.path)).push(
+          ...copies.map((c) => nudged(c, parent.node, opts.offset)),
+        );
+    },
+  };
+}
+
 /** Copies nodes next to their originals with new ids and suffixed names (04 § 4.2). */
 export function duplicateNodes(
   docId: DocId,
@@ -448,96 +512,111 @@ export function duplicateNodes(
       const base = baseData(draft, docId);
       const locs = locateAll(base, nodeIds);
       this.label = countLabel('Duplicate', locs);
-      const ids = collectNodeIds(base);
-      const names = collectNodeNames(base);
-      const copies = locs.map((loc) => {
-        let copy = copySubtree(loc.node, ids, names, opts.rng);
-        if (opts.offset !== undefined && !is3d(copy)) {
-          const props = isJsonObject(copy['props']) ? copy['props'] : {};
-          const x = typeof props['x'] === 'number' ? props['x'] : 0;
-          const y = typeof props['y'] === 'number' ? props['y'] : 0;
-          copy = withPosition(copy, { x: x + opts.offset.x, y: y + opts.offset.y });
-        }
-        return { loc, copy };
-      });
-      result.newIds = copies.map((c) => String(c.copy['id']));
+      const copies = copyNodes(
+        base,
+        locs.map((l) => l.node),
+        opts.rng,
+      );
+      result.newIds = copies.map((c) => String(c['id']));
       const doc = draftData(draft, docId);
-      for (const { loc, copy } of [...copies].reverse()) {
+      for (const [i, loc] of [...locs.entries()].reverse()) {
+        const copy = nudged(copies[i] as JsonObject, loc.parent, opts.offset);
         ensureChildren(at(doc, parentPath(loc))).splice(loc.index + 1, 0, copy);
       }
     },
   };
 }
 
+/** Options of `groupNodes`. */
+export interface GroupOptions {
+  name?: string;
+  id?: string;
+  rng?: Rng;
+  /**
+   * Measured boxes of the nodes in their parent. Needed in a stack or grid, and for nodes with a
+   * `fill` size or with different constraints.
+   */
+  boxes?: Boxes;
+  /** More props of the group, e.g. those of a stack. */
+  props?: JsonObject;
+  /** The order of the nodes in the group. Default: their order in the parent. */
+  order?: readonly string[];
+  label?: string;
+}
+
 /**
- * Wraps nodes in a new group, placed where the topmost selected sibling was, in the parent of the
- * first selected node. `x`/`y` position the group; `childPositions` the nodes inside it. In a 3D
- * scene the group is a `group3d` with the identity transform (`x`/`y` and `childPositions` are
- * ignored), so the nodes stay where they are.
+ * Wraps sibling nodes in a new group, at the place of the topmost one in the tree. They stay where
+ * they are on the screen, at rest, in states and in animations (regroup.ts). In a 3D scene the
+ * group is a `group3d` with the identity transform.
  */
 export function groupNodes(
   docId: DocId,
   nodeIds: readonly string[],
-  opts: Position & {
-    childPositions?: Readonly<Record<string, Position>>;
-    name?: string;
-    id?: string;
-    rng?: Rng;
-  },
+  opts: GroupOptions = {},
 ): CommandWithResult<{ groupId: string }> {
   const result = { groupId: '' };
   return {
-    label: `Group ${nodeIds.length} node${nodeIds.length === 1 ? '' : 's'}`,
+    label: opts.label ?? `Group ${nodeIds.length} node${nodeIds.length === 1 ? '' : 's'}`,
     result,
     run(draft) {
       const base = baseData(draft, docId);
       const locs = locateAll(base, nodeIds);
-      if (locs.length === 0) throw new Error('Nothing to group');
-      const first = locs[0] as NodeLocation;
-      const target = parentPath(first);
-      const siblings = locs.filter((l) => l.parent === first.parent);
-      const top = siblings.reduce((a, b) => (b.index > a.index ? b : a));
-      const index = top.index - siblings.filter((l) => l.index < top.index).length;
+      const first = locs[0];
+      if (first?.parent === undefined) throw new Error('Nothing to group');
+      if (locs.some((l) => l.parent !== first.parent))
+        throw new Error('Only nodes with the same parent can be grouped');
       const ids = collectNodeIds(base);
       const id = opts.id ?? generateUniqueId(ID_PREFIX.node, (x) => ids.has(x), opts.rng);
       if (ids.has(id) || !isValidId(id, ID_PREFIX.node))
         throw new Error(`Invalid or used node id "${id}"`);
       const names = collectNodeNames(base);
       const name = uniqueName(opts.name ?? 'group', (x) => names.has(x));
-      const group: JsonObject = is3d(first.node)
-        ? { id, type: 'group3d', name, children: locs.map((l) => l.node) }
-        : {
-            id,
-            type: 'group',
-            name,
-            props: { x: opts.x, y: opts.y },
-            children: locs.map((l) =>
-              withPosition(l.node, opts.childPositions?.[String(l.node['id'])]),
-            ),
-          };
       const doc = draftData(draft, docId);
+      let group: JsonObject = { id, type: 'group3d', name };
+      let nodes: readonly JsonObject[] = locs.map((l) => l.node);
+      if (!is3d(first.node)) {
+        const own = opts.props ?? {};
+        const arranges = own['layout'] !== undefined && own['layout'] !== 'absolute';
+        const packed = pack(base, first.parent, nodes, opts.boxes, arranges);
+        group = withValues({ id, type: 'group', name }, { ...own, ...packed.props });
+        nodes = packed.nodes.map((n, i) => withEdits(n, locs[i]!.path, packed.edits));
+        moveRecorded(base, doc, packed);
+      }
+      const order = opts.order;
+      if (order !== undefined)
+        nodes = [...nodes].sort(
+          (a, b) => order.indexOf(String(a['id'])) - order.indexOf(String(b['id'])),
+        );
       removeLocations(doc, locs);
-      const targetPath = [...target];
-      for (const l of [...locs].sort((a, b) => comparePaths(b.path, a.path)))
-        adjustForRemoval(targetPath, l.path);
-      ensureChildren(at(doc, targetPath)).splice(index, 0, group);
+      const index = Math.max(...locs.map((l) => l.index)) - locs.length + 1;
+      ensureChildren(at(doc, parentPath(first))).splice(index, 0, {
+        ...group,
+        children: [...nodes],
+      });
       result.groupId = id;
     },
   };
 }
 
+/** Moves what states, animations and actions write for regrouped nodes along with them. */
+export function moveRecorded(
+  base: JsonObject,
+  doc: JsonObject,
+  { edits, placed }: Pick<Regrouped, 'edits' | 'placed'>,
+): void {
+  for (const e of edits) setAt(doc, e.path, e.value);
+  removeOverridesTargeting(base, doc, placed, ['x', 'y']);
+  removeTracksTargeting(base, doc, placed, ['x', 'y']);
+}
+
 /**
- * Replaces groups by their children; `positions` gives the children's new x/y in the parent.
- * A `group3d`'s literal transform is composed into its children's, so they stay where they are
- * (the reparenting rule in transform3d.ts: a group or child with a bound or token transform
- * leaves the child's props as they are). State overrides and animation tracks that targeted the
- * removed groups are removed too (03 § 3.4–3.5).
+ * Replaces groups by their children, which stay where they are (regroup.ts; for that, `boxes`
+ * holds the measured boxes of the groups and their children, each in its parent). A `group3d`'s
+ * literal transform is composed into its children's (the reparenting rule in transform3d.ts: a
+ * group or child with a bound or token transform leaves the child's props as they are). State
+ * overrides and animation tracks that targeted the removed groups are removed too (03 § 3.4–3.5).
  */
-export function ungroupNodes(
-  docId: DocId,
-  groupIds: readonly string[],
-  positions?: Readonly<Record<string, Position>>,
-): Command {
+export function ungroupNodes(docId: DocId, groupIds: readonly string[], boxes?: Boxes): Command {
   return {
     label: groupIds.length === 1 ? 'Ungroup' : `Ungroup ${groupIds.length} groups`,
     run(draft) {
@@ -549,19 +628,32 @@ export function ungroupNodes(
           throw new Error(`"${String(l.node['id'])}" is not an inner group`);
       }
       const set = new Set(groupIds);
+      const tops = topLevel(all);
+      const doc = draftData(draft, docId);
       const flatten = (node: JsonObject): JsonObject[] =>
         childrenOf(node).flatMap((c) => {
           const inner = set.has(String(c['id'])) && isGroup(c) ? flatten(c) : [c];
-          if (node['type'] !== 'group3d') return inner;
           const group = literalMatrix(node['props']);
           if (group === null) return inner;
           return inner.map((k) => withProps(k, reparentProps(k['props'], group)));
         });
-      const doc = draftData(draft, docId);
-      for (const loc of topLevel(all).sort((a, b) => comparePaths(b.path, a.path))) {
-        const kids = flatten(loc.node).map((c) => withPosition(c, positions?.[String(c['id'])]));
+      let freed: readonly (readonly JsonObject[])[];
+      if (tops.some((l) => is3d(l.node))) freed = tops.map((l) => flatten(l.node));
+      else {
+        const out = unpack(
+          base,
+          tops.map((l) => ({ parent: l.parent as JsonObject, group: l.node })),
+          set,
+          boxes,
+        );
+        freed = out.nodes.map((nodes) =>
+          nodes.map((n) => withEdits(n, locate(base, String(n['id'])).path, out.edits)),
+        );
+        moveRecorded(base, doc, out);
+      }
+      for (const [i, loc] of [...tops.entries()].reverse()) {
         const parent = at(doc, parentPath(loc));
-        ensureChildren(parent).splice(loc.index, 1, ...kids);
+        ensureChildren(parent).splice(loc.index, 1, ...(freed[i] as JsonObject[]));
         if (Array.isArray(parent['children']) && parent['children'].length === 0)
           delete parent['children'];
       }
@@ -815,18 +907,12 @@ export function duplicateDocument(
         data['name'] = uniqueName(name, (x) => taken.has(x));
       } else if (typeof name === 'string') data['name'] = `${name} copy`;
       if (isJsonObject(data['root'])) {
-        const map = new Map<string, string>();
-        data['root'] = copySubtree(
-          data['root'],
-          collectNodeIds(doc.data),
-          new Set(),
-          opts.rng,
-          map,
-        );
-        data = remapRefs(data, map) as JsonObject;
+        const ids = collectNodeIds(doc.data);
+        const { copies, to } = renewed([data['root']], ids, new Set(), opts.rng);
+        data = remapRefs({ ...data, root: copies[0] as JsonObject }, to) as JsonObject;
       }
       const path = normalizeRelPath(
-        opts.path ?? copyPath(doc.path, doc.kind, (p) => draft.base.docByPath(p) !== undefined),
+        opts.path ?? copyPath(doc.path, doc.kind, (p) => pathTaken(draft.base, p)),
       );
       this.label = `Duplicate ${typeof name === 'string' ? name : KIND_LABEL[doc.kind]}`;
       draft.addDoc({ id, kind: doc.kind, path, data });

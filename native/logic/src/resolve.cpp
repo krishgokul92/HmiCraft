@@ -104,10 +104,9 @@ class Resolution {
         }
         bindingError(prop, r.code, r.message, r.start, r.end);
       }
-      // In error, the fallback fills the placeholder; without one it stays as written.
+      // In error, the fallback fills the placeholder, else two dashes: nothing is known.
       const Value* fallback = field(arg, "fallback");
-      if (fallback == nullptr) return false;
-      *out = *fallback;
+      *out = fallback != nullptr ? *fallback : text("--");
       return true;
     }
     *out = arg;
@@ -126,6 +125,7 @@ class Resolution {
       *out = r.value;
       return true;
     }
+    nothing = (def.type == "text" || def.type == "boolean") && r.value.isNull();
     Value c;
     if (!coerce(r.value, def.target, &c)) {
       // Coercion errors carry no position: widen them to the whole binding.
@@ -175,6 +175,8 @@ class Resolution {
   }
 
   const ResolveContext& ctx;
+  /** The binding read last gave `null` to a text or a yes/no. */
+  bool nothing = false;
   bool usesTokens = false;
   bool usesStrings = false;
   std::vector<ResolveWarning> warnings;
@@ -188,6 +190,13 @@ uint32_t sourceLengthOf(const Value& binding, const ResolveContext& ctx) {
   const ExprModule& code = ctx.bundle->package().expressions();
   return static_cast<uint32_t>(ref) < code.programCount() ? code.sourceLength(static_cast<uint32_t>(ref))
                                                           : 0;
+}
+
+/** `visible`, also of a part of a 3D model. */
+bool isCondition(const PropDef& def) {
+  const std::string& n = def.name;
+  return n == "visible" || (n.size() > 8 && n.compare(n.size() - 8, 8, ".visible") == 0 &&
+                            def.type == "boolean");
 }
 
 /** The result of `resolveOne`: false keeps the fallback. */
@@ -208,19 +217,27 @@ bool resolveOne(Resolution& r, const PropDef& def, const Value& authored, Resolv
     Value bound;
     const bool ok =
         r.bindValue(def, expressionOf(authored), sourceLengthOf(authored, r.ctx), &bound);
-    if (ok && isValidLiteral(def, bound)) {
+    const Value* fallback = field(authored, "fallback");
+    // 06 § 6.6: `null` is an empty text or a no, or the `fallback` if there is one.
+    const bool instead = ok && r.nothing && fallback != nullptr;
+    if (ok && !instead && isValidLiteral(def, bound)) {
       *out = {bound, Layer::kAuthored};
       return true;
     }
-    if (ok) {
+    if (ok && !instead) {
       r.bindingError(def.name, "expr.assign",
                      "Cannot assign " + toJson(bound) + " to a " + def.type + " prop", 0,
                      sourceLengthOf(authored, r.ctx));
     }
     // 02 § 2.3: while the expression errors use `fallback`, else L0.
-    const Value* fallback = field(authored, "fallback");
-    if (fallback == nullptr) return false;
-    value = *fallback;
+    if (fallback != nullptr) {
+      value = *fallback;
+    } else if (isCondition(def)) {
+      // 05 § 5.2: a condition that cannot be decided is not met. What it shows may be a warning.
+      value = Value::boolean(false);
+    } else {
+      return false;
+    }
   } else {
     value = authored;
   }

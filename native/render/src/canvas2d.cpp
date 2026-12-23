@@ -16,6 +16,10 @@ constexpr int kFirstRampRows = 32;
 constexpr int kMostRampRows = 2048;
 /** Textures kept for the next effect of the same size. */
 constexpr size_t kPoolSize = 96;
+/** They go when no frame has needed them for this long, and sooner when they are large. */
+constexpr uint32_t kSpareFrames = 600;
+constexpr uint32_t kSpareFramesOfMuch = 10;
+constexpr size_t kMuchSpare = size_t{64} << 20;
 /** Where a shadow ends: the rest of a Gaussian is less than half a step of a color. */
 constexpr double kShadowReach = 3.25;
 /** The standard deviation of one pixel: no blur is sharper than what a pixel can show. */
@@ -179,8 +183,10 @@ bool Canvas2D::init(std::string& error) {
 }
 
 Canvas2D::~Canvas2D() {
-  for (Surface& s : pool_) destroy(s);
+  for (Spare& s : pool_) destroy(s.surface);
   for (Surface& s : later_) destroy(s);
+  for (Surface& s : *abandoned) destroy(s);
+  abandoned->clear();
   if (program_ != 0) gl.DeleteProgram(program_);
   if (rampTexture_ != 0) gl.DeleteTextures(1, &rampTexture_);
   if (samplers_[0] != 0) gl.DeleteSamplers(3, samplers_.data());
@@ -194,6 +200,9 @@ void Canvas2D::beginFrame() {
   masks.beginFrame();
   for (const Surface& s : later_) give(s);
   later_.clear();
+  for (const Surface& s : *abandoned) give(s);
+  abandoned->clear();
+  trim();
 }
 
 GLuint Canvas2D::makeTexture(GLenum format, int width, int height, GLint filter) {
@@ -217,9 +226,10 @@ void Canvas2D::bind(int unit, GLuint texture) {
 
 Surface Canvas2D::take(int width, int height, bool floats) {
   floats = floats && floatTargets_;
-  for (size_t i = 0; i < pool_.size(); i++) {
-    if (pool_[i].width == width && pool_[i].height == height && pool_[i].floats == floats) {
-      const Surface s = pool_[i];
+  // The one that was given last: what is not needed any more gets old and goes.
+  for (size_t i = pool_.size(); i-- > 0;) {
+    const Surface s = pool_[i].surface;
+    if (s.width == width && s.height == height && s.floats == floats) {
       pool_.erase(pool_.begin() + static_cast<std::ptrdiff_t>(i));
       return s;
     }
@@ -235,11 +245,27 @@ Surface Canvas2D::take(int width, int height, bool floats) {
 
 void Canvas2D::give(const Surface& s) {
   if (s.texture == 0) return;
-  pool_.push_back(s);
+  pool_.push_back({s, frame_});
   if (pool_.size() > kPoolSize) {
-    destroy(pool_.front());
+    destroy(pool_.front().surface);
     pool_.erase(pool_.begin());
   }
+}
+
+void Canvas2D::trim() {
+  const auto bytesOf = [](const Surface& s) {
+    return static_cast<size_t>(s.width) * static_cast<size_t>(s.height) * (s.floats ? 8 : 4);
+  };
+  size_t bytes = 0;
+  for (const Spare& s : pool_) bytes += bytesOf(s.surface);
+  size_t gone = 0;
+  for (; gone < pool_.size(); gone++) {
+    Spare& s = pool_[gone];
+    if (frame_ - s.frame <= (bytes > kMuchSpare ? kSpareFramesOfMuch : kSpareFrames)) break;
+    bytes -= bytesOf(s.surface);
+    destroy(s.surface);
+  }
+  pool_.erase(pool_.begin(), pool_.begin() + static_cast<std::ptrdiff_t>(gone));
 }
 
 void Canvas2D::destroy(Surface& s) {

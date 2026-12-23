@@ -360,6 +360,7 @@ describe('commands and requests', () => {
     s.editor.control('timeScale', 0.5);
     s.editor.navigate('scr_b');
     s.editor.dataOverride('data.vehicle.speed', null);
+    s.editor.simulate(false);
     s.editor.setOptions({ inspect: true, theme: 'night' });
     s.editor.highlight('root/scr_a@0/n_1');
     s.editor.assetChanged(
@@ -372,6 +373,7 @@ describe('commands and requests', () => {
       ['control', { cmd: 'timeScale', value: 0.5 }],
       ['navigate', { screen: 'scr_b' }],
       ['dataOverride', { path: 'data.vehicle.speed', value: null }],
+      ['simulate', { on: false }],
       ['setOptions', { inspect: true, theme: 'night' }],
       ['highlight', { nodePath: 'root/scr_a@0/n_1' }],
       [

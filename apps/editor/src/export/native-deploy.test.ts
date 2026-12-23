@@ -8,6 +8,7 @@ import { describe, expect, it, beforeEach } from 'vitest';
 
 import { MemoryPlatform } from '../platform/memory';
 import type { KitWritten, NativePlayOptions, NativePlayer } from '../platform/types';
+import { useFeedConsent } from '../play/feed-consent';
 import * as M from '../shell/model-commands';
 import { NativeDeployer, playerConfig, useDeployUi, type DeployOptions } from './native-deploy';
 
@@ -57,10 +58,13 @@ class FakeNative implements NativePlayer {
   }
 }
 
-function deployer(native: NativePlayer | undefined): NativeDeployer {
+function deployer(
+  native: NativePlayer | undefined,
+  more: { path: string; text: string }[] = [],
+): NativeDeployer {
   const platform = new MemoryPlatform();
   if (native !== undefined) platform.native = native;
-  const { store } = M.modelApi.loadProject(documents(FIXTURE));
+  const { store } = M.modelApi.loadProject([...documents(FIXTURE), ...more]);
   const links: Record<string, string> = JSON.parse(
     readFileSync(join(FIXTURE, 'fixture.json'), 'utf8'),
   ).links;
@@ -153,6 +157,42 @@ describe('HmiCraft Player from the editor', () => {
     });
   });
 
+  it('names what shows only in a car: a design that looks as if it had a value', async () => {
+    const native = new FakeNative();
+    const danger = { kind: 'signal', wave: 'sine', min: 0, max: 2, periodMs: 1000 };
+    const lamp = {
+      id: 'n_lamp',
+      type: 'rect',
+      name: 'brakeLamp',
+      props: { opacity: { $bind: 'data.car.danger > 1 ? 1 : 0' } },
+    };
+    const doc = (format: string, more: object) =>
+      JSON.stringify({ format: `hmicraft.${format}`, formatVersion: 1, ...more });
+    const d = deployer(native, [
+      {
+        path: 'data/car.data.json',
+        text: doc('data', { id: 'ds_car', name: 'car', fields: { danger } }),
+      },
+      {
+        path: 'screens/warnings.screen.json',
+        text: doc('screen', {
+          id: 'scr_warnings',
+          name: 'Warnings',
+          root: { id: 'n_root', type: 'group', name: 'root', children: [lamp] },
+        }),
+      },
+    ]);
+    const said = () => useDeployUi.getState().status as { state: string; warnings?: string[] };
+    await d.deploy({ ...d.defaults(), target: 'qnx' });
+    expect(said().warnings).toContain(
+      'screens/warnings.screen.json: While no value comes in, brakeLamp (opacity 1) looks as if it had one',
+    );
+    // On a PC the simulation gives it values.
+    await d.deploy({ ...d.defaults(), target: 'windows' });
+    expect(said()).toMatchObject({ state: 'done' });
+    expect(said().warnings!.join()).not.toContain('brakeLamp');
+  });
+
   it('says so when the shell cannot write kits', async () => {
     const native = new FakeNative();
     const withoutKits: NativePlayer = {
@@ -165,6 +205,63 @@ describe('HmiCraft Player from the editor', () => {
     const d = deployer(withoutKits);
     expect(await d.deploy({ ...d.defaults(), target: 'android' })).toBeNull();
     expect(useDeployUi.getState().status).toMatchObject({ state: 'error' });
+  });
+
+  it('packs the address of a data feed only for a program that may connect it', async () => {
+    useFeedConsent.setState({ allowed: [] });
+    const url = 'ws://user:secret@10.1.2.3:9100';
+    const native = new FakeNative();
+    const d = deployer(native, [
+      {
+        path: 'data/zz.data.json',
+        text: JSON.stringify({
+          format: 'hmicraft.data',
+          formatVersion: 1,
+          id: 'ds_zz',
+          name: 'zz',
+          fields: { x: { kind: 'value', type: 'number', value: 0 } },
+          feed: { url, enabled: true },
+          can: {
+            catalog: 'OEM_v7.dbc',
+            messages: [
+              {
+                name: 'BMS',
+                id: 801,
+                comment: 'internal: cell limits',
+                signals: [{ name: 'CellMax', start: 0, length: 16 }],
+              },
+            ],
+          },
+        }),
+      },
+    ]);
+    const holds = (bytes: Uint8Array, text: string): boolean =>
+      Buffer.from(bytes).includes(Buffer.from(text));
+
+    // Play in a Windows program: not before the user allowed it, and it says so.
+    expect((await d.play(null)).waiting).toEqual(['data.zz (ws://user:•••@10.1.2.3:9100)']);
+    useFeedConsent.getState().allow('C:/project', [{ url, sendWrites: false }]);
+    expect((await d.play(null)).waiting).toEqual([]);
+    expect(native.plays.map((p) => holds(p.bytes, url))).toEqual([false, true]);
+
+    // Deploys: only with their option on.
+    for (const feeds of [false, true]) {
+      await d.deploy({ ...d.defaults(), feeds });
+      await d.deploy({ ...d.defaults(), target: 'qnx', feeds });
+    }
+    expect(native.deploys.map((p) => holds(p.bytes, url))).toEqual([false, true]);
+    expect(native.kits.map((files) => files.some((f) => holds(f.bytes, url)))).toEqual([
+      false,
+      true,
+    ]);
+    expect(native.kits.every((files) => files.some((f) => holds(f.bytes, 'CellMax')))).toBe(true);
+    // The notes of the DBC file stay at home in every one of them.
+    const all = [
+      ...native.plays.map((p) => p.bytes),
+      ...native.deploys.map((p) => p.bytes),
+      ...native.kits.flatMap((files) => files.map((f) => f.bytes)),
+    ];
+    expect(all.some((b) => holds(b, 'OEM_v7.dbc') || holds(b, 'cell limits'))).toBe(false);
   });
 
   it('writes nothing when the folder dialog is cancelled', async () => {
@@ -206,5 +303,11 @@ describe('HmiCraft Player from the editor', () => {
       feeds: true,
     };
     expect(playerConfig(feeds)).toContain('\nfeeds = on\n');
+    // A name of a project that came from someone else sets nothing more.
+    const config = playerConfig({ ...feeds, theme: 'night\nfullscreen = no', feeds: false });
+    expect(config).toContain('\ntheme = night fullscreen = no\n');
+    expect(config.split('\n').filter((l) => l.startsWith('fullscreen'))).toEqual([
+      'fullscreen = yes',
+    ]);
   });
 });

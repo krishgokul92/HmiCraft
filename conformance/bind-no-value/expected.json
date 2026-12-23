@@ -1,0 +1,244 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 1,
+      "values": {
+        "root/scr_main@0/n_warning": {
+          "visible": {
+            "value": true,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_pill": {
+          "opacity": {
+            "value": 0.8,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_computed/n_text": {
+          "text": {
+            "value": "25",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_default/n_text": {
+          "text": {
+            "value": "80",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_direct": {
+          "text": {
+            "value": "12.5",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_blank": {
+          "text": {
+            "value": "12.5",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_range": {
+          "text": {
+            "value": "Range 13 km",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.s": null
+      },
+      "values": {
+        "root/scr_main@0/n_warning": {
+          "visible": {
+            "value": false,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_shown": {
+          "visible": {
+            "value": true,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_unknown": {
+          "visible": {
+            "value": true,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_known": {
+          "visible": {
+            "value": false,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_pill": {
+          "opacity": {
+            "value": 1,
+            "layer": "default"
+          }
+        },
+        "root/scr_main@0/n_hidden": {
+          "opacity": {
+            "value": 0,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_computed/n_text": {
+          "text": {
+            "value": "--",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_plain/n_text": {
+          "text": {
+            "value": "--",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_given/n_text": {
+          "text": {
+            "value": "7",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_default/n_text": {
+          "text": {
+            "value": "80",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_direct": {
+          "text": {
+            "value": "--",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_blank": {
+          "text": {
+            "value": "",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_range": {
+          "text": {
+            "value": "Range -- km",
+            "layer": "authored"
+          }
+        }
+      }
+    },
+    {
+      "afterStep": 3,
+      "values": {
+        "root/scr_main@0/n_warning": {
+          "visible": {
+            "value": true,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_pill": {
+          "opacity": {
+            "value": 0.8,
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_computed/n_text": {
+          "text": {
+            "value": "75",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_plain/n_text": {
+          "text": {
+            "value": "38",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_direct": {
+          "text": {
+            "value": "37.5",
+            "layer": "authored"
+          }
+        },
+        "root/scr_main@0/n_range": {
+          "text": {
+            "value": "Range 38 km",
+            "layer": "authored"
+          }
+        }
+      }
+    }
+  ],
+  "trace": [
+    {
+      "t": 200,
+      "kind": "error",
+      "path": "root/scr_main@0/n_warning",
+      "code": "expr.type",
+      "prop": "visible"
+    },
+    {
+      "t": 200,
+      "kind": "error",
+      "path": "root/scr_main@0/n_shown",
+      "code": "expr.type",
+      "prop": "visible"
+    },
+    {
+      "t": 200,
+      "kind": "error",
+      "path": "root/scr_main@0/n_pill",
+      "code": "expr.type",
+      "prop": "opacity"
+    },
+    {
+      "t": 200,
+      "kind": "error",
+      "path": "root/scr_main@0/n_hidden",
+      "code": "expr.type",
+      "prop": "opacity"
+    },
+    {
+      "t": 200,
+      "kind": "error",
+      "path": "root/scr_main@0/n_computed",
+      "code": "expr.type",
+      "prop": "params.value"
+    },
+    {
+      "t": 200,
+      "kind": "error",
+      "path": "root/scr_main@0/n_computed/n_text",
+      "code": "expr.type",
+      "prop": "text"
+    },
+    {
+      "t": 200,
+      "kind": "error",
+      "path": "root/scr_main@0/n_plain/n_text",
+      "code": "expr.type",
+      "prop": "text"
+    },
+    {
+      "t": 200,
+      "kind": "error",
+      "path": "root/scr_main@0/n_given",
+      "code": "expr.type",
+      "prop": "params.value"
+    },
+    {
+      "t": 200,
+      "kind": "error",
+      "path": "root/scr_main@0/n_range",
+      "code": "expr.type",
+      "prop": "text"
+    }
+  ],
+  "traceKinds": ["error", "warning"]
+}

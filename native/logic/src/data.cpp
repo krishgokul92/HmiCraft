@@ -378,23 +378,85 @@ bool dataSegments(const std::string& path, std::vector<std::string>* segs) {
   return true;
 }
 
-Value getIn(const Value& tree, const std::vector<std::string>& segs, size_t from) {
-  const Value* cur = &tree;
-  for (size_t i = from; i < segs.size(); i++) {
-    const std::string& s = segs[i];
-    if (cur->isList()) {
-      if (!isIndex(s)) return Value();
-      const double index = std::strtod(s.c_str(), nullptr);
-      if (index >= cur->size()) return Value();
-      cur = &cur->item(static_cast<uint32_t>(index));
-    } else if (cur->isObject()) {
-      cur = field(*cur, s);
-      if (cur == nullptr) return Value();
-    } else {
-      return Value();
-    }
+namespace {
+
+/** The element of a list or the value of an object that a segment names, or null. */
+const Value* partOf(const Value& value, const std::string& segment) {
+  if (value.isList()) {
+    if (!isIndex(segment)) return nullptr;
+    const double index = std::strtod(segment.c_str(), nullptr);
+    return index < value.size() ? &value.item(static_cast<uint32_t>(index)) : nullptr;
   }
-  return *cur;
+  return field(value, segment);
+}
+
+/** The value at a path of segments, or null. */
+const Value* findIn(const Value& tree, const std::vector<std::string>& segs, size_t from = 0) {
+  const Value* cur = &tree;
+  for (size_t i = from; i < segs.size() && cur != nullptr; i++) cur = partOf(*cur, segs[i]);
+  return cur;
+}
+
+/** Whether `setIn` finds the place. The last segment can also be a new key of an object. */
+bool hasPlace(const Value& tree, const std::vector<std::string>& segs) {
+  const Value* cur = &tree;
+  for (size_t i = 0; i < segs.size(); i++) {
+    const Value* next = partOf(*cur, segs[i]);
+    if (next == nullptr) return cur->isObject() && i + 1 == segs.size();
+    cur = next;
+  }
+  return true;
+}
+
+/**
+ * Puts a value at a path; false if the path does not exist. As a rule a number takes the place of
+ * another one: the lists and objects around it stay then, and the cost does not depend on how
+ * many fields a data source has.
+ */
+bool put(Value& tree, const std::vector<std::string>& segs, const Value& value) {
+  if (value.isNone()) return false;
+  const Value* old = findIn(tree, segs);
+  if (old == nullptr || old->nesting() != value.nesting()) {
+    Value next;
+    if (!setIn(tree, segs, 0, value, &next)) return false;
+    tree = next;
+    return true;
+  }
+  Value* at = &tree;
+  for (const std::string& s : segs) {
+    at = at->own(partOf(*at, s));
+    if (at == nullptr) return false;
+  }
+  *at = value;
+  return true;
+}
+
+/** Whether a layer has a value for a path, or for something that the path is part of. */
+template <class Layer>
+bool covers(const Layer& layer, const std::string& path) {
+  if (layer.empty()) return false;
+  const std::string_view whole(path);
+  for (size_t end = whole.size(); end != std::string_view::npos; end = whole.rfind('.', end - 1)) {
+    if (layer.find(whole.substr(0, end)) != layer.end()) return true;
+    if (end == 0) break;
+  }
+  return false;
+}
+
+/** Whether a layer has a value for a part of what is at a path. */
+template <class Layer>
+bool coversPart(const Layer& layer, const std::string& path) {
+  if (layer.empty()) return false;
+  const std::string inside = path + ".";
+  const auto next = layer.lower_bound(inside);
+  return next != layer.end() && next->first.compare(0, inside.size(), inside) == 0;
+}
+
+}  // namespace
+
+Value getIn(const Value& tree, const std::vector<std::string>& segs, size_t from) {
+  const Value* found = findIn(tree, segs, from);
+  return found == nullptr ? Value() : *found;
 }
 
 bool setIn(const Value& tree, const std::vector<std::string>& segs, size_t from,
@@ -430,7 +492,9 @@ bool setIn(const Value& tree, const std::vector<std::string>& segs, size_t from,
 }
 
 void DataModel::build(const std::vector<Value>& docs, uint32_t randomSeed,
-                      const TableLookup& tables, std::vector<DataWarning>& warnings) {
+                      const TableLookup& tables, bool simulated,
+                      std::vector<DataWarning>& warnings) {
+  simulated_ = simulated;
   fields_.clear();
   overrides_.clear();
   can_.clear();
@@ -458,13 +522,9 @@ void DataModel::build(const std::vector<Value>& docs, uint32_t randomSeed,
   std::stable_sort(sequences_.begin(), sequences_.end(),
                    [](const Sequence& a, const Sequence& b) { return a.path < b.path; });
   base_ = out.finish();
-  for (Signal& s : signals_) {
-    Value next;
-    if (setIn(base_, s.segs, 0, Value::number(signalValue(s, 0)), &next)) base_ = next;
-  }
-  for (const Sequence& s : sequences_) {
-    Value next;
-    if (setIn(base_, s.segs, 0, sequenceValue(s, 0), &next)) base_ = next;
+  if (simulated_) {
+    for (Signal& s : signals_) put(base_, s.segs, Value::number(signalValue(s, 0)));
+    for (const Sequence& s : sequences_) put(base_, s.segs, sequenceValue(s, 0));
   }
   effective_ = base_;
 }
@@ -572,31 +632,51 @@ double DataModel::signalValue(Signal& s, double t) {
 }
 
 void DataModel::reapply() {
-  if (overrides_.empty() && can_.empty()) {
-    effective_ = base_;
-    return;
-  }
   Value tree = base_;
   std::vector<std::string> segs;
   // CAN values (05 § 5.9.1) first: the overrides win over them.
-  for (const auto& c : can_) {
-    if (!dataSegments(c.first, &segs)) continue;
-    Value next;
-    if (setIn(tree, segs, 0, c.second, &next)) tree = next;
-  }
-  for (const auto& o : overrides_) {
-    if (!dataSegments(o.first, &segs)) continue;
-    Value next;
-    if (setIn(tree, segs, 0, o.second, &next)) tree = next;
+  for (const Layer* layer : {&can_, &overrides_}) {
+    for (const auto& v : *layer) {
+      if (dataSegments(v.first, &segs)) put(tree, segs, v.second);
+    }
   }
   effective_ = tree;
 }
 
+void DataModel::show(const std::string& path, const std::vector<std::string>& segs,
+                     const Value& value) {
+  if (coversPart(overrides_, path) || coversPart(can_, path)) reapply();
+  else if (!covers(overrides_, path) && !covers(can_, path)) put(effective_, segs, value);
+}
+
+void DataModel::change(const std::string& path, const std::vector<std::string>& segs,
+                       const Value& value, std::vector<DataChange>* out) {
+  const Value* own = findIn(base_, segs);
+  if (own == nullptr || own->identical(value)) return;
+  Value previous = getIn(effective_, segs);
+  put(base_, segs, value);
+  show(path, segs, value);
+  Value now = getIn(effective_, segs);
+  if (previous.isNone()) previous = Value::null();
+  if (now.isNone()) now = Value::null();
+  if (!previous.identical(now)) out->push_back({path, previous, now});
+}
+
 bool DataModel::setCan(const std::string& path, const Value& value) {
-  const auto it = can_.find(path);
-  if (it != can_.end() && it->second.identical(value)) return false;
-  can_[path] = value;
-  reapply();
+  Value& stored = can_[path];
+  if (stored.identical(value)) return false;
+  stored = value;
+  std::vector<std::string> segs;
+  if (!dataSegments(path, &segs)) return true;
+  if (coversPart(overrides_, path)) reapply();
+  else if (!covers(overrides_, path)) put(effective_, segs, value);
+  return true;
+}
+
+bool DataModel::clearCan(const std::string& path) {
+  if (can_.erase(path) == 0) return false;
+  std::vector<std::string> segs;
+  if (dataSegments(path, &segs)) show(path, segs, getIn(base_, segs));
   return true;
 }
 
@@ -616,14 +696,25 @@ Value DataModel::get(const std::string& path) const {
 std::string DataModel::setOverride(const std::string& path, const Value& value) {
   std::vector<std::string> segs;
   if (!dataSegments(path, &segs) || segs.empty()) return "Invalid data path \"" + path + "\"";
-  if (value.isNull()) {
+  if (value.isNone()) {
     if (overrides_.erase(path) == 0) return std::string();
-  } else {
-    Value probe;
-    if (!setIn(base_, segs, 0, value, &probe)) return "Unknown data path \"" + path + "\"";
-    overrides_[path] = value;
+    // What was under it shows again: the CAN value of the field, or its own one.
+    const auto can = can_.find(path);
+    const bool hasCan = can != can_.end();
+    const Value under = hasCan ? can->second : getIn(base_, segs);
+    if (under.isNone() || covers(overrides_, path) || coversPart(overrides_, path) ||
+        coversPart(can_, path) || (!hasCan && covers(can_, path))) {
+      reapply();
+    } else {
+      put(effective_, segs, under);
+    }
+    return std::string();
   }
-  reapply();
+  if (!hasPlace(base_, segs)) return "Unknown data path \"" + path + "\"";
+  overrides_[path] = value;
+  // New keys of an object keep one order, whichever came first.
+  if (coversPart(overrides_, path) || findIn(effective_, segs) == nullptr) reapply();
+  else put(effective_, segs, value);
   return std::string();
 }
 
@@ -660,8 +751,8 @@ std::string DataModel::write(const std::string& path, SetDataOp op, const Value*
   if (writable != nullptr && writable->isBoolean() && !writable->asBoolean()) {
     return f->path + " is not writable";
   }
-  const Value current = getIn(base_, segs);
-  if (current.isNone()) return "Unknown data path \"" + path + "\"";
+  const Value current = getIn(effective_, segs);
+  if (current.isNone() || getIn(base_, segs).isNone()) return "Unknown data path \"" + path + "\"";
   Value next;
   switch (op) {
     case SetDataOp::kSet:
@@ -711,38 +802,22 @@ std::string DataModel::write(const std::string& path, SetDataOp op, const Value*
     }
     next = checked;
   }
-  Value tree;
-  if (!setIn(base_, segs, 0, next, &tree)) return "Unknown data path \"" + path + "\"";
-  base_ = tree;
+  if (!put(base_, segs, next)) return "Unknown data path \"" + path + "\"";
   // A written CAN field shows the write until the next frame (05 § 5.9.1).
-  can_.erase(f->path);
-  reapply();
-  *written = getIn(tree, segs);
+  if (can_.erase(f->path) > 0) {
+    segs.resize(depth);
+    show(f->path, segs, getIn(base_, segs));
+  } else {
+    show(path, segs, next);
+  }
+  *written = next;
   return std::string();
 }
 
 std::vector<DataChange> DataModel::updateSignals(double t) {
-  std::vector<Signal*> moved;
-  Value base = base_;
-  for (Signal& s : signals_) {
-    const Value v = Value::number(signalValue(s, t));
-    if (getIn(base, s.segs).identical(v)) continue;
-    Value next;
-    if (setIn(base, s.segs, 0, v, &next)) base = next;
-    moved.push_back(&s);
-  }
   std::vector<DataChange> out;
-  if (moved.empty()) return out;
-  const Value before = effective_;
-  base_ = base;
-  reapply();
-  for (Signal* s : moved) {
-    Value previous = getIn(before, s->segs);
-    Value value = getIn(effective_, s->segs);
-    if (previous.isNone()) previous = Value::null();
-    if (value.isNone()) value = Value::null();
-    if (!previous.identical(value)) out.push_back({s->path, previous, value});
-  }
+  if (!simulated_) return out;
+  for (Signal& s : signals_) change(s.path, s.segs, Value::number(signalValue(s, t)), &out);
   return out;
 }
 
@@ -751,56 +826,34 @@ Value DataModel::sequenceValue(const Sequence& s, double t) const {
 }
 
 std::vector<DataChange> DataModel::updateSequences(double t) {
-  std::vector<const Sequence*> moved;
-  Value base = base_;
-  for (const Sequence& s : sequences_) {
-    if (!s.hasTrack) continue;
-    const Value v = sequenceValue(s, t);
-    if (getIn(base, s.segs).identical(v)) continue;
-    Value next;
-    if (setIn(base, s.segs, 0, v, &next)) base = next;
-    moved.push_back(&s);
-  }
   std::vector<DataChange> out;
-  if (moved.empty()) return out;
-  const Value before = effective_;
-  base_ = base;
-  reapply();
-  for (const Sequence* s : moved) {
-    Value previous = getIn(before, s->segs);
-    Value value = getIn(effective_, s->segs);
-    if (previous.isNone()) previous = Value::null();
-    if (value.isNone()) value = Value::null();
-    if (!previous.identical(value)) out.push_back({s->path, previous, value});
+  if (!simulated_) return out;
+  for (const Sequence& s : sequences_) {
+    if (s.hasTrack) change(s.path, s.segs, sequenceValue(s, t), &out);
+  }
+  return out;
+}
+
+std::vector<DataChange> DataModel::simulate(bool on, double t) {
+  std::vector<DataChange> out;
+  simulated_ = on;
+  for (Signal& s : signals_) {
+    change(s.path, s.segs, on ? Value::number(signalValue(s, t)) : Value::null(), &out);
+  }
+  for (const Sequence& s : sequences_) {
+    change(s.path, s.segs, on ? sequenceValue(s, t) : Value::null(), &out);
   }
   return out;
 }
 
 std::vector<DataChange> DataModel::tableChanged(const std::string& assetId, double t,
                                                std::vector<DataWarning>& warnings) {
-  std::vector<const Sequence*> moved;
-  Value base = base_;
+  std::vector<DataChange> out;
   for (Sequence& s : sequences_) {
     if (s.spec.source != assetId) continue;
     s.hasTrack = sequenceTrackOf(s.spec, s.path, tables_, warnings, &s.track);
     s.waiting = Value::null();
-    const Value v = sequenceValue(s, t);
-    if (getIn(base, s.segs).identical(v)) continue;
-    Value next;
-    if (setIn(base, s.segs, 0, v, &next)) base = next;
-    moved.push_back(&s);
-  }
-  std::vector<DataChange> out;
-  if (moved.empty()) return out;
-  const Value before = effective_;
-  base_ = base;
-  reapply();
-  for (const Sequence* s : moved) {
-    Value previous = getIn(before, s->segs);
-    Value value = getIn(effective_, s->segs);
-    if (previous.isNone()) previous = Value::null();
-    if (value.isNone()) value = Value::null();
-    if (!previous.identical(value)) out.push_back({s->path, previous, value});
+    if (simulated_) change(s.path, s.segs, sequenceValue(s, t), &out);
   }
   return out;
 }

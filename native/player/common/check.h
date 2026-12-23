@@ -13,6 +13,9 @@
  *   locale en-US
  *   limit 4 2                    at most 2 % of the pixels more than 4 of 255 apart
  *   limit 16 0.2                 and at most 0.2 % more than 16 apart
+ *   square 16 32 8               and in no square of 16 x 16 pixels more than 8 pixels more than
+ *                                32 apart: a warning lamp or a digit is small for a whole
+ *                                screen, but not for its square. Holds for the frames after it.
  *   frame home scr_home 1920 1080 1 90
  *                                name, screen, width, height, density, logic steps before it
  */
@@ -27,6 +30,22 @@
 
 namespace artz::player {
 
+struct CheckLimit {
+  /** Steps of 255 by which a pixel's channel may differ. */
+  int step = 0;
+  /** Share of the pixels, %, that may differ by more. */
+  double percent = 0;
+};
+
+/** How much may differ in one place: the limit of every square of a picture, wherever it lies. */
+struct CheckSquare {
+  /** The side of the square, pixels. */
+  int size = 16;
+  int step = 64;
+  /** Pixels of a square that may differ by more than `step`. Default: room for the edges of 3D. */
+  int pixels = 32;
+};
+
 struct CheckFrame {
   /** Letters, digits, `-` and `_`: the name of its picture. */
   std::string name;
@@ -34,13 +53,7 @@ struct CheckFrame {
   int width = 0, height = 0;
   double density = 1;
   int steps = 0;
-};
-
-struct CheckLimit {
-  /** Steps of 255 by which a pixel's channel may differ. */
-  int step = 0;
-  /** Share of the pixels, %, that may differ by more. */
-  double percent = 0;
+  CheckSquare square;
 };
 
 struct CheckList {
@@ -60,12 +73,17 @@ struct Comparison {
   int most = 0;
   /** For each limit: the share of the pixels that differ by more than its step, %. */
   std::vector<double> percents;
+  /** The square with the most pixels beyond the frame's `square.step`: how many, and where. */
+  int squarePixels = 0, squareX = 0, squareY = 0;
   bool pass = false;
 };
 
-/** `difference`, if given: the reference dimmed, with red where a pixel is beyond the first limit. */
-Comparison comparePictures(const CheckList& list, const uint8_t* reference, const uint8_t* drawn,
-                           size_t pixels, std::vector<uint8_t>* difference);
+/**
+ * Compares two pictures of the frame's size. `difference`, if given: the reference dimmed, with
+ * red where a pixel is beyond the first limit, and a yellow frame around a square beyond its own.
+ */
+Comparison comparePictures(const CheckList& list, const CheckFrame& frame, const uint8_t* reference,
+                           const uint8_t* drawn, std::vector<uint8_t>* difference);
 
 /**
  * Called now and then while frames are drawn, so the app can take its system's events (a window

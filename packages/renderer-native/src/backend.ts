@@ -82,6 +82,15 @@ function opaque(color: string): boolean {
   return /^#[0-9a-fA-F]{6}$/.test(color) || /^#[0-9a-fA-F]{6}[fF]{2}$/.test(color);
 }
 
+/**
+ * Gives the canvas's WebGL context back at once. A page has room for 16 (Chromium), a canvas that
+ * is only dropped keeps its place until the garbage collector finds it, and for the next one the
+ * browser takes the oldest context away: a canvas on screen turns white.
+ */
+export function releaseContext(canvas: Pick<HTMLCanvasElement, 'getContext'>): void {
+  canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+}
+
 export class NativeBackend implements RenderBackend {
   private readonly changes = new ChangeWriter();
   private readonly types = new Map<RenderId, RenderNodeType>();
@@ -146,14 +155,21 @@ export class NativeBackend implements RenderBackend {
   /** Creates the backend: loads the engine and the built-in font. */
   static async create(options: NativeBackendOptions): Promise<NativeBackend> {
     const canvas = options.canvas ?? document.createElement('canvas');
-    const engine = await Engine.create(
-      canvas,
-      !opaque(options.background ?? '#00000000'),
-      options.files.wasm,
-    );
-    const backend = new NativeBackend(canvas, engine, options);
-    await backend.assets.defaultFont(options.files.font, options.defaultFontFamily ?? 'Inter');
-    return backend;
+    let backend: NativeBackend | null = null;
+    try {
+      const engine = await Engine.create(
+        canvas,
+        !opaque(options.background ?? '#00000000'),
+        options.files.wasm,
+      );
+      backend = new NativeBackend(canvas, engine, options);
+      await backend.assets.defaultFont(options.files.font, options.defaultFontFamily ?? 'Inter');
+      return backend;
+    } catch (e) {
+      if (backend !== null) backend.dispose();
+      else if (options.canvas === undefined) releaseContext(canvas);
+      throw e;
+    }
   }
 
   /** Px per px of a vector picture that the largest image showing it needs, at this zoom. */
@@ -302,7 +318,10 @@ export class NativeBackend implements RenderBackend {
     this.canvas.removeEventListener('webglcontextlost', this.onLost);
     this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
     this.engine.stop();
-    if (this.ownCanvas) this.canvas.remove();
+    // The page may use a canvas of its own again, with the same context.
+    if (!this.ownCanvas) return;
+    this.canvas.remove();
+    releaseContext(this.canvas);
   }
 
   raycast3d(viewport: RenderId, ray: Ray3D): readonly Hit3D[] {

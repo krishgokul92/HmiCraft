@@ -13,7 +13,7 @@
  * - **Watchdog:** no `pong` within 2 s shows "Prototype stopped responding".
  */
 import { NATIVE_LOGIC_FILES } from '@hmicraft/logic-native/files';
-import { enabledFeedUrls, type Doc, type ProjectStore, type StoreChange } from '@hmicraft/model';
+import type { Doc, ProjectStore, StoreChange } from '@hmicraft/model';
 import { HOST_KEY_MESSAGE, HOST_KEYS, createPlayFrame, type PlayFrame } from '@hmicraft/player';
 import {
   EditorEndpoint,
@@ -40,18 +40,21 @@ import {
 import { liveInstances, useMapLive } from '../state-map/live';
 import { useCanLive } from '../can/can-live';
 import { hasCanCatalog } from '../can/catalog';
+import { RunFeeds, useFeedConsent } from './feed-consent';
 import { modelPathOf, resolveNodePath, type PathTarget } from './node-path';
 import type { PlayerAttach } from './PlayView';
 
 /** What a Play run needs from the editor. */
 export interface PlayHost {
   store(): ProjectStore;
+  /** The project folder: the user's answers about its data feeds are kept for it. */
+  root: string;
   device(): DeviceProfile;
   bundle(): BundleDocument;
   /** Bytes of an asset document's file, or null if it cannot be read. */
   readAsset(assetDoc: Doc): Promise<AssetBytes | null>;
   /**
-   * P1: the URL of the Play page for a run whose enabled data feeds have these URLs. The page's
+   * P1: the URL of the Play page for a run that connects the data feeds with these URLs. The page's
    * CSP lets it connect to exactly those (09 § 9.7), so a change to that list restarts the run.
    * Default: `playPageUrl` (the page next to the editor's, feeds in the query for the dev
    * server's CSP). The desktop app serves it from its own `hmicraft-play:` scheme.
@@ -63,7 +66,7 @@ export interface PlayHost {
 export const PLAY_PAGE = 'play.html';
 
 /**
- * The Play page URL with the enabled feed URLs as `feed` query parameters. The dev server
+ * The Play page URL with the feed URLs as `feed` query parameters. The dev server
  * (vite.config.ts `playCsp`) answers with a CSP whose `connect-src` lists them; other servers
  * ignore them.
  */
@@ -220,6 +223,8 @@ function optionsDiff(prev: PlayOptions, next: PlayOptions): SetOptionsPayload {
 
 /** How `forwardChanges` treats a model change. */
 export interface ForwardHooks {
+  /** The feeds this player connects; it does not hear of the others. */
+  feeds: RunFeeds;
   /** True if the change needs a new run (`restart`) instead of a hot reload. */
   needsRestart?(change: StoreChange): boolean;
   restart(): void;
@@ -243,7 +248,7 @@ export function forwardChanges(
       hooks.restart();
       return;
     }
-    endpoint.queuePatches(change.patches);
+    endpoint.queuePatches(hooks.feeds.patches(change.patches));
     for (const id of change.docIds) {
       const doc = store.getDoc(id);
       if (doc?.kind === 'asset') hooks.asset(doc);
@@ -257,9 +262,9 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
     const play = usePlay.getState();
     if (play.status === 'stopped') return () => {};
     const store = host.store();
-    // P1 feeds (08 § 8.5): the page's CSP allows exactly the feeds enabled now (09 § 9.7).
-    const feedUrls = enabledFeedUrls(store);
-    const feedKey = feedUrls.join('\n');
+    // P1 feeds (08 § 8.5): those that are enabled now and that the user allowed. The page's CSP
+    // lets it connect to exactly them (09 § 9.7).
+    const feeds = new RunFeeds(store, host.root);
     let frame: PlayFrame | null = null;
     const cleanups: (() => void)[] = [() => frame?.dispose()];
     let ep: EditorEndpoint | null = null;
@@ -294,8 +299,8 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
       let port: MessagePort;
       try {
         const src = await (host.playPage
-          ? host.playPage(feedUrls)
-          : Promise.resolve(playPageUrl(page, feedUrls)));
+          ? host.playPage(feeds.urls)
+          : Promise.resolve(playPageUrl(page, feeds.urls)));
         if (disposed) return;
         frame = createPlayFrame(stage, src);
         port = await frame.port;
@@ -308,7 +313,7 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
         return;
       }
       const endpoint = new EditorEndpoint(messagePortPort(port), {
-        getDoc: (id) => store.getDoc(id)?.data,
+        getDoc: (id) => feeds.data(store.getDoc(id)),
         includeDoc: (id) => store.getDoc(id)?.kind !== 'asset',
       });
       ep = endpoint;
@@ -375,23 +380,25 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
 
       const state = usePlay.getState();
       const init: InitPayload = {
-        bundle: host.bundle(),
+        bundle: feeds.bundle(host.bundle()),
         deviceProfile: host.device(),
         startScreen: state.startScreen,
         ...themeAndLocale(store),
         seed: seedOf(store),
         options: state.options,
+        simulate: state.simulation,
         assets,
         engine,
       };
       // Switching the device restarts the run (07 § 7.15); other changes hot-reload.
       const deviceKey = JSON.stringify(init.deviceProfile);
       const off = forwardChanges(store, endpoint, {
+        feeds,
         needsRestart: (change) =>
           JSON.stringify(host.device()) !== deviceKey ||
-          // Another set of enabled feeds needs a page with another CSP (09 § 9.7).
+          // Another set of feeds needs a page with another CSP (09 § 9.7).
           (change.docIds.some((id) => store.getDoc(id)?.kind === 'data' || !store.getDoc(id)) &&
-            enabledFeedUrls(store).join('\n') !== feedKey),
+            feeds.changed()),
         restart: () => {
           if (current()) usePlay.getState().restart();
         },
@@ -423,6 +430,7 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
       const now = usePlay.getState();
       if (now.paused) endpoint.control('pause');
       if (now.timeScale !== 1) endpoint.control('timeScale', now.timeScale);
+      if (now.simulation !== state.simulation) endpoint.simulate(now.simulation);
       for (const [path, value] of Object.entries(now.dataOverrides))
         endpoint.dataOverride(path, value);
       // The CAN tab (07 § 7.23) asks the player for frames, replays and the simulated bus.
@@ -504,6 +512,7 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
         if (!ep || s.runId !== runId) return;
         if (s.paused !== prev.paused) ep.control(s.paused ? 'pause' : 'resume');
         if (s.timeScale !== prev.timeScale) ep.control('timeScale', s.timeScale);
+        if (s.simulation !== prev.simulation) ep.simulate(s.simulation);
         if (s.options !== prev.options) {
           const diff = optionsDiff(prev.options, s.options);
           if (Object.keys(diff).length > 0) ep.setOptions(diff);
@@ -515,6 +524,10 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
           for (const path of Object.keys(prev.dataOverrides))
             if (!(path in s.dataOverrides)) ep.dataOverride(path, null);
         }
+      }),
+      // The user allowed a feed: a new run connects it.
+      useFeedConsent.subscribe(() => {
+        if (current() && feeds.changed()) usePlay.getState().restart();
       }),
       useEditor.subscribe((s, prev) => {
         if (!ep) return;

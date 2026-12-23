@@ -122,6 +122,15 @@ void Node::touchPlace() {
 
 /** What the renderer keeps of a node between frames. */
 struct Node::Cache {
+  explicit Cache(const Canvas2D& canvas) : abandoned(canvas.abandoned) {}
+  ~Cache() {
+    for (const Picture* p : {&glow, &blur, &layer, &inner}) {
+      if (p->surface.texture != 0) abandoned->push_back(p->surface);
+    }
+  }
+  Cache(const Cache&) = delete;
+  Cache& operator=(const Cache&) = delete;
+
   // text
   bool laidOut = false;
   text::Block block;
@@ -152,6 +161,8 @@ struct Node::Cache {
     Box visible;
   };
   Picture glow, blur, layer, inner;
+  /** Where their surfaces go with the node. */
+  std::shared_ptr<std::vector<Surface>> abandoned;
 };
 
 // -------------------------------------------------------------------- renderer
@@ -165,6 +176,8 @@ struct Renderer2D::Impl {
   Rasterizer rasterizer;
 
   GLuint blurProgram = 0, halveProgram = 0, glowProgram = 0;
+  /** The largest texture the chip can have, at least 2048. */
+  int mostTexture = 2048;
   struct {
     GLint step;
   } blurAt{};
@@ -184,6 +197,9 @@ struct Renderer2D::Impl {
 
   bool init(std::string& error) {
     if (!canvas.init(error)) return false;
+    GLint most = 0;
+    gl.GetIntegerv(GL_MAX_TEXTURE_SIZE, &most);
+    mostTexture = std::max(mostTexture, static_cast<int>(most));
     char log[2048] = "";
     const auto link = [&](const char* fragment) {
       const GLuint p = linkProgram(gl, shaders::kPassVertex, fragment, log, sizeof log);
@@ -538,13 +554,24 @@ struct Renderer2D::Impl {
 
   // ------------------------------------------------------------------ tree
 
+  Node::Cache& cacheOf(Node& n) {
+    if (!n.cache) n.cache = std::make_shared<Node::Cache>(canvas);
+    return *n.cache;
+  }
+
+  /** The node does not show this picture any more. */
+  void drop(Node::Cache::Picture& p) {
+    if (p.surface.texture == 0) return;
+    canvas.giveLater(p.surface);
+    p = {};
+  }
+
   /** Draws a node and its children. `above`: the matrix, opacity and blending of its parent. */
   void node(Node& n, const Matrix& above, double opacity, Blend blend) {
     if (!n.visible) return;
     opacity *= n.opacity;
     if (!(opacity > 0)) return;
-    if (!n.cache) n.cache = std::make_shared<Node::Cache>();
-    Node::Cache& c = *n.cache;
+    Node::Cache& c = cacheOf(n);
     if (n.drawingChanged) {
       c.laidOut = c.bounded = false;
       c.fill.valid = c.stroke.valid = false;
@@ -559,8 +586,12 @@ struct Renderer2D::Impl {
     if (n.blend != Blend::kNormal || n.isolate) blend = n.blend;
     const Blend before = canvas.blend();
     canvas.setBlend(blend);
-    if (n.isolate) layer(n, c.layer, m, opacity, [&] { withEffects(n, m, 1); });
-    else withEffects(n, m, opacity);
+    if (n.isolate) {
+      layer(n, c.layer, m, opacity, [&] { withEffects(n, m, 1); });
+    } else {
+      drop(c.layer);
+      withEffects(n, m, opacity);
+    }
     canvas.setBlend(before);
   }
 
@@ -571,12 +602,15 @@ struct Renderer2D::Impl {
       effect(n, c.glow, true);
       canvas.surface(c.glow.surface.texture, m, c.glow.box, 1, 1,
                      n.hasGlowColor ? n.glowColor : kWhite, opacity);
+    } else {
+      drop(c.glow);
     }
     if (n.blur > 0) {
       effect(n, c.blur, false);
       canvas.surface(c.blur.surface.texture, m, c.blur.box, 1, 1, kWhite, opacity);
       return;
     }
+    drop(c.blur);
     content(n, m, opacity);
   }
 
@@ -641,8 +675,8 @@ struct Renderer2D::Impl {
   /** The space a node and its children cover, in the node's own px, without its effects. */
   Box bounds(Node& n) {
     Box b;
-    if (!n.cache) n.cache = std::make_shared<Node::Cache>();
-    if (n.drawingChanged) n.cache->laidOut = n.cache->bounded = false;
+    Node::Cache& c = cacheOf(n);
+    if (n.drawingChanged) c.laidOut = c.bounded = false;
     const Outline line = outline(n);
     const bool stroked = line.out + line.in > 0 && n.stroke.kind != Paint::Kind::kNone;
     if (n.type == NodeType::kPath) {
@@ -766,7 +800,7 @@ struct Renderer2D::Impl {
       halvings++;
     }
     const auto whole = [&](double v) {
-      return std::max(8, static_cast<int>(std::ceil(v * texels / 8)) * 8);
+      return std::clamp(static_cast<int>(std::ceil(v * texels / 8)) * 8, 8, mostTexture);
     };
     int tw = whole(w);
     int th = whole(h);
@@ -784,6 +818,8 @@ struct Renderer2D::Impl {
     e.box = {inside.x0 - margin, inside.y0 - margin, inside.x0 - margin + tw / texels,
              inside.y0 - margin + th / texels};
 
+    // The chip may not have textures as large as the finer picture.
+    while (halvings > 0 && std::max(tw, th) > mostTexture >> halvings) halvings--;
     const int k = 1 << halvings;
     const double d = texels * k;
     Surface pic = canvas.take(tw * k, th * k, false);

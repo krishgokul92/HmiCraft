@@ -177,6 +177,35 @@ void Value::destroyBlock() {
   }
 }
 
+bool Value::copyBlock() {
+  if (isList()) {
+    auto* from = block<ListBlock>();
+    void* memory = allocateMemory(from->size());
+    if (memory == nullptr) return false;
+    auto* to = new (memory) ListBlock{1, from->count, from->nesting, from->capacity};
+    for (uint32_t i = 0; i < from->count; i++) new (to->items() + i) Value(from->items()[i]);
+    *this = Value(ValueType::kList, to);
+    return true;
+  }
+  auto* from = block<ObjectBlock>();
+  void* memory = allocateMemory(from->size());
+  if (memory == nullptr) return false;
+  auto* to = new (memory) ObjectBlock{1, from->count, from->nesting, from->slotCount};
+  for (uint32_t i = 0; i < from->count; i++) {
+    new (to->entries() + i) ObjectEntry(from->entries()[i]);
+  }
+  std::memcpy(to->slots(), from->slots(), size_t{from->slotCount} * sizeof(uint32_t));
+  *this = Value(ValueType::kObject, to);
+  return true;
+}
+
+Value* Value::own(const Value* part) {
+  // The copy has everything in the same places.
+  const auto place = reinterpret_cast<uintptr_t>(part) - static_cast<uintptr_t>(payload_);
+  if (*users() > 1 && !copyBlock()) return nullptr;
+  return reinterpret_cast<Value*>(static_cast<uintptr_t>(payload_) + place);
+}
+
 Text Value::asText() const {
   if (!shared()) return Text(reinterpret_cast<const char*>(this) + 2, (head_ >> 8) & 0xff);
   auto* string = block<StringBlock>();

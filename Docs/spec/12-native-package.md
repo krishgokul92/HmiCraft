@@ -67,6 +67,8 @@ The module of `packages/deploy/src/expr-code.ts`, where its format is described.
 
 `v` count, then for each document: `u8` kind (0 project, 1 screen, 2 component, 3 scene3d, 4 tokens, 5 data), `v` size in bytes, and a value. The project comes first, the others in the order of their paths. Strings documents are in `MSGS` instead.
 
+Data documents leave out what the program has no use for: their `feed`, unless it is enabled and the program may connect it ([08 § 8.5](08-preview-and-protocol.md#85-external-data-feed-p1)), and the notes of a CAN catalog (`catalog`, and `comment` of messages and signals).
+
 A value is a tag (`u8`) and its content:
 
 | Tag | Value | Content |

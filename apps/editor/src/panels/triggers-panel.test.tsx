@@ -26,8 +26,13 @@ afterEach(() => {
 });
 
 /** Opens the fixture with `docId`'s document triggers set to one trigger running `actions`. */
-async function mount(docId: string, file: string, actions: ActionData[], on = 'created') {
-  const files = behaviorFiles();
+async function mount(
+  docId: string,
+  file: string,
+  actions: ActionData[],
+  on = 'created',
+  files = behaviorFiles(),
+) {
   (files[file] as Record<string, unknown>)['triggers'] = [{ on, do: actions }];
   controller = await openController(docId, files);
   render(<TriggersPanel actions={controller} />);
@@ -57,6 +62,113 @@ const chooseKind = (scope: HTMLElement, item: string, badge = 0) => {
   fireEvent.click(within(scope).getAllByTitle(/value — click to change/)[badge]!);
   fireEvent.click(screen.getByRole('menuitem', { name: item }));
 };
+
+/** Types like the user: one key after the other, each behind what the field shows by then. */
+const typeKeys = (field: HTMLElement, text: string) => {
+  const input = field as HTMLInputElement;
+  for (const key of text) fireEvent.change(input, { target: { value: input.value + key } });
+};
+
+describe('07.7 numbers are stored as they are typed', () => {
+  it.each(['0.05', '1.05', '10.02', '-0.5', '.25'])('Set property: %s', async (text) => {
+    const t = await mount('scr_vehicle', 'screens/vehicle.screen.json', [
+      { action: 'setProperty', target: 'n_viewport', prop: 'opacity' },
+    ]);
+    const field = within(args('Set property')).getByRole('textbox', { name: 'value' });
+    typeKeys(field, text);
+    expect((field as HTMLInputElement).value).toBe(text);
+    fireEvent.blur(field);
+    expect(t.action()['value']).toBe(Number(text));
+    expect(t.steps()).toBe(1);
+    expect(t.errors()).toEqual([]);
+  });
+
+  it('an empty text is a text; an empty number is no value', async () => {
+    const t = await mount('cmp_button', 'components/button.component.json', [
+      { action: 'setProperty', target: 'n_label', prop: 'text', value: 'Hi' },
+      { action: 'setProperty', target: 'n_label', prop: 'opacity', value: 0.5 },
+    ]);
+    const clear = (i: number) => {
+      const card = screen.getAllByRole('group', { name: 'Set property arguments' })[i]!;
+      const value = within(card).getByRole('textbox', { name: 'value' });
+      fireEvent.change(value, { target: { value: '' } });
+      fireEvent.blur(value);
+    };
+    clear(0);
+    expect(t.action(0)).toHaveProperty('value', '');
+    expect(t.errors()).toEqual([]);
+    clear(1);
+    expect(t.action(1)).not.toHaveProperty('value');
+    // Escape would still bring the number back, and an undo does.
+    act(() => t.store.undo());
+    expect(t.action(1)['value']).toBe(0.5);
+  });
+
+  it('Set data: the value is of the type that the field has', async () => {
+    const files = behaviorFiles();
+    files['data/search.data.json'] = {
+      format: 'hmicraft.data',
+      formatVersion: 1,
+      id: 'dat_search',
+      name: 'search',
+      fields: {
+        text: { kind: 'value', type: 'string', value: 'jazz' },
+        count: { kind: 'value', type: 'number', value: 3 },
+      },
+    };
+    const set = (path: string) => ({ action: 'setData', path, value: 'x' });
+    const t = await mount(
+      'scr_vehicle',
+      'screens/vehicle.screen.json',
+      [set('data.search.text'), set('data.search.count')],
+      'created',
+      files,
+    );
+    const field = (i: number) =>
+      within(screen.getAllByRole('group', { name: 'Set data arguments' })[i]!).getByRole(
+        'textbox',
+        { name: 'value' },
+      );
+    for (const i of [0, 1]) fireEvent.change(field(i), { target: { value: '12' } });
+    expect([t.action(0)['value'], t.action(1)['value']]).toEqual(['12', 12]);
+    for (const i of [0, 1]) fireEvent.change(field(i), { target: { value: '' } });
+    expect(t.action(0)['value']).toBe('');
+    expect(t.action(1)).not.toHaveProperty('value');
+    expect(field(1).getAttribute('placeholder')).toBe('(no value)');
+    expect(t.errors()).toEqual([]);
+  });
+
+  it('a param of Navigate', async () => {
+    const t = await mount('scr_vehicle', 'screens/vehicle.screen.json', [
+      { action: 'navigate', to: 'scr_nowPlaying' },
+    ]);
+    const field = within(args('Navigate')).getByRole('textbox', { name: 'params index' });
+    typeKeys(field, '10');
+    fireEvent.blur(field);
+    expect(t.action()['params']).toEqual({ index: 10 });
+  });
+
+  it('Escape puts back what was there: a value, a time, a condition, no undo step', async () => {
+    const t = await mount('scr_vehicle', 'screens/vehicle.screen.json', [
+      { action: 'setProperty', target: 'n_viewport', prop: 'opacity', value: 0.5 },
+      { action: 'playAnimation', animation: 'intro' },
+    ]);
+    const escape = (field: HTMLElement, text: string) => {
+      field.focus();
+      typeKeys(field, text);
+      expect(t.steps()).toBe(1);
+      fireEvent.keyDown(field, { key: 'Escape' });
+      expect(t.steps()).toBe(0);
+      expect(document.activeElement).not.toBe(field);
+    };
+    escape(within(args('Set property')).getByRole('textbox', { name: 'value' }), '7');
+    expect(t.action()['value']).toBe(0.5);
+    escape(within(args('Play animation')).getByRole('spinbutton', { name: 'speed' }), '2');
+    expect(t.action(1)).toEqual({ action: 'playAnimation', animation: 'intro' });
+    escape(screen.getByRole('textbox', { name: 'Condition' }), '1 > 2 ');
+    expect(t.store.getDoc('scr_vehicle')!.data.triggers).not.toMatchObject([{ when: '' }]);
+  });
+});
 
 describe('03.3 playAnimation from (regression)', () => {
   it('saves a time in ms as a number the schema and runtime accept', async () => {

@@ -1,0 +1,10 @@
+{
+  "steps": [100, 100, 100, 100, 100],
+  "inputs": [],
+  "calls": [
+    { "beforeStep": 2, "call": "simulate", "args": [false] },
+    { "beforeStep": 3, "call": "setDataOverride", "args": ["data.v.s", 42] },
+    { "beforeStep": 4, "call": "setDataOverride", "args": ["data.v.s", null] },
+    { "beforeStep": 5, "call": "simulate", "args": [true] }
+  ]
+}

@@ -18,11 +18,13 @@ import {
 } from './project/templates';
 import { AboutDialog } from './shell/AboutDialog';
 import type { AppActions } from './shell/app-actions';
+import { CloseDialog } from './shell/Dialogs';
 import { EditorController } from './shell/editor-controller';
 import * as M from './shell/model-commands';
 import { Workbench } from './shell/Workbench';
 import { useEditor } from './state/editor-store';
 import { refreshRecents } from './state/recents-store';
+import { useUiRequests } from './state/ui-requests';
 
 export interface AppProps {
   platform: PlatformServices;
@@ -112,6 +114,7 @@ export function App({ platform, sampleRoot }: AppProps) {
           // The next project does not inherit "show this panel".
           useChat.setState({ showSeq: 0 });
           useLearn.setState({ showSeq: 0 });
+          useUiRequests.setState({ historySeq: 0, rename: null });
           current.current = null;
           setController(null);
           void windows?.releaseProject();
@@ -126,8 +129,11 @@ export function App({ platform, sampleRoot }: AppProps) {
         if (recovery.length > 0) ui.setRecovery(recovery);
         const isProject = session.store.listDocs('project').length > 0;
         if (!isProject) {
+          const problem = session.store.unreadable('project.hmc.json');
           ui.toast(
-            'This folder has no project.hmc.json, so it is not an HmiCraft project.',
+            problem === undefined
+              ? 'This folder has no project.hmc.json, so it is not an HmiCraft project.'
+              : `project.hmc.json cannot be used: ${problem}`,
             'error',
           );
         }
@@ -268,6 +274,8 @@ export function App({ platform, sampleRoot }: AppProps) {
       )}
       {/* About HmiCraft and the shipped licenses (09 § 9.8), from the start page or a menu. */}
       <AboutDialog platform={platform} />
+      {/* Last, so that it is in front: a window can be closed over any other dialog. */}
+      <CloseDialog />
     </>
   );
 }
@@ -291,11 +299,10 @@ async function continueWith(
     return;
   }
   const key = await platform.claudeApi?.key().catch(() => null);
-  // Without a key the panel asks for one first, with the words waiting in the box.
+  // Without a key the panel asks for one first, with the message waiting in the box.
   if (typeof key !== 'string') {
     useChat.getState().compose(after.text);
-    if (after.images.length > 0)
-      useEditor.getState().toast('Add your API key, then drop the picture into the Claude panel.');
+    useChat.getState().setPictures(after.images);
     return;
   }
   useChat.getState().show();

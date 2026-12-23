@@ -1,8 +1,9 @@
 /**
  * Values of the expression language (06 § 6.2): null, boolean, number, string, list and object.
- * Colors are strings and vectors are lists. Values never change once they are made; copies of
- * long strings, lists and objects share their content and count its users. The count is not
- * protected: all values of an engine belong to one thread.
+ * Colors are strings and vectors are lists. Values never change once they are made (`own` is for
+ * the owner of a large one, who replaces parts of it); copies of long strings, lists and objects
+ * share their content and count its users. The count is not protected: all values of an engine
+ * belong to one thread.
  */
 #pragma once
 
@@ -116,6 +117,14 @@ class Value {
   /** 0 for anything but lists and objects, 1 for a list without lists and objects… */
   uint32_t nesting() const;
 
+  /**
+   * To put another value in the place of `part`, an element of this list or a value of this
+   * object, without making the list or object anew: the place to write to. What others hold stays
+   * as it is, so while they share the content this value first gets a copy of its own. The new
+   * value must be nested as deeply as the old one. Null when there is no memory.
+   */
+  Value* own(const Value* part);
+
   /** `===` of JavaScript, for values that are not composite. */
   bool sameAs(const Value& other) const;
   /** `===` of JavaScript for all values: lists and objects only when they are the same one. */
@@ -159,6 +168,8 @@ class Value {
     if (--*users() == 0) destroyBlock();
   }
   void destroyBlock();
+  /** Replaces the block of a list or object by a copy that has no other users. */
+  bool copyBlock();
   static Value inlineText(Text ascii);
   bool sameText(const Value& other) const;
   uint32_t hash() const;

@@ -114,8 +114,8 @@ struct Typesetter::Impl {
   }
 
   /** Shapes a word, each character with the first face that has it. */
-  void word(const FontSpec& font, const std::vector<const Face*>& faces, std::string_view text,
-            Run& r, std::vector<PlacedGlyph>* out) {
+  void word(const FontSpec& font, const std::vector<std::shared_ptr<const Face>>& faces,
+            std::string_view text, Run& r, std::vector<PlacedGlyph>* out) {
     size_t start = 0;
     const Face* current = nullptr;
     const auto flush = [&](size_t end) {
@@ -126,10 +126,10 @@ struct Typesetter::Impl {
       const size_t at = i;
       const char32_t c = decode(text, i);
       if (current != nullptr && continues(c)) continue;
-      const Face* face = faces.front();
-      for (const Face* f : faces) {
+      const Face* face = faces.front().get();
+      for (const auto& f : faces) {
         if (f->hasGlyph(c)) {
-          face = f;
+          face = f.get();
           break;
         }
       }
@@ -249,6 +249,7 @@ struct Typesetter::Impl {
     }
     const std::string_view measured = font.tabular ? std::string_view(digits) : text;
     const bool single = font.tabular || font.letterSpacing != 0;
+    if (place) out.faces = fonts.faces(font);
     Run r;
     run(font, measured, r, place && !single ? &out.glyphs : nullptr);
     const auto chars = characters(text);

@@ -55,6 +55,8 @@ class Face {
   int unitsPerEm_ = 1000;
   bool slanted_ = false;
   uint32_t id_ = 0;
+  /** FreeType itself: a face that is held longer than its library still needs it. */
+  std::shared_ptr<FT_LibraryRec_> freetype_;
 };
 
 /** x' = x + kSlant · y for fonts without an italic. */
@@ -77,20 +79,28 @@ class FontLibrary {
   /**
    * Faces for a spec, in the order they are tried per character: its family, its fallbacks, the
    * default family. Variable fonts get the weight, and the optical size that fits the text size.
+   *
+   * A face takes some 50 KB, and a text whose size is animated needs another one in every frame.
+   * So the library keeps the faces of the specs used last; who needs one for longer holds it.
+   * The list is good until the next call.
    */
-  const std::vector<const Face*>& faces(const FontSpec& spec);
+  const std::vector<std::shared_ptr<const Face>>& faces(const FontSpec& spec);
+  /** Faces that are held, by the library or by someone else. */
+  size_t faceCount() const;
 
  private:
   struct File;
   struct FaceKey;
   struct Chain;
-  const Face* face(File& file, double size, int weight, bool italic);
+  std::shared_ptr<const Face> face(File& file, double size, int weight, bool italic);
 
-  FT_LibraryRec_* freetype_ = nullptr;
+  std::shared_ptr<FT_LibraryRec_> freetype_;
   std::vector<std::unique_ptr<File>> files_;
   std::vector<std::unique_ptr<Chain>> chains_;
   std::string defaultFamily_;
   uint32_t nextId_ = 1;
+  /** Counts the questions for faces: which spec was used last. */
+  uint64_t asked_ = 0;
 };
 
 }  // namespace artz::text

@@ -136,6 +136,7 @@ function toDocPatches(patches: readonly Patch[], after: ProjectState): DocPatch[
 
 /** DraftProject over an Immer draft of the project state. */
 class DraftProjectImpl implements DraftProject {
+  /** Documents by path in lower case: Windows takes `Home` and `home` for one file. */
   private readonly paths = new Map<string, DocId>();
 
   constructor(
@@ -144,29 +145,38 @@ class DraftProjectImpl implements DraftProject {
     },
     readonly base: ProjectSnapshot,
   ) {
-    for (const d of base.listDocs()) this.paths.set(d.path, d.id);
+    for (const d of base.listDocs()) this.paths.set(d.path.toLowerCase(), d.id);
   }
 
   doc(id: DocId): JsonObject | undefined {
     return Object.hasOwn(this.draft.docs, id) ? this.draft.docs[id]?.data : undefined;
   }
 
-  addDoc(doc: { id: DocId; kind: DocKind; path: string; data: JsonObject }): void {
+  /** Throws if another document has this path, or a file that could not be read. */
+  private requireFree(path: string, id: DocId, replaceFile = false): void {
+    if ((this.paths.get(path.toLowerCase()) ?? id) !== id)
+      throw new Error(`Path "${path}" is already used`);
+    const why = replaceFile ? undefined : this.base.unreadable(path);
+    if (why !== undefined)
+      throw new Error(`${path} cannot be used (${why}). Repair or remove that file first.`);
+  }
+
+  addDoc(doc: Parameters<DraftProject['addDoc']>[0]): void {
     const path = normalizeRelPath(doc.path);
     if (Object.hasOwn(this.draft.docs, doc.id))
       throw new Error(`Document id "${doc.id}" is already used`);
-    if (this.paths.has(path)) throw new Error(`Path "${path}" is already used`);
+    this.requireFree(path, doc.id, doc.replaceFile);
     if (classifyDocument(path) !== doc.kind)
       throw new Error(`"${path}" is not a valid path for a ${doc.kind} document`);
     if (!isJsonObject(doc.data)) throw new Error('Document data must be a JSON object');
     this.draft.docs[doc.id] = { id: doc.id, kind: doc.kind, path, data: doc.data };
-    this.paths.set(path, doc.id);
+    this.paths.set(path.toLowerCase(), doc.id);
   }
 
   removeDoc(id: DocId): void {
     const rec = Object.hasOwn(this.draft.docs, id) ? this.draft.docs[id] : undefined;
     if (rec === undefined) throw new Error(`No document "${id}"`);
-    this.paths.delete(rec.path);
+    this.paths.delete(rec.path.toLowerCase());
     delete this.draft.docs[id];
   }
 
@@ -175,22 +185,25 @@ class DraftProjectImpl implements DraftProject {
     if (rec === undefined) throw new Error(`No document "${id}"`);
     const p = normalizeRelPath(path);
     if (p === rec.path) return;
-    if (this.paths.has(p)) throw new Error(`Path "${p}" is already used`);
+    this.requireFree(p, id);
     if (classifyDocument(p) !== rec.kind)
       throw new Error(`"${p}" is not a valid path for a ${rec.kind} document`);
-    this.paths.delete(rec.path);
-    this.paths.set(p, id);
+    this.paths.delete(rec.path.toLowerCase());
+    this.paths.set(p.toLowerCase(), id);
     rec.path = p;
   }
 }
 
-/** Topologically ordered renames; cycles go through a temporary name. */
+/**
+ * Topologically ordered renames; cycles go through a temporary name. `Home` and `home` are one
+ * file on Windows.
+ */
 function orderRenames(renames: { from: string; to: string }[]): { from: string; to: string }[] {
   const pending = [...renames].sort((a, b) => compareStrings(a.from, b.from));
   const out: { from: string; to: string }[] = [];
   while (pending.length > 0) {
-    const sources = new Set(pending.map((r) => r.from));
-    const i = pending.findIndex((r) => !sources.has(r.to));
+    const sources = new Map(pending.map((r) => [r.from.toLowerCase(), r]));
+    const i = pending.findIndex((r) => (sources.get(r.to.toLowerCase()) ?? r) === r);
     if (i >= 0) {
       const [r] = pending.splice(i, 1);
       if (r !== undefined) out.push(r);
@@ -200,8 +213,9 @@ function orderRenames(renames: { from: string; to: string }[]): { from: string; 
     const r = pending[0];
     if (r === undefined) break;
     let temp = `${r.from}.renaming`;
-    for (let n = 2; sources.has(temp) || pending.some((x) => x.to === temp); n++)
-      temp = `${r.from}.renaming${n}`;
+    const taken = (path: string): boolean =>
+      pending.some((x) => [x.from, x.to].some((p) => p.toLowerCase() === path.toLowerCase()));
+    for (let n = 2; taken(temp); n++) temp = `${r.from}.renaming${n}`;
     out.push({ from: r.from, to: temp });
     pending[0] = { from: temp, to: r.to };
   }
@@ -233,10 +247,19 @@ export class Store implements ProjectStore {
   /** @internal Use `loadProject`. */
   constructor(
     state: ProjectState,
-    init: { dirty: ReadonlySet<DocId>; newerPaths: readonly string[] },
+    init: {
+      dirty: ReadonlySet<DocId>;
+      newerPaths: readonly string[];
+      /** Problems of files, found while loading. */
+      problems: readonly Problem[];
+    },
     options: LoadOptions,
   ) {
-    this.snap = new Snapshot(state);
+    this.snap = this.view(state);
+    for (const p of init.problems) {
+      if (p.file === undefined) continue;
+      this.fileProblems.set(p.file, [...(this.fileProblems.get(p.file) ?? []), p]);
+    }
     for (const doc of this.snap.listDocs()) {
       const rev = this.nextRev();
       this.revs.set(doc.id, rev);
@@ -250,6 +273,10 @@ export class Store implements ProjectStore {
 
   private nextRev(): number {
     return ++this.revCounter;
+  }
+
+  private view(state: ProjectState): Snapshot {
+    return new Snapshot(state, (path) => this.unreadable(path));
   }
 
   // ---- ProjectSnapshot -------------------------------------------------------------------------
@@ -272,6 +299,17 @@ export class Store implements ProjectStore {
 
   docByPath(path: string): Doc | undefined {
     return this.snap.docByPath(normalizeRelPath(path));
+  }
+
+  unreadable(path: string): string | undefined {
+    const name = normalizeRelPath(path).toLowerCase();
+    for (const [file, problems] of this.fileProblems) {
+      if (file.toLowerCase() !== name) continue;
+      // Without a migration the document is loaded all the same.
+      const problem = problems.find((p) => p.code !== MODEL_CODES.noMigration);
+      if (problem !== undefined) return problem.message;
+    }
+    return undefined;
   }
 
   /** The current immutable snapshot (useful for commands and bundles). */
@@ -359,7 +397,7 @@ export class Store implements ProjectStore {
       if (rev === undefined) this.revs.delete(id);
       else this.revs.set(id, rev);
     }
-    this.snap = new Snapshot(next);
+    this.snap = this.view(next);
     const change: StoreChange = {
       label: cmd.label,
       docIds,
@@ -416,7 +454,7 @@ export class Store implements ProjectStore {
       if (rev === undefined) this.revs.delete(id);
       else this.revs.set(id, rev);
     }
-    this.snap = new Snapshot(next);
+    this.snap = this.view(next);
     const change: StoreChange = {
       label: entry.label,
       docIds: entry.docIds,
@@ -532,6 +570,10 @@ export class Store implements ProjectStore {
       .map((d) => d.id);
   }
 
+  removedDocs(): readonly DocId[] {
+    return [...this.saved.keys()].filter((id) => this.snap.getDoc(id) === undefined);
+  }
+
   savePlan(): SavePlan {
     const writes: { docId: DocId; path: string; text: string }[] = [];
     const renames: { from: string; to: string }[] = [];
@@ -563,12 +605,15 @@ export class Store implements ProjectStore {
     return plan;
   }
 
-  markSaved(plan: SavePlan): void {
+  markSaved(done: SavePlan, plan: SavePlan = done): void {
     const revs = this.planRevs.get(plan);
-    for (const r of plan.renames) {
+    for (const r of done.renames) {
       for (const saved of this.saved.values()) if (saved.path === r.from) saved.path = r.to;
+      this.fileProblems.delete(r.from);
+      this.fileProblems.delete(r.to);
     }
-    for (const w of plan.writes) {
+    for (const w of done.writes) {
+      this.fileProblems.delete(w.path);
       const doc = this.snap.getDoc(w.docId);
       let rev = revs?.get(w.docId);
       if (rev === undefined) {
@@ -581,18 +626,56 @@ export class Store implements ProjectStore {
       this.saved.set(w.docId, { path: w.path, rev });
     }
     // Files of removed documents are gone: trashed, or overwritten by another document's file.
-    const deleted = new Set(plan.deletes);
+    const deleted = new Set(done.deletes);
+    for (const path of deleted) this.fileProblems.delete(path);
     const occupied = new Set<string>();
     for (const [id, saved] of this.saved)
       if (this.snap.getDoc(id) !== undefined) occupied.add(saved.path);
     for (const [id, saved] of [...this.saved]) {
+      // A document that came back while its file went to the trash (undo) has no file now either.
       if (
-        this.snap.getDoc(id) === undefined &&
-        (deleted.has(saved.path) || occupied.has(saved.path))
+        deleted.has(saved.path) ||
+        (this.snap.getDoc(id) === undefined && occupied.has(saved.path))
       ) {
         this.saved.delete(id);
       }
     }
+  }
+
+  fileOf(docId: DocId): string | undefined {
+    return this.saved.get(docId)?.path;
+  }
+
+  docOfFile(path: string): Doc | undefined {
+    const p = normalizeRelPath(path);
+    for (const [id, saved] of this.saved) {
+      const doc = saved.path === p ? this.snap.getDoc(id) : undefined;
+      if (doc !== undefined) return doc;
+    }
+    return undefined;
+  }
+
+  fileGone(path: string): void {
+    const p = normalizeRelPath(path);
+    for (const [id, saved] of [...this.saved]) if (saved.path === p) this.saved.delete(id);
+    this.fileProblems.delete(p);
+    this.newerPaths.delete(p);
+  }
+
+  fileUnreadable(path: string, why: string | null): void {
+    const p = normalizeRelPath(path);
+    this.fileProblems.delete(p);
+    if (why === null || classifyDocument(p) === null) return;
+    const problem: Problem = {
+      severity: 'error',
+      code: MODEL_CODES.unreadableFile,
+      message: `The file cannot be read: ${why}`,
+      path: '',
+      file: p,
+    };
+    const doc = this.docOfFile(p) ?? this.snap.docByPath(p);
+    if (doc !== undefined) problem.docId = doc.id;
+    this.fileProblems.set(p, [problem]);
   }
 
   // ---- external changes ------------------------------------------------------------------------
@@ -624,8 +707,10 @@ export class Store implements ProjectStore {
     const prev = this.snap.state;
     const patches = diffState(prev, next);
     if (patches.length === 0) return null;
+    // An open undo step would be compared with its start again, and take this in.
+    this.breakCoalescing();
     const inverse = diffState(next, prev);
-    this.snap = new Snapshot(next);
+    this.snap = this.view(next);
     const change: StoreChange = {
       label,
       docIds: touchedDocs(patches),
@@ -637,21 +722,53 @@ export class Store implements ProjectStore {
     return change;
   }
 
+  filesMoved(moves: ReadonlyMap<DocId, string>): StoreChange | null {
+    const paths = new Map<DocId, string>();
+    for (const [id, path] of moves) {
+      const doc = this.snap.getDoc(id);
+      const saved = this.saved.get(id);
+      const p = normalizeRelPath(path);
+      if (doc === undefined || saved === undefined || classifyDocument(p) !== doc.kind) continue;
+      if (saved.path === doc.path) paths.set(id, p);
+      this.saved.set(id, { path: p, rev: saved.rev });
+      this.fileProblems.delete(p);
+    }
+    const taken = new Set([...moves.keys()].map((id) => this.saved.get(id)?.path));
+    for (const [id, saved] of [...this.saved])
+      if (!moves.has(id) && taken.has(saved.path)) this.saved.delete(id);
+    return this.setPaths(paths, 'Moved on disk');
+  }
+
+  /** This file holds this document now, as `rev`, and none that was there before. */
+  private loadedFrom(path: string, id: DocId, rev: number): void {
+    for (const [other, saved] of [...this.saved]) if (saved.path === path) this.saved.delete(other);
+    this.saved.set(id, { path, rev });
+  }
+
+  relocate(docId: DocId, path: string): StoreChange | null {
+    return this.setPaths(new Map([[docId, normalizeRelPath(path)]]), 'Moved on disk');
+  }
+
+  private setPaths(paths: ReadonlyMap<DocId, string>, label: string): StoreChange | null {
+    const next = immer.produce(this.snap.state, (d) => {
+      for (const [id, path] of paths) {
+        const rec = d.docs[id];
+        if (rec !== undefined) rec.path = path;
+      }
+    });
+    return this.commitExternal(next, label);
+  }
+
   reloadFromDisk(path: string, text: string | null): StoreChange | null {
     const p = normalizeRelPath(path);
     const kind = classifyDocument(p);
     if (kind === null) return null;
-    let existing = this.snap.docByPath(p);
-    if (existing === undefined) {
-      for (const [id, saved] of this.saved) {
-        if (saved.path === p) existing = this.snap.getDoc(id);
-      }
-    }
+    // A document that is only going to be saved under this name has not lost its file.
+    const existing = this.docOfFile(p) ?? (text === null ? undefined : this.snap.docByPath(p));
     const state = this.snap.state;
 
     if (text === null) {
-      this.fileProblems.delete(p);
-      this.newerPaths.delete(p);
+      this.fileGone(p);
       if (existing === undefined) return null;
       const id = existing.id;
       const next = immer.produce(state, (d) => {
@@ -728,23 +845,22 @@ export class Store implements ProjectStore {
     const dirtyAfterLoad = migrated.status === 'migrated';
 
     if (existing !== undefined && existing.id === id) {
-      const doc = existing;
+      const free = (this.snap.docByPath(p)?.id ?? id) === id;
       const next = immer.produce(state, (d) => {
         const rec = d.docs[id];
-        if (rec !== undefined) rec.data = data as typeof rec.data;
+        if (rec === undefined) return;
+        rec.data = data as typeof rec.data;
+        // The disk's version of the document has the disk's name for it.
+        if (free) rec.path = p;
       });
       const patches = diffState(state, next);
-      const savedPath = this.saved.get(id)?.path ?? doc.path;
       if (patches.length === 0) {
-        this.saved.set(id, {
-          path: savedPath,
-          rev: dirtyAfterLoad ? -1 : (this.revs.get(id) ?? -1),
-        });
+        this.loadedFrom(p, id, dirtyAfterLoad ? -1 : (this.revs.get(id) ?? -1));
         return null;
       }
       const rev = this.nextRev();
       this.revs.set(id, rev);
-      this.saved.set(id, { path: savedPath, rev: dirtyAfterLoad ? -1 : rev });
+      this.loadedFrom(p, id, dirtyAfterLoad ? -1 : rev);
       this.dropHistory(id);
       return this.commitExternal(next, 'Changed on disk');
     }
@@ -761,7 +877,7 @@ export class Store implements ProjectStore {
     }
     const rev = this.nextRev();
     this.revs.set(id, rev);
-    this.saved.set(id, { path: p, rev: dirtyAfterLoad ? -1 : rev });
+    this.loadedFrom(p, id, dirtyAfterLoad ? -1 : rev);
     this.dropHistory(id);
     return this.commitExternal(next, 'Added on disk');
   }
@@ -854,6 +970,10 @@ export function loadProject(
     }
     docs[id] = freeze({ id, kind, path: file.path, data: freeze(data, true) });
   }
-  const store = new Store(freeze({ docs }), { dirty, newerPaths: newerVersionPaths }, options);
+  const store = new Store(
+    freeze({ docs }),
+    { dirty, newerPaths: newerVersionPaths, problems },
+    options,
+  );
   return { store, problems: sortProblems(problems), newerVersionPaths, migratedDocIds };
 }

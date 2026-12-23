@@ -31,8 +31,19 @@ Each prop's **effective value** comes from the highest layer that has a value:
 | L4 | Active animations | Blended by animation layer and start order (§5.6). Without layers and fades: the most recently started animation that has a track for the prop wins. |
 | L3 | State overrides | Only the current state of each group. Later groups in `stateGroups` win. |
 | L2 | Runtime value | Written by `setProperty`, by `draggable`/`scrollable`, by an `orbit` camera (P1, see below), and by an animation ending with `fill: commit`. Cleared by `resetProperty`. Always an evaluated literal, never a live token or binding. |
-| L1 | Authored value | Literal, `$token`, `$t` or `$bind` from the document. A `$bind` in error yields its `fallback`, or else falls through to L0. |
+| L1 | Authored value | Literal, `$token`, `$t` or `$bind` from the document. A `$bind` in error yields its `fallback`, or else see *Without a value* below. |
 | L0 | Type default | From `props.json` ([04 § 4.7](04-project-format.md#47-schemas)) |
+
+**Without a value.** A data value can be missing (`null`): the car has not sent it yet, or its CAN message stays away (§5.9). A calculation or a comparison with `null` is an error, and so is `null` for a prop that is neither a text nor a yes/no. What a binding then shows:
+
+| Binding on | With `fallback` | Without |
+|---|---|---|
+| `visible`, also of a part of a 3D model | the `fallback` | `false`: a condition that cannot be decided is not met, so a warning does not show by accident |
+| a text whose result is `null` (no error) | the `fallback` | an empty text |
+| a yes/no whose result is `null` (no error) | the `fallback` | `false` |
+| an arg of `$t` | the `fallback` | `--` |
+| a param of an instance, of a viewport's scene or of a repeater's item | the `fallback` | `null` ([02 § 2.9](02-data-model.md#29-components)) |
+| any other prop | the `fallback` | the type default (L0). For `opacity` that is 1 and for `endAngle` 360, which look like a value: the editor warns and offers a `fallback` ([07 § 7.9](07-editor-ux.md#79-problems-and-linting)) |
 
 **Displayed value vs. target value.** The *target* is the effective value of L0–L3. The *displayed* value is what is rendered. They differ only while a **prop transition** is running. A prop transition starts when the target changes because of:
 
@@ -72,6 +83,8 @@ Layout results (`layoutWidth`/`layoutHeight`) that expressions read are **from t
 ## 5.4 Layout
 
 Layout uses untransformed boxes. `rotation` and `scale` never affect layout. Nodes with `visible: false` are excluded.
+
+The boxes depend only on the values as they are now, not on how they came about. After a node was hidden or shown, a text or a param changed, or a node got another size or `layout`, everything lies as if the document had been like that from the start: in a stack the others move up, and a component takes its new size.
 
 ### 5.4.1 Absolute layout
 
@@ -187,7 +200,7 @@ When group *G* changes from state *S1* to *S2* at time *t*:
   - mix(*a*, *b*, *k*) interpolates as a transition would ([02 § 2.2](02-data-model.md#22-property-types)); a pair that does not interpolate gives *b* from *k* = 0.5.
   - **Share.** 1, except while an animation fades. From its start it rises from 0 to 1 over `fadeInMs`; when it ends or is stopped it falls to 0 over `fadeOutMs`; both with `easeInOutCubic`, in virtual time and at any `speed`. Fades stand still with their screen (§5.1), not with `pauseAnimation`. Animations of a `custom` page transition play below all layers, at full share.
   - **Weight.** Clamped to [0, 1]. A `$bind` is evaluated in the document's scope (no `self`) each frame in phase 7 while an animation plays in the layer, and when one starts. `smoothMs` eases its changes with `easeOutCubic`; the first value after a step in which no animation played in the layer applies at once. In error its `fallback` counts, else 1.
-  - Playing an animation again from the start while it plays, with `fadeInMs`: the old run goes on below the new one until that has faded in.
+  - Playing an animation again from the start while it plays, with `fadeInMs`: the old run goes on below the new one until that has faded in. That holds for every run when it starts again and again within the fade: each goes as soon as the next one has faded in, so there are never more of them than starts within one `fadeInMs`.
   - While an animation fades out it is no longer playing: `animationEnd` was raised, and it can be played again. A stopped one keeps moving, one that ended holds its last value.
 - **Starting.** `from: start` is position 0 of the timeline (with `direction: reverse`, the animation starts at position *D*). `from: current` continues from the playing instance's position in the new direction, with cycles counted afresh and its lead values kept; if the animation is not playing it acts like `start`. `from: <ms>` is a timeline position clamped to [0, *D*]. `speed` must be a number ≥ 0, otherwise the action fails (`action.invalid`).
 - **Local time.** τ = (t − t₀) × speed, with pauses excluded. With duration *D*:
@@ -302,6 +315,12 @@ Navigation and overlay failures never throw (§5.14). They are logged:
 
 ## 5.9 Data simulation
 
+**One switch for all simulation.** Signal waves, CSV sequences and the simulated CAN bus (§5.9.1) stand in for the car. The host turns them on or off together (`simulate`, [08 § 8.3](08-preview-and-protocol.md#83-protocol); `artz_simulate` in the engine's C interface), before the start or during the run; the change takes effect in phase 4 of the next step.
+
+- On in Play, in the device preview, in the web export and in HmiCraft Player. Off in an exported kit, unless it starts with `--demo`, and while its `--check` draws the reference frames.
+- Off: a `signal` or `sequence` field has no value (`null`) until a CAN frame, a feed, an override or the program around the engine gives it one. A `value` field keeps its `value`, unless its CAN message has a time limit (§5.9.1): then it has none until the first frame. The simulated bus sends nothing, and what real frames gave stays.
+- On again: the waves show the value for the time `t`, and the simulated bus stands in for every message until a frame from elsewhere comes.
+
 Time `t` is **virtual** milliseconds since Play start (§5.3). For signals, p = frac(t / periodMs + phase).
 
 | `wave` | Value (before `integer` rounding) |
@@ -320,8 +339,8 @@ Time `t` is **virtual** milliseconds since Play start (§5.3). For signals, p = 
   - **Time.** Times are relative to the time column's first value. Without a time column, rows are `sampleMs` apart. A row whose time goes back is skipped; equal times make a jump. Before the first row the first value holds, after the last row the last value.
   - **Looping.** The period is the last time (time column) or rows × `sampleMs`; in the second case `linear` interpolates from the last row back to the first.
   - Until the CSV has loaded, the value is the field's `designValue`, or `null` without one; it is applied in phase 4 of the next step. In design mode a sequence shows its first sample. Reloading the CSV asset re-samples it.
-- **Overrides.** A Data-panel override or a feed message (P1) replaces any field's value until cleared, whatever its kind. A feed `value: null` clears that path's feed override. Overrides survive a hot reload of the data document.
-- **Writes.** `setData` on a `signal`/`sequence` field logs an error and does nothing. `setData` always produces a new value; lists and objects are copied, never mutated in place.
+- **Overrides.** A Data-panel override or a feed message (P1) replaces any field's value until cleared, whatever its kind. A feed `value: null` clears that path's feed override. Overrides survive a hot reload of the data document. The program around the engine can also say that a value is not known now (`artz_set_none`): the design sees `null`, whatever is under it.
+- **Writes.** `setData` on a `signal`/`sequence` field logs an error and does nothing. `setData` always produces a new value; lists and objects are copied, never mutated in place. `increment`, `toggle`, `push` and `removeAt` start from the value the design sees (a CAN value or an override before the field's own); from a missing value they fail, and the action is skipped (§5.13).
 - **Change detection.** Numbers, strings and booleans are compared by value; lists and objects by reference.
 - **`dataChanged` events.** There is one event per **written path** per step. The written path is the path given to `setData`, a feed message or an override, or a signal/sequence field's own path.
   - Several writes to the same path in one step merge into one event: `value` is the final value and `previous` the value at the start of the step.
@@ -344,12 +363,14 @@ Fields with a `can` signal ([02 § 2.13.1](02-data-model.md#2131-can-signals-p1)
   - The raw value is taken from the frame's bits as a DBC does: `little` from the start bit upward, `big` from the start bit (its most significant bit) downward in DBC's bit numbering. A signal that does not fit in the frame's bytes is skipped.
   - `signed` reads two's complement; `float32`/`float64` read the bits as an IEEE number. The value is raw × `factor` + `offset`; it is not clamped to `min`/`max`.
   - A multiplexed signal is read only when the frame's multiplexer value equals its `multiplexValue`.
-  - The field gets: a number (`number`); the value rounded half away from zero (`integer`); raw ≠ 0 (`boolean`); the name in `values` for the raw value, else the number as text (`string`).
+  - The field gets: a number (`number`); the value rounded half away from zero (`integer`); raw ≠ 0 (`boolean`); the name in `values` for the raw value, else the number as text (`string`). In a `signed` signal the name is that of the signed number; a file that lists its bits as they are (255 for −1 in 8 bits) finds it too.
+  - A `float32` or `float64` that is not a number (NaN) or is infinite gives the field no value (`null`), whatever its type. So does `artz_set_number` with such a number.
 - **Applying.** Decoded values are applied in phase 4, between the field's own value (simulation, writes) and the overrides: a Data-panel or feed override still wins. A changed value is a written path (`dataChanged`, not traced, like signal ticks).
-- **The simulated bus.** For each message with at least one field, while no frame of that message came from elsewhere, the player sends the message every `cycleMs` of virtual time, the first time in the first step: each signal is encoded from its field's own value (the field's kind: a plain value, a signal wave, a CSV sequence), signals without a field as their `min` (else 0), then the frame is decoded like any other. So a field shows what the bus carries: scaled, rounded to the signal's steps, at the message's rate. A message whose multiplexer has several values sends one value per cycle, in turn. `cycleMs: 0` messages are not simulated.
+- **Time limit.** A message with a `timeoutMs` must keep coming. When none of its frames carried a field for that long (or none ever did), the field has no value (`null`) until the next one, and a warning `can.silent` is logged once per message that came before. Without the simulated bus such a field has no value from the start, also a `value` field. A write starts the field's time again. While the simulated bus stands in for the message, the limit does not count. The time counts per field: a multiplexed signal comes only with its own page, so its limit must be longer than a round of all pages.
+- **The simulated bus.** With simulation on (§5.9), for each message with at least one field, while no frame of that message came from elsewhere, the player sends the message every `cycleMs` of virtual time, the first time in the first step: each signal is encoded from its field's own value (the field's kind: a plain value, a signal wave, a CSV sequence), signals without a field as their `min` (else 0), then the frame is decoded like any other. So a field shows what the bus carries: scaled, rounded to the signal's steps, at the message's rate. A message whose multiplexer has several values sends one value per cycle, in turn. `cycleMs: 0` messages are not simulated.
 - **A frame from elsewhere** stops the simulation of its message for the rest of the run (the editor can turn it back on).
 - **Encoding.** raw = round((value − `offset`) / `factor`) for integers, clamped to what the bits hold; booleans 1 or 0; a string through `values` (a name not in it encodes 0, with a warning `can.unknownValue`).
-- **Writes.** `setData` on a field with a `can` signal (a writable `value` field) stores the value as usual and **sends** the message at once, encoded from the current values of all its fields: a frame *out*. A deployed player hands it to the bus; the editor shows it; feeds with `sendWrites` get it too.
+- **Writes.** `setData` on a field with a `can` signal (a writable `value` field) stores the value as usual and **sends** the message at once, encoded from the current values of all its fields (one without a value now goes out as its own one): a frame *out*. A deployed player hands it to the bus; the editor shows it; feeds with `sendWrites` get it too.
 - **The bus log.** The player keeps the last 500 frames with their virtual time, direction (`sim` simulated, `in` from elsewhere, `out` written) and bytes, for the editor's CAN tab.
 - **Replay.** A recording (frames with times) plays in virtual time: it pauses with Play and follows the time scale, at `speed` (1 = real time), optionally looping. Its frames count as frames from elsewhere.
 
@@ -410,7 +431,10 @@ The player **never throws** to its host. Failures become Problems (static, in th
 | Image asset | Magenta checkerboard | Transparent; warning logged |
 | Font | Bundled default font (Inter, OFL) | Same; warning logged |
 | Component / scene | Placeholder box labelled with the missing id | Empty box; error logged |
-| Expression error | Inspector field shows the error; prop uses `fallback` or the default | Same; error logged once per binding until its value changes |
+| Expression error, also a missing data value | Inspector field shows the error; prop uses `fallback`, else §5.2 *Without a value* | Same; error logged once per binding until its value changes, with the prop and what went wrong in words |
+| CAN message that stays away | | Its fields have no value (§5.9.1); warning `can.silent`, once per message |
+
+A warning is logged once for its place (node or document, code and prop) and its words. Some name a value, and that may be another one in every frame: after 20 different messages a place says nothing more until the next load.
 
 ## 5.15 Determinism
 

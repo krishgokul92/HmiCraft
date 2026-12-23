@@ -86,19 +86,32 @@ enum class SetDataOp : uint8_t { kSet, kIncrement, kToggle, kPush, kRemoveAt };
 
 class DataModel {
  public:
+  /**
+   * `simulated`: signal waves and CSV sequences play; else their fields have no value (null)
+   * until something from outside gives them one.
+   */
   void build(const std::vector<Value>& docs, uint32_t randomSeed, const TableLookup& tables,
-             std::vector<DataWarning>& warnings);
+             bool simulated, std::vector<DataWarning>& warnings);
   const Value& tree() const { return effective_; }
   /** The value at a data path, or none. */
   Value get(const std::string& path) const;
-  /** Sets (or with null clears) a Data-panel override; an error message, or "". */
+  /**
+   * A value from outside that stands over the field's own one and the CAN bus's; none clears it,
+   * null is "not known". An error message, or "".
+   */
   std::string setOverride(const std::string& path, const Value& value);
-  /** `setData` (03 § 3.3); an error message, or "". `written` gets the stored value. */
+  /**
+   * `setData` (03 § 3.3); an error message, or "". `written` gets the stored value. What an
+   * operation starts from (the number to increment, the list to push to) is what the design sees:
+   * an override or a CAN value goes before the field's own one.
+   */
   std::string write(const std::string& path, SetDataOp op, const Value* arg, Value* written);
   bool hasSignals() const { return !signals_.empty(); }
   std::vector<DataChange> updateSignals(double t);
   bool hasSequences() const { return !sequences_.empty(); }
   std::vector<DataChange> updateSequences(double t);
+  /** Turns the waves and sequences on or off at `t`. */
+  std::vector<DataChange> simulate(bool on, double t);
   /** A CSV changed (`reloadAsset`): its sequences take the new samples at `t`. */
   std::vector<DataChange> tableChanged(const std::string& assetId, double t,
                                        std::vector<DataWarning>& warnings);
@@ -109,11 +122,15 @@ class DataModel {
    * overrides. False when it is the value already there.
    */
   bool setCan(const std::string& path, const Value& value);
+  /** The field shows its own value again, not one of the CAN bus. False when it does already. */
+  bool clearCan(const std::string& path);
   /** The field's own value at a path (simulation, writes), without CAN values or overrides. */
   Value own(const std::string& path) const;
   std::vector<std::pair<std::string, Value>> overrideEntries() const;
 
  private:
+  /** Values by data path that cover the fields' own ones. */
+  using Layer = std::map<std::string, Value, std::less<>>;
   struct Field {
     std::string path;
     std::string kind;
@@ -145,6 +162,12 @@ class DataModel {
   Value fieldValue(const Value& field, const std::string& path, uint32_t seed,
                    std::vector<DataWarning>& warnings);
   double signalValue(Signal& s, double t);
+  /** A field's own value changes by itself; adds what the design sees of it to `out`. */
+  void change(const std::string& path, const std::vector<std::string>& segs, const Value& value,
+              std::vector<DataChange>* out);
+  /** The own value at a path changed: shows it to the design, unless something covers it. */
+  void show(const std::string& path, const std::vector<std::string>& segs, const Value& value);
+  /** Makes `effective_` anew: the slow way, for values that lie inside one another. */
   void reapply();
   /** The field that owns a path, and how many segments deep it is. */
   const Field* owner(const std::vector<std::string>& segs, size_t* depth) const;
@@ -153,9 +176,12 @@ class DataModel {
   std::vector<Signal> signals_;
   std::vector<Sequence> sequences_;
   TableLookup tables_;
+  /** The fields' own values. */
   Value base_;
-  std::map<std::string, Value> overrides_;
-  std::map<std::string, Value> can_;
+  Layer overrides_;
+  Layer can_;
+  bool simulated_ = true;
+  /** What the design sees: `base_`, over it `can_`, over that `overrides_`. */
   Value effective_;
 };
 

@@ -12,6 +12,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { NodeData } from '../project/nodes';
 import { findNode } from '../project/nodes';
 import type { Tool } from '../state/editor-store';
+import { editStarts } from '../state/recording';
 import {
   CanvasController,
   type CanvasContext,
@@ -151,6 +152,7 @@ function harness(opts: { doc?: NodeData; tool?: Tool; snapping?: boolean; view?:
   const ctx = {
     engine: fakeEngine(() => doc),
     doc: () => doc,
+    designSize: () => null,
     guides: () => guides,
     getView: () => view,
     setView: vi.fn((v: ViewState) => {
@@ -170,6 +172,7 @@ function harness(opts: { doc?: NodeData; tool?: Tool; snapping?: boolean; view?:
     },
     snapping: () => opts.snapping ?? false,
     grid: () => null,
+    starts: () => editStarts(undefined, { key: null, state: null }, () => undefined),
     actions,
     onTransient: (t: Transient) => transients.push(t),
     pickImage,

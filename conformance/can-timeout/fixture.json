@@ -1,0 +1,7 @@
+{
+  "sections": ["05.9.1", "02.13.1"],
+  "description": "A message that stays away for its time limit leaves its fields without a value until it comes again; the simulated bus has no limit",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "Step 1: the simulated bus sends the fields' own values (3 → raw 30 = 1e00, N = 2). The frame of step 3 comes at t = 30: 30 + 50 = 80, so its values stand at t = 70 and are gone at t = 80. The frame of step 10 comes at t = 100 and is gone at t = 150; the warning comes once per message, a binding's error again after it had a value."
+}

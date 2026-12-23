@@ -15,6 +15,7 @@
 namespace artz::text {
 
 struct PlacedGlyph {
+  /** One of the faces of its line. */
   const Face* face;
   uint32_t glyph;
   /** From the start of the line and its baseline, px, y down. */
@@ -26,6 +27,8 @@ struct PlacedGlyph {
 struct Line {
   std::string text;
   std::vector<PlacedGlyph> glyphs;
+  /** Holds the faces its glyphs are from. */
+  std::vector<std::shared_ptr<const Face>> faces;
   /**
    * Width in px: the larger of the sum of the advances and the width of the ink, plus letter
    * spacing between characters (none after the last one).

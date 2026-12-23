@@ -51,6 +51,7 @@ export function MenuBar({ menus }: { menus: readonly AppMenu[] }) {
     <div
       ref={ref}
       className="menu-bar"
+      data-keeps-focus
       role="menubar"
       aria-label="Menu"
       onKeyDown={(e) => {

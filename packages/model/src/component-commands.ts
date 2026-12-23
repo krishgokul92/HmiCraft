@@ -7,14 +7,14 @@
  * param in every place that passes it: instance `params`, repeater `itemParams`, viewport3d
  * `params`, `openOverlay`/`navigate` params and state overrides of such instances.
  */
-import { getPropDefault, props as propsFile } from '@hmicraft/schema';
+import { props as propsFile } from '@hmicraft/schema';
 import {
-  adjustForRemoval,
   at,
   baseData,
   draftData,
   ensureChildren,
   locateAll,
+  moveRecorded,
   parentPath,
   removeLocations,
   type CommandWithResult,
@@ -22,25 +22,13 @@ import {
 import { applyLeafEdits, renameKeyInPlace, valueAt } from './draft-utils';
 import { findLeafEdits, isExpressionKey, renameParamInExpression } from './expr-rewrite';
 import { ID_PREFIX, generateUniqueId, isIdentifier, isValidId, uniqueName, type Rng } from './ids';
-import { cloneJson, comparePaths, deepEqual, isJsonObject, type JsonPath } from './json';
+import { cloneJson, deepEqual, isJsonObject, type JsonPath } from './json';
 import { kebabCase } from './paths';
 import { propDef } from './props-info';
-import {
-  collectNodeIds,
-  collectNodeNames,
-  walkNodes,
-  walkSubtree,
-  type NodeLocation,
-} from './tree';
+import { pack, withEdits, type Boxes } from './regroup';
+import { pathTaken } from './snapshot';
+import { collectNodeIds, collectNodeNames, walkNodes, walkSubtree } from './tree';
 import type { Command, DocId, DocKind, DraftProject, JsonObject, JsonValue } from './types';
-
-/** A box in the parent's coordinate space. */
-export interface Bounds {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
 
 /** Options of `createComponentFromSelection`. */
 export interface CreateComponentOptions {
@@ -52,10 +40,10 @@ export interface CreateComponentOptions {
   id?: string;
   rng?: Rng;
   /**
-   * Bounding box of the selection in the parent's space. Required when a selected node's
-   * x/y/width/height is not a number (`hug`, `fill`, a token or a binding).
+   * Measured boxes of the nodes in their parent. Needed in a stack or grid, and when a node's
+   * place or size is not a number (`hug`, `fill`, a token or a binding).
    */
-  bounds?: Bounds;
+  boxes?: Boxes;
 }
 
 const PARAM_HOSTS: ReadonlySet<DocKind> = new Set(['screen', 'component', 'scene3d']);
@@ -78,51 +66,6 @@ function identifierFrom(name: string): string {
     .join('');
   if (joined === '') return 'instance';
   return /^[0-9]/.test(joined) ? `_${joined}` : joined;
-}
-
-function numberProp(node: JsonObject, prop: string): number | undefined {
-  const props = isJsonObject(node['props']) ? node['props'] : {};
-  const v = Object.hasOwn(props, prop) ? props[prop] : getPropDefault(String(node['type']), prop);
-  return typeof v === 'number' ? v : undefined;
-}
-
-function selectionBounds(locs: readonly NodeLocation[]): Bounds | undefined {
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (const { node } of locs) {
-    const x = numberProp(node, 'x');
-    const y = numberProp(node, 'y');
-    const w = numberProp(node, 'width');
-    const h = numberProp(node, 'height');
-    if (x === undefined || y === undefined || w === undefined || h === undefined) return undefined;
-    x0 = Math.min(x0, x);
-    y0 = Math.min(y0, y);
-    x1 = Math.max(x1, x + w);
-    y1 = Math.max(y1, y + h);
-  }
-  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
-}
-
-/** A node moved by (-dx, -dy): numeric x/y only; zero results fall back to the default. */
-function shifted(node: JsonObject, dx: number, dy: number): JsonObject {
-  if (dx === 0 && dy === 0) return node;
-  const props: JsonObject = { ...(isJsonObject(node['props']) ? node['props'] : {}) };
-  for (const [key, d] of [
-    ['x', dx],
-    ['y', dy],
-  ] as const) {
-    const v = numberProp(node, key);
-    if (v === undefined || d === 0) continue;
-    const next = v - d;
-    if (next === getPropDefault(String(node['type']), key)) delete props[key];
-    else props[key] = next;
-  }
-  const out: JsonObject = { ...node };
-  if (Object.keys(props).length === 0) delete out['props'];
-  else out['props'] = props;
-  return out;
 }
 
 /** Rewrites action `target`s (outside the moved nodes) that point at moved nodes. */
@@ -161,9 +104,9 @@ function retargetActions(
 
 /**
  * *Create component from selection* (07 § 7.13). The selected sibling nodes move into a new
- * component whose root group wraps them; its authored size is their bounding box (from their
- * numeric x/y/width/height, or `bounds`). They are replaced, at the topmost one's place, by an
- * instance at the same position. Moved nodes keep their ids and names. Action targets elsewhere
+ * component whose root group wraps them, with the size of their bounding box. They are replaced, at
+ * the topmost one's place, by an instance where they were (regroup.ts), which follows its parent's
+ * size as they did. Moved nodes keep their ids and names. Action targets elsewhere
  * in the document that pointed at moved nodes now reach into the instance (`n_inst/n_moved`);
  * state overrides and animation tracks of moved nodes are left for validation to report (quick
  * fixes: *Remove dangling override*, *Remove track*). One undo entry.
@@ -182,12 +125,16 @@ export function createComponentFromSelection(
       const base = baseData(draft, docId);
       const locs = locateAll(base, nodeIds);
       const first = locs[0];
-      if (first === undefined) throw new Error('Nothing selected');
+      if (first?.parent === undefined) throw new Error('Nothing selected');
       if (locs.some((l) => l.parent !== first.parent))
         throw new Error('Create component needs sibling nodes');
-      const bounds = opts.bounds ?? selectionBounds(locs);
-      if (bounds === undefined)
-        throw new Error('The selection has non-numeric positions or sizes: pass bounds');
+      const packed = pack(
+        base,
+        first.parent,
+        locs.map((l) => l.node),
+        opts.boxes,
+      );
+      const size = packed.size();
 
       const componentId =
         opts.id ??
@@ -201,8 +148,7 @@ export function createComponentFromSelection(
       if (path === undefined) {
         const stem = `components/${kebabCase(opts.name)}`;
         path = `${stem}.component.json`;
-        for (let n = 2; draft.base.docByPath(path) !== undefined; n++)
-          path = `${stem}-${n}.component.json`;
+        for (let n = 2; pathTaken(draft.base, path); n++) path = `${stem}-${n}.component.json`;
       }
 
       // The component: a root group sized to the bounds, holding the moved nodes.
@@ -226,8 +172,8 @@ export function createComponentFromSelection(
           id: rootId,
           type: 'group',
           name: uniqueName('root', (x) => movedNames.has(x)),
-          props: { width: bounds.width, height: bounds.height },
-          children: locs.map((l) => shifted(l.node, bounds.x, bounds.y)),
+          props: { width: size.width, height: size.height },
+          children: packed.nodes.map((n, i) => withEdits(n, locs[i]!.path, packed.edits)),
         },
       };
 
@@ -236,16 +182,13 @@ export function createComponentFromSelection(
       const instanceId = generateUniqueId(ID_PREFIX.node, (x) => ids.has(x), opts.rng);
       const names = collectNodeNames(base);
       for (const n of movedNames) names.delete(n);
-      const instanceProps: JsonObject = {};
-      if (bounds.x !== 0) instanceProps['x'] = bounds.x;
-      if (bounds.y !== 0) instanceProps['y'] = bounds.y;
       const instance: JsonObject = {
         id: instanceId,
         type: 'instance',
         name: uniqueName(identifierFrom(opts.name), (x) => names.has(x)),
         component: componentId,
       };
-      if (Object.keys(instanceProps).length > 0) instance['props'] = instanceProps;
+      if (Object.keys(packed.props).length > 0) instance['props'] = packed.props;
 
       const doc = draftData(draft, docId);
       const edits = retargetActions(
@@ -255,13 +198,10 @@ export function createComponentFromSelection(
         instanceId,
       );
       applyLeafEdits(doc, edits);
-      const top = locs.reduce((a, b) => (b.index > a.index ? b : a));
-      const index = top.index - locs.filter((l) => l.index < top.index).length;
-      const target = [...parentPath(first)];
+      moveRecorded(base, doc, packed);
+      const index = Math.max(...locs.map((l) => l.index)) - locs.length + 1;
       removeLocations(doc, locs);
-      for (const l of [...locs].sort((a, b) => comparePaths(b.path, a.path)))
-        adjustForRemoval(target, l.path);
-      ensureChildren(at(doc, target)).splice(index, 0, instance);
+      ensureChildren(at(doc, parentPath(first))).splice(index, 0, instance);
       draft.addDoc({ id: componentId, kind: 'component', path, data: component });
       result.componentId = componentId;
       result.instanceId = instanceId;

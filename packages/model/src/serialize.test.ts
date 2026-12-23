@@ -209,7 +209,7 @@ describe('04.4 serialization rules', () => {
     expect(out.root.children[0]?.['behaviors']).toEqual({ pressable: {} });
   });
 
-  it('04.4 rule 4 rounds geometry to 2 decimals and other numbers to 4', () => {
+  it('04.4 rule 4 rounds pixels to 2 decimals and keeps every other number', () => {
     const r = {
       id: 'n_r',
       type: 'group',
@@ -268,25 +268,73 @@ describe('04.4 serialization rules', () => {
       x: 12.35,
       width: 100,
       padding: [1.23, 2.35, 3.46, 4.57],
-      opacity: 0.1235,
-      rotation: 33.3333,
+      opacity: 0.123456,
+      rotation: 33.33333,
     });
     expect(out.root.children[1]?.props['fill']).toEqual({
       type: 'radial',
-      center: [0.33, 0.67],
-      radius: 0.12,
+      center: [0.33333, 0.66666],
+      radius: 0.123456,
       stops: [
-        { at: 0.1235, color: '#000000FF' },
+        { at: 0.123456, color: '#000000FF' },
         { at: 1, color: '#FFFFFFFF' },
       ],
     });
     const sg = (out['stateGroups'] as { states: { overrides: { value: number }[] }[] }[])[0];
-    expect(sg?.states[0]?.overrides.map((o) => o.value)).toEqual([1.23, 0.1235]);
+    expect(sg?.states[0]?.overrides.map((o) => o.value)).toEqual([1.23, 0.123456]);
     const anim = (
       out['animations'] as { durationMs: number; tracks: { keys: { t: number; v: number }[] }[] }[]
     )[0];
-    expect(anim?.durationMs).toBe(100.1235);
-    expect(anim?.tracks[0]?.keys[0]).toEqual({ t: 0.1235, v: 5.56 });
+    expect(anim?.durationMs).toBe(100.123456);
+    expect(anim?.tracks[0]?.keys[0]).toEqual({ t: 0.123456, v: 5.56 });
+  });
+
+  it('04.4 rule 4 keeps the small factors of CAN signals and sensors, and long integers', () => {
+    const values = [1e-7, 1 / 256, 1 / 8192, 2 ** -20, 3.14159265358979, 1734848400123, -210];
+    const doc = (value: number): JsonObject => ({
+      format: 'hmicraft.data',
+      formatVersion: 1,
+      id: 'ds_a',
+      name: 'a',
+      fields: { a: { kind: 'value', type: 'number', value } },
+      can: { messages: [{ name: 'M', id: 1, signals: [{ name: 'S', factor: value }] }] },
+    });
+    for (const value of values) {
+      const out = JSON.parse(ser('data', doc(value))) as JsonObject & {
+        fields: { a: { value: number } };
+        can: { messages: { signals: { factor: number }[] }[] };
+      };
+      expect(out.fields.a.value).toBe(value);
+      expect(out.can.messages[0]?.signals[0]?.factor).toBe(value);
+    }
+    // What adding up leaves behind is not part of the value.
+    expect(ser('data', doc(0.1 + 0.2))).toContain('"value": 0.3 ');
+  });
+
+  it('04.4 rule 4 keeps positions of 3D nodes: they are meters', () => {
+    const lamp = {
+      id: 'n_l',
+      type: 'light',
+      name: 'lamp',
+      props: { position: [0.0125, 1.234567, -2] },
+    };
+    const doc = {
+      format: 'hmicraft.scene3d',
+      formatVersion: 2,
+      id: 's3d_a',
+      name: 'S',
+      root: { id: 'n_s', type: 'scene', name: 'scene', children: [lamp] },
+      animations: [
+        {
+          name: 'a',
+          durationMs: 100,
+          tracks: [{ target: 'n_l', prop: 'position', keys: [{ t: 0, v: [0.0125, 0.005, 0] }] }],
+        },
+      ],
+    };
+    const text = ser('scene3d', doc);
+    expect(text).toContain('[0.0125, 1.234567, -2]');
+    expect(text).toContain('[0.0125, 0.005, 0]');
   });
 
   it('04.4 rule 4 writes integers without a decimal point and no exponent between 1e-4 and 1e12', () => {
@@ -295,8 +343,6 @@ describe('04.4 serialization rules', () => {
       b: { kind: 'value', type: 'number', value: 0.0001 },
       c: { kind: 'value', type: 'number', value: 999999999999.5 },
       d: { kind: 'value', type: 'number', value: -0 },
-      e: { kind: 'value', type: 'number', value: 0.00004 },
-      f: { kind: 'value', type: 'number', value: 1e-7 },
     };
     const text = ser('data', {
       format: 'hmicraft.data',
@@ -309,7 +355,6 @@ describe('04.4 serialization rules', () => {
     expect(text).toContain('"value": 0.0001 ');
     expect(text).toContain('"value": 999999999999.5 ');
     expect(text).toContain('"d": { "kind": "value", "type": "number", "value": 0 }');
-    expect(text).toContain('"e": { "kind": "value", "type": "number", "value": 0 }');
     expect(text).not.toMatch(/e[+-]?\d/);
   });
 
@@ -410,7 +455,7 @@ describe('04.4 serialization rules', () => {
   });
 
   it('04.4 a value that rounds to its default is omitted, so serialization is idempotent', () => {
-    const r = { id: 'n_r', type: 'rect', name: 'r', props: { x: 0.001, opacity: 0.99999 } };
+    const r = { id: 'n_r', type: 'rect', name: 'r', props: { x: 0.001, opacity: 1 - 2 ** -53 } };
     const doc = screen(group([r]));
     const out = JSON.parse(ser('screen', doc)) as { root: { children: JsonObject[] } };
     expect(out.root.children[0]?.['props']).toBeUndefined();

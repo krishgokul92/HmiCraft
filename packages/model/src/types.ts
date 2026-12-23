@@ -63,16 +63,31 @@ export interface ProjectSnapshot {
   /** Documents sorted by path. */
   listDocs(kind?: DocKind): readonly Doc[];
   docByPath(path: string): Doc | undefined;
+  /**
+   * Why the file at this path could not be read as a document (broken JSON, an id that is taken);
+   * undefined if it was, or if there is no such file. Commands make no document there: the next
+   * save would replace a file that the user may still repair.
+   */
+  unreadable(path: string): string | undefined;
 }
 
 /** What a command's `run` receives. Document data are Immer drafts: mutate them directly. */
 export interface DraftProject {
   /** Mutable draft of a document's data, or undefined if there is no such document. */
   doc(id: DocId): JsonObject | undefined;
-  /** Adds a document. Throws if its id or path is already used. */
-  addDoc(doc: { id: DocId; kind: DocKind; path: string; data: JsonObject }): void;
+  /**
+   * Adds a document. Throws if its id or path is already used, or if the file at the path could
+   * not be read (`ProjectSnapshot.unreadable`), unless `replaceFile` says that it may go.
+   */
+  addDoc(doc: {
+    id: DocId;
+    kind: DocKind;
+    path: string;
+    data: JsonObject;
+    replaceFile?: boolean;
+  }): void;
   removeDoc(id: DocId): void;
-  /** Changes the file path of a document (rename or move). */
+  /** Changes the file path of a document (rename or move). Throws as `addDoc` does. */
   setPath(id: DocId, path: string): void;
   /** The project as it was before this command. */
   readonly base: ProjectSnapshot;
@@ -175,10 +190,39 @@ export interface ProjectStore extends ProjectSnapshot {
    * `savePlan().deletes`.
    */
   dirtyDocs(): readonly DocId[];
+  /** Documents removed since they were loaded or last saved, whose files are still there. */
+  removedDocs(): readonly DocId[];
   /** Everything a save must do. */
   savePlan(): SavePlan;
-  /** Records that a save plan was carried out: those documents are clean again. */
-  markSaved(plan: SavePlan): void;
+  /**
+   * Records what of a save plan was carried out: those documents are clean again. `done` may be a
+   * part of `plan`, such as one write, so that a save that fails half way goes on from there.
+   */
+  markSaved(done: SavePlan, plan?: SavePlan): void;
+
+  /**
+   * The path of a document's file on disk, undefined if it has none yet. For a document that was
+   * renamed here and not saved since, that is its old path; removed documents have theirs too.
+   */
+  fileOf(docId: DocId): string | undefined;
+  /** The document whose file on disk has this path (see `fileOf`). */
+  docOfFile(path: string): Doc | undefined;
+  /** The file is gone from the disk, but its document stays: the next save writes it anew. */
+  fileGone(path: string): void;
+  /**
+   * The file is there, but its text cannot be had (`why`); its document stays as it is. Null: it
+   * can be read again.
+   */
+  fileUnreadable(path: string, why: string | null): void;
+  /**
+   * Someone else renamed or moved files (07 § 7.2): the documents follow, except those renamed
+   * here too. Not undoable. Returns the change, or null if nothing changed.
+   */
+  filesMoved(moves: ReadonlyMap<DocId, string>): StoreChange | null;
+  /**
+   * Gives a document another path, because someone else's file has taken its own. Not undoable.
+   */
+  relocate(docId: DocId, path: string): StoreChange | null;
 
   /**
    * Applies a change made on disk by someone else (07 § 7.2 "External changes"). `text` null

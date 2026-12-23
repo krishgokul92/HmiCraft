@@ -1,0 +1,40 @@
+{
+  "steps": [25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25],
+  "inputs": [
+    {
+      "type": "keyDown",
+      "key": "a",
+      "t": 1
+    },
+    {
+      "type": "keyDown",
+      "key": "a",
+      "t": 51
+    },
+    {
+      "type": "keyDown",
+      "key": "a",
+      "t": 101
+    },
+    {
+      "type": "keyDown",
+      "key": "a",
+      "t": 151
+    },
+    {
+      "type": "keyDown",
+      "key": "a",
+      "t": 201
+    },
+    {
+      "type": "keyDown",
+      "key": "a",
+      "t": 251
+    },
+    {
+      "type": "keyDown",
+      "key": "a",
+      "t": 301
+    }
+  ]
+}

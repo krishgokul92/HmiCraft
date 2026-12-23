@@ -84,6 +84,8 @@ interface InitCommon {
   seed: number;
   /** Missing switches are off. */
   options?: Partial<PlayOptions>;
+  /** **Extension.** False: the prototype starts without simulation (`simulate`). */
+  simulate?: boolean;
   /**
    * **Extension.** Asset bytes by asset id. For an asset listed here the player ignores the
    * bundle's `url` and uses an object URL of these bytes; other assets load from their `url`.
@@ -190,6 +192,14 @@ export interface CanSimulatePayload {
   on: boolean;
 }
 
+/**
+ * **Extension.** All simulation on or off (05 § 5.9): the waves and CSV files of the signals, and
+ * the simulated bus. Off, the prototype shows what an exported app shows without a car.
+ */
+export interface SimulatePayload {
+  on: boolean;
+}
+
 export interface SetOptionsPayload extends Partial<PlayOptions> {
   theme?: string;
   locale?: string;
@@ -292,6 +302,8 @@ export interface SnapshotPayload {
   paused?: boolean;
   /** **Extension.** Current time scale. */
   timeScale?: number;
+  /** False without simulation (`simulate`). */
+  simulated?: boolean;
   /**
    * **Extension.** The external data feeds of the run (P1, 08 § 8.5: "The Data panel shows the
    * connection state"), by source name. Absent when no feed is enabled.
@@ -315,6 +327,8 @@ export interface CanSnapshotPayload {
     name: string;
     id: number;
     simulated: boolean;
+    /** It did not come within its time limit: fields of it have no value. */
+    silent?: boolean;
     frames: number;
   }[];
 }
@@ -356,6 +370,7 @@ export interface EditorMessages {
   canFrame: CanFramePayload;
   canReplay: CanReplayPayload;
   canSimulate: CanSimulatePayload;
+  simulate: SimulatePayload;
   setOptions: SetOptionsPayload;
   highlight: HighlightPayload;
   getSnapshot: GetSnapshotPayload;
@@ -394,6 +409,7 @@ export const EDITOR_MESSAGE_TYPES: readonly EditorMessageType[] = [
   'canFrame',
   'canReplay',
   'canSimulate',
+  'simulate',
   'setOptions',
   'highlight',
   'getSnapshot',

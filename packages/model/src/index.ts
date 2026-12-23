@@ -10,6 +10,7 @@ export {
   groupNodes,
   insertNode,
   moveNodes,
+  pasteNodes,
   removeNodes,
   renameDocument,
   renameNode,
@@ -19,9 +20,11 @@ export {
   ungroupNodes,
   type CommandWithResult,
   type EditorFlags,
+  type GroupOptions,
   type Position,
   type PropChange,
 } from './commands';
+export type { Bounds, Boxes, Cells } from './regroup';
 export {
   addEvent,
   addParam,
@@ -32,7 +35,6 @@ export {
   renameParam,
   setEventArgs,
   updateParam,
-  type Bounds,
   type CreateComponentOptions,
 } from './component-commands';
 export {
@@ -55,6 +57,7 @@ export {
   setToken,
   setTokenValue,
   stringsDocId,
+  stringsPath,
 } from './resource-commands';
 export {
   DEVICE_CLASSES,
@@ -205,12 +208,13 @@ export {
   importCanCatalog,
   importCanCatalogNew,
   removeCanCatalog,
+  setCanTimeout,
   setDataFieldCan,
   type CanImportOptions,
   type CanImportPick,
   type CanLink,
 } from './can-commands';
-export { CAN_CODES, canSignalBytes, checkCan, walkDataFields } from './can-checks';
+export { CAN_CODES, canSignalBytes, checkCan, usualCanTimeout, walkDataFields } from './can-checks';
 export {
   canBytes,
   canDecode,
@@ -222,6 +226,7 @@ export {
   canRaw,
   canValueText,
   type CanDecoded,
+  type CanInput,
 } from './can-codec';
 export { parseCanLog, type CanLog, type CanRecordedFrame } from './can-logs';
 export {
@@ -235,10 +240,12 @@ export {
   enabledFeedUrls,
   enabledFeeds,
   feedHost,
+  isFeedUrl,
   isLoopbackUrl,
   loopbackFeeds,
   type EnabledFeed,
 } from './feeds';
+export { deliveredData } from './delivery';
 export {
   ACTION_KINDS,
   POINTER_EVENTS,
@@ -345,7 +352,9 @@ export {
 } from './node-rename';
 export type { Budget } from './context';
 export { EXPR_NOT_IMPLEMENTED, type ExprApi } from './expressions';
-export { serializeDocument, formatNumber, roundNumber } from './serialize';
+export { NO_VALUE_CODE, canLackValue, suggestFallback } from './no-value';
+export { serializeDocument, roundNumber } from './serialize';
+export { pathTaken } from './snapshot';
 export { buildBundle, type BundleOptions } from './bundle';
 export {
   createMigrationRegistry,
@@ -365,6 +374,7 @@ export {
   classifyDocument,
   docIdOf,
   isIgnoredPath,
+  isDeviceName,
   kebabCase,
   localeOfStringsPath,
   normalizeRelPath,

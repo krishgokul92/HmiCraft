@@ -2,7 +2,7 @@
  * Autosave recovery (07 § 7.2): Restore / Discard / **Compare** (P1). Compare shows a unified
  * diff of each autosaved document against its file on disk.
  */
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
@@ -99,7 +99,7 @@ describe('07.2 autosave recovery: Compare (memory platform)', () => {
     expect(autosaved).not.toBe(disk);
     const dialog = await openWithAutosave({
       'screens/home.screen.json': autosaved,
-      'screens/extra.screen.json': '{\n  "id": "scr_extra"\n}\n',
+      'screens/extra.screen.json': '{\n  "id": "scr_extra",\n}\n',
     });
     expect(within(dialog).getByRole('button', { name: 'Restore' })).toBeTruthy();
     expect(within(dialog).getByRole('button', { name: 'Discard' })).toBeTruthy();
@@ -130,8 +130,21 @@ describe('07.2 autosave recovery: Compare (memory platform)', () => {
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Hide comparison' }));
     expect(within(dialog).queryByRole('region')).toBeNull();
+    // The new file is broken: Restore says so, and nothing is lost while the question is open.
     fireEvent.click(within(dialog).getByRole('button', { name: 'Restore' }));
-    expect(screen.queryByRole('dialog', { name: 'Restore unsaved changes?' })).toBeNull();
+    await waitFor(() =>
+      expect(useEditor.getState().toasts.map((t) => t.text)).toContainEqual(
+        expect.stringMatching(/^screens\/extra\.screen\.json cannot be restored: /),
+      ),
+    );
+    expect(screen.getByRole('dialog', { name: 'Restore unsaved changes?' })).toBeTruthy();
+    fireEvent.click(
+      within(dialog).getByRole('checkbox', { name: 'Restore screens/extra.screen.json' }),
+    );
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Restore' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Restore unsaved changes?' })).toBeNull(),
+    );
     const store = useEditor.getState().session!.store;
     expect(store.getDoc('scr_home')!.data.name).toBe('Home (edited)');
   });

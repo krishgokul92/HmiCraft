@@ -13,7 +13,9 @@ The standard component library and the new-project templates
 - `src/starters/`: the content of the starters and lessons, written in code with small builders
   (`kit.ts`, `parts.ts`) and icons drawn for HmiCraft (`icons.ts`). Their pictures on the start page
   come from `samples/tools/template-pictures.mts --webp`, which also checks that each one loads
-  without problems and draws in Play.
+  without problems and draws in Play. While no value comes in, as in a car before the first CAN
+  frame, they show `--`, scales at their start and lamps that are off, never a number that looks
+  real ([05 § 5.2](../../Docs/spec/05-runtime-semantics.md#52-property-resolution)).
 
 - `src/library.ts`: the 3D library. `LIBRARY_MODELS` names the files in `assets/models` (made by
   `pnpm models`, see `tools/models`), `LIBRARY_SCENES` the scenes: `build()` gives the scene3d

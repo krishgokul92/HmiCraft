@@ -317,8 +317,8 @@ The intro fades and scales the page in when Home is created.
 2. In the **Animation** settings, set **Duration** to `900` and **Fill** to **release**: at the end every prop returns to its authored value.
 3. Gauge tracks:
    1. Press **⏮** (playhead at 0).
-   2. Choose **+ Track** › `opacity`. Under **Selected keys**, set **Value** `0`. Click **Easing**, choose **Cubic** / **Out**, and click **Apply**.
-   3. Click the ruler near 500 ms to move the playhead there, then click **◇** on the `opacity` track. This adds a key with the current value, 1. If the key lands off 500, set its **Time** to `500` under **Selected keys**.
+   2. Choose **+ Track** › `opacity`. On the right of the Timeline, set **Value** `0`. Click **Easing**, choose **Cubic** / **Out**, and click **Apply**.
+   3. Click the ruler near 500 ms to move the playhead there, then click **◇** on the `opacity` track. This adds a key with the value shown at the playhead, 0. Set its **Value** to `1` and, if it landed off 500, its **Time** to `500`.
    4. Back at 0, add `scaleX` and `scaleY` tracks the same way: value `0.85` at 0 ms with **Back** / **Out** easing, and value 1 at 700 ms.
 4. Clock tracks. Select `clock`:
    - `opacity`: 0 at 0 ms (**Cubic** / **Out**), 1 at 500 ms;

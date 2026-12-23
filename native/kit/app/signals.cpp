@@ -4,10 +4,18 @@
 //
 // - Raw CAN frames, if the project has a CAN catalog: artz_can_frame(engine, id, extended, bytes,
 //   length). The engine decodes them with the project's signal catalog, as the editor does.
-//   artz_can_simulate(engine, 0) stops the editor's simulated bus once a real one is connected.
 // - Values by name and type, with the setters of the data contract in include/ (hmi_project.h
 //   includes it), for example <project>_set_vehicle_speed(engine, kmh). The contract lists every
 //   value, its unit, range and CAN signal.
+//
+// The simulation of the editor is off here (--demo turns it on for a show): what only it gave has
+// no value until the car sets it. A field with a start value of its own shows that one, which can
+// look real; the README lists them. For those that come from the car, say in signals_start that
+// they are not known yet: artz_set_none(engine, "data.vehicle.range").
+//
+// Say the same when a value is not known any more (a sensor fault, a service that stopped): the
+// last value must not stay on the screen as if it were true. For CAN frames the engine does this
+// itself, after the time limit of the message (the contract lists it).
 //
 // And out: artz_on_write tells which values the HMI changed (a button, a setting), and
 // artz_on_can_send which CAN frames it would send for them.

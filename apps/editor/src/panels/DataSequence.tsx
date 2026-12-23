@@ -4,6 +4,7 @@
  * columns of an imported CSV to data paths, and a data source's external WebSocket feed (02 §
  * 2.13 `feed`, 08 § 8.5) with its connection state during Play.
  */
+import { isFeedUrl } from '@hmicraft/model';
 import type { CsvTable } from '@hmicraft/runtime-core';
 import { sampleSequence } from '@hmicraft/runtime-core';
 import { useEffect, useMemo, useState } from 'react';
@@ -16,6 +17,7 @@ import {
   sparklinePath,
 } from '../project/csv';
 import type { FeedInfo } from '../state/play-store';
+import { NumInput } from '../ui/fields';
 
 /** A CSV data asset as the Data panel lists it. */
 export interface CsvAssetInfo {
@@ -43,6 +45,8 @@ export interface DataP1Actions {
     fields: readonly { name: string; def: Record<string, unknown> }[],
   ): void;
   setDataFeed?(docId: string, feed: FeedSettings | null): void;
+  /** The user allows the address of an enabled feed that came with the project (08 § 8.5). */
+  allowDataFeed?(docId: string): void;
   /**
    * Creates a data source `data.<name>` with initial fields, in one undo step (07 § 7.12);
    * returns the model's message when it refuses.
@@ -221,15 +225,12 @@ export function SequenceEditor({
       ) : (
         <label className="trigger-field">
           <span>Row ms</span>
-          <input
-            type="number"
+          <NumInput
+            label="Row ms"
             min={1}
             disabled={disabled}
             value={typeof def['sampleMs'] === 'number' ? def['sampleMs'] : 100}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              update({ sampleMs: v > 0 && v !== 100 ? v : undefined });
-            }}
+            onCommit={(ms) => update({ sampleMs: ms === 100 ? undefined : ms })}
           />
         </label>
       )}
@@ -511,26 +512,29 @@ export function CsvBindPanel({
   );
 }
 
-const FEED_URL = /^wss?:\/\/\S+$/i;
-
-/** A data source's feed settings (02 § 2.13 `feed`): URL, enabled, send writes. */
+/**
+ * A data source's feed settings (02 § 2.13 `feed`): URL, enabled, send writes. `waiting`: the feed
+ * came with the project, and the user has not allowed its address yet.
+ */
 export function FeedEditor({
   docId,
   feed,
+  waiting = false,
   disabled,
   actions,
 }: {
   docId: string;
   feed: FeedSettings | undefined;
+  waiting?: boolean;
   disabled: boolean;
   actions: DataP1Actions;
 }) {
   // The parent re-mounts it (key) when the stored URL changes.
   const [url, setUrl] = useState(feed?.url ?? '');
-  const valid = FEED_URL.test(url.trim());
+  const valid = isFeedUrl(url.trim());
   const commit = (next: Partial<FeedSettings>) => {
     const u = (next.url ?? url).trim();
-    if (!FEED_URL.test(u)) return;
+    if (!isFeedUrl(u)) return;
     actions.setDataFeed?.(docId, {
       url: u,
       enabled: next.enabled ?? feed?.enabled === true,
@@ -548,11 +552,14 @@ export function FeedEditor({
           aria-invalid={url !== '' && !valid}
           onChange={(e) => setUrl(e.target.value)}
           onBlur={() => {
+            // Only what was typed: an address that is stored here counts as allowed.
+            if (url === (feed?.url ?? '')) return;
             if (url.trim() === '' && feed !== undefined) actions.setDataFeed?.(docId, null);
-            else if (url.trim() !== (feed?.url ?? '')) commit({ url });
+            else commit({ url });
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+            if (e.key === 'Enter') e.currentTarget.blur();
+            if (e.key === 'Escape') setUrl(feed?.url ?? '');
           }}
         />
       </label>
@@ -577,6 +584,21 @@ export function FeedEditor({
           Send writes
         </label>
       </div>
+      {waiting && (
+        <div className="feed-waiting" role="note">
+          <span>
+            This address came with the project. Nothing connects to it until you allow it.
+          </span>
+          <button
+            type="button"
+            className="secondary small-btn"
+            disabled={!actions.allowDataFeed}
+            onClick={() => actions.allowDataFeed?.(docId)}
+          >
+            Allow
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -591,9 +613,11 @@ const STATE_ICON: Record<FeedInfo['state'], string> = {
 export function FeedBadge({
   feed,
   live,
+  waiting = false,
 }: {
   feed: FeedSettings | undefined;
   live: FeedInfo | undefined;
+  waiting?: boolean;
 }) {
   if (live !== undefined) {
     const title = [
@@ -614,6 +638,15 @@ export function FeedBadge({
     );
   }
   if (feed === undefined) return null;
+  if (waiting)
+    return (
+      <span
+        className="feed-badge feed-closed"
+        title={`${feed.url}: this address came with the project, and nothing connects to it until you allow it`}
+      >
+        ⇄ not allowed
+      </span>
+    );
   return (
     <span
       className={`feed-badge${feed.enabled === true ? ' feed-on' : ''}`}

@@ -33,6 +33,8 @@ export interface CanMessageDef {
   fd?: boolean;
   length?: number;
   cycleMs?: number;
+  /** How long the values stand without a frame, ms; 0 or absent: for ever. A DBC has none. */
+  timeoutMs?: number;
   comment?: string;
   signals: CanSignalDef[];
 }

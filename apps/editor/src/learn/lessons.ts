@@ -11,6 +11,7 @@ import { STD_THEMES, stdTokens, type TemplateId } from '@hmicraft/std-library';
 
 import {
   LEARN_STEPS,
+  animates,
   anyScreenAction,
   anyScreenNode,
   bindsTo,
@@ -348,7 +349,7 @@ const ANIMATION: readonly LearnStep[] = [
     goal: 'Easing sets how a value moves between two keys.',
     instructions: [
       'On the `title` › `y` track, click the key at 500 ms.',
-      'Under **Selected keys**, set its easing to **easeOutBack**. Play: the title overshoots a little.',
+      'On the right of the Timeline, click **Easing**, choose **Back** / **Out** and click **Apply**. Play: the title overshoots a little.',
     ],
     links: ['showTimeline', 'play'],
     check: (p) =>
@@ -364,11 +365,11 @@ const ANIMATION: readonly LearnStep[] = [
     title: 'Animate one more',
     goal: 'Any number prop of any node can get a track.',
     instructions: [
-      'Select the green `battery` text. In the Timeline, press **⏮**, **+ Track** › `opacity`, and set the key to `0`.',
-      'Move the playhead to `1500` ms and click **◇**: a key with the value 1.',
+      'Select the green `battery` text. In the Timeline, press **⏮**, **+ Track** › `opacity`, and set the key’s **Value** to `0`.',
+      'Move the playhead to `1500` ms and click **◇** on the track. The new key has the value shown there, 0: set its **Value** to `1`.',
     ],
     links: ['showTimeline'],
-    check: (p) => tracksOf(intro(p)).some((t) => t['target'] === 'n_battery'),
+    check: (p) => tracksOf(intro(p)).some((t) => t['target'] === 'n_battery' && animates(t)),
   },
   {
     id: 'tap',

@@ -11,14 +11,17 @@ import {
   dataContract,
   kitFiles,
   kitFolderName,
+  kitFrames,
   loadPrepare,
+  oneLine,
   packProject,
   type DeployHost,
   type KitTarget,
+  type PackOptions,
   type PackProblem,
 } from '@hmicraft/deploy';
 import { browserPictures } from '@hmicraft/deploy/browser';
-import type { ProjectStore } from '@hmicraft/model';
+import { CAN_CODES, NO_VALUE_CODE, type ProjectStore } from '@hmicraft/model';
 import { createUnbrotli } from '@hmicraft/renderer-native';
 import { NATIVE_ENGINE_FILES } from '@hmicraft/renderer-native/files';
 import { create } from 'zustand';
@@ -26,6 +29,7 @@ import { create } from 'zustand';
 import { version as editorVersion } from '../../package.json';
 import { joinPath } from '../platform/paths';
 import type { PlatformServices } from '../platform/types';
+import { allowedFeeds, describeFeed, waitingFeeds } from '../play/feed-consent';
 import { defaultExportOptions, deviceProfile } from './web-export';
 
 export interface NativeDeployDeps {
@@ -49,7 +53,10 @@ export interface DeployOptions {
   locale: string;
   /** The program starts on the whole screen. */
   fullscreen: boolean;
-  /** The program connects the project's data feeds (08 § 8.5); off by default, as in web export. */
+  /**
+   * The program connects the project's data feeds (08 § 8.5); off by default, as in web export:
+   * then their addresses are not in the package either.
+   */
   feeds: boolean;
   /** `windows`: HmiCraft Player in a folder; the others: an integration kit. */
   target: DeployTarget;
@@ -109,8 +116,22 @@ export const useDeployUi = create<DeployUiState>((set) => ({
 export type Packed =
   { ok: true; bytes: Uint8Array; warnings: string[] } | { ok: false; message: string };
 
-function describe(p: PackProblem): string {
+function describe(p: Pick<PackProblem, 'file' | 'message'>): string {
   return p.file === undefined ? p.message : `${p.file}: ${p.message}`;
+}
+
+/** Problems of a design that show only where nothing simulates: in a car, before a value comes. */
+const IN_A_CAR: ReadonlySet<string> = new Set([
+  NO_VALUE_CODE,
+  CAN_CODES.noTimeout,
+  CAN_CODES.shortTimeout,
+]);
+
+function carProblems(store: ProjectStore): string[] {
+  return store
+    .validate()
+    .filter((p) => IN_A_CAR.has(p.code))
+    .map(describe);
 }
 
 let unbrotliModule: Promise<(data: Uint8Array) => Uint8Array | null> | null = null;
@@ -137,10 +158,14 @@ export function playerConfig(
   >,
 ): string {
   const lines = ['# Settings of HmiCraft Player, written by HmiCraft. One per line: name = value.'];
-  if (options.startScreen !== null) lines.push(`screen = ${options.startScreen}`);
-  if (options.deviceProfile !== '') lines.push(`device = ${options.deviceProfile}`);
-  if (options.locale !== '') lines.push(`locale = ${options.locale}`);
-  if (options.theme !== '') lines.push(`theme = ${options.theme}`);
+  // Names of the project, which may come from someone else: they stay on their line.
+  const set = (name: string, value: string): void => {
+    if (value !== '') lines.push(`${name} = ${oneLine(value)}`);
+  };
+  set('screen', options.startScreen ?? '');
+  set('device', options.deviceProfile);
+  set('locale', options.locale);
+  set('theme', options.theme);
   lines.push(`fullscreen = ${options.fullscreen ? 'yes' : 'no'}`);
   lines.push(`feeds = ${options.feeds ? 'on' : 'off'}`);
   return `${lines.join('\n')}\n`;
@@ -186,8 +211,8 @@ export class NativeDeployer {
     return typeof name === 'string' && name.trim() !== '' ? name.trim() : 'HmiCraftPlayer';
   }
 
-  /** Packs the project as it is now, with every picture exact (12 § 12.9) unless `pictures` says. */
-  async pack(pictures: 'exact' | 'auto' = 'exact'): Promise<Packed> {
+  /** Packs the project as it is now, with every picture exact (12 § 12.9) unless `options` say. */
+  async pack(options: PackOptions = {}): Promise<Packed> {
     const deps = this.deps;
     const { platform, root } = deps;
     const host: DeployHost = {
@@ -215,7 +240,7 @@ export class NativeDeployer {
       },
       defaultFont: deps.defaultFont ?? (() => fetchBytes(NATIVE_ENGINE_FILES.font)),
     };
-    const result = await packProject(deps.store(), host, { pictures });
+    const result = await packProject(deps.store(), host, { pictures: 'exact', ...options });
     if (!result.ok) {
       const errors = result.problems.filter((p) => p.severity === 'error').map(describe);
       return { ok: false, message: errors.join('\n') || 'The project cannot be packed' };
@@ -227,11 +252,17 @@ export class NativeDeployer {
     };
   }
 
-  /** Packs the project and plays it in the program, from `screen` or the start screen. */
-  async play(screen: string | null): Promise<{ warnings: string[] }> {
+  /**
+   * Packs the project and plays it in the program, from `screen` or the start screen. `waiting`:
+   * the data feeds that the user has not allowed yet; the program does not hear of them.
+   */
+  async play(screen: string | null): Promise<{ warnings: string[]; waiting: string[] }> {
     const native = this.deps.platform.native;
     if (native === undefined) throw new Error('Play native needs the HmiCraft desktop app.');
-    const packed = await this.pack();
+    const store = this.deps.store();
+    const waiting = waitingFeeds(store, this.deps.root);
+    const allowed = new Set(allowedFeeds(store, this.deps.root).map((f) => f.docId));
+    const packed = await this.pack({ feeds: (id) => allowed.has(id) });
     if (!packed.ok) throw new Error(packed.message);
     const d = this.defaults();
     await native.play(packed.bytes, {
@@ -240,7 +271,10 @@ export class NativeDeployer {
       locale: d.locale,
       theme: d.theme,
     });
-    return { warnings: packed.warnings };
+    return {
+      warnings: packed.warnings,
+      waiting: waiting.map((f) => `data.${f.source} (${describeFeed(f.url).address})`),
+    };
   }
 
   /**
@@ -265,7 +299,7 @@ export class NativeDeployer {
     if (folder === null) return null;
     try {
       ui.setStatus({ state: 'packing' });
-      const packed = await this.pack(options.pictures);
+      const packed = await this.pack({ pictures: options.pictures, feeds: options.feeds });
       if (!packed.ok) throw new Error(packed.message);
       useDeployUi.getState().setStatus({ state: 'writing' });
       const files = await native.deploy(packed.bytes, this.programName(), playerConfig(options));
@@ -306,29 +340,24 @@ export class NativeDeployer {
     if (folder === null) return null;
     try {
       ui.setStatus({ state: 'packing' });
-      const packed = await this.pack(options.pictures);
+      const packed = await this.pack({ pictures: options.pictures, feeds: options.feeds });
       if (!packed.ok) throw new Error(packed.message);
       const store = this.deps.store();
       const contract = dataContract(name, store.listDocs());
       const device = deviceProfile(store, options.deviceProfile);
-      const frames = store.listDocs('screen').map((d) => ({
-        screen: String(d.data['id'] ?? d.id),
-        title: typeof d.data['name'] === 'string' ? d.data['name'] : String(d.data['id'] ?? d.id),
-        width: device.width,
-        height: device.height,
-      }));
+      const size = { width: device.width, height: device.height };
       const files = await kitFiles({
         target,
         platformName: options.platformName,
         projectName: name,
         package: packed.bytes,
         contract,
-        frames,
+        frames: kitFrames(store.listDocs(), size),
         device: options.deviceProfile,
         theme: options.theme,
         locale: options.locale,
         startScreen: options.startScreen,
-        size: { width: device.width, height: device.height },
+        size,
         feeds: options.feeds,
         version: editorVersion,
       });
@@ -338,7 +367,7 @@ export class NativeDeployer {
         state: 'done',
         folder,
         files: files.map((f) => joinPath(folder, f.path)),
-        warnings: packed.warnings,
+        warnings: [...carProblems(store), ...packed.warnings],
         kit: {
           target,
           files: written.files,

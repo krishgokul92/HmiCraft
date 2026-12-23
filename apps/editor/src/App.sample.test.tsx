@@ -118,14 +118,19 @@ describe('07.2 Open sample copies the bundled golden demo', { timeout: 60_000 },
     expect(edited).not.toBe(await platform.fs.readText(home));
     await platform.fs.writeTextAtomic(home, edited);
     await platform.fs.trash(`${SAMPLE}/assets/data/drive-cycle.csv`);
-    const before = await platform.fs.list(SAMPLE, { recursive: true });
+    // The editor's own folder does not count: the panel layout is saved there after a second.
+    const files = async () =>
+      (await platform.fs.list(SAMPLE, { recursive: true })).filter(
+        (e) => !e.path.includes('/.hmicraft'),
+      );
+    const before = await files();
 
     render(<App platform={platform} sampleRoot={null} />);
     openSample();
     await screen.findByRole('toolbar', { name: 'Main toolbar' }, { timeout: 30_000 });
     expect(await platform.fs.readText(home)).toBe(edited);
     // Nothing was written: a file the user deleted stays deleted.
-    expect(await platform.fs.list(SAMPLE, { recursive: true })).toEqual(before);
+    expect(await files()).toEqual(before);
   });
 
   it('completes an interrupted copy (project.hmc.json is written last)', async () => {

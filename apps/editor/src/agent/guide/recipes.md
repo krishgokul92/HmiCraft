@@ -1113,7 +1113,10 @@ Title and artist that cannot overflow, a progress bar from data, play and pause 
             "props": {
               "x": 224,
               "y": 164,
-              "width": { "$bind": "mapRange(data.media.position, 0, 214, 8, 464, true)" },
+              "width": {
+                "$bind": "mapRange(data.media.position, 0, 214, 8, 464, true)",
+                "fallback": 8
+              },
               "height": 8,
               "cornerRadius": 4,
               "fill": { "$token": "color.accent" }

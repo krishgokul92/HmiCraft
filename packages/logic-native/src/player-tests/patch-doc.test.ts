@@ -184,6 +184,41 @@ for (const mode of ['design', 'play'] as const) {
           ops: [{ op: 'add', path: `${BOX}/props/fill`, value: { $token: 'nope' } }],
           packed: true,
         },
+        // As the store's patches change such a value: by its keys. First another expression.
+        {
+          doc: 'scr_main',
+          ops: [{ op: 'replace', path: `${TITLE}/props/text/$bind`, value: "'other' + 1" }],
+          packed: true,
+        },
+        {
+          doc: 'scr_main',
+          ops: [
+            { op: 'remove', path: `${BOX}/props/fill/$token` },
+            { op: 'add', path: `${BOX}/props/fill/$bind`, value: "'#00FF00FF'" },
+          ],
+          packed: true,
+        },
+        {
+          doc: 'scr_main',
+          ops: [
+            { op: 'remove', path: `${TITLE}/props/text/$bind` },
+            { op: 'add', path: `${TITLE}/props/text/$t`, value: 'home.none' },
+          ],
+          packed: true,
+        },
+        {
+          doc: 'scr_main',
+          ops: [
+            { op: 'remove', path: `${TITLE}/props/text/$t` },
+            { op: 'add', path: `${TITLE}/props/text/$bind`, value: "'back'" },
+          ],
+          packed: true,
+        },
+        // A plain field beside the expression is a plain edit.
+        {
+          doc: 'scr_main',
+          ops: [{ op: 'add', path: `${TITLE}/props/text/fallback`, value: '--' }],
+        },
         // After package changes, plain edits still meet the document the logic has.
         { doc: 'scr_main', ops: [{ op: 'replace', path: `${BOX}/props/height`, value: 33 }] },
         { doc: 'scr_main', ops: [{ op: 'replace', path: `${TITLE}/props/text`, value: 'Plain' }] },

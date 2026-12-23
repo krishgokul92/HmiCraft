@@ -16,10 +16,13 @@ import {
   importCanCatalog,
   importCanCatalogNew,
   removeCanCatalog,
+  setCanTimeout,
   setDataFieldCan,
 } from './can-commands';
 import { setDataFieldKind } from './data-commands';
 import { fieldNameOf, parseDbc, type CanMessageDef } from './dbc';
+import { addTrigger } from './logic-commands';
+import { quickFixes } from './quick-fixes';
 import { loadProject, type Store } from './store';
 import { applyWithUndoCheck, goldenDemoFiles } from './test-utils';
 import type { JsonObject } from './types';
@@ -233,7 +236,169 @@ describe('importCanCatalog', () => {
       ['VehicleStatus', 50],
       ['Diag', undefined],
     ]);
+    // The file does not say how often Diag comes.
+    expect(codes(store)).toEqual(['warning semantic.canNoTimeout /can/messages/1']);
+  });
+
+  it('gives messages a time limit by their cycle, and keeps the one that is there', () => {
+    const store = golden();
+    const limits = (): unknown[] =>
+      ((dataOf(store)['can'] as JsonObject)['messages'] as JsonObject[]).map((m) => m['timeoutMs']);
+    const picks = [
+      { message: 'VehicleStatus', signal: 'Gear', field: 'gearName' },
+      { message: 'BatteryInfo', signal: 'Voltage', field: 'voltage' },
+      { message: 'Diag', signal: 'Odometer', field: 'odo' },
+    ];
+    store.apply(importCanCatalog('ds_vehicle01', messages, { picks }));
+    // Five cycles, at least a second: 100 ms and 1000 ms; unknown.
+    expect(limits()).toEqual([1000, 5000, undefined]);
+    applyWithUndoCheck(store, setCanTimeout('ds_vehicle01', 'BatteryInfo', 0));
+    store.apply(setCanTimeout('ds_vehicle01', 'Diag', 2500));
+    store.apply(importCanCatalog('ds_vehicle01', messages, { picks }));
+    expect(limits()).toEqual([1000, 0, 2500]);
+    expect(codes(store).filter((c) => c.includes('Timeout'))).toEqual([]);
+    expect(() => store.apply(setCanTimeout('ds_vehicle01', 'Nope', 5))).toThrow(
+      'No CAN message "Nope"',
+    );
+    expect(() => setCanTimeout('ds_vehicle01', 'Diag', -1)).toThrow('0 or more');
+  });
+
+  it('time limits that are missing or too short, and writes that a limit ends, get a quick fix', () => {
+    const store = golden();
+    store.apply(
+      importCanCatalog('ds_vehicle01', messages, {
+        picks: [
+          { message: 'VehicleStatus', signal: 'Gear', field: 'gearName' },
+          { message: 'Diag', signal: 'Odometer', field: 'odo' },
+        ],
+      }),
+    );
+    const fix = (): string[] => {
+      const p = store.validate().find((x) => x.code.startsWith('semantic.can'))!;
+      const [first] = quickFixes(store, p);
+      store.apply(first!.command!);
+      return [p.code, first!.title];
+    };
+    store.apply(setCanTimeout('ds_vehicle01', 'VehicleStatus', 100));
+    expect(codes(store)).toEqual([
+      'warning semantic.canShortTimeout /can/messages/0/timeoutMs',
+      'warning semantic.canNoTimeout /can/messages/1',
+    ]);
+    expect(fix()).toEqual(['semantic.canShortTimeout', 'Set a time limit of 1000 ms']);
+    expect(fix()).toEqual(['semantic.canNoTimeout', 'Set a time limit of 1000 ms']);
     expect(codes(store)).toEqual([]);
+
+    const screen = store.listDocs('screen')[0]!;
+    store.apply(
+      addTrigger(screen.id, null, {
+        on: 'keyDown',
+        do: [{ action: 'setData', path: 'data.vehicle.gearName', value: 'D' }],
+      }),
+    );
+    expect(codes(store)).toEqual([
+      expect.stringMatching(/^warning semantic\.canWrittenTimeout \/triggers\/\d+\/do\/0\/path$/),
+    ]);
+    expect(fix()).toEqual(['semantic.canWrittenTimeout', 'No time limit for "VehicleStatus"']);
+    expect(codes(store)).toEqual([]);
+  });
+
+  it('several messages without a time limit are one warning, with one fix', () => {
+    const store = golden();
+    const many = Array.from({ length: 5 }, (_, i) => ({
+      name: `M${i}`,
+      id: i,
+      length: 8,
+      ...(i > 0 ? { cycleMs: 100 * i ** 2 } : {}),
+      timeoutMs: 1,
+      signals: [{ name: 'S', start: 0, length: 8 }],
+    }));
+    store.apply(
+      importCanCatalog('ds_vehicle01', many, {
+        picks: many.map((m) => ({ message: m.name, signal: 'S', field: `f_${m.name}` })),
+      }),
+    );
+    const list = (): JsonObject[] =>
+      (dataOf(store)['can'] as JsonObject)['messages'] as JsonObject[];
+    // As a project from before there were time limits.
+    store.apply({
+      label: 'x',
+      run: (draft) => {
+        const can = draft.doc('ds_vehicle01')!['can'] as JsonObject;
+        for (const m of can['messages'] as JsonObject[]) delete m['timeoutMs'];
+      },
+    });
+    const found = store.validate().filter((p) => p.code === 'semantic.canNoTimeout');
+    expect(found.map((p) => [p.path, p.message])).toEqual([
+      [
+        '/can/messages',
+        '5 CAN messages have no time limit ("M0", "M1", "M2", 2 more): when one stops coming, the display keeps its last values for ever',
+      ],
+    ]);
+    const [first] = quickFixes(store, found[0]!);
+    expect(first!.title).toBe('Set a time limit for each');
+    applyWithUndoCheck(store, first!.command!);
+    expect(list().map((m) => m['timeoutMs'])).toEqual([1000, 1000, 2000, 4500, 8000]);
+    expect(codes(store)).toEqual([]);
+  });
+
+  it('05.9.1 the time limit of a multiplexed message counts a round of all its pages', () => {
+    const store = golden();
+    const paged = {
+      name: 'Cells',
+      id: 0x500,
+      length: 8,
+      cycleMs: 100,
+      signals: [
+        { name: 'Page', start: 0, length: 8, multiplexer: true },
+        { name: 'State', start: 8, length: 8 },
+        ...Array.from({ length: 12 }, (_, i) => ({
+          name: `Cell${i}`,
+          start: 16,
+          length: 16,
+          factor: 0.001,
+          multiplexValue: i,
+        })),
+      ],
+    };
+    const limit = (): unknown =>
+      ((dataOf(store)['can'] as JsonObject)['messages'] as JsonObject[])[0]!['timeoutMs'];
+    const link = (signal: string): void =>
+      void store.apply(
+        importCanCatalog('ds_vehicle01', [paged], {
+          picks: [{ message: 'Cells', signal, field: 'fromCells' }],
+        }),
+      );
+    // A signal that is in every frame.
+    link('State');
+    expect(limit()).toBe(1000);
+    // This one comes once in 1200 ms: with the limit from before it would come and go.
+    link('Cell3');
+    expect(limit()).toBe(1000);
+    const [problem] = store.validate().filter((p) => p.code === 'semantic.canShortTimeout');
+    expect(problem!.message).toBe(
+      'CAN message "Cells" brings a multiplexed value every 1200 ms, but its values stand only 1000 ms: they come and go',
+    );
+    const [fix] = quickFixes(store, problem!);
+    expect(fix!.title).toBe('Set a time limit of 6000 ms');
+    applyWithUndoCheck(store, fix!.command!);
+    expect(codes(store)).toEqual([]);
+
+    // Imported anew, and offered for a project from before there were time limits.
+    store.apply(removeCanCatalog('ds_vehicle01'));
+    link('Cell3');
+    expect(limit()).toBe(6000);
+    store.apply({
+      label: 'x',
+      run: (draft) => {
+        const can = draft.doc('ds_vehicle01')!['can'] as JsonObject;
+        delete (can['messages'] as JsonObject[])[0]!['timeoutMs'];
+      },
+    });
+    const [each] = quickFixes(
+      store,
+      store.validate().find((p) => p.code.includes('NoTimeout'))!,
+    );
+    expect(each!.title).toBe('Set a time limit of 6000 ms');
   });
 
   it('unlinks the fields of unchecked signals in the same step', () => {
@@ -339,6 +504,7 @@ describe('checkCan', () => {
       'warning semantic.canSharedSignal fields/c/can',
       'error semantic.canUnknownSignal fields/d/can',
       'error semantic.canUnknownSignal fields/e/can',
+      'warning semantic.canNoTimeout can/messages/0',
     ]);
   });
 });
@@ -413,12 +579,47 @@ describe('canDecode and canEncode (as the player, 05 § 5.9.1)', () => {
     expect(canHex(canEncode(status, { Speed: 1e9 }))).toBe('ffff00');
   });
 
+  it('takes raw bits as they are, and the page of a named multiplexer', () => {
+    const [sel, ...pages] = mux.signals;
+    const named = {
+      ...mux,
+      signals: [{ ...sel!, values: { '1': 'Left', '2': 'Right' } }, ...pages],
+    };
+    expect(canHex(canEncode(named, { Sel: 'Right', B: 10 }))).toBe('0214');
+    expect(canHex(canEncode(named, { Sel: 2n, B: 0x14n }))).toBe('0214');
+    // Without one: the lowest page there is, as the player does.
+    expect(canHex(canEncode(mux, { A: 5 }))).toBe('0105');
+    // Two raw values may have one name.
+    const spare = {
+      ...status,
+      signals: [{ ...status.signals[1]!, values: { '4': '-', '5': '-' } }],
+    };
+    expect(canHex(canEncode(spare, { Gear: 5n }))).toBe('000005');
+    expect(canHex(canEncode(bits, { Signed8: 0xf6n }))).toBe('0000f60000000000');
+  });
+
   it('shows values with their unit or name', () => {
     const [speed, gear] = canDecode(status, canBytes('2222 03')!);
     expect(canValueText(speed!)).toBe('873.8 km/h');
     expect(canValueText(gear!)).toBe('D (3)');
     expect(canBytes('0g')).toBeNull();
     expect(canBytes('abc')).toBeNull();
+  });
+
+  it('names negative values, however the file lists them', () => {
+    const trend = (values: Record<string, string>): CanMessageDef => ({
+      name: 'Trend',
+      id: 5,
+      length: 1,
+      signals: [{ name: 'T', start: 0, length: 4, signed: true, values }],
+    });
+    const shown = (m: CanMessageDef, hex: string) => canDecode(m, canBytes(hex)!).map(canValueText);
+    const signed = trend({ '-1': 'Falling', '0': 'Steady', '1': 'Rising' });
+    expect(shown(signed, '0f')).toEqual(['Falling (-1)']);
+    expect(shown(signed, '01')).toEqual(['Rising (1)']);
+    expect(canHex(canEncode(signed, { T: 'Falling' }))).toBe('0f');
+    // As the bits stand in the frame.
+    expect(shown(trend({ '15': 'Falling' }), '0f')).toEqual(['Falling (-1)']);
   });
 
   it('writes and reads back any bits in both byte orders', () => {

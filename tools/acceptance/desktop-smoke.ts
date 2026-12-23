@@ -327,6 +327,14 @@ async function main(): Promise<number> {
       b.click();
       return true;
     })()`);
+  /** Types into a field and leaves it: a typed value counts from then on. */
+  const fill = (selector: string, value: string): Promise<void> =>
+    ev<void>(`(() => {
+      const el = document.querySelector(${JSON.stringify(selector)});
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(value)});
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    })()`);
   const key = async (k: string, code: number): Promise<void> => {
     for (const type of ['rawKeyDown', 'keyUp']) {
       await cdp!.send(
@@ -563,13 +571,11 @@ async function main(): Promise<number> {
       );
       const previewPort = await freePort();
       await ev(`(() => {
-        const set = (el, proto, value, type) => {
-          Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value);
-          el.dispatchEvent(new Event(type, { bubbles: true }));
-        };
-        set(document.querySelector('select[aria-label="Network interface"]'), HTMLSelectElement.prototype, '127.0.0.1', 'change');
-        set(document.querySelector('input[aria-label="Port"]'), HTMLInputElement.prototype, '${previewPort}', 'input');
+        const el = document.querySelector('select[aria-label="Network interface"]');
+        Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, '127.0.0.1');
+        el.dispatchEvent(new Event('change', { bubbles: true }));
       })()`);
+      await fill('input[aria-label="Port"]', String(previewPort));
       check(await clickButton('Start sharing', '[role=dialog]'), 'the Start sharing button');
       const url = await waitFor('the preview link', 30_000, () =>
         ev<string | null>(`document.querySelector('code.preview-url')?.textContent ?? null`),
@@ -605,11 +611,7 @@ async function main(): Promise<number> {
       const before = snapshot(sample);
       check(await clickButton('Connect Claude'), 'the Connect Claude button');
       const agentPort = await freePort();
-      await ev(`(() => {
-        const el = document.querySelector('.agent-dialog input[aria-label="Port"]');
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '${agentPort}');
-        el.dispatchEvent(new Event('input', { bubbles: true }));
-      })()`);
+      await fill('.agent-dialog input[aria-label="Port"]', String(agentPort));
       check(await clickButton('Start', '[role=dialog]'), 'the Start button');
       await waitFor('the server', 15_000, async () => listeningPorts(pid).includes(agentPort));
       check(
@@ -761,7 +763,7 @@ async function main(): Promise<number> {
       );
       // Only a debug build takes the deploy folder from the test; a release build asks with the
       // folder dialog, which no test can use.
-      if (/[\\/]release[\\/][^\\/]+$/.test(app)) {
+      if (!/[\\/]debug[\\/][^\\/]+$/.test(app)) {
         return { players, deploy: 'left out: a release build asks for the folder' };
       }
 

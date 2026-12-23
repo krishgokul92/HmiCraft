@@ -124,7 +124,7 @@ describe('02.3 $t args in the value-kind badge', () => {
   });
 
   it('New key… with placeholders in the text goes on to the args', () => {
-    const add = vi.fn();
+    const add = vi.fn(() => true);
     const onSet = vi.fn();
     vi.spyOn(window, 'prompt').mockReturnValue('home.speedLabel');
     render(

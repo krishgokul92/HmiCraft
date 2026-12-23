@@ -238,7 +238,9 @@ function AssetTile({
       }}
       onKeyDown={(e) => {
         if (e.key === 'Delete') onDelete();
-        if (e.key === 'Enter' || e.key === ' ') onSelect();
+        else if (e.key === 'Enter' || e.key === ' ') onSelect();
+        else return;
+        e.preventDefault();
       }}
       onContextMenu={(e) => {
         e.preventDefault();

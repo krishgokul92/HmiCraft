@@ -1,0 +1,49 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "main",
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "children": [
+      {
+        "id": "n_box",
+        "type": "rect",
+        "name": "box",
+        "props": { "x": 10, "width": 50, "height": 50 }
+      }
+    ]
+  },
+  "animations": [
+    {
+      "name": "go",
+      "durationMs": 1000,
+      "layer": "bump",
+      "fadeInMs": 100,
+      "tracks": [
+        {
+          "target": "n_box",
+          "prop": "x",
+          "keys": [
+            { "t": 0, "v": 0 },
+            { "t": 10, "v": 100 }
+          ]
+        }
+      ]
+    }
+  ],
+  "animationLayers": [
+    { "name": "bump", "blend": "add" }
+  ],
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "playAnimation", "animation": "go" }
+      ]
+    }
+  ]
+}

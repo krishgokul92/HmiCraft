@@ -22,7 +22,12 @@ export interface EnabledFeed {
   sendWrites: boolean;
 }
 
-const FEED_URL = /^wss?:\/\/\S+$/i;
+/**
+ * True for the address of a feed: `ws://` or `wss://`, and no space or backslash. A browser reads
+ * a backslash as a slash, Windows as part of the name before an `@`: they would then call
+ * different computers, and the user is asked about one of them.
+ */
+export const isFeedUrl = (url: string): boolean => /^wss?:\/\/[^\s\\]+$/i.test(url);
 
 /**
  * The host of a `ws://`/`wss://` URL in lower case (IPv6 without brackets), or null if it has
@@ -64,7 +69,7 @@ export function enabledFeeds(project: ProjectSnapshot): EnabledFeed[] {
     const feed = doc.data['feed'];
     if (!isJsonObject(feed) || feed['enabled'] !== true) continue;
     const url = feed['url'];
-    if (typeof url !== 'string' || !FEED_URL.test(url)) continue;
+    if (typeof url !== 'string' || !isFeedUrl(url)) continue;
     out.push({ docId: doc.id, source: name, url, sendWrites: feed['sendWrites'] === true });
   }
   return out.sort((a, b) => (a.source < b.source ? -1 : a.source > b.source ? 1 : 0));

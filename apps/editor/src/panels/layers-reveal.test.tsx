@@ -59,6 +59,7 @@ function setup() {
     moveNodes: vi.fn(),
   };
   render(<LayersPanel actions={actions} />);
+  return actions;
 }
 
 const row = (name: string) => screen.queryByText(name)?.closest('[role="treeitem"]') ?? null;
@@ -90,5 +91,43 @@ describe('07.4 Layers shows the selection made elsewhere', () => {
     scrolled.mockClear();
     act(() => useEditor.getState().setSelection(DOC, ['n_top']));
     expect(scrolled.mock.contexts.at(-1)).toBe(row('top'));
+  });
+});
+
+describe('07.4 dragging in Layers', () => {
+  /** A drag's data, as the browser keeps it between dragstart and drop. */
+  const transfer = (data: Record<string, string> = {}) => ({
+    effectAllowed: 'none',
+    get types() {
+      return Object.keys(data);
+    },
+    setData: (type: string, value: string) => (data[type] = value),
+    getData: (type: string) => data[type] ?? '',
+  });
+  const selection = () => useEditor.getState().docViews[DOC]!.selection;
+
+  it('moves the layers that are dragged, and nothing for a component, a picture or a file', () => {
+    const actions = setup();
+    const [top, cluster] = [row('top')!, row('cluster')!];
+    // A layer is selected; what is dragged comes from the Project panel, Assets or a folder.
+    act(() => useEditor.getState().setSelection(DOC, ['n_top']));
+    for (const data of [
+      { 'application/x-hmicraft-doc': 'cmp_chip' },
+      { 'text/plain': 'ast_car' },
+      { Files: '' },
+    ]) {
+      expect(fireEvent.dragOver(cluster, { dataTransfer: transfer(data) })).toBe(true);
+      expect(cluster.className).not.toContain('drop-');
+      fireEvent.drop(cluster, { dataTransfer: transfer(data) });
+    }
+    expect(actions.moveNodes).not.toHaveBeenCalled();
+
+    const dt = transfer();
+    fireEvent.dragStart(top, { dataTransfer: dt });
+    expect(fireEvent.dragOver(cluster, { dataTransfer: dt })).toBe(false);
+    fireEvent.drop(cluster, { dataTransfer: dt });
+    expect(actions.moveNodes).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(actions.moveNodes).mock.calls[0]!.slice(0, 2)).toEqual([DOC, ['n_top']]);
+    expect(selection()).toEqual(['n_top']);
   });
 });

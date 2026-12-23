@@ -109,7 +109,15 @@ export const useStateMap = create<StateMapUi>()((set, get) => ({
   rename: null,
   focusRule: false,
   places: {},
-  setActions: (actions) => set({ actions, places: {} }),
+  // Without actions the project is closed: the next one starts with a map of its own.
+  setActions: (actions) =>
+    set({
+      actions,
+      places: {},
+      ...(actions === null
+        ? { views: {}, docId: null, selected: null, rename: null, front: false }
+        : {}),
+    }),
   setRename: (rename) => set({ rename }),
   setFocusRule: (focusRule) => set({ focusRule }),
   loadPlaces: async () => {

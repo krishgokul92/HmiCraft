@@ -13,6 +13,7 @@ import type { Problem } from '@hmicraft/model';
 import { useEffect, useRef, useState } from 'react';
 
 import { startDbcImport, type DbcFileActions } from '../can/dbc-import';
+import { useFeedConsent, waitingFeeds } from '../play/feed-consent';
 import { useDataSelection } from '../state/data-selection';
 import { useEditor } from '../state/editor-store';
 import { usePlay } from '../state/play-store';
@@ -154,6 +155,14 @@ export function shortValue(v: unknown): string {
   if (typeof v === 'string') return JSON.stringify(v);
   if (v !== null && typeof v === 'object') return `{${Object.keys(v).length} fields}`;
   return String(v);
+}
+
+/** What an override starts at while the field has no value. */
+function startValue(r: DataRow): unknown {
+  if (r.designValue !== null && r.designValue !== undefined) return r.designValue;
+  if (r.def?.type === 'boolean') return false;
+  if (r.def?.type === 'string') return '';
+  return 0;
 }
 
 /** JSON Pointer of a field inside its data document: `a.b` → `/fields/a/fields/b`. */
@@ -319,8 +328,10 @@ export function DataPanel({ actions }: { actions: DataActions }) {
   const problems = useEditor((s) => s.problems);
   const playing = usePlay((s) => s.status === 'running');
   const live = usePlay((s) => s.liveData);
+  const simulation = usePlay((s) => s.simulation);
   const overrides = usePlay((s) => s.dataOverrides);
   const liveFeeds = usePlay((s) => s.feeds);
+  useFeedConsent((s) => s.allowed);
   const selected = useDataSelection((s) => s.path);
   const select = useDataSelection((s) => s.select);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -352,6 +363,10 @@ export function DataPanel({ actions }: { actions: DataActions }) {
       ...(can !== undefined && Array.isArray(can.messages) ? { can } : {}),
     };
   });
+  /** Data documents whose feed the user has not allowed yet. */
+  const waiting = new Set(
+    session === null ? [] : waitingFeeds(session.store, session.root).map((f) => f.docId),
+  );
   const toast = useEditor((s) => s.toast);
   const importDbc = (docId?: string) => void startDbcImport(actions, toast, docId);
   const readOnly = session?.store.readOnly ?? true;
@@ -453,10 +468,12 @@ export function DataPanel({ actions }: { actions: DataActions }) {
     usePlay.getState().setDataOverride(path, value);
     actions.setDataOverride?.(path, value);
   };
+  /** The value of a field now: null when nothing gives it one. */
+  const liveValue = (r: DataRow): unknown => (r.path in live ? live[r.path] : r.designValue);
   const pauseSignals = () => {
     for (const r of rows)
       if (r.def && r.def.kind !== 'value' && r.def.kind !== undefined && !r.def.fields)
-        override(r.path, live[r.path] ?? r.designValue);
+        override(r.path, liveValue(r));
   };
   const choose = (path: string) => {
     if (path !== selected || form === 'newSource') {
@@ -509,10 +526,24 @@ export function DataPanel({ actions }: { actions: DataActions }) {
         )}
         {/* Play-mode controls (07 § 7.10): design mode has nothing to pause or clear. */}
         {playing && (
+          <label
+            className="data-simulation"
+            title="The signals' waves and recordings and the simulated bus stand in for the car. Off, you see what the display shows in a car until its values come."
+          >
+            <input
+              type="checkbox"
+              checked={simulation}
+              onChange={(e) => usePlay.getState().setSimulation(e.target.checked)}
+            />{' '}
+            Simulation
+          </label>
+        )}
+        {playing && (
           <button
             type="button"
             className="secondary small-btn"
             onClick={pauseSignals}
+            disabled={!simulation}
             title="Freeze simulated fields at their current values"
           >
             Pause signals
@@ -536,7 +567,7 @@ export function DataPanel({ actions }: { actions: DataActions }) {
           .filter((r) => !hiddenBy(r.path))
           .map((r) => {
             const isGroup = r.def === null || !!r.def.fields;
-            const value = playing ? (live[r.path] ?? r.designValue) : r.designValue;
+            const value = playing ? liveValue(r) : r.designValue;
             const overridden = r.path in overrides;
             const issues = playing ? [] : rowProblems(r);
             const worst = issues.some((p) => p.severity === 'error')
@@ -614,17 +645,26 @@ export function DataPanel({ actions }: { actions: DataActions }) {
                   <FeedBadge
                     feed={r.feed}
                     live={playing ? liveFeeds.find((f) => f.source === r.name) : undefined}
+                    waiting={waiting.has(r.docId ?? r.sourceDocId ?? '')}
                   />
                 )}
-                {!isGroup && (
-                  <span className="data-value">
-                    {shortValue(overridden ? overrides[r.path] : value)}
-                  </span>
-                )}
+                {!isGroup &&
+                  (playing && !overridden && value === null ? (
+                    <span
+                      className="data-value muted"
+                      title="Nothing gives this field a value now: the design shows its fallback"
+                    >
+                      no value
+                    </span>
+                  ) : (
+                    <span className="data-value">
+                      {shortValue(overridden ? overrides[r.path] : value)}
+                    </span>
+                  ))}
                 {!isGroup && playing && r.def && (
                   <OverrideControl
                     def={r.def}
-                    value={overridden ? overrides[r.path] : value}
+                    value={overridden ? overrides[r.path] : (value ?? startValue(r))}
                     active={overridden}
                     onChange={(v) => override(r.path, v)}
                   />
@@ -651,6 +691,7 @@ export function DataPanel({ actions }: { actions: DataActions }) {
           rows={rows}
           docs={docs}
           readOnly={readOnly}
+          feedWaiting={waiting.has(selectedRow.docId ?? selectedRow.sourceDocId ?? '')}
           actions={actions}
           problems={rowProblems(selectedRow)}
           form={form}
@@ -678,6 +719,7 @@ function FieldEditor({
   rows,
   docs,
   readOnly,
+  feedWaiting,
   actions,
   problems,
   form,
@@ -689,6 +731,8 @@ function FieldEditor({
   rows: readonly DataRow[];
   docs: readonly { id: string; path: string; name: string }[];
   readOnly: boolean;
+  /** The source's feed came with the project, and the user has not allowed it. */
+  feedWaiting: boolean;
   actions: DataActions;
   problems: readonly Problem[];
   form: Form;
@@ -788,6 +832,7 @@ function FieldEditor({
             key={`${docId}:${row.feed?.url ?? ''}`}
             docId={docId}
             feed={row.feed}
+            waiting={feedWaiting}
             disabled={dis}
             actions={actions}
           />

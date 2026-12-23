@@ -29,6 +29,8 @@ class StackHooks {
   virtual void setBox(NodeInst* n, const double* box) = 0;
   virtual std::optional<double> childRef(NodeInst* n, bool h) = 0;
   virtual bool refsChanged(NodeInst* n) = 0;
+  /** The number of the layout pass. */
+  virtual int pass() = 0;
 
  protected:
   ~StackHooks() = default;
@@ -72,6 +74,7 @@ class StackEngine {
   struct Styles {
     bool set[kStyleKeys] = {};
     StyleValue value[kStyleKeys];
+    int shape = -1;
   };
 
   bool ensureCreated(NodeInst* n);
@@ -81,6 +84,9 @@ class StackEngine {
   void applyMemberStyle(NodeInst* n, bool row);
   void syncKids(NodeInst* c);
   void setRootSize(NodeInst* n, std::optional<double> w, std::optional<double> h);
+  void calculate(NodeInst* n, std::optional<double> w, std::optional<double> h);
+  void forgetStarts(NodeInst* c);
+  int shapeOf(NodeInst* n);
   void readKids(NodeInst* c, double w, double h);
   void measureLeaf(NodeInst* n, float w, int wm, float h, int hm, float* outW, float* outH);
 
@@ -90,6 +96,8 @@ class StackEngine {
   std::unordered_map<NodeInst*, bool> measured_;
   std::unordered_map<NodeInst*, Styles> styles_;
   std::vector<NodeInst*> live_;
+  /** Leaves with children that were measured since the last `body`. */
+  std::vector<NodeInst*> tried_;
 
   friend struct StackScope;
 };

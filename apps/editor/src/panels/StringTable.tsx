@@ -17,6 +17,7 @@ import {
 } from './strings-csv';
 import './string-table.css';
 import { ifConfirmed } from '../ui/confirm';
+import { leaveByKey, useTyped } from '../ui/typed-text';
 
 export interface StringActions {
   locales(): string[];
@@ -24,7 +25,10 @@ export interface StringActions {
   /** Strings of a locale, or null if the locale has no strings file. */
   strings(locale: string): Readonly<Record<string, string>> | null;
   setString(locale: string, key: string, value: string | undefined): void;
-  addStringKey(key: string, defaultText: string): void;
+  /** Why the strings file of a locale is not in the project, although it is there. */
+  stringsProblem?(locale: string): string | null;
+  /** Adds a key to every locale; false if that failed. */
+  addStringKey(key: string, defaultText: string): boolean;
   renameStringKey(oldKey: string, newKey: string): void;
   deleteStringKey(key: string): void;
   /** Per-locale font fallback families (02 § 2.11 `settings.fontFallback`, P1). */
@@ -116,7 +120,7 @@ export function StringTable({ actions }: { actions: StringActions }) {
           type="button"
           disabled={readOnly || !KEY_RE.test(newKey) || keys.includes(newKey)}
           onClick={() => {
-            actions.addStringKey(newKey, newText);
+            if (!actions.addStringKey(newKey, newText)) return;
             setNewKey('');
             setNewText('');
           }}
@@ -170,13 +174,20 @@ export function StringTable({ actions }: { actions: StringActions }) {
         <thead>
           <tr>
             <th>Key</th>
-            {locales.map((l) => (
-              <th key={l}>
-                {l}
-                {l === def ? ' (default)' : ''}
-                {actions.strings(l) === null ? ' — no file' : ''}
-              </th>
-            ))}
+            {locales.map((l) => {
+              const problem = actions.stringsProblem?.(l);
+              return (
+                <th key={l} title={problem ?? undefined}>
+                  {l}
+                  {l === def ? ' (default)' : ''}
+                  {problem
+                    ? ' — file cannot be read'
+                    : actions.strings(l) === null
+                      ? ' — no file'
+                      : ''}
+                </th>
+              );
+            })}
             <th />
           </tr>
           {actions.fontFallback && (
@@ -214,7 +225,7 @@ export function StringTable({ actions }: { actions: StringActions }) {
                       actions.renameStringKey(k, v);
                     else e.target.value = k;
                   }}
-                  onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                  onKeyDown={leaveByKey}
                 />
               </td>
               {tables.map(([l, t]) => {
@@ -231,7 +242,7 @@ export function StringTable({ actions }: { actions: StringActions }) {
                       onBlur={(e) => {
                         if (e.target.value !== (v ?? '')) actions.setString(l, k, e.target.value);
                       }}
-                      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                      onKeyDown={leaveByKey}
                     />
                   </td>
                 );
@@ -376,28 +387,17 @@ function FallbackInput({
   onChange(families: string[]): void;
 }) {
   const shown = value.join(', ');
-  const [text, setText] = useState(shown);
-  const [editing, setEditing] = useState(false);
-  if (!editing && text !== shown) setText(shown);
+  const typed = useTyped(shown, (text) => {
+    if (text === shown) return;
+    const families = text.split(',').map((f) => f.trim());
+    onChange(families.filter((f) => f !== ''));
+  });
   return (
     <input
       aria-label={`Font fallback for ${locale}`}
       placeholder="e.g. Noto Sans JP"
       disabled={disabled}
-      value={text}
-      onFocus={() => setEditing(true)}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={() => {
-        setEditing(false);
-        if (text !== shown)
-          onChange(
-            text
-              .split(',')
-              .map((f) => f.trim())
-              .filter((f) => f !== ''),
-          );
-      }}
-      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      {...typed}
     />
   );
 }

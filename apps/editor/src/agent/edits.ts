@@ -31,6 +31,7 @@ import {
   moveNodes,
   nodePointer,
   parsePointer,
+  pathTaken,
   removeNodes,
   renameAnimation,
   renameDataField,
@@ -375,13 +376,15 @@ function freePath(store: ProjectStore, kind: DocKind, name: string, folder?: str
     .join('/');
   const base = `${KIND_FOLDER[kind]}/${sub === '' ? '' : `${sub}/`}${kebabCase(name)}`;
   let path = `${base}${KIND_SUFFIX[kind]}`;
-  for (let i = 2; store.docByPath(path) !== undefined; i++)
-    path = `${base}-${i}${KIND_SUFFIX[kind]}`;
+  for (let i = 2; pathTaken(store, path); i++) path = `${base}-${i}${KIND_SUFFIX[kind]}`;
   return path;
 }
 
 class Trial {
   readonly nodes: EditResult['nodes'] = [];
+  /** Documents an operation has changed that does more than remove. */
+  readonly reworked = new Set<string>();
+  private removing = false;
 
   constructor(
     readonly store: ProjectStore,
@@ -389,7 +392,8 @@ class Trial {
   ) {}
 
   private apply(cmd: Command): void {
-    this.store.apply(cmd);
+    const change = this.store.apply(cmd);
+    if (!this.removing) for (const id of change?.docIds ?? []) this.reworked.add(id);
   }
 
   private addedNodes(docId: string, roots: readonly JsonObject[]): void {
@@ -411,6 +415,7 @@ class Trial {
 
   run(op: EditOp): void {
     const { rng } = this.options;
+    this.removing = op.op === 'remove_nodes' || op.op === 'delete_document';
     switch (op.op) {
       case 'add_nodes': {
         const doc = resolveDoc(this.store, op.doc);
@@ -719,14 +724,14 @@ function copyBack(store: ProjectStore, scratch: ProjectStore, label: string): Co
 }
 
 /**
- * Runs `ops` as one edit. Throws `EditError` (and changes nothing) when an operation fails or
- * the result would not be a valid document.
+ * Runs `ops` on a copy of the project. Throws `EditError` when an operation fails or the result
+ * would not be a valid project.
  */
-export function editProject(
+function tryEdit(
   store: ProjectStore,
   ops: readonly EditOp[],
   options: EditOptions,
-): EditResult {
+): { trial: Trial; result: EditResult } {
   if (store.readOnly)
     throw new EditError('The project is read-only: a newer version of HmiCraft saved it', null);
   const scratch = scratchCopy(store);
@@ -780,9 +785,105 @@ export function editProject(
     errors: after.filter((p) => p.severity === 'error').length,
     warnings: after.filter((p) => p.severity === 'warning').length,
   };
+  return { trial, result };
+}
+
+/**
+ * Runs `ops` as one edit. Throws `EditError` (and changes nothing) when an operation fails or
+ * the result would not be a valid project.
+ */
+export function editProject(
+  store: ProjectStore,
+  ops: readonly EditOp[],
+  options: EditOptions,
+): EditResult {
+  const { trial, result } = tryEdit(store, ops, options);
   if (options.dryRun === true || !result.changed) return result;
   store.breakCoalescing();
-  result.changed = store.apply(copyBack(store, scratch, AGENT_LABEL + options.label)) !== null;
+  result.changed = store.apply(copyBack(store, trial.store, AGENT_LABEL + options.label)) !== null;
   store.breakCoalescing();
   return result;
+}
+
+/** What an edit does, for the user who allows it (11 § 11.7.5). */
+export interface EditEffects {
+  /** The layers and documents that are gone afterwards. */
+  deleted: string[];
+  /** The data sources that are new, different or gone. */
+  data: string[];
+  /** Anything else is new or different. */
+  changed: boolean;
+}
+
+/** What `ops` would do. Throws like `editProject`, and changes nothing. */
+export function effectsOfEdit(
+  store: ProjectStore,
+  ops: readonly EditOp[],
+  options: EditOptions,
+): EditEffects {
+  const { trial } = tryEdit(store, ops, options);
+  return effectsOf(store, trial.store, trial.reworked);
+}
+
+/** What a command would do, for example a quick fix. */
+export function effectsOfCommand(store: ProjectStore, command: Command): EditEffects {
+  const scratch = scratchCopy(store);
+  const change = scratch.apply(command);
+  return effectsOf(store, scratch, change?.docIds ?? []);
+}
+
+const KIND_WORD: Readonly<Record<DocKind, string>> = {
+  project: 'project',
+  screen: 'screen',
+  component: 'component',
+  scene3d: '3D scene',
+  tokens: 'tokens',
+  strings: 'language',
+  data: 'data source',
+  asset: 'asset',
+};
+
+/** A document as the user knows it. */
+function userName(doc: Doc): string {
+  const { name, locale } = doc.data;
+  if (typeof name === 'string') return name;
+  return typeof locale === 'string' ? locale : doc.path.replace(/\.meta\.json$/, '');
+}
+
+/** Compares two states of the project. `reworked`: documents where more than layers were removed. */
+function effectsOf(
+  before: ProjectSnapshot,
+  after: ProjectStore,
+  reworked: Iterable<string>,
+): EditEffects {
+  const out: EditEffects = { deleted: [], data: [], changed: false };
+  const touched = new Set(after.dirtyDocs());
+  for (const doc of before.listDocs()) {
+    const now = after.getDoc(doc.id);
+    if (now === undefined) {
+      out.deleted.push(`the ${KIND_WORD[doc.kind]} ${userName(doc)}`);
+      if (doc.kind === 'data') out.data.push(userName(doc));
+    } else if (touched.has(doc.id))
+      for (const node of goneNodes(doc.data as JsonObject, now.data as JsonObject))
+        out.deleted.push(`${node} in ${userName(doc)}`);
+  }
+  for (const id of reworked) {
+    const doc = after.getDoc(id);
+    if (doc?.kind === 'data') out.data.push(userName(doc));
+    else if (doc !== undefined) out.changed = true;
+  }
+  return out;
+}
+
+/** The layers that `after` does not have any more; of a group that is gone, only the group. */
+function goneNodes(before: JsonObject, after: JsonObject): string[] {
+  const left = new Set<JsonValue | undefined>();
+  walkNodes(after, (n) => void left.add(n['id']));
+  const gone: string[] = [];
+  walkNodes(before, (n, at) => {
+    if (left.has(n['id'])) return true;
+    gone.push(at.parent === undefined ? 'everything' : String(n['name'] ?? n['id']));
+    return false;
+  });
+  return gone;
 }

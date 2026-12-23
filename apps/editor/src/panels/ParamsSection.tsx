@@ -5,16 +5,18 @@
 import type { ReactNode } from 'react';
 
 import type { NodeData } from '../project/nodes';
+import { usePinnedParams } from '../state/recording';
 import {
   CheckboxField,
+  CodeText,
   ColorField,
   FieldRow,
   NumberField,
   SelectField,
+  SizeField,
   TextField,
 } from '../ui/fields';
-import { ValueKindBadge, kindOf, type ValueKindSources } from '../ui/value-kind';
-import { usePinnedParamOverrides } from './pinned-overrides';
+import { ValueKindBadge, kindOf, plainValue, type ValueKindSources } from '../ui/value-kind';
 
 export interface ParamDef {
   type: string;
@@ -27,13 +29,17 @@ export interface ParamsActions {
   componentParams(componentId: string): Readonly<Record<string, ParamDef>>;
   /** Sets a node field such as `component`, `template` or `itemKey` (undefined removes it). */
   setNodeField(docId: string, nodeId: string, field: string, value: unknown): void;
-  /** Sets one entry of `params` or `itemParams` (undefined removes it: back to the default). */
+  /**
+   * Sets one entry of `params` or `itemParams` (undefined removes it: back to the default). The
+   * steps of a gesture are not `final`: all of them are one undo step.
+   */
   setParam(
     docId: string,
     nodeId: string,
     field: 'params' | 'itemParams',
     name: string,
     value: unknown,
+    final?: boolean,
   ): void;
   imageAssets(): readonly { id: string; label: string }[];
   valueKindSources(): ValueKindSources;
@@ -68,6 +74,7 @@ function ParamField({
   readOnly,
   actions,
   sources,
+  at,
   onSet,
 }: {
   name: string;
@@ -75,18 +82,24 @@ function ParamField({
   value: unknown;
   readOnly: boolean;
   actions: ParamsActions;
+  /** The node the param is given to. */
+  at: { docId: string; nodeId: string };
   /** Binding scope; default the active document's (repeater item params add `item`). */
   sources?: ValueKindSources | undefined;
-  onSet(v: unknown): void;
+  /** `final`: false for the steps of a gesture. */
+  onSet(v: unknown, final?: boolean): void;
 }) {
   const v = value === undefined ? def.default : value;
+  const scope = sources ?? actions.valueKindSources();
   const kind = kindOf(value);
   const inherited = value === undefined;
   let control: ReactNode;
   if (kind !== 'literal') {
     control = (
       <FieldRow label={name}>
-        <span className="non-literal">{describe(value)}</span>
+        <span className="non-literal">
+          <CodeText text={describe(value)} />
+        </span>
       </FieldRow>
     );
   } else {
@@ -103,7 +116,16 @@ function ParamField({
             {...common}
             value={typeof v === 'number' ? v : 0}
             digits={def.type === 'integer' ? 0 : 2}
-            onChange={(n, final) => final && onSet(def.type === 'integer' ? Math.round(n) : n)}
+            onChange={(n, final) => onSet(def.type === 'integer' ? Math.round(n) : n, final)}
+          />
+        );
+        break;
+      case 'size':
+        control = (
+          <SizeField
+            {...common}
+            value={typeof v === 'number' || v === 'hug' || v === 'fill' ? v : 100}
+            onChange={(n, final) => onSet(n, final)}
           />
         );
         break;
@@ -124,7 +146,7 @@ function ParamField({
       case 'paint':
         control =
           typeof v === 'string' ? (
-            <ColorField {...common} value={v} onChange={(c, final) => final && onSet(c)} />
+            <ColorField {...common} value={v} onChange={(c, final) => onSet(c, final)} />
           ) : (
             <FieldRow label={name}>
               <span className="non-literal">{JSON.stringify(v)}</span>
@@ -173,12 +195,13 @@ function ParamField({
       <ValueKindBadge
         value={value}
         propType={def.type}
-        displayed={v}
-        sources={sources ?? actions.valueKindSources()}
+        displayed={plainValue(value, def.type, scope) ?? plainValue(def.default, def.type, scope)}
+        sources={scope}
+        place={{ ...at, prop: name, param: true }}
         disabled={readOnly}
         // `smoothMs` only eases node props and state overrides of props (05 § 5.2), not params.
         smoothable={false}
-        onSet={onSet}
+        onSet={(next) => onSet(next)}
       />
       {control}
       {!inherited && (
@@ -212,7 +235,7 @@ export function InstanceSection({
   const params = (node.params ?? {}) as Record<string, unknown>;
   const defs = componentId ? actions.componentParams(componentId) : {};
   // While a state is pinned, show (and record) that state's param overrides (07 § 7.5).
-  const pinned = usePinnedParamOverrides(docId, node.id);
+  const pinned = usePinnedParams(docId, node.id);
   return (
     <section>
       <h3>Instance</h3>
@@ -247,10 +270,11 @@ export function InstanceSection({
           key={name}
           name={name}
           def={def}
-          value={pinned && name in pinned ? pinned[name] : params[name]}
+          value={pinned?.has(name) ? pinned.get(name) : params[name]}
           readOnly={readOnly}
           actions={actions}
-          onSet={(v) => actions.setParam(docId, node.id, 'params', name, v)}
+          at={{ docId, nodeId: node.id }}
+          onSet={(v, final) => actions.setParam(docId, node.id, 'params', name, v, final)}
         />
       ))}
     </section>
@@ -349,7 +373,8 @@ export function RepeaterSection({
           readOnly={readOnly}
           actions={actions}
           sources={itemSources}
-          onSet={(v) => actions.setParam(docId, node.id, 'itemParams', name, v)}
+          at={{ docId, nodeId: node.id }}
+          onSet={(v, final) => actions.setParam(docId, node.id, 'itemParams', name, v, final)}
         />
       ))}
     </section>

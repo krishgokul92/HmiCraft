@@ -179,8 +179,8 @@ When a binding's result is assigned to a prop of a given type:
 |---|---|
 | number | number |
 | integer | number (rounded half away from zero) |
-| boolean | any (truthiness) |
-| string / text | any; non-strings go through `str()` |
+| boolean | any (truthiness), so `null` is `false`. A prop that gets `null` shows its `fallback` if it has one |
+| string / text | any; non-strings go through `str()`, and `null` is an empty text. A text prop that gets `null` shows its `fallback` if it has one |
 | color | string matching `#RGB`, `#RRGGBB` or `#RRGGBBAA` (case-insensitive) |
 | paint | color string, or an object shaped like a gradient ([02 § 2.6.2](02-data-model.md#262-paint)) |
 | vec2 / vec3 | list of 2 / 3 numbers |
@@ -190,7 +190,7 @@ When a binding's result is assigned to a prop of a given type:
 | assetRef / docRef | string id of the right kind; `null` where the prop is nullable |
 | list / object | list / object |
 
-Anything else is a **binding error**. The prop shows its `fallback`, or else the default ([05 § 5.2](05-runtime-semantics.md#52-property-resolution)).
+Anything else is a **binding error**. The prop shows its `fallback`, or else what [05 § 5.2](05-runtime-semantics.md#52-property-resolution) says under *Without a value*.
 
 ## 6.7 Dependency tracking
 

@@ -78,7 +78,7 @@ export function evCluster(): StarterContent {
       width: R * 2,
       height: R * 2,
       startAngle: 0,
-      endAngle: bind(`max(0, ${angleOf('data.car.power', 0, 160, 0, SWEEP)})`, 40),
+      endAngle: bind(`max(0, ${angleOf('data.car.power', 0, 160, 0, SWEEP)})`, 0),
       thickness: 14,
       color: linear(0, [0, tok('ev.powerFrom')], [1, tok('color.accent')]),
       cap: 'round',
@@ -104,7 +104,7 @@ export function evCluster(): StarterContent {
       x: CX - 150,
       y: CY - R + 44,
       width: 300,
-      text: bind("fixed(data.car.power, 0) + ' kW'", '42 kW'),
+      text: bind("fixed(data.car.power, 0) + ' kW'", '-- kW'),
       fontSize: 24,
       fontWeight: 500,
       tabularNumbers: true,
@@ -119,7 +119,7 @@ export function evCluster(): StarterContent {
       y: 168,
       width: 440,
       height: 170,
-      text: bind('fixed(data.car.speed, 0)', '88'),
+      text: bind('fixed(data.car.speed, 0)', '--'),
       fontSize: 168,
       fontWeight: 600,
       letterSpacing: -4,
@@ -156,7 +156,7 @@ export function evCluster(): StarterContent {
     }),
     rect('n_leadCar', {
       x: CX - 26,
-      y: bind(`${470} + mapRange(data.car.speed, 0, 130, 40, 0, true)`, 480),
+      y: bind(`${470} + mapRange(data.car.speed, 0, 130, 40, 0, true)`, 510),
       width: 52,
       height: 34,
       cornerRadius: 10,
@@ -168,7 +168,7 @@ export function evCluster(): StarterContent {
         x: CX - 34 + i * 4,
         y: bind(
           `${528 + i * 14} + mapRange(data.car.speed, 0, 130, 10, 0, true) * ${1 - i / 3}`,
-          534,
+          Math.round(528 + i * 14 + 10 * (1 - i / 3)),
         ),
         width: 68 - i * 8,
         height: 4,
@@ -194,7 +194,7 @@ export function evCluster(): StarterContent {
     text('n_battery', {
       x: 120,
       y: 244,
-      text: bind("fixed(data.car.battery, 0) + ' %'", '78 %'),
+      text: bind("fixed(data.car.battery, 0) + ' %'", '-- %'),
       fontSize: 72,
       fontWeight: 600,
       tabularNumbers: true,
@@ -211,7 +211,7 @@ export function evCluster(): StarterContent {
     rect('n_batteryFill', {
       x: 120,
       y: 346,
-      width: bind('380 * clamp(data.car.battery, 0, 100) / 100', 296),
+      width: bind('380 * clamp(data.car.battery, 0, 100) / 100', 0),
       height: 10,
       cornerRadius: 5,
       fill: linear(0, [0, tok('color.success')], [1, tok('color.accent')]),
@@ -221,7 +221,7 @@ export function evCluster(): StarterContent {
     text('n_range', {
       x: 120,
       y: 428,
-      text: bind("formatNumber(data.car.battery * 5.3) + ' km'", '413 km'),
+      text: bind("formatNumber(data.car.battery * 5.3) + ' km'", '-- km'),
       fontSize: 48,
       fontWeight: 500,
       tabularNumbers: true,
@@ -254,7 +254,7 @@ export function evCluster(): StarterContent {
         text('n_turnDistance', {
           x: 132,
           y: 34,
-          text: bind("fixed((1200 - data.nav.covered) / 1000, 1) + ' km'", '1.2 km'),
+          text: bind("fixed((1200 - data.nav.covered) / 1000, 1) + ' km'", '-- km'),
           fontSize: 48,
           fontWeight: 600,
           tabularNumbers: true,
@@ -298,7 +298,7 @@ export function evCluster(): StarterContent {
       x: W - 272,
       y: 36,
       width: 200,
-      text: bind("fixed(data.car.outside, 0) + ' °C'", '21 °C'),
+      text: bind("fixed(data.car.outside, 0) + ' °C'", '-- °C'),
       fontSize: 30,
       fontWeight: 500,
       alignH: 'right',
@@ -320,7 +320,7 @@ export function evCluster(): StarterContent {
       color: tok('color.success'),
     }),
     icon('n_cruise', 'cruise', CX + 110, 34, 40, tok('color.accent'), {
-      opacity: bind('data.car.cruise ? 1 : 0.15', 1),
+      opacity: bind('data.car.cruise ? 1 : 0.15', 0.15),
     }),
     icon('n_turnRight', 'turnRight', CX + 196, 34, 40, tok('color.success'), {
       opacity: blink("data.car.turn == 'right'"),
@@ -343,7 +343,7 @@ export function evCluster(): StarterContent {
     text('n_odometer', {
       x: 72,
       y: 660,
-      text: bind("formatNumber(data.car.odometer) + ' km'", '12,458 km'),
+      text: bind("formatNumber(data.car.odometer) + ' km'", '-- km'),
       fontSize: 22,
       tabularNumbers: true,
       color: muted,

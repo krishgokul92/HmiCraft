@@ -127,8 +127,8 @@ function setup(selection: string[] = []) {
     duplicateNodes: vi.fn(() => ['n_copy']),
     insertNode: vi.fn(),
     pasteNodes: vi.fn((_parent: string, nodes: NodeData[]) => nodes.map((_n, i) => `n_paste${i}`)),
-    groupNodes: vi.fn(),
-    ungroupNode: vi.fn(),
+    groupNodes: vi.fn(() => 'n_group'),
+    ungroupNodes: vi.fn(),
     newNodeId: vi.fn(() => `n_new${++seq}`),
   };
   const transient: SceneTransient[] = [];
@@ -433,6 +433,18 @@ describe('07.14 gizmos', () => {
     expect(new Set(actions.setProps.mock.calls.map((call) => call[2])).size).toBe(2);
   });
 
+  it('goes on from the design while an animation on show has the node elsewhere', () => {
+    const { c, engine, actions } = setup(['n_box']);
+    node('n_box').props = { position: [0, 0, 0] };
+    engine.displayed = (id, prop) =>
+      id === 'n_box' && prop === 'position' ? [2, 0, 0] : undefined;
+    // The arrows are where the canvas shows the node.
+    expect(c.gizmoFrame()!.position.x).toBeCloseTo(2, 6);
+    drag(c, at([2.5, 0, 0]), at([3.5, 0, 0]), { handle: axisX });
+    const last = actions.setProps.mock.calls.at(-1)![0] as { value: number[] }[];
+    last[0]!.value.forEach((v, i) => expect(v).toBeCloseTo([1, 0, 0][i]!, 4));
+  });
+
   it('snaps with Ctrl (0.1 m)', () => {
     const { c, actions } = setup(['n_box']);
     root.children!.find((n) => n.id === 'n_box')!.props = { position: [0, 0, 0] };
@@ -613,12 +625,8 @@ describe('07.14 commands', () => {
   it('groups siblings into a group3d and ungroups it again', () => {
     const { c, actions, toast } = setup(['n_box', 'n_cam']);
     c.group();
-    expect(actions.groupNodes).toHaveBeenCalledWith(
-      ['n_box', 'n_cam'],
-      { id: 'n_new1', type: 'group3d', name: 'group', props: {} },
-      [],
-    );
-    expect(selection()).toEqual(['n_new1']);
+    expect(actions.groupNodes).toHaveBeenCalledWith(['n_box', 'n_cam'], { name: 'group' });
+    expect(selection()).toEqual(['n_group']);
     // Not siblings: refused.
     useEditor.getState().setSelection(DOC, ['n_box', 'n_car']);
     c.group();
@@ -626,7 +634,7 @@ describe('07.14 commands', () => {
     expect(toast).toHaveBeenCalledWith(expect.stringMatching(/same parent/));
     useEditor.getState().setSelection(DOC, ['n_rig', 'n_box']);
     c.ungroup();
-    expect(actions.ungroupNode).toHaveBeenCalledWith('n_rig', []);
+    expect(actions.ungroupNodes).toHaveBeenCalledWith(['n_rig']);
     expect(selection()).toEqual(['n_car', 'n_wheel']);
   });
 

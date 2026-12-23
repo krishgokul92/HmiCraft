@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -158,6 +159,12 @@ class Canvas2D {
   void giveLater(const Surface& s) {
     if (s.texture != 0) later_.push_back(s);
   }
+  /**
+   * What keeps surfaces between frames leaves them here when it goes, for example the glow of a
+   * screen that was left; the next frame gives them back. Nodes also go while no graphics context
+   * is current, so nothing is deleted at that time.
+   */
+  const std::shared_ptr<std::vector<Surface>> abandoned = std::make_shared<std::vector<Surface>>();
   bool floatTargets() const { return floatTargets_; }
 
   /** Runs a program over a whole surface. Its textures and uniforms are set. */
@@ -202,9 +209,16 @@ class Canvas2D {
     std::vector<Stop> stops;
     uint32_t frame = 0;
   };
+  /** A surface that nothing uses, and the frame since when. */
+  struct Spare {
+    Surface surface;
+    uint32_t frame = 0;
+  };
 
   GLuint makeTexture(GLenum format, int width, int height, GLint filter);
   void destroy(Surface& s);
+  /** Deletes the spare surfaces that no frame has needed for a while. */
+  void trim();
   int rampRow(const std::vector<Stop>& stops);
   void uploadRamps();
   Quad shape(int kind, const Matrix& m, double opacity) const;
@@ -236,7 +250,8 @@ class Canvas2D {
   std::vector<Job> jobs_;
   /** Finished ones; their memory is used again. */
   std::vector<Job> spare_;
-  std::vector<Surface> pool_;
+  /** The one that has waited longest is the first. */
+  std::vector<Spare> pool_;
   std::vector<Surface> later_;
 };
 

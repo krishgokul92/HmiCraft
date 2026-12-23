@@ -668,7 +668,7 @@ describe('02.14 generic node commands in 3D scenes', () => {
 
   it('02.14 grouping makes an identity group3d; duplicate and move add no x/y to 3D nodes', () => {
     const store = golden();
-    const group = groupNodes('s3d_car', ['n_car', 'n_cam'], { x: 5, y: 5, id: 'n_grp' });
+    const group = groupNodes('s3d_car', ['n_car', 'n_cam'], { id: 'n_grp' });
     applyWithUndoCheck(store, group);
     expect(node(store, 's3d_car', 'n_grp')).toEqual({
       id: 'n_grp',

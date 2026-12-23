@@ -12,7 +12,8 @@
  * - the kit builds by itself (the contract header compiles as C++ and as C on the way);
  * - `--check` passes: the reference frames come from HmiCraft Player, which runs on the faster
  *   graphics chip of a laptop with two, while the kit's app runs on the other one;
- * - `--check` fails, with a difference picture, when a reference frame is wrong;
+ * - `--check` fails, with a difference picture, when a reference frame is wrong, and when only
+ *   something as small as a warning lamp is missing;
  * - the template without its four places stops with the brief's message;
  * - the app plays the project for 60 frames.
  *
@@ -100,12 +101,7 @@ const active = String(projectDoc['activeDeviceProfile'] ?? '');
 const device = devices.find((d) => d.id === active) ??
   devices[0] ?? { id: '', width: 1920, height: 1080 };
 const contract = deploy.dataContract(name, store.listDocs());
-const frames = store.listDocs('screen').map((d) => ({
-  screen: String(d.data['id'] ?? d.id),
-  title: String(d.data['name'] ?? d.data['id'] ?? d.id),
-  width: device.width,
-  height: device.height,
-}));
+const frames = deploy.kitFrames(store.listDocs(), device);
 const files = await deploy.kitFiles({
   target,
   platformName: target === 'other' ? 'R-Car H3 with INTEGRITY' : '',
@@ -194,12 +190,19 @@ const sources = [
   ),
 ].join('\n');
 const functions = new Set<string>();
-for (const m of texts.matchAll(/`((?:hc|platform|signals|app)_[a-z_]+)`/g)) functions.add(m[1]!);
+for (const m of texts.matchAll(/`((?:artz|platform|signals|app)_[a-z_]+)`/g)) functions.add(m[1]!);
 const unknown = [...functions].filter((f) => !sources.includes(`${f}(`));
 check(
   'every function they name exists',
   unknown.length === 0,
   unknown.join(', ') || [...functions].join(', '),
+);
+
+const demoLine = /before `artz_load`: `([^`]+)`/.exec(texts)?.[1];
+check(
+  'the line that they give for an app of HmiCraft 1.0.0 is in the app',
+  demoLine !== undefined && sources.includes(demoLine),
+  demoLine,
 );
 
 // 5. The kit builds from its own folder.
@@ -267,6 +270,28 @@ if (other !== undefined) {
 } else {
   check('--check fails when a reference frame is wrong', false, 'no second frame to swap in');
 }
+
+// A lamp of 20 x 20 px in the reference that the app does not draw: nothing for a whole screen.
+const images = await load<typeof import('../../tools/golden/lib/images')>(
+  join(REPO, 'tools/golden/lib/images.ts'),
+);
+const lamp = images.decodePng(original);
+for (let y = 40; y < 60; y++) {
+  for (let x = 60; x < 80; x++) {
+    const at = (y * lamp.width + x) * 4;
+    for (let k = 0; k < 3; k++) lamp.data[at + k] = lamp.data[at + k]! < 128 ? 255 : 0;
+  }
+}
+writeFileSync(victim, images.encodePng(lamp));
+const small = run(exe, ['--check', '--check-out', 'check-lamp'], kit, 300_000);
+writeFileSync(victim, original);
+const smallLine = small.out.split('\n').find((l) => l.startsWith(`FAIL ${names[0]}`));
+check(
+  '--check fails when a lamp is missing, and says where',
+  small.status === 1 &&
+    /in one square of 16 px, 256 pixels .*, at x \d+, y \d+/.test(smallLine ?? ''),
+  smallLine,
+);
 
 // 8. The template stops with the brief's message until its four places are filled in.
 const reconfigure = run('cmake', ['-S', '.', '-B', 'build', '-DHMI_PLATFORM=template'], kit);

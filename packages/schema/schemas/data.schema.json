@@ -185,6 +185,11 @@
         "fd": { "type": "boolean" },
         "length": { "type": "integer", "minimum": 0, "maximum": 64 },
         "cycleMs": { "type": "number", "minimum": 0 },
+        "timeoutMs": {
+          "description": "How long the values stand without a frame, in ms (0 or absent: for ever)",
+          "type": "number",
+          "minimum": 0
+        },
         "comment": { "type": "string" },
         "signals": { "type": "array", "items": { "$ref": "#/$defs/CanSignal" } }
       },

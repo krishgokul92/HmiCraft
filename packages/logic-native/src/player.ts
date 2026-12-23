@@ -118,6 +118,12 @@ const failed = (error: string): ApplyResult => ({ ok: false, rebuilt: false, err
 const PATCH_FORMATS: ReadonlySet<unknown> = new Set(['hmicraft.screen', 'hmicraft.component']);
 /** A path into a node's props: `/root`, any number of `/children/<n>`, then `/props…`. */
 const PROP_PATH = /^\/root(?:\/children\/\d+)*\/props(?:\/|$)/;
+/**
+ * A path into a binding, a token or a translated text. When an expression changes, or a token
+ * becomes a binding, the store's patch puts only the text of the new expression at `…/$bind`:
+ * the packer makes a program of it.
+ */
+const VALUE_PATH = /\/\$(?:bind|token|t)(?:\/|$)/;
 
 /** A value the packer writes as it is: no `$bind`, `$t` or `$token`, numbers JSON keeps. */
 function plainValue(v: unknown, depth: number): boolean {
@@ -147,6 +153,7 @@ function plainPropPatch(ops: readonly DocPatchOp[]): boolean {
         (op.op === 'add' || op.op === 'replace' || op.op === 'remove') &&
         typeof op.path === 'string' &&
         PROP_PATH.test(op.path) &&
+        !VALUE_PATH.test(op.path) &&
         op.path.split('/').length < 120 &&
         (op.op === 'remove' || plainValue(op.value, 0)),
     )
@@ -424,6 +431,7 @@ export class NativePlayer implements Player {
         clock: true,
         utcOffset: true,
         feeds: options.feeds !== undefined,
+        simulate: options.simulate !== false,
         tables: Object.fromEntries(notes),
       }),
     );
@@ -584,6 +592,10 @@ export class NativePlayer implements Player {
 
   canSimulate(source: string, message: string, on: boolean): boolean {
     return this.call(['canSimulate', source, message, on]) === true;
+  }
+
+  simulate(on: boolean): void {
+    this.call(['simulate', on]);
   }
 
   control(cmd: ControlCommand): void {

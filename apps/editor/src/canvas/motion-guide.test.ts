@@ -8,6 +8,7 @@ import { createPlayer } from '@hmicraft/logic-native/node';
 import { describe, expect, it, vi } from 'vitest';
 
 import { findNode, type NodeData } from '../project/nodes';
+import { editStarts } from '../state/recording';
 import { CanvasController, type CanvasContext, type PointerTarget } from './controller';
 import type { CanvasEngine } from './engine';
 import { matrixFromQuad } from './geometry';
@@ -85,6 +86,7 @@ function harness(children: NodeData[]) {
   const c = new CanvasController({
     engine,
     doc: () => root,
+    designSize: () => null,
     guides: () => ({ x: [], y: [] }),
     getView: () => ({ scale: 1, x: 0, y: 0 }),
     setView: vi.fn(),
@@ -98,6 +100,7 @@ function harness(children: NodeData[]) {
     setTool: vi.fn(),
     snapping: () => true,
     grid: () => null,
+    starts: () => editStarts(undefined, { key: null, state: null }, () => undefined),
     actions: { setProps, breakCoalescing: vi.fn() },
     onTransient: vi.fn(),
   } as unknown as CanvasContext);

@@ -2,7 +2,7 @@
  * String table CSV import/export for translators (07 § 7.16, P1): RFC 4180 with a `key,<locales>`
  * header, round-trip safe; an import shows what it changes and is one undo step.
  */
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from '../App';
@@ -146,6 +146,8 @@ async function openSample(files: Record<string, string> = {}) {
   render(<App platform={platform} sampleRoot={SAMPLE_PROJECT_ROOT} />);
   clickOpenSample();
   await screen.findByRole('toolbar', { name: 'Main toolbar' });
+  // First the start screen: opening, it comes in front of the strings.
+  await waitFor(() => expect(useEditor.getState().activeDocId).not.toBeNull());
   act(() => useEditor.getState().openAux('strings'));
   await screen.findByRole('button', { name: 'Import CSV…' });
   return { platform, store: useEditor.getState().session!.store };

@@ -15,6 +15,7 @@ import { useEditor } from '../state/editor-store';
 import { useStatePreview } from '../state/state-preview';
 import type { Easing } from '../ui/easing-presets';
 import { ExprInput, type ExprServices } from '../ui/ExprInput';
+import { useTyped } from '../ui/typed-text';
 import { TransitionEditor, parseTyped } from './trigger-fields';
 import './behavior.css';
 import { ifConfirmed } from '../ui/confirm';
@@ -161,10 +162,8 @@ function SmoothInput({
   onChange(value: Record<string, unknown>): void;
 }) {
   const shown = typeof binding['smoothMs'] === 'number' ? String(binding['smoothMs']) : '';
-  const [text, setText] = useState<string | null>(null);
-  const commit = () => {
-    const t = (text ?? shown).trim();
-    setText(null);
+  const typed = useTyped(shown, (text) => {
+    const t = text.trim();
     if (t === shown) return;
     const n = t === '' ? 0 : Number(t);
     if (!Number.isFinite(n) || n < 0) return;
@@ -172,7 +171,7 @@ function SmoothInput({
     if (n === 0) delete next['smoothMs'];
     else next['smoothMs'] = n;
     onChange(next);
-  };
+  });
   return (
     <span className="override-smooth" title="Eases every change of this binding in Play (P1)">
       {' '}
@@ -184,10 +183,7 @@ function SmoothInput({
         aria-label={label}
         placeholder="0"
         disabled={disabled}
-        value={text ?? shown}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        {...typed}
       />{' '}
       ms
     </span>

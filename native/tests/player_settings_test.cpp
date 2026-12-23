@@ -13,7 +13,7 @@ TEST_CASE("the command line: options, sizes, the package, problems") {
   Settings s;
   std::string problem;
   REQUIRE(artz::player::parseArgs({"demo.hcpkg", "--screen", "scr_main", "--size", "800x480",
-                                 "--fullscreen", "--feeds", "--writes", "--frames", "30"},
+                                 "--fullscreen", "--feeds", "--demo", "--writes", "--frames", "30"},
                                 s, problem));
   CHECK(s.package == "demo.hcpkg");
   CHECK(s.screen == "scr_main");
@@ -21,9 +21,12 @@ TEST_CASE("the command line: options, sizes, the package, problems") {
   CHECK(s.height == 480);
   CHECK(s.fullscreen);
   CHECK(s.feeds);
+  CHECK(s.demo);
   CHECK(s.writes);
   CHECK(s.frames == 30);
   Settings t;
+  // The simulation is never on by itself.
+  CHECK_FALSE(t.demo);
   CHECK_FALSE(artz::player::parseArgs({"--size", "big"}, t, problem));
   CHECK(problem == "--size needs <width>x<height>");
   problem.clear();
@@ -41,7 +44,7 @@ TEST_CASE("player.cfg and the package next to the program") {
   {
     std::ofstream cfg(dir / "player.cfg");
     cfg << "# Deploy writes this\nscreen = scr_home\r\ntheme=night\nfullscreen = yes\nfeeds = on\n"
-           "nonsense\nsize = 800x480\nwrites = on\n";
+           "nonsense\nsize = 800x480\nwrites = on\ndemo = yes\n";
   }
   Settings s;
   artz::player::readConfig(dir / "player.cfg", s);
@@ -52,6 +55,7 @@ TEST_CASE("player.cfg and the package next to the program") {
   CHECK(s.width == 800);
   CHECK(s.height == 480);
   CHECK(s.writes);
+  CHECK(s.demo);
   // The command line wins.
   std::string problem;
   REQUIRE(artz::player::parseArgs({"--screen", "scr_other"}, s, problem));

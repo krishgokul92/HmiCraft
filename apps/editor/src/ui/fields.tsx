@@ -1,18 +1,13 @@
 /**
  * Inspector field controls (07 § 7.6). Each field shows a value, reports edits through
  * `onChange(value, final)`: `final` is false while scrubbing and true when an edit is committed,
- * so callers can coalesce a gesture into one undo entry and break it on commit.
+ * so callers can coalesce a gesture into one undo entry and break it on commit. Typed text counts
+ * when the field is left (`typed-text.ts`).
  */
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-} from 'react';
+import { Fragment, useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
 
 import { evalArithmetic } from './arith';
+import { useTyped } from './typed-text';
 
 export type Mixed = { mixed: true };
 export const MIXED: Mixed = { mixed: true };
@@ -37,11 +32,30 @@ export function FieldRow({
   title?: string | undefined;
 }) {
   return (
-    <label className="field" title={title}>
+    <label
+      className="field"
+      title={title}
+      onClick={(e) => {
+        // A press on the word goes into the field, but presses no button: "Remove" is one.
+        const inside = (e.target as Element).closest('button, input, select, textarea');
+        if (inside === null && e.currentTarget.control instanceof HTMLButtonElement)
+          e.preventDefault();
+      }}
+    >
       <span className="field-label">{label}</span>
       <span className="field-control">{children}</span>
     </label>
   );
+}
+
+/** A token's name or an expression: a long one goes on after a dot, not inside a word. */
+export function CodeText({ text }: { text: string }) {
+  return text.split(/(?<=\w\.)(?=[A-Za-z_])/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
 }
 
 function formatNumber(n: number, digits: number): string {
@@ -71,39 +85,33 @@ export function NumberField({
   digits?: number | undefined;
   suffix?: string | undefined;
 }) {
-  const shown = isMixed(value) ? '' : formatNumber(value, digits);
-  const [text, setText] = useState(shown);
-  const [editing, setEditing] = useState(false);
-  const scrub = useRef<{ x: number; start: number; moved: boolean } | null>(null);
+  /** `to`: the number it was dragged to; null before that. */
+  const scrub = useRef<{ x: number; start: number; to: number | null } | null>(null);
   const clamp = (n: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
-
-  if (!editing && text !== shown) setText(shown);
-
-  const commit = () => {
-    setEditing(false);
+  // Untouched, the field keeps its value, which may have more digits than it shows.
+  const typed = useTyped(isMixed(value) ? '' : formatNumber(value, digits), (text) => {
     const n = evalArithmetic(text);
-    if (n === null) setText(shown);
-    else onChange(clamp(n), true);
-  };
+    if (n !== null) onChange(clamp(n), true);
+  });
 
   const onPointerDown = (e: PointerEvent<HTMLSpanElement>) => {
     if (disabled || isMixed(value)) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    scrub.current = { x: e.clientX, start: value, moved: false };
+    scrub.current = { x: e.clientX, start: value, to: null };
   };
   const onPointerMove = (e: PointerEvent<HTMLSpanElement>) => {
     const s = scrub.current;
     if (!s) return;
     const dx = e.clientX - s.x;
-    if (Math.abs(dx) < 2 && !s.moved) return;
-    s.moved = true;
+    if (Math.abs(dx) < 2 && s.to === null) return;
     const mult = e.shiftKey ? 10 : e.altKey ? 0.1 : 1;
-    onChange(clamp(s.start + Math.round(dx) * step * mult), false);
+    s.to = clamp(s.start + Math.round(dx) * step * mult);
+    onChange(s.to, false);
   };
   const onPointerUp = () => {
-    const s = scrub.current;
+    const to = scrub.current?.to ?? null;
     scrub.current = null;
-    if (s?.moved && !isMixed(value)) onChange(value, true);
+    if (to !== null) onChange(to, true);
   };
 
   return (
@@ -123,22 +131,63 @@ export function NumberField({
           className="num"
           disabled={disabled}
           placeholder={isMixed(value) ? '—' : undefined}
-          value={text}
-          onFocus={() => setEditing(true)}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={commit}
-          onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
-            if (e.key === 'Enter') e.currentTarget.blur();
-            if (e.key === 'Escape') {
-              setText(shown);
-              setEditing(false);
-              e.currentTarget.blur();
-            }
-          }}
+          {...typed}
         />
         {suffix && <span className="suffix">{suffix}</span>}
       </span>
     </div>
+  );
+}
+
+/**
+ * A plain number input (one undo step per edit). Empty commits `undefined`; a number below `min`
+ * (`null`: no limit) or above `max` is refused.
+ */
+export function NumInput({
+  label,
+  value,
+  placeholder,
+  min = 0,
+  max,
+  step = 10,
+  disabled,
+  className = 'ms-input',
+  onCommit,
+}: {
+  label: string;
+  value: number | undefined;
+  placeholder?: string | undefined;
+  min?: number | null | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
+  onCommit(n: number | undefined): void;
+}) {
+  const shown = value === undefined ? '' : String(value);
+  const typed = useTyped(shown, (text) => {
+    const t = text.trim();
+    if (t === shown) return;
+    if (t === '') {
+      onCommit(undefined);
+      return;
+    }
+    const n = Number(t);
+    if (n >= (min ?? -Infinity) && n <= (max ?? Infinity) && Number.isFinite(n)) onCommit(n);
+  });
+  return (
+    <input
+      type="number"
+      className={className}
+      aria-label={label}
+      title={label}
+      min={min ?? undefined}
+      max={max}
+      step={step}
+      placeholder={placeholder}
+      disabled={disabled}
+      {...typed}
+    />
   );
 }
 
@@ -151,47 +200,59 @@ export function normalizeColor(input: string): string | null {
   return null;
 }
 
+/**
+ * The color picker of a field, for `#RRGGBBAA`: it gives every color on the way, and the last one
+ * as final when it is left. Opened and left without a choice, it gives none.
+ */
+export function ColorPicker({
+  label,
+  hex,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  hex: string | null;
+  disabled?: boolean | undefined;
+  onChange(hex: string, final: boolean): void;
+}) {
+  const picked = useRef<string | null>(null);
+  return (
+    <input
+      type="color"
+      aria-label={label}
+      disabled={disabled}
+      value={hex?.slice(0, 7) ?? '#000000'}
+      onChange={(e) => {
+        picked.current = `${e.target.value.toUpperCase()}${hex?.slice(7, 9) ?? 'FF'}`;
+        onChange(picked.current, false);
+      }}
+      onBlur={() => {
+        // An undo in the meantime counts: the color is not put back.
+        if (hex !== null && picked.current === hex) onChange(hex, true);
+        picked.current = null;
+      }}
+    />
+  );
+}
+
 /** Color field for `#RRGGBBAA` values: swatch picker, hex text and alpha percentage. */
 export function ColorField({ label, value, onChange, disabled, title }: FieldProps<string>) {
   const hex = isMixed(value) ? null : normalizeColor(value);
-  const [text, setText] = useState(hex ?? '');
-  const [editing, setEditing] = useState(false);
-  if (!editing && text !== (hex ?? '')) setText(hex ?? '');
-  const rgb = hex ? hex.slice(0, 7) : '#000000';
-  const alpha = hex ? parseInt(hex.slice(7, 9), 16) : 255;
-
+  const typed = useTyped(hex ?? '', (text) => {
+    const n = normalizeColor(text);
+    if (n) onChange(n, true);
+  });
   return (
     <div className="field" title={title}>
       <span className="field-label">{label}</span>
       <span className="field-control color">
-        <input
-          type="color"
-          aria-label={`${label} color`}
-          disabled={disabled}
-          value={rgb}
-          onChange={(e) =>
-            onChange(
-              `${e.target.value.toUpperCase()}${alpha.toString(16).padStart(2, '0').toUpperCase()}`,
-              false,
-            )
-          }
-          onBlur={() => hex && onChange(hex, true)}
-        />
+        <ColorPicker label={`${label} color`} hex={hex} disabled={disabled} onChange={onChange} />
         <input
           aria-label={label}
           className="hex"
           disabled={disabled}
           placeholder={isMixed(value) ? '—' : undefined}
-          value={text}
-          onFocus={() => setEditing(true)}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={() => {
-            setEditing(false);
-            const n = normalizeColor(text);
-            if (n) onChange(n, true);
-            else setText(hex ?? '');
-          }}
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          {...typed}
         />
       </span>
     </div>
@@ -253,31 +314,17 @@ export function TextField({
   multiline,
 }: FieldProps<string> & { multiline?: boolean | undefined }) {
   const shown = isMixed(value) ? '' : value;
-  const [text, setText] = useState(shown);
-  const [editing, setEditing] = useState(false);
-  if (!editing && text !== shown) setText(shown);
   const common = {
     'aria-label': label,
     disabled,
     placeholder: isMixed(value) ? '—' : undefined,
-    value: text,
-    onFocus: () => setEditing(true),
-    onBlur: () => {
-      setEditing(false);
+    ...useTyped<HTMLInputElement | HTMLTextAreaElement>(shown, (text) => {
       if (text !== shown) onChange(text, true);
-    },
+    }),
   };
   return (
     <FieldRow label={label} title={title}>
-      {multiline ? (
-        <textarea {...common} rows={3} onChange={(e) => setText(e.target.value)} />
-      ) : (
-        <input
-          {...common}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        />
-      )}
+      {multiline ? <textarea {...common} rows={3} /> : <input {...common} />}
     </FieldRow>
   );
 }
@@ -291,7 +338,12 @@ export function SizeField({
   onChange,
   disabled,
   measured,
-}: FieldProps<number | 'hug' | 'fill'> & { measured?: number | undefined }) {
+  onFixed,
+}: FieldProps<number | 'hug' | 'fill'> & {
+  measured?: number | undefined;
+  /** "Fixed" for several layers, where each one has its own size. Default: `measured`. */
+  onFixed?: (() => void) | undefined;
+}) {
   const mode = isMixed(value) ? '' : typeof value === 'number' ? 'fixed' : value;
   return (
     <div className="field size-field">
@@ -318,7 +370,9 @@ export function SizeField({
         value={mode}
         onChange={(e) => {
           const m = e.target.value;
-          onChange(m === 'fixed' ? Math.round(measured ?? 100) : (m as 'hug' | 'fill'), true);
+          if (m !== 'fixed') onChange(m as 'hug' | 'fill', true);
+          else if (onFixed) onFixed();
+          else onChange(Math.round(measured ?? 100), true);
         }}
       >
         {mode === '' && <option value="">—</option>}

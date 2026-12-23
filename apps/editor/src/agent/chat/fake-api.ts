@@ -5,7 +5,8 @@ export type FakeBlock =
   | { text: string }
   | { note: string }
   | { tool: string; input: unknown; /** Sent as it is, to break the JSON. */ raw?: string }
-  | { compaction: string }
+  /** A summary of the conversation; null: the API could not write one. */
+  | { compaction: string | null }
   | { fallback: [string, string] };
 
 export interface FakeReply {
@@ -72,7 +73,8 @@ export function replyEvents(r: FakeReply): string[] {
         delta({ type: 'input_json_delta', partial_json });
     } else if ('compaction' in b) {
       start({ type: 'compaction', content: null, encrypted_content: null });
-      delta({ type: 'compaction_delta', content: b.compaction, encrypted_content: 'enc' });
+      const encrypted_content = b.compaction === null ? null : 'enc';
+      delta({ type: 'compaction_delta', content: b.compaction, encrypted_content });
     } else {
       const [from, to] = b.fallback;
       start({

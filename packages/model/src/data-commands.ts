@@ -18,9 +18,11 @@ import {
   renameDataPathInExpression,
   renameDataPathString,
 } from './expr-rewrite';
+import { isFeedUrl } from './feeds';
 import { ID_PREFIX, generateUniqueId, isIdentifier, isValidId, type Rng } from './ids';
 import { cloneJson, deepEqual, isJsonObject } from './json';
 import { classifyDocument, kebabCase, normalizeRelPath } from './paths';
+import { pathTaken } from './snapshot';
 import type { Command, DocId, DraftProject, JsonObject, JsonValue } from './types';
 
 /** Data field kinds (02 § 2.13). */
@@ -234,7 +236,7 @@ export function createDataSource(
       if (file === undefined) {
         const stem = `data/${kebabCase(name)}`;
         file = `${stem}.data.json`;
-        for (let n = 2; base.docByPath(file) !== undefined; n++) file = `${stem}-${n}.data.json`;
+        for (let n = 2; pathTaken(base, file); n++) file = `${stem}-${n}.data.json`;
       }
       draft.addDoc({
         id,
@@ -407,9 +409,6 @@ export interface DataFeedSettings {
   sendWrites?: boolean;
 }
 
-/** A feed URL the schema accepts: `ws://` or `wss://`, no spaces. */
-const FEED_URL = /^wss?:\/\/\S+$/i;
-
 /**
  * Sets (or with `null` removes) a data source's external WebSocket feed (P1, 02 § 2.13, 08 §
  * 8.5). `enabled` and `sendWrites` are stored only when true. Throws for a URL that is not
@@ -419,7 +418,7 @@ export function setDataFeed(docId: DocId, feed: DataFeedSettings | null): Comman
   let next: JsonObject | null = null;
   if (feed !== null) {
     const url = feed.url.trim();
-    if (!FEED_URL.test(url)) throw new Error(`"${feed.url}" is not a ws:// or wss:// URL`);
+    if (!isFeedUrl(url)) throw new Error(`"${feed.url}" is not a ws:// or wss:// URL`);
     next = { url };
     if (feed.enabled === true) next['enabled'] = true;
     if (feed.sendWrites === true) next['sendWrites'] = true;

@@ -240,7 +240,7 @@ function shell(): Json {
         width: 300,
         text: bind(
           "fixed(data.climate.outside, 0) + ' °C   ' + fixed(data.car.battery, 0) + ' %'",
-          '14 °C   78 %',
+          '-- °C   -- %',
         ),
         fontSize: 26,
         fontWeight: 500,
@@ -367,7 +367,7 @@ function mediaCard(x: number, y: number): Json {
     rect('n_songDone', {
       x: 32,
       y: 196,
-      width: bind('556 * data.media.position', 250),
+      width: bind('556 * data.media.position', 0),
       height: 6,
       cornerRadius: 3,
       fill: tok('color.accent'),
@@ -402,12 +402,12 @@ function carCard(x: number, y: number): Json {
       'n_carRange',
       108,
       92,
-      bind("formatNumber(data.car.battery * 5.3) + ' km range'", '413 km range'),
+      bind("formatNumber(data.car.battery * 5.3) + ' km range'", '-- km range'),
     ),
     text('n_carBattery', {
       x: 32,
       y: 150,
-      text: bind("fixed(data.car.battery, 0) + ' %'", '78 %'),
+      text: bind("fixed(data.car.battery, 0) + ' %'", '-- %'),
       fontSize: 64,
       fontWeight: 600,
       tabularNumbers: true,
@@ -424,7 +424,7 @@ function carCard(x: number, y: number): Json {
     rect('n_carFill', {
       x: 32,
       y: 240,
-      width: bind('556 * data.car.battery / 100', 434),
+      width: bind('556 * data.car.battery / 100', 0),
       height: 10,
       cornerRadius: 5,
       fill: linear(0, [0, tok('color.success')], [1, tok('color.accent')]),
@@ -452,7 +452,7 @@ function home(): Json {
       text('n_tempValue', {
         x: 104,
         y: 32,
-        text: bind("fixed(data.climate.driver, 1) + ' °C'", '21.5 °C'),
+        text: bind("fixed(data.climate.driver, 1) + ' °C'", '-- °C'),
         fontSize: 52,
         fontWeight: 600,
         tabularNumbers: true,
@@ -493,18 +493,14 @@ function media(): Json {
       x: 64,
       y: 712,
       width: 520,
-      text: bind('data.media.tracks[data.media.index].title', 'Night Drive'),
+      text: bind('data.media.tracks[data.media.index].title', '--'),
       fontSize: 40,
       fontWeight: 600,
       color: strong,
     }),
-    caption(
-      'n_artist2',
-      64,
-      768,
-      bind('data.media.tracks[data.media.index].artist', 'Aurora Sky'),
-      { fontSize: 26 },
-    ),
+    caption('n_artist2', 64, 768, bind('data.media.tracks[data.media.index].artist', ''), {
+      fontSize: 26,
+    }),
     rect('n_progressTrack', {
       x: 64,
       y: 836,
@@ -516,7 +512,7 @@ function media(): Json {
     rect('n_progressDone', {
       x: 64,
       y: 836,
-      width: bind('520 * data.media.position', 234),
+      width: bind('520 * data.media.position', 0),
       height: 8,
       cornerRadius: 4,
       fill: tok('color.accent'),
@@ -575,14 +571,14 @@ function media(): Json {
 
 // ---- climate ----------------------------------------------------------------------------------
 
-function tempZone(id: string, x: number, label: string, field: string, design: string): Json[] {
+function tempZone(id: string, x: number, label: string, field: string): Json[] {
   return [
     caption(`${id}Label`, x, 190, label, { fontSize: 26, width: 420, alignH: 'center' }),
     text(`${id}Value`, {
       x,
       y: 240,
       width: 420,
-      text: bind(`fixed(${field}, 1) + '°'`, design),
+      text: bind(`fixed(${field}, 1) + '°'`, '--°'),
       fontSize: 140,
       fontWeight: 300,
       tabularNumbers: true,
@@ -600,14 +596,14 @@ function tempZone(id: string, x: number, label: string, field: string, design: s
 
 function climate(): Json {
   return page('scr_climate', 'Climate', 'Climate', [
-    ...tempZone('n_driver', 120, 'Driver', 'data.climate.driver', '21.5°'),
-    ...tempZone('n_passenger', PW - 540, 'Passenger', 'data.climate.passenger', '22.0°'),
+    ...tempZone('n_driver', 120, 'Driver', 'data.climate.driver'),
+    ...tempZone('n_passenger', PW - 540, 'Passenger', 'data.climate.passenger'),
     card('n_fanCard', 640, 190, 512, 360, [
       icon('n_fanIcon', 'fan', 216, 40, 80, tok('color.accent')),
       text('n_fanLevel', {
         y: 140,
         width: 512,
-        text: bind("'Fan ' + fixed(data.climate.fan, 0)", 'Fan 3'),
+        text: bind("'Fan ' + fixed(data.climate.fan, 0)", 'Fan --'),
         fontSize: 40,
         fontWeight: 600,
         alignH: 'center',
@@ -642,7 +638,7 @@ function climate(): Json {
           `${id}Toggle`,
           'cmp_stdToggle',
           { x: 348, y: 28 },
-          { on: bind(field, true) },
+          { on: bind(field, false) },
           { triggers: [on('changed', [setData(field, bind('event.on', true))])] },
         ),
       ]),
@@ -726,7 +722,7 @@ function settings(): Json {
       'n_brightness',
       480,
       'Brightness',
-      bind("fixed(data.ui.brightness, 0) + ' %'", '80 %'),
+      bind("fixed(data.ui.brightness, 0) + ' %'", '-- %'),
       inst(
         'n_brightnessSlider',
         'cmp_stdSlider',

@@ -15,9 +15,10 @@
  * The output is deterministic: the same project and options give byte-identical files (no
  * dates, sorted lists, content-hashed player file names). Editor metadata (`editor` fields:
  * guides, locked/hidden flags, colors) and unused assets are left out; with "Data feeds" off the
- * data documents lose their `feed` (02 § 2.13), so the prototype never connects to one.
+ * data documents lose their `feed` (02 § 2.13), so the prototype never connects to one. The notes of
+ * a CAN catalog (its file's name, the comments in it) stay behind too.
  */
-import { buildBundle, type Doc, type ProjectStore } from '@hmicraft/model';
+import { buildBundle, deliveredData, type Doc, type ProjectStore } from '@hmicraft/model';
 import { PLAYER_DIR, withConfig, type StaticConfig } from '@hmicraft/player';
 import type { DeviceProfile } from '@hmicraft/schema';
 
@@ -253,10 +254,8 @@ export async function buildWebExport(input: ExportInput): Promise<ExportFile[]> 
   const documents = raw.documents.map((d) => {
     if (!isRecord(d)) return d;
     if (HOST_FORMATS.has(String(d['format']))) return stripEditorMeta(d) as Json;
-    if (d['format'] === 'hmicraft.data' && !options.dataFeeds && 'feed' in d) {
-      const { feed: _feed, ...rest } = d;
-      return rest as Json;
-    }
+    if (d['format'] === 'hmicraft.data')
+      return deliveredData(d as { [k: string]: Json }, { feed: options.dataFeeds }) as Json;
     return d;
   });
   const bundle = {

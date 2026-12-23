@@ -10,71 +10,15 @@ import { useState, type ReactNode } from 'react';
 import { EasingPopover, EasingThumb, type AnchorRect } from '../ui/EasingEditor';
 import { easingLabel, isSpringEasing, springSettleMs, type Easing } from '../ui/easing-presets';
 import { ExprInput, type ExprServices } from '../ui/ExprInput';
-import { ValueKindBadge, kindOf, type ValueKindSources } from '../ui/value-kind';
+import { ColorPicker, normalizeColor, NumInput } from '../ui/fields';
+import { leaveByKey, UNFINISHED, useTyped, useTypedLive } from '../ui/typed-text';
+import { ValueKindBadge, kindOf, plainValue, type ValueKindSources } from '../ui/value-kind';
 import type { ParamDeclInfo, TargetFilter, TargetOption } from './trigger-targets';
 import { acceptsTarget } from './trigger-targets';
 import './behavior.css';
 import './timeline.css';
 
 // ---- small inputs -----------------------------------------------------------------------------
-
-/**
- * A number input that commits on Enter or blur (one undo step per committed edit). Empty
- * commits `undefined`; values below `min` are refused.
- */
-export function NumInput({
-  label,
-  value,
-  placeholder,
-  min = 0,
-  step = 10,
-  disabled,
-  className,
-  onCommit,
-}: {
-  label: string;
-  value: number | undefined;
-  placeholder?: string | undefined;
-  min?: number | undefined;
-  step?: number | undefined;
-  disabled?: boolean | undefined;
-  className?: string | undefined;
-  onCommit(n: number | undefined): void;
-}) {
-  const shown = value === undefined ? '' : String(value);
-  const [text, setText] = useState<string | null>(null);
-  const commit = () => {
-    const t = (text ?? shown).trim();
-    setText(null);
-    if (t === shown) return;
-    if (t === '') {
-      onCommit(undefined);
-      return;
-    }
-    const n = Number(t);
-    if (!Number.isFinite(n) || (min !== undefined && n < min)) return;
-    onCommit(n);
-  };
-  return (
-    <input
-      type="number"
-      className={className ?? 'ms-input'}
-      aria-label={label}
-      title={label}
-      min={min}
-      step={step}
-      placeholder={placeholder}
-      disabled={disabled}
-      value={text ?? shown}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') e.currentTarget.blur();
-        if (e.key === 'Escape') setText(null);
-      }}
-    />
-  );
-}
 
 /** A button showing an easing; it opens the easing editor (presets, curve, spring). */
 export function EasingButton({
@@ -263,6 +207,7 @@ export function TransitionEditor({
                 const v = e.target.value.trim();
                 if (v !== (t[`${dir}Animation`] ?? '')) set(`${dir}Animation`, v);
               }}
+              onKeyDown={leaveByKey}
             />
           ))}
           {(['out', 'in'] as const).map((dir) => (
@@ -317,7 +262,7 @@ export function argSources(
       return base.tokensFor(propType);
     },
     stringKeys: () => base?.stringKeys() ?? [],
-    addStringKey: (key, text) => base?.addStringKey(key, text),
+    addStringKey: (key, text) => base?.addStringKey(key, text) ?? false,
     checkBinding: () => [],
     ...(services ? { bindingServices: () => services } : {}),
     ...(base?.stateGroups ? { stateGroups: () => base.stateGroups?.() ?? [] } : {}),
@@ -366,13 +311,12 @@ export function DynField({
 }) {
   const kind = kindOf(value);
   const binding = kind === 'binding' ? (value as Record<string, unknown>) : null;
-  const fb = binding && 'fallback' in binding ? binding['fallback'] : fallback;
   return (
     <span className="value-field">
       <ValueKindBadge
         value={value}
         propType={propType}
-        displayed={fb}
+        displayed={(kind === 'literal' ? null : plainValue(value, propType, sources)) ?? fallback}
         sources={sources}
         disabled={disabled}
         smoothable={false}
@@ -396,6 +340,63 @@ export function DynField({
       )}
     </span>
   );
+}
+
+/** The number of a text; nothing for an empty one. */
+export const parseNumber = (text: string): unknown => (text === '' ? undefined : Number(text));
+
+const parseText = (text: string): unknown => (text === '' ? undefined : text);
+
+/**
+ * A field for a literal value that is stored while it is typed. `parse` gives the value of the
+ * text (without it: the text), or UNFINISHED: then nothing is stored yet.
+ */
+export function LiteralInput({
+  label,
+  value,
+  type,
+  list,
+  placeholder,
+  disabled,
+  parse = parseText,
+  onChange,
+}: {
+  label: string;
+  value: unknown;
+  type?: 'number' | undefined;
+  /** The `datalist` that it offers. */
+  list?: string | undefined;
+  placeholder?: string | undefined;
+  disabled: boolean;
+  parse?: ((text: string) => unknown) | undefined;
+  onChange(v: unknown, coalesce?: boolean): void;
+}) {
+  const shown =
+    value === undefined ? '' : typeof value === 'string' ? value : JSON.stringify(value);
+  const typed = useTypedLive(value, shown, parse, onChange);
+  return (
+    <input
+      type={type}
+      aria-label={label}
+      list={list}
+      placeholder={placeholder}
+      disabled={disabled}
+      {...typed}
+    />
+  );
+}
+
+/** The value of a text for a declared type; UNFINISHED while a number is only begun. */
+export function parseAs(type: string, text: string): unknown {
+  const t = text.trim();
+  if (type === 'text' || type === 'string' || type === 'color') return text;
+  if (type === 'paint' && !t.startsWith('{')) return text;
+  if (type === 'number' || type === 'integer') {
+    // `-0.0` on the way to -0.05 is 0.
+    if (t !== '' && Number.isFinite(Number(t))) return Number(t) || 0;
+    if (/^-?\.?$/.test(t)) return UNFINISHED;
+  }
+  return parseTyped(text);
 }
 
 /** Literal text → JSON value where it parses (numbers, booleans, null, arrays, objects). */
@@ -455,18 +456,14 @@ export function TypedLiteral({
       </select>
     );
   }
-  const raw = type === 'text' || type === 'string' || type === 'color' || type === 'paint';
-  const text = value === undefined ? '' : typeof value === 'string' ? value : JSON.stringify(value);
   return (
-    <input
-      aria-label={label}
-      value={text}
+    <LiteralInput
+      label={label}
+      value={value}
       placeholder={placeholder}
       disabled={disabled}
-      onChange={(e) => {
-        const t = e.target.value;
-        onChange(t === '' ? undefined : raw ? t : parseTyped(t), true);
-      }}
+      parse={(text) => (text === '' ? undefined : parseAs(type, text))}
+      onChange={onChange}
     />
   );
 }
@@ -657,7 +654,8 @@ export function BackdropField({
   value: unknown;
   colorTokens: readonly string[];
   disabled: boolean;
-  onChange(v: unknown): void;
+  /** `coalesce` for the colors on the way in the picker. */
+  onChange(v: unknown, coalesce?: boolean): void;
 }) {
   const token =
     typeof value === 'object' && value !== null && '$token' in value
@@ -666,13 +664,10 @@ export function BackdropField({
   const mode =
     value === undefined ? '' : value === null ? 'none' : token !== null ? 'token' : 'color';
   const color = typeof value === 'string' ? value : '#00000066';
-  const [text, setText] = useState<string | null>(null);
-  const commitHex = (raw: string) => {
-    setText(null);
-    const s = raw.trim().replace(/^#?/, '#').toUpperCase();
-    const hex = /^#[0-9A-F]{6}$/.test(s) ? `${s}FF` : /^#[0-9A-F]{8}$/.test(s) ? s : null;
+  const typed = useTyped(color, (text) => {
+    const hex = normalizeColor(text);
     if (hex && hex !== value) onChange(hex);
-  };
+  });
   return (
     <span className="backdrop-field">
       <select
@@ -696,24 +691,13 @@ export function BackdropField({
       </select>
       {mode === 'color' && (
         <>
-          <input
-            type="color"
-            aria-label="backdrop color"
+          <ColorPicker
+            label="backdrop color"
+            hex={normalizeColor(color)}
             disabled={disabled}
-            value={color.slice(0, 7)}
-            onChange={(e) =>
-              onChange(`${e.target.value.toUpperCase()}${color.slice(7, 9) || 'FF'}`)
-            }
+            onChange={(hex, final) => onChange(hex, !final)}
           />
-          <input
-            className="hex"
-            aria-label="backdrop hex"
-            disabled={disabled}
-            value={text ?? color}
-            onChange={(e) => setText(e.target.value)}
-            onBlur={(e) => commitHex(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-          />
+          <input className="hex" aria-label="backdrop hex" disabled={disabled} {...typed} />
         </>
       )}
       {mode === 'token' && (

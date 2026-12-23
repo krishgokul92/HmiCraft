@@ -4587,6 +4587,10 @@ export interface CanMessage {
   fd?: boolean;
   length?: number;
   cycleMs?: number;
+  /**
+   * How long the values stand without a frame, in ms (0 or absent: for ever)
+   */
+  timeoutMs?: number;
   comment?: string;
   signals: CanSignal[];
 }

@@ -1,0 +1,25 @@
+{
+  "format": "hmicraft.component",
+  "formatVersion": 1,
+  "id": "cmp_gauge",
+  "name": "Gauge",
+  "params": {
+    "value": { "type": "number", "default": 80 }
+  },
+  "root": {
+    "id": "n_root",
+    "type": "group",
+    "name": "root",
+    "props": { "width": 200, "height": 64 },
+    "children": [
+      {
+        "id": "n_text",
+        "type": "text",
+        "name": "text",
+        "props": {
+          "text": { "$bind": "fixed(param.value, 0)", "fallback": "--" }
+        }
+      }
+    ]
+  }
+}

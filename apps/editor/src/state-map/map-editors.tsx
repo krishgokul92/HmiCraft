@@ -385,6 +385,7 @@ export function ArrowEdit({ item, g, map }: { item: ArrowItem; g: MapGroup; map:
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') e.currentTarget.blur();
+                if (e.key === 'Escape') setSeconds(null);
               }}
             />
             <span className="sm-muted">s in {spec.from}</span>

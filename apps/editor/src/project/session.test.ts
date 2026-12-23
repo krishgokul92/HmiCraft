@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { MemoryPlatform } from '../platform/memory';
 import { SAMPLE_PROJECT_FILES, SAMPLE_PROJECT_ROOT } from '../platform/sample-project';
-import { modelApi } from '../shell/model-commands';
+import { modelApi, restoreDocuments } from '../shell/model-commands';
 import { AUTOSAVE_PATH, ProjectSession, type SessionEvent } from './session';
 
 const ROOT = SAMPLE_PROJECT_ROOT;
@@ -80,7 +80,7 @@ describe('07.2 project lifecycle', () => {
     await platform.fs.writeTextAtomic(HOME, changed);
     await wait(10);
     await session.flushExternalChanges();
-    expect(events).toContainEqual({ type: 'reloaded', path: 'screens/home.screen.json' });
+    expect(events).toContainEqual({ type: 'reloaded', paths: ['screens/home.screen.json'] });
     expect(session.store.getDoc('scr_home')?.data.name).toBe('Start');
     expect(session.isDirty()).toBe(false);
   });
@@ -137,19 +137,9 @@ describe('07.2 project lifecycle', () => {
     // The real file was never written; the next open finds the autosave.
     const second = await open(platform);
     expect(second.recovery.map((r) => r.path)).toEqual(['screens/home.screen.json']);
-    second.session.restore(second.recovery, (cands) => ({
-      label: 'Restore autosave',
-      run(draft) {
-        for (const c of cands) {
-          const doc = draft.base.docByPath(c.path);
-          const target = doc && draft.doc(doc.id);
-          if (!target) continue;
-          const data = JSON.parse(c.text) as JsonObject;
-          for (const k of Object.keys(target)) delete target[k];
-          Object.assign(target, data);
-        }
-      },
-    }));
+    await second.session.restore(second.recovery, (cands) =>
+      restoreDocuments(second.session.store, cands),
+    );
     expect(second.session.store.serialize('scr_home')).toContain('#ABCDEFFF');
     expect(second.session.isDirty()).toBe(true);
   });

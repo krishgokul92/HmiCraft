@@ -1,0 +1,29 @@
+{
+  "format": "hmicraft.data",
+  "formatVersion": 1,
+  "id": "ds_v",
+  "name": "v",
+  "fields": {
+    "speed": {
+      "kind": "value",
+      "type": "number",
+      "value": 1,
+      "can": { "message": "Status", "signal": "Speed" }
+    },
+    "level": { "kind": "value", "type": "number", "value": 1 },
+    "lamp": { "kind": "value", "type": "boolean", "value": false }
+  },
+  "can": {
+    "messages": [
+      {
+        "name": "Status",
+        "id": 291,
+        "length": 2,
+        "cycleMs": 0,
+        "signals": [
+          { "name": "Speed", "start": 0, "length": 16, "factor": 0.1 }
+        ]
+      }
+    ]
+  }
+}

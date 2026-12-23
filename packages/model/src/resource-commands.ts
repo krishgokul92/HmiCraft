@@ -169,6 +169,11 @@ function allLocales(draft: DraftProject): { locales: string[]; defaultLocale: st
   return { locales: [...locales], defaultLocale: typeof def === 'string' ? def : undefined };
 }
 
+/** The file of a locale's translations (04 § 4.1). */
+export function stringsPath(locale: string): string {
+  return `locales/${locale}.strings.json`;
+}
+
 /** The draft `strings` map of a locale, creating `locales/<locale>.strings.json` if needed. */
 function draftStrings(
   draft: DraftProject,
@@ -182,7 +187,7 @@ function draftStrings(
     draft.addDoc({
       id,
       kind: 'strings',
-      path: `locales/${locale}.strings.json`,
+      path: stringsPath(locale),
       data: { format: 'hmicraft.strings', formatVersion: 1, locale, strings: {} },
     });
     doc = draft.doc(id) as JsonObject;
@@ -224,7 +229,8 @@ export function setString(
 /**
  * Adds `key` to every locale (or to `only` those) where it is missing: `defaultText` in the
  * default locale, `""` elsewhere (reported as a missing translation until filled). Existing
- * translations are kept; missing strings documents are created.
+ * translations are kept; missing strings documents are created. A locale whose file cannot be read
+ * is left out: once repaired, that file shows the key as missing.
  */
 export function addKeyToLocales(
   draft: DraftProject,
@@ -237,6 +243,8 @@ export function addKeyToLocales(
     if (only !== undefined && !only.includes(locale)) continue;
     const base = baseStrings(draft, locale);
     if (base !== undefined && Object.hasOwn(base, key)) continue;
+    if (locale !== defaultLocale && draft.base.unreadable(stringsPath(locale)) !== undefined)
+      continue;
     const strings = draftStrings(draft, locale, true) as JsonObject;
     strings[key] = locale === defaultLocale ? defaultText : '';
   }

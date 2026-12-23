@@ -50,9 +50,9 @@ Any property, param or action argument can hold one of four **value kinds**:
 | Literal | `24`, `"#FF0000FF"`, `[0, 1, 0]` | Fixed value of the prop's type |
 | Token | `{"$token": "color.surface"}` | Value of a design token for the active theme (§2.10) |
 | Translated | `{"$t": "media.trackCount", "args": {"n": {"$bind": "count(data.media.tracks)"}}}` | Localized string with optional placeholder args. Only valid for `text`/`string` props. |
-| Binding | `{"$bind": "round(data.vehicle.speed)", "fallback": 0, "smoothMs": 150}` | Expression ([06-expressions.md](06-expressions.md)). `fallback` (optional) is used while the expression errors. Without `fallback`, the type default is used. `smoothMs` (P1, optional) eases every change of the result, e.g. for needle damping ([05 § 5.2](05-runtime-semantics.md#52-property-resolution)). |
+| Binding | `{"$bind": "round(data.vehicle.speed)", "fallback": 0, "smoothMs": 150}` | Expression ([06-expressions.md](06-expressions.md)). `fallback` (optional) is used while the expression errors, as it does when a data value it needs is missing (`null`); without one, [05 § 5.2](05-runtime-semantics.md#52-property-resolution) says what shows. `smoothMs` (P1, optional) eases every change of the result, e.g. for needle damping ([05 § 5.2](05-runtime-semantics.md#52-property-resolution)). |
 
-Args of `$t` may themselves be any value kind. `$token` and `$t` values are reactive: they update when the theme or locale changes.
+Args of `$t` may themselves be any value kind. An arg whose binding errors shows its `fallback`, or else `--`. `$token` and `$t` values are reactive: they update when the theme or locale changes.
 
 ## 2.4 Coordinates and units
 
@@ -403,6 +403,7 @@ Emits `focusIn`, `focusOut`. Exposes `self.focused`. With focus, the `Enter` key
 ```
 
 - **Params** are typed inputs. They use the property types from §2.2 (`text` params accept `$t`). Inside the component, read them as `param.<name>`. Params are reactive: if an instance binds a param to data, the component updates.
+  - A param that an instance does not set has its declared `default`. A param whose binding errors has its `fallback`, or else **no value** (`null`), not the default: the default would look like a value. The bindings inside that read it then show what *they* say for a missing value. The same goes for the params of a viewport's scene and of a repeater's items.
 - **Events** are custom outputs. Raise them with the `emit` action. Their `args` are declared like params (an `enum` arg lists its `values`). The instance's triggers listen with `"on": "activated"`. `args` declares typed payload fields the same way as params, e.g. `{ "index": { "type": "integer" } }`. `emit` must supply every declared arg, and the listener reads them as `event.<name>`.
 - The **root** node is always a `group`. Its authored size is the component's design size.
 - **Encapsulation.** From outside, an instance exposes only its params, its events, the common 2D props and its state groups (via `setState` with a target). Expressions outside cannot read nodes inside an instance.
@@ -502,7 +503,9 @@ Each data document mounts one branch at `data.<name>`. `name` must be an identif
 | `object` | P0 | `fields` (required): nested field definitions |
 | `signal` | P0 | A generated number; not writable. `type` (`number`; may be omitted), `wave` (required: `sine` `triangle` `saw` `square` `ramp` `randomWalk` `constant`), `min` (`0`), `max` (`1`), `periodMs` (`1000`), `phase` (`0`, range 0–1), `stepPerSec` (randomWalk; `(max − min) / 2`), `seed` (`0`), `integer` (`false`: round the output) |
 | `sequence` | P1 | Plays back a CSV column over time; not writable. `source` (required: CSV asset), `column` (required), `timeColumn` (`null`) with `timeUnit` (`ms` \| `s`, default `ms`) or `sampleMs` (`100`, used when `timeColumn` is null), `loop` (`false`), `interpolate` (`linear` \| `step`, default `linear`), `type` (`number`) |
-| `feed` (document-level) | P1 | External WebSocket JSON feed: `{ "url", "enabled", "sendWrites" }` ([08 § 8.5](08-preview-and-protocol.md#85-external-data-feed-p1)). Only enabled `ws://`/`wss://` feeds connect. |
+| `feed` (document-level) | P1 | External WebSocket JSON feed: `{ "url", "enabled", "sendWrites" }` ([08 § 8.5](08-preview-and-protocol.md#85-external-data-feed-p1)). Only enabled `ws://`/`wss://` feeds connect; an address has no spaces and no backslashes. |
+
+Signals and sequences are the editor's stand-in for the car. An exported kit runs without them ([05 § 5.9](05-runtime-semantics.md#59-data-simulation)): their fields have no value (`null`) until one comes in. A `value` field starts with its `value` everywhere, unless its CAN message has a time limit ([05 § 5.9.1](05-runtime-semantics.md#591-can-signals-p1)): then it has none until the first frame.
 
 Any field may also carry an optional `designValue`: the value the design canvas uses ([05 § 5.16](05-runtime-semantics.md#516-design-mode)). Without one, signals use (min + max)/2, sequences use their first sample, and value fields use `value`.
 
@@ -530,7 +533,7 @@ A data document can carry a CAN signal catalog, usually imported from a DBC file
   "can": {
     "catalog": "vehicle.dbc",
     "messages": [
-      { "name": "VehicleStatus", "id": 291, "length": 8, "cycleMs": 100,
+      { "name": "VehicleStatus", "id": 291, "length": 8, "cycleMs": 100, "timeoutMs": 1000,
         "signals": [
           { "name": "VehSpd", "start": 0, "length": 16, "factor": 0.01, "unit": "km/h", "max": 655.35 },
           { "name": "Gear", "start": 16, "length": 3, "values": { "0": "P", "1": "R", "2": "N", "3": "D" } }
@@ -543,7 +546,7 @@ A data document can carry a CAN signal catalog, usually imported from a DBC file
 | Part | Fields (default) |
 |---|---|
 | `can` (document) | `messages` (required), `catalog` (the file it was imported from, for updates; informative) |
-| Message | `name` (required, unique in the document), `id` (required: 0–0x7FF, or 0–0x1FFFFFFF when `extended`), `extended` (`false`), `fd` (`false`: CAN FD, up to 64 bytes), `length` (`8`: bytes, 0–8, or a CAN FD length up to 64), `cycleMs` (`100`: how often the simulated bus sends it; `0`: only when written), `signals` (required) |
+| Message | `name` (required, unique in the document), `id` (required: 0–0x7FF, or 0–0x1FFFFFFF when `extended`), `extended` (`false`), `fd` (`false`: CAN FD, up to 64 bytes), `length` (`8`: bytes, 0–8, or a CAN FD length up to 64), `cycleMs` (`100`: how often the simulated bus sends it; `0`: only when written), `timeoutMs` (`0`: after this long without a frame its fields have no value, `null`; `0`: the last values stay), `signals` (required) |
 | Signal | `name` (required, unique in the message), `start` (required: the start bit as a DBC numbers it), `length` (required: 1–64 bits), `byteOrder` (`little` \| `big`, DBC `@1` and `@0`; default `little`), `signed` (`false`), `valueType` (`integer` \| `float32` \| `float64`, default `integer`), `factor` (`1`), `offset` (`0`), `min`, `max`, `unit`, `values` (raw value → name), `multiplexer` (`true`: this signal says which multiplexed signals the frame carries), `multiplexValue` (the multiplexer's value for which this signal is in the frame) |
 | `can` (field) | `{ "message", "signal" }`: the signal of this document that gives the field its value. Allowed on `value` fields of type number, integer, boolean or string, and on `signal` and `sequence` fields; those keep their own kind for the simulated bus |
 

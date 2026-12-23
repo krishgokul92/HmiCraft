@@ -383,6 +383,12 @@
   line-height: 1.4;
 }
 
+.chat-question > .answer {
+  padding: 6px 10px;
+  background: var(--panel-2);
+  border-radius: 6px;
+}
+
 .chat-question .note {
   display: block;
   font-size: 11px;

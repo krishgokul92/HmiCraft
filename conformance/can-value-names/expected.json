@@ -1,0 +1,53 @@
+{
+  "checkpoints": [
+    {
+      "afterStep": 2,
+      "data": {
+        "data.v.gear": "R",
+        "data.v.mode": "Fault",
+        "data.v.temp": 1.5,
+        "data.v.tempText": "1.5",
+        "data.v.tempWhole": 2,
+        "data.v.warm": true
+      },
+      "values": { "root/scr_main@0/n_temp": { "text": { "value": "1.5", "layer": "authored" } } }
+    },
+    {
+      "afterStep": 3,
+      "data": {
+        "data.v.gear": "N",
+        "data.v.mode": "1",
+        "data.v.temp": null,
+        "data.v.tempText": null,
+        "data.v.tempWhole": null,
+        "data.v.warm": null
+      },
+      "values": { "root/scr_main@0/n_temp": { "text": { "value": "--", "layer": "authored" } } }
+    },
+    {
+      "afterStep": 4,
+      "data": {
+        "data.v.gear": "-2",
+        "data.v.mode": "-2",
+        "data.v.temp": null,
+        "data.v.tempText": null,
+        "data.v.tempWhole": null,
+        "data.v.warm": null
+      }
+    },
+    {
+      "afterStep": 5,
+      "data": {
+        "data.v.gear": "D",
+        "data.v.mode": "Off",
+        "data.v.temp": 0,
+        "data.v.tempText": "0",
+        "data.v.tempWhole": 0,
+        "data.v.warm": false
+      },
+      "values": { "root/scr_main@0/n_temp": { "text": { "value": "0", "layer": "authored" } } }
+    }
+  ],
+  "trace": [],
+  "traceKinds": ["warning", "error"]
+}

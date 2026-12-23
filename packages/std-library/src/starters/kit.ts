@@ -13,6 +13,10 @@ type Value = JsonValue;
 
 export const tok = (name: string): Json => ({ $token: name });
 export const t = (key: string, args?: Json): Json => (args ? { $t: key, args } : { $t: key });
+/**
+ * A binding. `fallback` is what a device shows while it has no value for the expression, so it
+ * must not look like one: `--` in a text, the start of the scale for a needle, an arc or a bar.
+ */
 export const bind = (expr: string, fallback?: Value): Json =>
   fallback === undefined ? { $bind: expr } : { $bind: expr, fallback };
 

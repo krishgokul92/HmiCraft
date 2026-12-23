@@ -99,9 +99,15 @@ export interface Finding {
   short: string;
 }
 
-/** Watches what Claude does during one message and says what is unfinished at its end. */
+/**
+ * Watches what Claude does during one message and says what is unfinished at its end. The work on
+ * a message can pause, at its spending limit or after an error, and go on later.
+ */
 export class WorkReview {
-  private before = new Set<string>();
+  /** The problems that are not from Claude's edits. */
+  private others = new Set<string>();
+  /** Those that are, when the work paused. */
+  private own = new Set<string>();
   private edits = 0;
   private unseen = false;
   private off: () => void = () => {};
@@ -112,11 +118,24 @@ export class WorkReview {
     return this.host.store.validate().filter((p) => p.severity !== 'info');
   }
 
+  /** The problems that Claude's edits brought in. */
+  private brought(): Problem[] {
+    return this.edits === 0 ? [] : this.problems().filter((p) => !this.others.has(keyOf(p)));
+  }
+
+  /** A new message. */
   begin(): void {
-    this.end();
-    this.before = new Set(this.problems().map(keyOf));
     this.edits = 0;
     this.unseen = false;
+    this.own = new Set();
+    this.resume();
+  }
+
+  /** Goes on with the same message. What the user did in the pause is not Claude's. */
+  resume(): void {
+    this.off();
+    const now = this.problems().map(keyOf);
+    this.others = new Set(now.filter((key) => !this.own.has(key)));
     const { store } = this.host;
     this.off = store.subscribe((change) => {
       if (change.origin !== 'command' || !change.label.startsWith(AGENT_LABEL)) return;
@@ -127,9 +146,11 @@ export class WorkReview {
     });
   }
 
+  /** The work ends or pauses. */
   end(): void {
     this.off();
     this.off = () => {};
+    this.own = new Set(this.brought().map(keyOf));
   }
 
   /** A tool has finished; a picture shows the edits before it. */
@@ -141,7 +162,7 @@ export class WorkReview {
   findings(plan: readonly PlanStep[]): Finding[] {
     if (this.edits === 0) return [];
     const out: Finding[] = [];
-    const fresh = this.problems().filter((p) => !this.before.has(keyOf(p)));
+    const fresh = this.brought();
     if (fresh.length > 0)
       out.push({
         key: fresh.map(keyOf).sort().join('\n'),

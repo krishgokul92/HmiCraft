@@ -230,7 +230,8 @@ export class PathEditing {
     if (sel.length !== 1) return false;
     const node = findNode(this.ctx.doc(), sel[0] as string)?.node;
     if (!node || node.type !== 'path' || node.editor?.locked === true) return false;
-    const dProp = node.props?.['d'];
+    const starts = this.ctx.starts();
+    const dProp = starts.value(node, 'd');
     const box = this.ctx.engine.layoutBox(node.id);
     const world = this.ctx.engine.worldMatrix(node.id);
     const inv = world ? invert(world) : null;
@@ -241,7 +242,7 @@ export class PathEditing {
       start: d,
       inv,
       d: dProp,
-      viewBox: node.props?.['viewBox'] ?? null,
+      viewBox: starts.value(node, 'viewBox') ?? null,
       width: box.width,
       height: box.height,
       key: `path-point:${++seq}`,

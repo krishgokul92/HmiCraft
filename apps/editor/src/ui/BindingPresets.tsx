@@ -9,8 +9,7 @@
  *   per state of a state group of the document; the last state is the `else` branch.
  *
  * The input is an expression with autocomplete (usually a data path). The result is checked
- * like any binding before it can be applied, and the caller keeps the current value as the
- * binding's `fallback`.
+ * like any binding before it can be applied, and the caller gives the binding its `fallback`.
  */
 import { useMemo, useState } from 'react';
 

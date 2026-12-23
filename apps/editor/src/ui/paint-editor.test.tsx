@@ -17,6 +17,7 @@ import {
 import type { ProjectSession } from '../project/session';
 import * as M from '../shell/model-commands';
 import { useEditor } from '../state/editor-store';
+import { useTimeline } from '../state/timeline-store';
 import {
   addStop,
   colorAt,
@@ -32,6 +33,7 @@ import { PaintField } from './PaintEditor';
 afterEach(() => {
   cleanup();
   useEditor.setState({ session: null, activeDocId: null, docViews: {}, revision: 0 });
+  useTimeline.getState().reset();
 });
 
 const LINEAR: GradientValue = {
@@ -224,7 +226,15 @@ describe('02.6.2 PaintField', () => {
   });
 });
 
-function project(): ProjectStore {
+/** A state group `alert` (states `ok`, `over`) on the home screen, for recording tests. */
+const ALERT_GROUP = {
+  id: 'sg_alert',
+  name: 'alert',
+  initial: 'ok',
+  states: [{ name: 'ok' }, { name: 'over' }],
+};
+
+function project(opts: { stateGroups?: unknown[]; animations?: unknown[] } = {}): ProjectStore {
   const files = [
     {
       path: 'project.hmc.json',
@@ -270,29 +280,64 @@ function project(): ProjectStore {
             { id: 'n_label', type: 'text', name: 'label', props: { text: 'Hi' } },
           ],
         },
+        ...(opts.stateGroups ? { stateGroups: opts.stateGroups } : {}),
+        ...(opts.animations ? { animations: opts.animations } : {}),
       }),
     },
   ];
   return M.modelApi.loadProject(files).store;
 }
 
-function mountInspector(store: ProjectStore, selection: string[]) {
+function mountInspector(
+  store: ProjectStore,
+  selection: string[],
+  pin?: { group: string; state: string },
+) {
   store.subscribe(() => useEditor.getState().bump());
   act(() =>
     useEditor.setState({
       session: { store } as unknown as ProjectSession,
       activeDocId: 'scr_home',
-      pinned: {},
+      pinned: pin ? { scr_home: pin } : {},
       docViews: { scr_home: { view: null, selection, scope: null } },
     }),
   );
   const actions = {
+    // Like the editor controller: while a state is pinned, edits are recorded into it.
     setProps: (
       docId: string,
       edits: readonly { nodeId: string; prop: string; value: unknown }[],
       label: string,
       key?: string,
-    ) => store.apply(M.setProps(docId, edits, label, key)),
+    ) => {
+      // Auto-key takes precedence: edits become keys at the playhead (07 § 7.8).
+      const tl = useTimeline.getState();
+      const animation = tl.autoKey ? (tl.animation[docId] ?? null) : null;
+      if (animation !== null) {
+        store.apply(
+          M.recordAnimationKeys(
+            docId,
+            animation,
+            tl.playhead[docId] ?? 0,
+            edits.map((e) => ({ nodeId: e.nodeId, prop: e.prop, value: e.value as JsonValue })),
+            key ? { coalesceKey: `key:${key}` } : {},
+          ),
+        );
+        return;
+      }
+      const p = useEditor.getState().pinned[docId];
+      if (p)
+        store.apply(
+          M.recordPropChanges(
+            docId,
+            'sg_alert',
+            p.state,
+            edits.map((e) => ({ nodeId: e.nodeId, prop: e.prop, value: e.value as JsonValue })),
+            key ? { coalesceKey: `rec:${key}` } : {},
+          ),
+        );
+      else store.apply(M.setProps(docId, edits, label, key));
+    },
     breakCoalescing: () => store.breakCoalescing(),
     renameNode: vi.fn(),
     setBehavior: vi.fn(),
@@ -362,6 +407,133 @@ describe('07.6 Inspector: gradient fills', () => {
     });
     expect(fillOf(store, 'n_label', 'color')).toMatchObject({ type: 'conic', startAngle: 0 });
     expect(screen.getByRole('group', { name: 'color gradient editor' })).toBeTruthy();
+  });
+
+  it('records gradient edits into a pinned state, each edit building on the last (07 § 7.5)', () => {
+    const store = project({ stateGroups: [ALERT_GROUP] });
+    mountInspector(store, ['n_box'], { group: 'alert', state: 'over' });
+    const recorded = (): unknown =>
+      (
+        store.getDoc('scr_home')!.data.stateGroups as {
+          states: { overrides?: { target: string; prop?: string; value: unknown }[] }[];
+        }[]
+      )[0]!.states[1]!.overrides?.find((o) => o.target === 'n_box' && o.prop === 'fill')?.value;
+    const hex = (name: string, value: string) => {
+      const box = screen.getByRole('textbox', { name });
+      fireEvent.change(box, { target: { value } });
+      fireEvent.blur(box);
+    };
+
+    // Switching the type records a gradient; the editor then shows the state's gradient.
+    fireEvent.change(screen.getByRole('combobox', { name: 'fill paint type' }), {
+      target: { value: 'linear' },
+    });
+    expect(recorded()).toMatchObject({ type: 'linear' });
+    expect(screen.getByRole('group', { name: 'fill gradient editor' })).toBeTruthy();
+    // Two stop edits and an angle edit: all of them stay.
+    hex('Stop 1 hex', '#00FF00FF');
+    hex('Stop 2 hex', '#0000FFFF');
+    const angle = screen.getByRole('textbox', { name: 'angle' });
+    fireEvent.focus(angle);
+    fireEvent.change(angle, { target: { value: '0' } });
+    fireEvent.blur(angle);
+    expect(recorded()).toEqual({
+      type: 'linear',
+      angle: 0,
+      stops: [
+        { at: 0, color: '#00FF00FF' },
+        { at: 1, color: '#0000FFFF' },
+      ],
+    });
+    // The base design is untouched.
+    expect(fillOf(store)).toBe('#FF0000FF');
+
+    // The reset button takes the change out of the state; the base value shows again.
+    fireEvent.click(screen.getByRole('button', { name: 'Remove fill from state over' }));
+    expect(recorded()).toBeUndefined();
+    expect(screen.queryByRole('group', { name: 'fill gradient editor' })).toBeNull();
+    expect(screen.getByRole('combobox', { name: 'fill paint type' })).toHaveProperty(
+      'value',
+      'solid',
+    );
+  });
+
+  it('shows the base design again once no state is pinned', () => {
+    const store = project({
+      stateGroups: [
+        {
+          ...ALERT_GROUP,
+          states: [
+            { name: 'ok' },
+            {
+              name: 'over',
+              overrides: [{ target: 'n_box', prop: 'fill', value: { ...LINEAR } }],
+            },
+          ],
+        },
+      ],
+    });
+    mountInspector(store, ['n_box'], { group: 'alert', state: 'over' });
+    expect(screen.getByRole('group', { name: 'fill gradient editor' })).toBeTruthy();
+    act(() => useEditor.getState().setPinned('scr_home', { group: 'alert', state: 'ok' }));
+    expect(screen.queryByRole('group', { name: 'fill gradient editor' })).toBeNull();
+    act(() => useEditor.getState().setPinned('scr_home', null));
+    expect(screen.queryByRole('group', { name: 'fill gradient editor' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Reset fill to default' })).toBeTruthy();
+  });
+
+  it('with auto-key, edits a gradient key at the playhead step by step (07 § 7.8)', () => {
+    const store = project({ animations: [{ name: 'intro', durationMs: 1000, tracks: [] }] });
+    act(() =>
+      useTimeline.setState({
+        autoKey: true,
+        animation: { scr_home: 'intro' },
+        playhead: { scr_home: 600 },
+      }),
+    );
+    mountInspector(store, ['n_box']);
+    const keys = () =>
+      (
+        store.getDoc('scr_home')!.data.animations as {
+          tracks: { target: string; prop: string; keys: { t: number; v: unknown }[] }[];
+        }[]
+      )[0]!.tracks.find((t) => t.target === 'n_box' && t.prop === 'fill')?.keys;
+    const hex = (name: string, value: string) => {
+      const box = screen.getByRole('textbox', { name });
+      fireEvent.change(box, { target: { value } });
+      fireEvent.blur(box);
+    };
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'fill paint type' }), {
+      target: { value: 'linear' },
+    });
+    expect(screen.getByRole('group', { name: 'fill gradient editor' })).toBeTruthy();
+    hex('Stop 1 hex', '#00FF00FF');
+    hex('Stop 2 hex', '#0000FFFF');
+    expect(keys()).toEqual([
+      {
+        t: 600,
+        v: {
+          type: 'linear',
+          angle: 90,
+          stops: [
+            { at: 0, color: '#00FF00FF' },
+            { at: 1, color: '#0000FFFF' },
+          ],
+        },
+      },
+    ]);
+    expect(fillOf(store)).toBe('#FF0000FF');
+
+    // Away from the key (no canvas in this test) the field shows the design's value.
+    act(() => useTimeline.getState().setPlayhead('scr_home', 0));
+    expect(screen.queryByRole('group', { name: 'fill gradient editor' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Remove fill key/ })).toBeNull();
+    act(() => useTimeline.getState().setPlayhead('scr_home', 600));
+    expect(screen.getByRole('group', { name: 'fill gradient editor' })).toBeTruthy();
+    // The reset button removes the key at the playhead.
+    fireEvent.click(screen.getByRole('button', { name: 'Remove fill key at 600 ms' }));
+    expect(keys()).toBeUndefined();
   });
 
   it('keeps strokes (color props) as plain colors', () => {

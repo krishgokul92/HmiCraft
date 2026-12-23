@@ -22,7 +22,6 @@ export interface DialSpec {
   radius: number;
   /** The value as an expression, and its range. */
   expr: string;
-  designValue: number;
   min: number;
   max: number;
   /** Numbers on the dial: every `labelEvery` from `min`, shown divided by `labelDivide`. */
@@ -41,7 +40,6 @@ export function dial(s: DialSpec): Json[] {
   const { id, cx, cy, radius: r } = s;
   const box = { x: cx - r, y: cy - r, width: r * 2, height: r * 2 };
   const angle = angleOf(s.expr, s.min, s.max, -sweep, sweep);
-  const designAngle = -sweep + ((s.designValue - s.min) / (s.max - s.min)) * sweep * 2;
   const labels: { deg: number; label: string }[] = [];
   for (let v = s.min; v <= s.max + 1e-9; v += s.labelEvery) {
     labels.push({
@@ -88,7 +86,7 @@ export function dial(s: DialSpec): Json[] {
     arc(`${id}Value`, {
       ...box,
       startAngle: -sweep,
-      endAngle: bind(angle, Math.round(designAngle)),
+      endAngle: bind(angle, -sweep),
       thickness: 10,
       color: s.color,
       glow: 16,
@@ -107,21 +105,17 @@ export function dial(s: DialSpec): Json[] {
       color: tok('color.onSurface'),
     }),
     // The needle turns its box around the dial's center.
-    group(
-      `${id}Needle`,
-      { ...box, rotation: bind(angle, Math.round(designAngle)), hitTest: 'never' },
-      [
-        rect(`${id}NeedleBar`, {
-          x: r - 3,
-          y: 26,
-          width: 6,
-          height: r - 26,
-          cornerRadius: 3,
-          fill: linear(90, [0, s.color as Json], [1, '#00000000']),
-          glow: 12,
-        }),
-      ],
-    ),
+    group(`${id}Needle`, { ...box, rotation: bind(angle, -sweep), hitTest: 'never' }, [
+      rect(`${id}NeedleBar`, {
+        x: r - 3,
+        y: 26,
+        width: 6,
+        height: r - 26,
+        cornerRadius: 3,
+        fill: linear(90, [0, s.color as Json], [1, '#00000000']),
+        glow: 12,
+      }),
+    ]),
     ellipse(`${id}Hub`, {
       x: cx - 22,
       y: cy - 22,
@@ -143,7 +137,6 @@ export function bar(
   width: number,
   label: string,
   fraction: string,
-  designFraction: number,
   color: Json | string,
 ): Json[] {
   return [
@@ -167,7 +160,7 @@ export function bar(
     rect(`${id}Fill`, {
       x,
       y: y + 32,
-      width: bind(`${width} * clamp(${fraction}, 0, 1)`, Math.round(width * designFraction)),
+      width: bind(`${width} * clamp(${fraction}, 0, 1)`, 0),
       height: 8,
       cornerRadius: 4,
       fill: color,

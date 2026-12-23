@@ -384,6 +384,25 @@ describe('02.6.11 repeaters (design mode)', () => {
     expect(backend.violations).toEqual([]);
   });
 
+  it('05.14 a warning that names another key in every frame does not go on for ever', () => {
+    const { player, traces } = loadPlayer(
+      withScreen([list({ itemKey: 'item.id' })], [row, media([])]),
+      { mode: 'play' },
+    );
+    for (let i = 0; i < 100; i++) {
+      player.setDataOverride('data.media.tracks', [
+        { id: `k${i}`, title: 'One' },
+        { id: `k${i}`, title: 'Two' },
+      ]);
+      player.step(16);
+    }
+    expect(player.getDisplayedValue(`${S}/n_list[1]/n_title`, 'text')?.value).toBe('Two');
+    const warnings = traces.filter((t) => t.kind === 'warning');
+    expect(warnings.map((t) => (t.detail as { code: string }).code)).toEqual(
+      Array.from({ length: 20 }, () => 'repeater.duplicateKey'),
+    );
+  });
+
   it('05.16 an empty list shows three ghost items with default params at reduced opacity', () => {
     const { player, backend } = loadPlayer(withScreen([list()], [row, media([])]));
     player.step(16);

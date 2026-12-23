@@ -11,7 +11,7 @@
  */
 import { DOCUMENT_SCHEMAS } from '@hmicraft/schema';
 import { compareStrings, isJsonObject } from './json';
-import { isGeometryProp, propDef, typeInfo } from './props-info';
+import { isPixelProp, propDef, typeInfo } from './props-info';
 import {
   allowsColor,
   applicable,
@@ -98,20 +98,18 @@ const STATE_OVERRIDE = def('logic', 'StateOverride');
 const SET_PROPERTY = def('logic', 'SetPropertyAction');
 const ANIMATION_TRACK = def('logic', 'AnimationTrack');
 
-/** Keys whose numbers are geometry (2 decimals), by the schema of the object holding them. */
-const GEOMETRY_KEYS = new Map<Schema, ReadonlySet<string>>([
-  [def('common', 'RadialGradient'), new Set(['center', 'radius'])],
-  [def('common', 'ConicGradient'), new Set(['center'])],
+/** Keys whose numbers are pixels, by the schema of the object holding them. */
+const PIXEL_KEYS = new Map<Schema, ReadonlySet<string>>([
   [DOCUMENT_SCHEMAS.screen, new Set(['designSize'])],
 ]);
 {
   const guides = (deref(def('common', 'EditorDocMeta'))['properties'] as Record<string, Schema>)[
     'guides'
   ];
-  if (guides !== undefined) GEOMETRY_KEYS.set(guides, new Set(['x', 'y']));
+  if (guides !== undefined) PIXEL_KEYS.set(guides, new Set(['x', 'y']));
   const position = def('logic', 'OverlayPosition')['anyOf'];
   if (Array.isArray(position) && isJsonObject(position[1]))
-    GEOMETRY_KEYS.set(position[1] as Schema, new Set(['x', 'y']));
+    PIXEL_KEYS.set(position[1] as Schema, new Set(['x', 'y']));
 }
 
 const COLOR_RE = /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/;
@@ -125,18 +123,23 @@ export function roundNumber(n: number, decimals: number): number {
 }
 
 /**
- * Number text per rule 4: rounded, integers without a decimal point, no exponent between 1e-4
- * and 1e12 (JavaScript's shortest form already avoids exponents below 1e21).
+ * A number as rule 4 saves it. Pixels have 2 decimals. Every other number keeps its value, be it
+ * a CAN factor of 1e-7 or a latitude: 15 significant digits hold any decimal number that a user or
+ * a file gives, and drop what adding up leaves behind (0.1 + 0.2).
  */
-export function formatNumber(n: number, decimals: number): string {
-  if (!Number.isFinite(n)) return 'null';
-  return String(roundNumber(n, decimals));
+function savedNumber(n: number, pixels: boolean): number {
+  if (pixels) return roundNumber(n, 2);
+  return Number.isInteger(n) ? n + 0 : Number(n.toPrecision(15));
 }
 
-function prim(v: null | boolean | number | string, decimals: number): Out {
+/**
+ * The text of a number is JavaScript's shortest form: integers without a decimal point, and no
+ * exponent between 1e-4 and 1e12.
+ */
+function prim(v: null | boolean | number | string, pixels = false): Out {
   if (typeof v === 'number') {
     if (!Number.isFinite(v)) return { t: 'p', text: 'null', num: false, v: null };
-    const r = roundNumber(v, decimals);
+    const r = savedNumber(v, pixels);
     return { t: 'p', text: String(r), num: true, v: r };
   }
   return { t: 'p', text: JSON.stringify(v), num: false, v };
@@ -160,61 +163,61 @@ function outEquals(o: Out, json: unknown): boolean {
   return o.entries.every(([k, v]) => Object.hasOwn(json, k) && outEquals(v, json[k]));
 }
 
+/** `pixels`: numbers in the value are pixels; `pixelKey`: those of this key of each item are. */
 function canonValue(
   v: unknown,
   schemas: readonly Schema[],
-  decimals: number,
-  itemGeometryKey?: string,
+  pixels: boolean,
+  pixelKey?: string,
 ): Out {
-  if (v === null || v === undefined) return prim(null, decimals);
-  if (typeof v === 'boolean' || typeof v === 'number') return prim(v, decimals);
+  if (v === null || v === undefined) return prim(null);
+  if (typeof v === 'boolean' || typeof v === 'number') return prim(v, pixels);
   if (typeof v === 'string') {
     if (COLOR_RE.test(v) && allowsColor(schemas, v)) {
       const hex = v.slice(1).toUpperCase();
-      return prim(`#${hex.length === 6 ? `${hex}FF` : hex}`, decimals);
+      return prim(`#${hex.length === 6 ? `${hex}FF` : hex}`);
     }
-    return prim(v, decimals);
+    return prim(v);
   }
   if (Array.isArray(v)) {
     const items = schemas.length > 0 ? itemSchemas(applicable(schemas, v)) : [];
     return {
       t: 'a',
-      items: v.map((item: unknown) => canonValue(item, items, decimals, itemGeometryKey)),
+      items: v.map((item: unknown) => canonValue(item, items, pixels, pixelKey)),
     };
   }
-  if (isJsonObject(v)) return canonObject(v, schemas, decimals, itemGeometryKey);
-  return prim(null, decimals);
+  if (isJsonObject(v)) return canonObject(v, schemas, pixels, pixelKey);
+  return prim(null);
 }
 
 function canonObject(
   obj: JsonObject,
   schemas: readonly Schema[],
-  decimals: number,
-  geometryKey?: string,
+  pixels: boolean,
+  pixelKey?: string,
 ): Out {
   const list = schemas.length > 0 ? applicable(schemas, obj) : [];
   if (list.some((s) => NODE_SCHEMAS.has(s))) return canonNode(obj, list);
-  const geometry = new Set<string>();
-  for (const s of list) for (const k of GEOMETRY_KEYS.get(s) ?? []) geometry.add(k);
-  if (geometryKey !== undefined) geometry.add(geometryKey);
+  const pixelKeys = new Set<string>();
+  for (const s of list) for (const k of PIXEL_KEYS.get(s) ?? []) pixelKeys.add(k);
+  if (pixelKey !== undefined) pixelKeys.add(pixelKey);
   const prop = obj['prop'];
-  const geometryProp = typeof prop === 'string' && isGeometryProp(undefined, prop);
-  if (geometryProp && (list.includes(STATE_OVERRIDE) || list.includes(SET_PROPERTY)))
-    geometry.add('value');
-  const trackGeometry = geometryProp && list.includes(ANIMATION_TRACK);
+  const pixelProp = typeof prop === 'string' && isPixelProp(undefined, prop);
+  if (pixelProp && (list.includes(STATE_OVERRIDE) || list.includes(SET_PROPERTY)))
+    pixelKeys.add('value');
+  const pixelTrack = pixelProp && list.includes(ANIMATION_TRACK);
 
   const entries: [string, Out][] = [];
   for (const k of orderedKeys(obj, list, undefined)) {
     const v = obj[k];
     if (v === undefined) continue;
-    const childDecimals = geometry.has(k) ? 2 : decimals;
     entries.push([
       k,
       canonValue(
         v,
         childSchemas(list, k),
-        childDecimals,
-        k === 'keys' && trackGeometry ? 'v' : undefined,
+        pixels || pixelKeys.has(k),
+        k === 'keys' && pixelTrack ? 'v' : undefined,
       ),
     ]);
   }
@@ -250,7 +253,7 @@ function canonNode(node: JsonObject, list: readonly Schema[]): Out {
     const out =
       k === 'props' && isJsonObject(v)
         ? canonProps(type, v, childSchemas(list, k))
-        : canonValue(v, childSchemas(list, k), 4);
+        : canonValue(v, childSchemas(list, k), false);
     if (EMPTY_NODE_KEYS.has(k) && isEmpty(out)) continue;
     const field = info?.fields.get(k);
     if (field !== undefined && !field.required && outEquals(out, field.default)) continue;
@@ -277,7 +280,7 @@ function canonProps(type: string | undefined, props: JsonObject, schemas: readon
   for (const k of [...named, ...keyed, ...unknown]) {
     const v = props[k];
     if (v === undefined) continue;
-    const out = canonValue(v, childSchemas(list, k), isGeometryProp(type, k) ? 2 : 4);
+    const out = canonValue(v, childSchemas(list, k), isPixelProp(type, k));
     const d = type === undefined ? undefined : propDef(type, k);
     if (d !== undefined && outEquals(out, d.default)) continue;
     entries.push([k, out]);
@@ -327,19 +330,19 @@ function print(o: Out, indent: string, expand: boolean): string {
 
 /**
  * Deterministic file text of a document (04 § 4.4): LF line endings, 2-space indent, trailing
- * newline, canonical key order, defaults and empty containers omitted, numbers rounded, short
+ * newline, canonical key order, defaults and empty containers omitted, pixels rounded, short
  * values inlined, unknown keys kept. The document root is always expanded.
  */
 export function serializeDocument(kind: DocKind, data: JsonObject): string {
   const schema = DOCUMENT_SCHEMAS[kind];
   const list = applicable([schema], data);
   const entries: [string, Out][] = [];
-  const geometry = new Set<string>();
-  for (const s of list) for (const k of GEOMETRY_KEYS.get(s) ?? []) geometry.add(k);
+  const pixelKeys = new Set<string>();
+  for (const s of list) for (const k of PIXEL_KEYS.get(s) ?? []) pixelKeys.add(k);
   for (const k of orderedKeys(data, list, TOP_PREFIX)) {
     const v = data[k];
     if (v === undefined) continue;
-    const out = canonValue(v, childSchemas(list, k), geometry.has(k) ? 2 : 4);
+    const out = canonValue(v, childSchemas(list, k), pixelKeys.has(k));
     if (EMPTY_DOC_KEYS.has(k) && isEmpty(out)) continue;
     entries.push([k, out]);
   }

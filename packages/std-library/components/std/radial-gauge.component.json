@@ -62,7 +62,7 @@
           "height": 328,
           "constraintH": "scale",
           "constraintV": "scale",
-          "endAngle": { "$bind": "mapRange(param.value, param.min, param.max, -135, 135, true)", "fallback": -45 },
+          "endAngle": { "$bind": "mapRange(param.value, param.min, param.max, -135, 135, true)", "fallback": -135 },
           "thickness": 22,
           "color": { "$token": "color.accent" },
           "cap": "round"
@@ -196,7 +196,7 @@
           "width": 300,
           "constraintH": "scale",
           "constraintV": "scale",
-          "text": { "$bind": "formatNumber(param.value, param.decimals)", "fallback": "80" },
+          "text": { "$bind": "formatNumber(param.value, param.decimals)", "fallback": "--" },
           "fontWeight": 300,
           "fontSize": { "$token": "font.size.display" },
           "color": { "$token": "color.onSurface" },

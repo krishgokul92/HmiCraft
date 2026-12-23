@@ -96,7 +96,7 @@ describe('07.21 Learn panel steps', () => {
       ),
     );
     // 5: a translated label (New key… adds the key to the string table first).
-    M.addStringKey(store, 'home.speed', 'Speed');
+    store.apply(M.addStringKey('home.speed', 'Speed'));
     insert({ id: 'n_label', type: 'text', name: 'label', props: { text: { $t: 'home.speed' } } });
     // 6: the night accent in the token editor.
     store.apply(M.setTokenValue('color.accent', 'night', '#FF9F0AFF'));
@@ -166,6 +166,16 @@ describe('07.21 Learn panel steps', () => {
     expect(doneIds(store)).not.toContain('animation');
     store.apply(M.setDocField(home, '/animations/0/autoplay', true, 'Autoplay'));
     expect(doneIds(store)).toContain('animation');
+    // Not one that leaves the gauge invisible, as when both keys are 0.
+    for (const [from, to, done] of [
+      [0, 0, false],
+      [1, 0, false],
+      [0.2, 1, true],
+    ] as const) {
+      store.apply(M.setDocField(home, '/animations/0/tracks/0/keys/0/v', from, 'Key'));
+      store.apply(M.setDocField(home, '/animations/0/tracks/0/keys/1/v', to, 'Key'));
+      expect(doneIds(store).includes('animation'), `${from} to ${to}`).toBe(done);
+    }
 
     // 10: Play has run and Problems shows no errors.
     expect(doneIds(store)).not.toContain('play');

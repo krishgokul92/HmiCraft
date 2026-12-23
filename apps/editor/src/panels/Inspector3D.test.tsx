@@ -523,6 +523,7 @@ describe('02.6.13 Inspector: Viewport', () => {
       'params',
       'paint',
       '#00FF00FF',
+      true,
     );
   });
 });

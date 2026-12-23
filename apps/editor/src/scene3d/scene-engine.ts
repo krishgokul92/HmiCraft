@@ -91,6 +91,10 @@ export class SceneEngine implements SceneEngineApi {
     }
     this.backend = backend;
     this.playerBackend = this.recording(backend);
+    // As on the 2D canvas: the tab may have got its size while the backend was made.
+    const now = this.size;
+    if (now.width !== width || now.height !== height || now.dpr !== dpr)
+      backend.resize(now.width, now.height, now.dpr);
     container.appendChild(backend.canvas);
     backend.setView({ scale: 1, x: 0, y: 0 });
     this.updatePasteboard();

@@ -126,6 +126,28 @@ function yieldToBrowser(): Promise<void> {
 
 type Backend = Awaited<ReturnType<EngineDeps['createBackend']>>;
 
+/**
+ * Pictures drawn at the same time. Each has an engine with a WebGL context of its own, and a page
+ * has room for few (`canvas/live-tabs.ts`); Claude can ask for many pictures at once.
+ */
+const MAX_STAGES = 3;
+let stages = 0;
+const waiting: (() => void)[] = [];
+
+/** Waits for a free place among them. The function it gives frees the place. */
+async function stagePlace(): Promise<() => void> {
+  if (stages < MAX_STAGES) stages++;
+  else await new Promise<void>((resolve) => waiting.push(resolve));
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    const next = waiting.shift();
+    if (next !== undefined) next();
+    else stages--;
+  };
+}
+
 /** A player on an offscreen canvas. */
 class Stage {
   private readonly pending = new Set<Promise<unknown>>();
@@ -142,6 +164,7 @@ class Stage {
     readonly player: Player,
     readonly backend: Backend,
     readonly device: DeviceProfile,
+    private readonly leave: () => void,
   ) {}
 
   static async open(
@@ -155,14 +178,23 @@ class Stage {
       data?: Readonly<Record<string, JsonValue>>;
     },
   ): Promise<Stage> {
+    const leave = await stagePlace();
     const device = options.device ?? host.device();
     const project = (host.store.listDocs('project')[0]?.data ?? {}) as JsonObject;
-    const backend = await host.deps.createBackend({
-      width: device.width,
-      height: device.height,
-      resolution: 1,
-    });
-    const stage = new Stage(host.deps.createPlayer(), backend, device);
+    let backend: Backend | null = null;
+    let stage: Stage;
+    try {
+      backend = await host.deps.createBackend({
+        width: device.width,
+        height: device.height,
+        resolution: 1,
+      });
+      stage = new Stage(host.deps.createPlayer(), backend, device, leave);
+    } catch (e) {
+      backend?.dispose();
+      leave();
+      throw e;
+    }
     stage.skipFrames();
     try {
       const load = backend.loadAsset.bind(backend);
@@ -299,6 +331,7 @@ class Stage {
       this.player.dispose();
     } finally {
       this.backend.dispose();
+      this.leave();
     }
   }
 }

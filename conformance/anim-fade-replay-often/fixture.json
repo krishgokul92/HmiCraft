@@ -1,0 +1,7 @@
+{
+  "sections": ["03.5", "05.6"],
+  "description": "Started again and again before its fade is over, each run stays only until the next one has faded in",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "An `add` layer shows the runs there are: each adds 100 times its share to 10. Started every 50 ms (at t = 25, 75, ...), with a fade of 100 ms. A run that started 25 ms ago has share 0.0625, after 75 ms 0.9375, after 100 ms 1. t = 50: 6.25. t = 100: 93.75 + 6.25. From t = 150 on: 100 + 93.75 + 6.25, however often it starts again."
+}

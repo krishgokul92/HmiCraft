@@ -1,17 +1,35 @@
-/** Modal prompts: autosave recovery and external-change conflicts (07 § 7.2), plus toasts. */
-import { useMemo, useState } from 'react';
+/**
+ * Modal prompts about unsaved work (07 § 7.2): autosave recovery, files that changed on disk, and
+ * closing; plus toasts.
+ */
+import { useEffect, useMemo, useState } from 'react';
 
 import type { RecoveryCandidate } from '../project/session';
 import { useEditor } from '../state/editor-store';
+import { useCloseQuestion } from './close-question';
 import { diffHunks, diffLines, diffStats, type DiffHunk } from './text-diff';
 import './dialogs.css';
 
 /** Lines of one compared document shown at most; the rest are counted. */
 const MAX_DIFF_LINES = 2000;
 
+/** Names shown at most before a list ends in "and n more". */
+const MAX_NAMES = 8;
+
+/** What Restore would do with a file, unless it just changes its content. */
+function recoveryNote(r: RecoveryCandidate): string {
+  const notes: string[] = [];
+  if (r.text === null) notes.push('deleted');
+  else if (r.from !== undefined) notes.push(`was ${r.from}`);
+  else if (r.diskText === null) notes.push('new');
+  if (r.newerOnDisk === true) notes.push('the file on disk is newer');
+  return notes.join(', ');
+}
+
 /**
- * Autosave recovery (07 § 7.2): **Restore** / **Discard** / **Compare** (P1). Compare shows a
- * unified diff of each autosaved document against its file on disk (− disk, + autosave).
+ * Autosave recovery (07 § 7.2): **Restore** (the ticked files) / **Discard** / **Compare** (P1).
+ * Compare shows a unified diff of each autosaved document against its file on disk (− disk,
+ * + autosave). A file that is newer than the autosave starts unticked.
  */
 export function RecoveryDialog({
   onRestore,
@@ -23,8 +41,10 @@ export function RecoveryDialog({
   const recovery = useEditor((s) => s.recovery);
   const [comparing, setComparing] = useState(false);
   const [shown, setShown] = useState(0);
+  const [ticks, setTicks] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const ticked = (r: RecoveryCandidate): boolean => ticks.get(r.path) ?? r.newerOnDisk !== true;
   const diffs = useMemo(
-    () => recovery.map((r) => (comparing ? diffLines(r.diskText ?? '', r.text) : null)),
+    () => recovery.map((r) => (comparing ? diffLines(r.diskText ?? '', r.text ?? '') : null)),
     [recovery, comparing],
   );
   if (recovery.length === 0) return null;
@@ -45,8 +65,15 @@ export function RecoveryDialog({
         <ul className="recovery-files">
           {recovery.map((r, i) => {
             const stats = diffs[i] ? diffStats(diffs[i]) : null;
+            const note = recoveryNote(r);
             return (
               <li key={r.path}>
+                <input
+                  type="checkbox"
+                  aria-label={`Restore ${r.path}`}
+                  checked={ticked(r)}
+                  onChange={(e) => setTicks(new Map(ticks).set(r.path, e.target.checked))}
+                />
                 {comparing ? (
                   <button
                     type="button"
@@ -59,6 +86,7 @@ export function RecoveryDialog({
                 ) : (
                   <code>{r.path}</code>
                 )}
+                {note !== '' && <span className="muted small">{note}</span>}
                 {stats && (
                   <span className="diff-stats">
                     {' '}
@@ -75,16 +103,22 @@ export function RecoveryDialog({
             path={candidate.path}
             hunks={diffHunks(lines)}
             note={
-              candidate.diskText === null
-                ? 'There is no such file on disk: the whole document is new.'
-                : candidate.diskText === undefined
-                  ? 'The file on disk could not be read: every line shows as new.'
-                  : null
+              candidate.text === null
+                ? 'The document was deleted.'
+                : candidate.diskText === null
+                  ? 'There is no such file on disk: the whole document is new.'
+                  : candidate.diskText === undefined
+                    ? 'The file on disk could not be read: every line shows as new.'
+                    : null
             }
           />
         )}
         <div className="modal-actions">
-          <button type="button" onClick={() => onRestore(recovery)}>
+          <button
+            type="button"
+            disabled={!recovery.some(ticked)}
+            onClick={() => onRestore(recovery.filter(ticked))}
+          >
             Restore
           </button>
           <button
@@ -163,29 +197,109 @@ function DiffView({
   );
 }
 
+/**
+ * A file that changed here and on disk (07 § 7.2 "External changes"). No save touches it before
+ * the answer.
+ */
 export function ConflictDialog({
   onKeepMine,
   onTakeDisk,
+  onLater,
 }: {
   onKeepMine(path: string, diskText: string | null): void;
   onTakeDisk(path: string): void;
+  onLater(path: string): void;
 }) {
   const conflict = useEditor((s) => s.conflicts[0]);
   if (!conflict) return null;
+  const { path, diskText, problem } = conflict;
+  const deleted = diskText === null;
   return (
     <div className="modal-backdrop">
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="conflict-title">
-        <h2 id="conflict-title">File changed on disk</h2>
-        <p>
-          <code>{conflict.path}</code> was {conflict.diskText === null ? 'deleted' : 'changed'}{' '}
-          outside HmiCraft, and it has unsaved changes here.
+        <h2 id="conflict-title">
+          {problem !== null
+            ? 'File on disk cannot be read'
+            : deleted
+              ? 'File deleted on disk'
+              : 'File changed on disk'}
+        </h2>
+        {problem !== null ? (
+          <p>
+            HmiCraft cannot read <code>{path}</code> as it is on disk: {problem}. Repair the file in
+            another program, or keep your version, which then replaces it.
+          </p>
+        ) : (
+          <p>
+            <code>{path}</code> was {deleted ? 'deleted' : 'changed'} outside HmiCraft, and it has
+            unsaved changes here.
+          </p>
+        )}
+        <p className="muted small">
+          {deleted
+            ? 'If you delete it here too, a copy of your version stays in .hmicraft/backup.'
+            : 'A copy of the version you do not take stays in .hmicraft/backup.'}
         </p>
         <div className="modal-actions">
-          <button type="button" onClick={() => onKeepMine(conflict.path, conflict.diskText)}>
+          <button type="button" onClick={() => onKeepMine(path, diskText)}>
             Keep mine
           </button>
-          <button type="button" className="secondary" onClick={() => onTakeDisk(conflict.path)}>
-            Take disk version
+          <button
+            type="button"
+            className="secondary"
+            disabled={problem !== null}
+            title={problem !== null ? 'The file on disk cannot be read' : undefined}
+            onClick={() => onTakeDisk(path)}
+          >
+            {deleted ? 'Delete here too' : 'Take disk version'}
+          </button>
+          <button type="button" className="secondary" onClick={() => onLater(path)}>
+            Decide later
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Closing a project or its window with unsaved changes (07 § 7.2 "Close"). */
+export function CloseDialog() {
+  const question = useCloseQuestion((s) => s.question);
+  const answer = useCloseQuestion((s) => s.answer);
+  const open = question !== null;
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      // The dialog behind this one stays as it is.
+      e.stopImmediatePropagation();
+      answer('cancel');
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open, answer]);
+  if (!question) return null;
+  const { project, unsaved } = question;
+  return (
+    <div className="modal-backdrop">
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="close-title">
+        <h2 id="close-title">Save changes to {project}?</h2>
+        <p>Without saving, the changes to these are lost:</p>
+        <ul className="unsaved-names">
+          {unsaved.slice(0, MAX_NAMES).map((name, i) => (
+            <li key={i}>{name}</li>
+          ))}
+          {unsaved.length > MAX_NAMES && <li>and {unsaved.length - MAX_NAMES} more</li>}
+        </ul>
+        <div className="modal-actions">
+          <button type="button" autoFocus onClick={() => answer('save')}>
+            Save
+          </button>
+          <button type="button" className="secondary" onClick={() => answer('discard')}>
+            Don’t save
+          </button>
+          <button type="button" className="secondary" onClick={() => answer('cancel')}>
+            Cancel
           </button>
         </div>
       </div>

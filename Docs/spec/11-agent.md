@@ -120,16 +120,17 @@ The official TypeScript SDK (`@anthropic-ai/sdk`) builds the requests and reads 
 | Models | Claude Opus 5.5 (default), Sonnet 5.5, Fable 5.2; effort low, medium (default) or high |
 | Instructions | Fixed text: the role, the two guide pages (`start`, `design`). They, the tools and the conversation are cached for an hour, and nothing already sent is changed, so a long chat stays cheap and Claude's reasoning stays valid. |
 | Long chats | Above 150,000 tokens the API summarizes the older part (compaction) |
-| Declined requests | The API tries again on the model Anthropic recommends for that case (`fallbacks: "default"`); the panel names the model that answered. If it stays declined, the message is taken out of the conversation and the panel says so. |
+| Declined requests | The API tries again on the model Anthropic recommends for that case (`fallbacks: "default"`); the panel names the model that answered, and only the calls of that model run. If it stays declined, a message that has no answer yet leaves the conversation (§11.7.4). In the middle of the work only the newest results are left out, the most likely reason, and *Try again* goes on from there; declined again right after that, everything since that message leaves the conversation. Its edits stay in the project. |
+| Refused requests | A request the API does not take (status 400 or 413) costs nothing. It goes out once more without the extras, and once more with one line in place of the newest results, for a picture or a text the API cannot read; if that is taken, the chat goes on like that and the panel says so. If not, the conversation stays as it is and *Try again* goes on with the work: the reason can also be the account, such as its spending limit. |
 | Cut-off replies | A tool call cut off by the length limit is not run; Claude is told to send smaller parts |
-| Extras | Notes between steps, the second model and summaries are beta features of the API. If it refuses a request with them, the chat goes on without them. |
-| Errors | Short failures and replies that break off are repeated twice. After that the panel explains the error in plain words and offers *Try again*; finished edits stay. |
-| Stopping | *Stop* ends the reply; a running tool call finishes first |
+| Extras | Notes between steps, the second model and summaries are beta features of the API. If it takes a request only without them, the chat goes on without them. |
+| Errors | Short failures and replies that break off are repeated twice, below the spending limit (§11.7.3). After that the panel explains the error in plain words and offers *Try again*; finished edits stay. |
+| Stopping | *Stop* ends the reply, an open question and an approval card; a running tool call finishes first |
 
 ### 11.7.3 Spending
 
 - Every reply's cost is worked out from the usage the API reports and the list prices in `models.ts`. The panel shows it for the last message, the chat and the calendar month on this computer. It is an estimate; Anthropic's Console has the bill.
-- **Limit per message** (default $2, from $0.10 to $50). When a message has cost that much, Claude pauses before the next request and the user chooses *Continue* or not. One reply can go over the limit, because its cost is known only at the end. 100 requests per message are a second stop.
+- **Limit per message** (default $2, from $0.10 to $50). When a message has cost that much, Claude pauses before the next request and the user chooses *Continue* or not. That holds too before a reply that broke off is asked for again: what was written of it is paid. One reply can go over the limit, because its cost is known only at the end. 100 requests per message are a second stop.
 - A monthly limit belongs in the Console, where it also covers other programs.
 
 ### 11.7.4 In the panel
@@ -137,7 +138,7 @@ The official TypeScript SDK (`@anthropic-ai/sdk`) builds the requests and reads 
 - The first use explains what is sent and that it costs money, and takes the key.
 - A finished message with edits offers *Undo N changes* while they are the newest entries of the history. Single edits are in *Edit › History* as `Claude: …`.
 - *Fix with Claude* in the Problems panel writes a message and leaves sending to the user.
-- A message Claude declines or the API cannot take leaves the conversation and goes back into the box.
+- A message that Claude declines or the API cannot take, before there is an answer to it, leaves the conversation and goes back into the box with its pictures. Later on the work stays (§11.7.2).
 - *New chat* starts over; earlier chats can be opened again (§11.11).
 - Claude's text is shown as simple Markdown (headings, lists, bold, code). Links and HTML are shown as text.
 
@@ -145,7 +146,9 @@ The official TypeScript SDK (`@anthropic-ai/sdk`) builds the requests and reads 
 
 - A switch next to *Send* sets the mode, kept on this computer. **Ask**: Claude looks, takes pictures, plays and answers; every tool that changes the project is refused with words that tell it to describe the change instead. **Build** (the default): Claude changes the project as the permissions allow. The note in front of each message names the mode.
 - **Permissions** (the shield button) set, per kind of change, *Allow*, *Ask me* or *Never*, on this computer for every project: change screens and components (allow), delete layers or documents (ask), change data sources, fields and CAN signals (allow), import files (ask), save the project (ask), remember notes (allow). Looking, pictures and Play are always allowed; Claude never turns on a data feed or a bus (§11.4).
-- A call that needs *Ask me* waits behind a card in the chat that names what it would do, for example the layers it deletes: *Allow*, *Allow for this chat* (that kind is not asked again until *New chat*) or *Don't*. *Stop* answers *Don't*. A refused call fails with words that tell Claude not to do it another way. *Never* refuses without a card.
+- What a call needs is worked out from what it would do to the project, on a copy, and not from its name: a layer can also be removed by its path or by writing its group anew. A call that would fail needs nothing; it fails and says why.
+- A call that needs *Ask me* waits behind a card in the chat that names what it would do, for example the layers it deletes: *Allow*, *Allow for this chat* (that kind is not asked again until *New chat*) or *Don't*. *Stop* answers *Don't*. A refused call fails with words that tell Claude not to do it another way. *Never* refuses without a card. When the project changed while the card was open and the call would do something else now, it is asked again.
+- The limit and the permissions hold at once in all windows of the app. Model, effort and mode belong to the window; a new one starts with the last choice.
 - The link for Claude Code (§11.2) keeps its own choice, *Look only* or *Look and edit*, under *Connect Claude*; Claude Code asks for permission in its own way.
 
 ## 11.8 Reference pictures
@@ -202,9 +205,9 @@ What the chat panel does around the model, so that a large job ends in finished 
 
 - **Plan.** For a job with several steps Claude keeps a list (`plan`); the panel shows it with its state.
 - **Questions.** `ask_user` shows a question with two to four answers as buttons. The work waits; the user may also answer in their own words.
-- **Check before the end.** When Claude ends a message in which it edited, the harness looks for errors and warnings its edits brought in, for visual changes it never looked at, and for open steps of the plan. If it finds any, Claude gets the list and goes on, at most twice per message and not twice for the same thing. What is still open then is shown to the user.
+- **Check before the end.** When Claude ends a message in which it edited, the harness looks for errors and warnings its edits brought in, for visual changes it never looked at, and for open steps of a plan made in this message. If it finds any, Claude gets the list and goes on, at most twice per message and not twice for the same thing. What is still open then is shown to the user. *Continue* and *Try again* go on with the same message: what was done before the pause counts, and what the user did in it does not.
 - **Dead ends.** A call that failed the same way three times in a row is answered with the advice to do something else or to ask.
-- **Saved chats.** A chat is stored after every message in `.hmicraft/chats/` (local, not in version control), without its pictures and Claude's reasoning. The panel lists the last ones, opens them again and deletes them. At most 30 are kept.
+- **Saved chats.** A chat is stored after every step in `.hmicraft/chats/` (local, not in version control), without its pictures and Claude's reasoning. Closing the project ends the work first: a tool call that runs finishes, for four seconds at most, and the chat is stored with what was done. The panel lists the last ones, opens them again and deletes them. At most 30 are kept.
 
 ## 11.12 Concepts and made pictures
 

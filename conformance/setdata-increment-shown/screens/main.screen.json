@@ -1,0 +1,24 @@
+{
+  "format": "hmicraft.screen",
+  "formatVersion": 1,
+  "id": "scr_main",
+  "name": "Main",
+  "root": { "id": "n_root", "type": "group", "name": "root" },
+  "triggers": [
+    {
+      "on": "keyDown",
+      "key": "a",
+      "do": [
+        { "action": "setData", "path": "data.v.speed", "value": 5, "op": "increment" }
+      ]
+    },
+    {
+      "on": "keyDown",
+      "key": "b",
+      "do": [
+        { "action": "setData", "path": "data.v.level", "value": 5, "op": "increment" },
+        { "action": "setData", "path": "data.v.lamp", "op": "toggle" }
+      ]
+    }
+  ]
+}

@@ -479,6 +479,32 @@ describe('07.2 external changes', () => {
     expect(store.getDoc('strings:de-DE')?.data['strings']).toEqual({ 'home.title': 'Start' });
   });
 
+  it('07.2 a gesture that goes on after an outside change does not take it in', () => {
+    const { store } = load();
+    const drag = (value: number) =>
+      store.apply({
+        ...setProps('scr_home', [{ nodeId: 'n_a', prop: 'x', value }]),
+        coalesceKey: 'drag',
+      });
+    drag(20);
+    const other = JSON.stringify({ ...homeScreen(), id: 'scr_other', name: 'Other' });
+    store.reloadFromDisk('screens/other.screen.json', other);
+    const tokens = { format: 'hmicraft.tokens', formatVersion: 1, tokens: {} };
+    store.reloadFromDisk('themes/tokens.json', JSON.stringify(tokens));
+    drag(30);
+    drag(40);
+    expect(store.historyStats().undo).toBe(2);
+    store.undo();
+    expect(x(store)).toBe(20);
+    store.undo();
+    expect(x(store)).toBe(10);
+    // Undo took back what was done here, and nothing else.
+    expect(store.getDoc('scr_other')?.data['name']).toBe('Other');
+    expect(store.getDoc('tokens')?.data).toEqual(tokens);
+    expect(store.dirtyDocs()).toEqual([]);
+    expect(store.removedDocs()).toEqual([]);
+  });
+
   it('07.2 a deleted file removes its document; a new file adds one', () => {
     const { store } = load();
     const removed = store.reloadFromDisk('locales/de-DE.strings.json', null);

@@ -72,6 +72,9 @@ function sourceDocId(node: NodeData): string | null {
   return null;
 }
 
+/** What a drag of layers carries; its data is the id of the row. */
+const LAYER_DRAG_TYPE = 'application/x-hmicraft-layer';
+
 const ICON: Record<string, string> = {
   group: '▣',
   rect: '▭',
@@ -395,9 +398,11 @@ export function LayersPanel({ actions }: { actions: LayersActions }) {
         if (!selected) setSelection(docId, [id]);
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', id);
+        e.dataTransfer.setData(LAYER_DRAG_TYPE, id);
       },
       dragOver: (e, row) => {
-        if (readOnly) return;
+        // A component, a picture or a file is for the canvas.
+        if (readOnly || !e.dataTransfer.types.includes(LAYER_DRAG_TYPE)) return;
         e.preventDefault();
         const where = dropWhere(e, row);
         setDrop((d) =>
@@ -406,12 +411,14 @@ export function LayersPanel({ actions }: { actions: LayersActions }) {
       },
       dragLeave: () => setDrop(null),
       drop: (e, row) => {
+        const id = e.dataTransfer.getData(LAYER_DRAG_TYPE);
+        if (id === '') return;
         e.preventDefault();
         setDrop(null);
         if (readOnly) return;
         const where = dropWhere(e, row);
         const dragged = currentSelection();
-        if (dragged.length === 0 || dragged.includes(row.node.id)) return;
+        if (!dragged.includes(id) || dragged.includes(row.node.id)) return;
         // Rows are listed top-most first: "before" (above) means a higher paint index.
         if (where === 'into')
           actions.moveNodes(docId, dragged, row.node.id, row.node.children?.length ?? 0);

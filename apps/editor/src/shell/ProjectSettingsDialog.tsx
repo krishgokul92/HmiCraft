@@ -670,7 +670,7 @@ function DevicesTab({
 }) {
   const p = actions.project();
   const [preset, setPreset] = useState('');
-  const presets = TEMPLATES.map((t) => t.device);
+  const presets = [...new Map(TEMPLATES.map((t) => [t.device.id, t.device])).values()];
   const add = () => {
     const base = presets.find((d) => d.id === preset);
     const names = new Set(p.deviceProfiles.map((d) => d.name));

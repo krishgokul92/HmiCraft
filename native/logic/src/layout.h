@@ -59,6 +59,9 @@ void layoutNode(LayoutEnv& env, NodeInst* n, const std::shared_ptr<Frame>& frame
 /** Brings a queued node's Yoga state up to date. */
 void syncStack(LayoutEnv& env, NodeInst* n);
 
+/** True if what `n` holds decides its size on an axis. */
+bool sizedByContent(const NodeInst* n, bool horizontal);
+
 /** True if a change to a child of `p` can change `p`'s own layout. */
 bool sizedByChildren(LayoutEnv& env, NodeInst* p);
 

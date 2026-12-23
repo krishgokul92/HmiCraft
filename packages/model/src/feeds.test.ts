@@ -105,6 +105,23 @@ describe('08.5 enabled feeds and loopback', () => {
     expect(() => setDataFeed('ds_u', { url: 'http://x' })).toThrow('is not a ws:// or wss:// URL');
   });
 
+  it('an address that names another computer to a browser than to Windows is none', () => {
+    const odd = project([
+      file(
+        'data/v.data.json',
+        dataDoc(
+          'ds_v',
+          'v',
+          { x: { kind: 'value', type: 'number', value: 1 } },
+          { url: 'wss://127.0.0.1\\@evil.example/x', enabled: true },
+        ),
+      ),
+    ]);
+    expect(enabledFeeds(odd)).toEqual([]);
+    for (const url of ['wss://127.0.0.1\\@evil.example/x', 'wss://a b/x'])
+      expect(() => setDataFeed('ds_v', { url }), url).toThrow('is not a ws:// or wss:// URL');
+  });
+
   it('recognizes loopback hosts', () => {
     for (const url of [
       'ws://127.0.0.1:9100',

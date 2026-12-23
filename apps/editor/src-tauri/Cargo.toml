@@ -1,6 +1,6 @@
 [package]
 name = "hmicraft-editor"
-version = "1.0.0"
+version = "1.0.1"
 description = "HmiCraft editor desktop shell"
 license = "BUSL-1.1"
 repository = "https://github.com/krishgokul92/HmiCraft"

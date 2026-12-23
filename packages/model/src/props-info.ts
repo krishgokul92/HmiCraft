@@ -64,7 +64,7 @@ export function propDef(type: string, prop: string): ResolvedPropDef | undefined
   return keyed ?? undefined;
 }
 
-const GEOMETRY_2D = new Set([
+const PIXEL_PROPS = new Set([
   'x',
   'y',
   'width',
@@ -78,15 +78,10 @@ const GEOMETRY_2D = new Set([
 ]);
 
 /**
- * True for geometry props, rounded to 2 decimals (04 § 4.4 rule 4): x, y, width, height, min*,
- * max*, padding, gap in 2D; position (also part overrides' position) in 3D. With an unknown type,
- * the prop name alone decides.
+ * True for the props of 2D nodes that are pixels, saved with 2 decimals (04 § 4.4 rule 4): x, y,
+ * width, height, min*, max*, padding, gap. With an unknown type, the prop name alone decides.
  */
-export function isGeometryProp(type: string | undefined, prop: string): boolean {
-  const dim = type === undefined ? undefined : typeInfo(type).dimension;
-  const is2d = GEOMETRY_2D.has(prop);
-  const is3d = prop === 'position' || (prop.startsWith('part.') && prop.endsWith('.position'));
-  if (dim === '2d') return is2d;
-  if (dim === '3d') return is3d;
-  return is2d || is3d;
+export function isPixelProp(type: string | undefined, prop: string): boolean {
+  if (type !== undefined && typeInfo(type).dimension === '3d') return false;
+  return PIXEL_PROPS.has(prop);
 }

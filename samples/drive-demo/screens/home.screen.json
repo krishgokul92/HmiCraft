@@ -32,8 +32,7 @@
         "component": "cmp_stdRadialGauge",
         "params": {
           "value": {
-            "$bind": "data.settings.units == 'mph' ? (data.settings.speedSource == 'cycle' ? data.vehicle.cycleSpeed : data.vehicle.speed) * 0.621371 : (data.settings.speedSource == 'cycle' ? data.vehicle.cycleSpeed : data.vehicle.speed)",
-            "fallback": 0
+            "$bind": "data.settings.units == 'mph' ? (data.settings.speedSource == 'cycle' ? data.vehicle.cycleSpeed : data.vehicle.speed) * 0.621371 : (data.settings.speedSource == 'cycle' ? data.vehicle.cycleSpeed : data.vehicle.speed)"
           },
           "min": 0,
           "max": 240,

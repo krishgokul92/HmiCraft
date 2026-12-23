@@ -3,9 +3,11 @@
  * and link, the connected devices (name from the user agent, address, fps) with Disconnect, and
  * Stop sharing. Closing the dialog keeps sharing; the toolbar button shows the device count.
  */
+import { NumInput } from '../ui/fields';
 import { Icon } from '../ui/Icon';
 import { useEffect, useMemo } from 'react';
 
+import { FeedQuestion } from '../play/FeedQuestion';
 import { useEditor } from '../state/editor-store';
 import type { DevicePreview } from './device-preview';
 import { loopbackFeeds } from './feed-warning';
@@ -136,15 +138,14 @@ export function PreviewDialog({ preview }: { preview: DevicePreview }) {
               </label>
               <label>
                 Port{' '}
-                <input
-                  aria-label="Port"
-                  type="number"
+                <NumInput
+                  label="Port"
                   min={1024}
                   max={65535}
+                  step={1}
                   value={settings.port}
-                  onChange={(e) => {
-                    const port = Math.round(Number(e.target.value));
-                    if (port >= 1 && port <= 65535) usePreview.getState().setSettings({ port });
+                  onCommit={(port) => {
+                    if (Number.isInteger(port)) usePreview.getState().setSettings({ port: port! });
                   }}
                 />
               </label>
@@ -233,6 +234,7 @@ export function PreviewDialog({ preview }: { preview: DevicePreview }) {
                 </tbody>
               </table>
             )}
+            <FeedQuestion />
             {warnings.length > 0 && (
               <p className="warn-text" role="alert">
                 {warnings.length === 1 ? 'A data feed uses' : 'Data feeds use'} a loopback address (

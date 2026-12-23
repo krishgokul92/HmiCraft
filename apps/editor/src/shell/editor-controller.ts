@@ -21,6 +21,7 @@ import type { LibraryScene } from '@hmicraft/std-library';
 import type { CanvasActions } from '../canvas/controller';
 import { createEnginePlayer, nativeLogicReady } from '../canvas/native-logic';
 import type { PlayerAttach } from '../play/PlayView';
+import { feedAllowed, useFeedConsent, waitingFeeds } from '../play/feed-consent';
 import { assetBytesOf, createPlayAttach } from '../play/play-session';
 import { WebExporter } from '../export/exporter';
 import { NativeDeployer } from '../export/native-deploy';
@@ -68,6 +69,7 @@ import { missingFonts, projectFonts, summary, svgNodes } from '../project/svg/no
 import { csvMeta, readCsv } from '../project/csv';
 import { AssetController } from '../assets/asset-controller';
 import { versionedUrl } from '../assets/asset-files';
+import { freeAssetFile } from '../assets/asset-import';
 import { useAssetPanel } from '../assets/asset-store';
 import { addLibraryScene, readLibraryFile, type LibraryHost } from '../assets/library';
 import { requestImagePick } from '../assets/ImagePicker';
@@ -75,9 +77,12 @@ import { useDocRename } from '../state/doc-rename';
 import { dataRowOf, pointerSegments, settingsTabOf, useReveal } from '../state/reveal-request';
 import { useProjectSettings } from '../state/settings-request';
 import { ThumbnailWriter } from '../project/thumbnail';
-import type { ProjectSession, RecoveryCandidate } from '../project/session';
+import type { ProjectSession, RecoveryCandidate, SaveResult } from '../project/session';
 import { TOOL_KEYS, useEditor } from '../state/editor-store';
 import { useDataSelection } from '../state/data-selection';
+import { ProjectFollower } from '../state/follow-project';
+import { recordingNow } from '../state/recording';
+import { commitActiveField, holdsText } from '../ui/commit-field';
 import { confirmAction, ifConfirmed } from '../ui/confirm';
 import {
   dataSourceUsers,
@@ -86,6 +91,9 @@ import {
   repeaterItemType,
   type ListDataPath,
 } from './data-scope';
+import { useCloseQuestion } from './close-question';
+import { afterTyping } from './focus-watch';
+import { fieldUndoes, isField, modalOpen, showsValue } from './key-target';
 import * as M from './model-commands';
 import { renamedReferences, stateGroupsOf } from './p1-helpers';
 import {
@@ -136,6 +144,8 @@ export class EditorController
   /** HmiCraft Player: Play native and Deploy › Windows (Docs/plans/native-engine.md, stage 6). */
   readonly native: NativeDeployer;
   private nativeBusy = false;
+  /** A save waits for the user's answers about files that changed on disk. */
+  private saveHeld = false;
   /** Connect Claude (11); stops when the project closes. */
   readonly agent: AgentLink;
   /** The Claude panel (11 § 11.7); ends when the project closes. */
@@ -201,6 +211,7 @@ export class EditorController
         ? { playPage: (feeds: readonly string[]) => session.platform.playPage!(feeds) }
         : {}),
       store: () => this.store,
+      root: session.root,
       device: this.device,
       bundle: () => M.bundle(this.store, (assetDoc: Doc) => this.assetUrl(assetDoc)),
       readAsset: (assetDoc) =>
@@ -246,10 +257,11 @@ export class EditorController
           selection: activeDocId === null ? [] : (docViews[activeDocId]?.selection ?? []),
         };
       },
-      show: (docId, nodeIds) => {
-        useEditor.getState().openDoc(docId);
-        useEditor.getState().setSelection(docId, nodeIds);
-      },
+      show: (docId, nodeIds) =>
+        afterTyping(() => {
+          useEditor.getState().openDoc(docId);
+          useEditor.getState().setSelection(docId, nodeIds);
+        }),
     };
     const queue = new ToolQueue();
     this.agent = new AgentLink(session.platform, agentHost, {
@@ -268,16 +280,27 @@ export class EditorController
     this.disposers.push(() => this.chat.dispose());
     this.disposers.push(() => this.assets.dispose());
     this.disposers.push(() => this.preview.dispose());
+    const views = new ProjectFollower(store);
     this.disposers.push(
-      store.subscribe(() => {
+      store.subscribe((change) => {
+        views.changed(change);
         useEditor.getState().bump();
         this.scheduleValidate();
       }),
       session.on((e) => {
         const ui = useEditor.getState();
-        if (e.type === 'reloaded') ui.toast(`Reloaded ${e.path} (changed on disk)`);
-        else if (e.type === 'conflict') ui.addConflict({ path: e.path, diskText: e.diskText });
+        if (e.type === 'reloaded')
+          ui.toast(
+            `Reloaded ${e.paths.length === 1 ? e.paths[0] : `${e.paths.length} files`} (changed on disk)`,
+          );
+        else if (e.type === 'conflict')
+          ui.addConflict({ path: e.path, diskText: e.diskText, problem: e.problem });
+        else if (e.type === 'settled') {
+          ui.resolveConflict(e.path);
+          this.goOnSaving();
+        } else if (e.type === 'notice') ui.toast(e.message);
         else if (e.type === 'error') ui.toast(e.message, 'error');
+        else if (e.type === 'recovery') ui.setRecovery(e.candidates);
         else if (e.type === 'backup')
           ui.toast(
             `This project was upgraded to the current file format. The original files are in ${e.dir}.`,
@@ -292,9 +315,21 @@ export class EditorController
         ui.bump();
       }),
     );
-    const onKey = (e: KeyboardEvent) => this.onGlobalKey(e);
+    // The keys are for the open project only.
+    const isOpen = () => useEditor.getState().session === session;
+    const onKey = (e: KeyboardEvent) => {
+      if (isOpen()) this.onGlobalKey(e);
+    };
+    // Before the field that has the focus: some fields keep their keys to themselves.
+    const onSaveKey = (e: KeyboardEvent) => {
+      if (isOpen()) this.onSaveKey(e);
+    };
     window.addEventListener('keydown', onKey);
-    this.disposers.push(() => window.removeEventListener('keydown', onKey));
+    window.addEventListener('keydown', onSaveKey, true);
+    this.disposers.push(() => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onSaveKey, true);
+    });
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       if (session.isDirty()) e.preventDefault();
     };
@@ -402,24 +437,32 @@ export class EditorController
     useEditor.getState().setProblems(sortProblems([...this.store.validate(), ...map.problems]));
   }
 
+  /** HmiCraft asks something that comes before saving. */
+  private get asking(): boolean {
+    const { conflicts, recovery } = useEditor.getState();
+    return (
+      conflicts.length > 0 || recovery.length > 0 || useCloseQuestion.getState().question !== null
+    );
+  }
+
   /** `save_project` (11 § 11.3): like Save, but a failure reaches Claude too. */
   private async saveForAgent(): Promise<number> {
-    if (useEditor.getState().conflicts.length > 0)
-      throw new Error(
-        'Files changed on disk. The user must answer that question in HmiCraft first.',
-      );
-    const count = this.store.dirtyDocs().length;
     let failure: string | null = null;
-    const off = this.session.on((e) => {
-      if (e.type === 'error') failure = e.message;
-    });
-    try {
-      await this.save();
-    } finally {
-      off();
+    if (!this.asking) {
+      const off = this.session.on((e) => {
+        if (e.type === 'error') failure = e.message;
+      });
+      try {
+        const { count, complete } = await this.save();
+        if (complete) return count;
+      } finally {
+        off();
+      }
     }
-    if (failure !== null) throw new Error(failure);
-    return count;
+    throw new Error(
+      failure ??
+        'HmiCraft asks the user about files that changed. They must answer that question first.',
+    );
   }
 
   /** `import_asset` (11 § 11.3): the Assets panel's import, with the reason when it fails. */
@@ -501,12 +544,14 @@ export class EditorController
     const { toast } = useEditor.getState();
     toast('Packing the project for HmiCraft Player…');
     try {
-      const { warnings } = await this.native.play(screen);
+      const { warnings, waiting } = await this.native.play(screen);
       toast(
         warnings.length > 0
           ? `HmiCraft Player started; packing gave ${warnings.length} warnings`
           : 'HmiCraft Player started',
       );
+      if (waiting.length > 0)
+        toast(`Not connected: ${waiting.join(', ')}. Allow it in the Data panel first.`);
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), 'error');
     } finally {
@@ -514,9 +559,18 @@ export class EditorController
     }
   }
 
-  async save(): Promise<void> {
-    await this.session.save();
+  async save(): Promise<SaveResult> {
+    const result = await this.session.save();
+    this.saveHeld = !result.complete && useEditor.getState().conflicts.length > 0;
     useEditor.getState().bump();
+    return result;
+  }
+
+  /** A save that waited for the user's answers goes on after the last one. */
+  private goOnSaving(): void {
+    if (!this.saveHeld || useEditor.getState().conflicts.length > 0) return;
+    this.saveHeld = false;
+    void this.save();
   }
 
   undo(): void {
@@ -527,12 +581,39 @@ export class EditorController
     this.store.redo();
   }
 
-  /** Asks before unsaved changes are lost. */
+  /** What a save would write or remove, as the user knows it. */
+  private unsavedNames(): string[] {
+    return [
+      ...this.store.dirtyDocs().map((id) => this.docName(id)),
+      ...this.store.removedDocs().map((id) => `${this.store.fileOf(id) ?? id} (deleted)`),
+    ];
+  }
+
+  /**
+   * Before the project or its window closes: asks about unsaved changes, and saves them if the
+   * user says so (07 § 7.2 "Close"). False keeps the project open, also when not everything
+   * could be saved. Claude's work ends only when the project does close.
+   */
   async mayClose(): Promise<boolean> {
-    return (
-      !this.session.isDirty() ||
-      (await confirmAction('Close the project and discard unsaved changes?'))
-    );
+    commitActiveField();
+    if (!this.session.isDirty()) {
+      await this.chat.finish();
+      // Claude's last step has changed something.
+      if (this.session.isDirty()) return this.mayClose();
+    } else {
+      const answer = await useCloseQuestion
+        .getState()
+        .ask({ project: this.projectName(), unsaved: this.unsavedNames() });
+      if (answer === 'cancel') return false;
+      await this.chat.finish();
+      if (answer === 'save') {
+        if (!(await this.save()).complete) return false;
+        // Something was changed while the files were written.
+        if (this.session.isDirty()) return this.mayClose();
+      }
+    }
+    await this.session.forgetUnsaved();
+    return true;
   }
 
   /** Closes the project; false if the user keeps it open. */
@@ -553,12 +634,19 @@ export class EditorController
     this.session.dispose();
   }
 
-  restore(c: readonly RecoveryCandidate[]): void {
-    this.session.restore(c, (cands) => M.restoreDocuments(this.store, cands));
-    useEditor.getState().setRecovery([]);
-    useEditor
-      .getState()
-      .toast(`Restored ${c.length} document${c.length === 1 ? '' : 's'} from autosave`);
+  async restore(c: readonly RecoveryCandidate[]): Promise<void> {
+    const { setRecovery, toast } = useEditor.getState();
+    let kept: Promise<void>;
+    try {
+      kept = this.session.restore(c, (cands) => M.restoreDocuments(this.store, cands));
+    } catch (e) {
+      // The question stays open: the changes are still in the autosave file only.
+      toast(e instanceof Error ? e.message : String(e), 'error');
+      return;
+    }
+    setRecovery([]);
+    toast(`Restored ${c.length} document${c.length === 1 ? '' : 's'} from autosave`);
+    await kept;
   }
 
   async discardRecovery(): Promise<void> {
@@ -566,13 +654,18 @@ export class EditorController
     await this.session.discardAutosaves();
   }
 
+  // The session closes an answered question itself (`settled`).
   keepMine(path: string, diskText: string | null): void {
     this.session.keepMine(path, diskText);
-    useEditor.getState().resolveConflict(path);
   }
 
   async takeDisk(path: string): Promise<void> {
     await this.session.takeDiskVersion(path);
+  }
+
+  /** Leaves the question about a file for the next save, which leaves the file alone until then. */
+  decideLater(path: string): void {
+    this.saveHeld = false;
     useEditor.getState().resolveConflict(path);
   }
 
@@ -722,7 +815,6 @@ export class EditorController
         : `Delete ${doc.path}? The file moves to the trash when you save.`;
     ifConfirmed(msg, () => {
       if (!this.store.getDoc(docId)) return;
-      useEditor.getState().closeDoc(docId);
       this.store.apply(M.deleteDocument(docId));
     });
   }
@@ -744,15 +836,6 @@ export class EditorController
    */
   importAssets(): Promise<string[]> {
     return this.assets.importAssets();
-  }
-
-  /** A free `assets/<folder>/<name>` path for an imported file. */
-  private freeAssetPath(folder: string, name: string): string {
-    let rel = `${folder}/${name}`;
-    for (let i = 2; this.store.docByPath(`${rel}.meta.json`); i++) {
-      rel = `${folder}/${name.replace(/(\.[^.]+)$/, `-${i}$1`)}`;
-    }
-    return rel;
   }
 
   /**
@@ -878,6 +961,11 @@ export class EditorController
 
   // ---- Token editor and string table (07 § 7.16) -------------------------------------------
 
+  /** Why `themes/tokens.json` is not in the project, although it is there. */
+  tokensProblem(): string | null {
+    return this.store.unreadable('themes/tokens.json') ?? null;
+  }
+
   tokensDoc(): { tokens: Record<string, TokenDef> } | null {
     const d = this.store.getDoc('tokens');
     return d ? (d.data as unknown as { tokens: Record<string, TokenDef> }) : null;
@@ -897,7 +985,7 @@ export class EditorController
   addToken(name: string, type: TokenType): void {
     const value: JsonValue =
       type === 'number' ? 0 : type === 'string' ? '' : type === 'assetRef' ? null : '#808080FF';
-    this.store.apply(M.setToken(name, { type, value }));
+    this.tryApply(() => M.setToken(name, { type, value }));
   }
 
   renameToken(oldName: string, newName: string): void {
@@ -968,18 +1056,10 @@ export class EditorController
   }
 
   renameStateGroup(docId: string, groupId: string, name: string): void {
-    const old = this.groupDef(docId, groupId)?.name;
     this.tryApply(() => M.renameStateGroup(docId, groupId, name));
-    // Keep a pin on the renamed group.
-    const pin = useEditor.getState().pinned[docId];
-    if (pin && pin.group === old)
-      useEditor.getState().setPinned(docId, { group: name, state: pin.state });
   }
 
   removeStateGroup(docId: string, groupId: string): void {
-    const pin = useEditor.getState().pinned[docId];
-    if (pin && pin.group === this.groupDef(docId, groupId)?.name)
-      useEditor.getState().setPinned(docId, null);
     this.tryApply(() => M.removeStateGroup(docId, groupId));
   }
 
@@ -1108,10 +1188,6 @@ export class EditorController
 
   renameState(docId: string, groupId: string, from: string, to: string): void {
     this.tryApply(() => M.renameState(docId, groupId, from, to));
-    const pin = useEditor.getState().pinned[docId];
-    const group = this.groupDef(docId, groupId)?.name;
-    if (pin && pin.group === group && pin.state === from)
-      useEditor.getState().setPinned(docId, { group: pin.group, state: to });
   }
 
   removeState(docId: string, groupId: string, name: string): void {
@@ -1292,7 +1368,7 @@ export class EditorController
     if (doc === undefined) return `No data source ${docId}`;
     const folder = doc.path.slice(0, doc.path.lastIndexOf('/') + 1);
     let path = `${folder}${M.kebabCase(name)}.data.json`;
-    for (let i = 2; this.store.docByPath(path) && path !== doc.path; i++)
+    for (let i = 2; path !== doc.path && M.pathTaken(this.store, path, docId); i++)
       path = `${folder}${M.kebabCase(name)}-${i}.data.json`;
     const err = this.applyData(() => M.renameDataSource(docId, name, { path }));
     if (err === null) useDataSelection.getState().select(`data.${name}`);
@@ -1372,12 +1448,32 @@ export class EditorController
     });
   }
 
-  /** Sets or removes (null) a data source's external feed (P1, 02 § 2.13, 08 § 8.5). */
+  /**
+   * Sets or removes (null) a data source's external feed (P1, 02 § 2.13, 08 § 8.5). An address
+   * that the user types here, or turns on, is one that they allow.
+   */
   setDataFeed(
     docId: string,
     feed: { url: string; enabled?: boolean; sendWrites?: boolean } | null,
   ): void {
+    if (feed !== null) {
+      const root = this.session.root;
+      const next = { url: feed.url, sendWrites: feed.sendWrites === true };
+      const before = this.store.getDoc(docId)?.data['feed'] as Partial<typeof feed> | undefined;
+      const typed = before?.url?.trim() !== feed.url.trim();
+      const turnedOn = feed.enabled === true && before?.enabled !== true;
+      const wasAllowed = feedAllowed(root, { url: feed.url, sendWrites: false });
+      if (typed || turnedOn || (next.sendWrites && before?.sendWrites !== true && wasAllowed))
+        useFeedConsent.getState().allow(root, [next]);
+    }
     this.tryApply(() => M.setDataFeed(docId, feed));
+  }
+
+  /** The user allows the address of a feed that came with the project (08 § 8.5). */
+  allowDataFeed(docId: string): void {
+    const root = this.session.root;
+    const feeds = waitingFeeds(this.store, root).filter((f) => f.docId === docId);
+    if (feeds.length > 0) useFeedConsent.getState().allow(root, feeds);
   }
 
   // ---- CAN signals (P1, 07 § 7.10, § 7.23) --------------------------------------------------
@@ -1436,6 +1532,11 @@ export class EditorController
 
   setDataFieldCan(docId: string, fieldPath: string, link: M.CanLink | null): string | null {
     return this.applyData(() => M.setDataFieldCan(docId, fieldPath, link));
+  }
+
+  /** How long a CAN message's values stand without a frame (05 § 5.9.1); 0: for ever. */
+  setCanTimeout(docId: string, message: string, timeoutMs: number): string | null {
+    return this.applyData(() => M.setCanTimeout(docId, message, timeoutMs));
   }
 
   removeCanCatalog(docId: string): string | null {
@@ -1521,10 +1622,9 @@ export class EditorController
         toast(`Import failed for ${name}: ${csv.error}`, 'error');
         return null;
       }
-      const rel = this.freeAssetPath('assets/data', name);
-      await fs.writeBinaryAtomic(joinPath(this.session.root, rel), bytes);
-      // Our own write: not a hot-reload change (07 § 7.11).
-      this.session.noteAssetBytes(rel, bytes);
+      const taken = (r: string) => M.pathTaken(this.store, `${r}.meta.json`);
+      const rel = await freeAssetFile(fs, this.session.root, 'assets/data', name, bytes, taken);
+      await this.session.writeAsset(rel, bytes);
       for (const w of csv.warnings) toast(`${name}: ${w}`, 'error');
       const cmd = M.createAssetMetaCommand(rel, csvMeta(csv.table, csv.stats));
       this.store.apply(cmd);
@@ -1645,8 +1745,13 @@ export class EditorController
     this.store.apply(M.setString(locale, key, value));
   }
 
-  addStringKey(key: string, defaultText: string): void {
-    M.addStringKey(this.store, key, defaultText);
+  /** Why the strings file of a locale is not in the project, although it is there. */
+  stringsProblem(locale: string): string | null {
+    return this.store.unreadable(M.stringsPath(locale)) ?? null;
+  }
+
+  addStringKey(key: string, defaultText: string): boolean {
+    return this.tryApply(() => M.addStringKey(key, defaultText));
   }
 
   renameStringKey(oldKey: string, newKey: string): void {
@@ -1850,28 +1955,35 @@ export class EditorController
     field: 'params' | 'itemParams',
     name: string,
     value: unknown,
+    final = true,
   ): void {
     const pointer = M.nodePointerOf(this.store, docId, nodeId);
     if (pointer === null) return;
+    const coalesceKey = `param:${docId}:${nodeId}:${field}:${name}`;
     // While a state is pinned, an instance (or viewport) param edit is recorded as a param
     // override of that state (07 § 7.5, 03 § 3.4); `undefined` removes the override.
-    const pin = useEditor.getState().pinned[docId];
-    const groupId = pin && field === 'params' ? this.stateGroupId(docId, pin.group) : null;
-    if (pin && groupId) {
+    const state = field === 'params' ? recordingNow(docId).state : null;
+    if (state !== null)
       this.tryApply(() =>
         M.recordPropChanges(
           docId,
-          groupId,
-          pin.state,
+          state.groupId,
+          state.pin.state,
           [{ nodeId, prop: name, value: value as JsonValue | undefined, param: true }],
-          { label: `Change ${name} in state ${pin.state}` },
+          { label: `Change ${name} in state ${state.pin.state}`, coalesceKey },
         ),
       );
-      return;
-    }
-    this.store.apply(
-      M.setDocField(docId, `${pointer}/${field}/${M.escapePointer(name)}`, value, `Change ${name}`),
-    );
+    else
+      this.store.apply(
+        M.setDocField(
+          docId,
+          `${pointer}/${field}/${M.escapePointer(name)}`,
+          value,
+          `Change ${name}`,
+          coalesceKey,
+        ),
+      );
+    if (final) this.store.breakCoalescing();
   }
 
   private valueSources: ValueKindSources | null = null;
@@ -1888,7 +2000,7 @@ export class EditorController
           .map(([key, text]) => ({ key, text }))
           .sort((x, y) => (x.key < y.key ? -1 : 1));
       },
-      addStringKey: (key, text) => M.addStringKey(this.store, key, text),
+      addStringKey: (key, text) => this.addStringKey(key, text),
       checkBinding: (source, propType) => {
         const docId = useEditor.getState().activeDocId;
         if (!docId) return M.bindingErrors(source, propType);
@@ -1896,6 +2008,11 @@ export class EditorController
         return check(source, scopeEnv(this.store, { docId, expectedPropType: propType }))
           .filter((d) => d.severity === 'error')
           .map((d) => d.message);
+      },
+      withoutValue: ({ param, ...at }, source) => {
+        if (param) return M.canLackValue(this.store, at, source) ? {} : undefined;
+        const fallback = M.suggestFallback(this.store, at, source);
+        return fallback === undefined ? undefined : { fallback };
       },
       bindingServices: (propType) =>
         exprServices(this.store, {
@@ -1945,32 +2062,34 @@ export class EditorController
     label: string,
     coalesceKey?: string,
   ): void {
+    const { key, state } = recordingNow(docId);
+    const changes = edits.map((e) => ({
+      nodeId: e.nodeId,
+      prop: e.prop,
+      value: e.value as JsonValue,
+    }));
     // Auto-key (07 § 7.8): edits become keys at the playhead of the animation shown in the
     // Timeline. It takes precedence over state recording.
-    const tl = useTimeline.getState();
-    const animation = tl.autoKey ? (tl.animation[docId] ?? null) : null;
-    if (animation !== null) {
+    if (key !== null) {
       this.tryApply(() =>
         M.recordAnimationKeys(
           docId,
-          animation,
-          tl.playhead[docId] ?? 0,
-          edits.map((e) => ({ nodeId: e.nodeId, prop: e.prop, value: e.value as JsonValue })),
+          key.animation,
+          key.t,
+          changes,
           coalesceKey ? { coalesceKey: `key:${coalesceKey}` } : {},
         ),
       );
       return;
     }
     // While a state is pinned, edits are recorded as overrides of that state (07 § 7.5).
-    const pin = useEditor.getState().pinned[docId];
-    const groupId = pin ? this.stateGroupId(docId, pin.group) : null;
-    if (pin && groupId) {
+    if (state !== null) {
       this.store.apply(
         M.recordPropChanges(
           docId,
-          groupId,
-          pin.state,
-          edits.map((e) => ({ nodeId: e.nodeId, prop: e.prop, value: e.value as JsonValue })),
+          state.groupId,
+          state.pin.state,
+          changes,
           coalesceKey ? { coalesceKey: `rec:${coalesceKey}` } : {},
         ),
       );
@@ -2184,14 +2303,6 @@ export class EditorController
     useEditor.getState().setSelection(docId, [nodeId]);
   }
 
-  /** Id of a state group by name in a document, or null. */
-  private stateGroupId(docId: string, name: string): string | null {
-    const groups = this.store.getDoc(docId)?.data.stateGroups;
-    if (!Array.isArray(groups)) return null;
-    const g = (groups as { id?: string; name?: string }[]).find((x) => x.name === name);
-    return g?.id ?? null;
-  }
-
   breakCoalescing(): void {
     this.store.breakCoalescing();
   }
@@ -2206,24 +2317,23 @@ export class EditorController
         const parent = findNode(rootNode(this.store.getDoc(docId)), parentId)?.node;
         this.store.apply(M.insertNode(docId, parentId, parent?.children?.length ?? 0, node));
       },
-      pasteNodes: (parentId, nodes) => M.pasteNodes(this.store, docId, parentId, nodes),
+      pasteNodes: (parentId, nodes, offset) =>
+        M.pasteNodes(this.store, docId, parentId, nodes, offset),
       removeNodes: (ids) => {
         this.store.apply(M.removeNodes(docId, ids));
       },
       duplicateNodes: (ids) => M.duplicateNodes(this.store, docId, ids),
-      groupNodes: (ids, group, positions) => {
-        this.store.apply(M.groupNodes(docId, ids, group, positions));
-      },
-      ungroupNode: (id, positions) => {
-        this.store.apply(M.ungroupNode(docId, id, positions));
+      groupNodes: (ids, opts) => M.groupNodes(this.store, docId, ids, opts),
+      ungroupNodes: (ids, boxes) => {
+        this.store.apply(M.ungroupNodes(docId, ids, boxes));
       },
       reorderNodes: (ids, step) => M.reorderNodes(this.store, docId, ids, step),
       moveNodes: (ids, parentId, index) => this.moveNodes(docId, ids, parentId, index),
-      createComponent: (ids, bounds) => {
+      createComponent: (ids, boxes) => {
         // Named in place in the Project panel afterwards, like a new component (07 § 7.12).
         const name = M.freeDocName(this.store, 'component', 'New component');
         try {
-          const r = M.createComponent(this.store, docId, ids, name, bounds);
+          const r = M.createComponent(this.store, docId, ids, name, boxes);
           if (r) {
             useEditor
               .getState()
@@ -2255,32 +2365,32 @@ export class EditorController
 
   // ---- shortcuts (07 § 7.18) ---------------------------------------------------------------
 
+  /** Ctrl+S, wherever the focus is; also behind a dialog that is no question about files. */
+  private onSaveKey(e: KeyboardEvent): void {
+    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 's') return;
+    e.preventDefault();
+    if (this.asking) return;
+    commitActiveField();
+    void this.save();
+  }
+
   private onGlobalKey(e: KeyboardEvent): void {
-    const t = e.target as HTMLElement | null;
-    const typing =
-      !!t &&
-      (t.tagName === 'INPUT' ||
-        t.tagName === 'TEXTAREA' ||
-        t.tagName === 'SELECT' ||
-        t.isContentEditable);
+    if (e.defaultPrevented || modalOpen()) return;
     const ctrl = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
-    if (ctrl && k === 's') {
+    if (ctrl && (k === 'z' || k === 'y')) {
+      const redo = k === 'y' || e.shiftKey;
+      const t = e.target;
+      // Typed text has an undo of its own, as long as there is something to take back.
+      if (fieldUndoes(t, redo)) return;
       e.preventDefault();
-      void this.save();
-      return;
-    }
-    if (typing) return;
-    // A modal dialog owns the keyboard: undo/redo or a tool switch would change the document
-    // behind it (07 § 7.18).
-    if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
-    if (ctrl && k === 'z' && !e.shiftKey) {
-      e.preventDefault();
-      this.undo();
-    } else if (ctrl && ((k === 'z' && e.shiftKey) || k === 'y')) {
-      e.preventDefault();
-      this.redo();
-    } else if (!ctrl && !e.altKey && TOOL_KEYS[k] && !this.store.readOnly) {
+      if (redo && fieldUndoes(t)) return;
+      // What the field holds counts first: a number set with its arrows, a name that is not new.
+      if (holdsText(t) && !showsValue(t)) commitActiveField();
+      if (redo) this.redo();
+      else this.undo();
+    } else if (isField(e.target)) return;
+    else if (!ctrl && !e.altKey && TOOL_KEYS[k] && !this.store.readOnly) {
       // Scene tabs have their own keys (07 § 7.14: W/E/R/Q gizmos), not the 2D tools.
       if (this.store.getDoc(useEditor.getState().activeDocId ?? '')?.kind === 'scene3d') return;
       useEditor.getState().setTool(TOOL_KEYS[k]);

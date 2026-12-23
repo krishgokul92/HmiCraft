@@ -97,6 +97,14 @@ export const KIND_FOLDER: Readonly<Record<DocKind, string>> = {
   asset: 'assets',
 };
 
+/**
+ * Whether Windows takes a file of this name for a device, whatever comes after the first dot:
+ * up to Windows 10 no file can be called `aux.screen.json`.
+ */
+export function isDeviceName(stem: string): boolean {
+  return /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(stem);
+}
+
 /** kebab-case file name stem for a document name (04 § 4.1: file names come from names). */
 export function kebabCase(name: string): string {
   const out = name
@@ -104,5 +112,6 @@ export function kebabCase(name: string): string {
     .replace(/[^A-Za-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .toLowerCase();
-  return out === '' ? 'untitled' : out;
+  if (out === '') return 'untitled';
+  return isDeviceName(out) ? `${out}-1` : out;
 }

@@ -1,0 +1,9 @@
+{
+  "checkpoints": [
+    { "afterStep": 1, "data": { "data.v.speed": 100, "data.v.level": 1 } },
+    { "afterStep": 2, "data": { "data.v.speed": 105 } },
+    { "afterStep": 4, "data": { "data.v.level": 40, "data.v.lamp": true } },
+    { "afterStep": 5, "data": { "data.v.speed": 105, "data.v.level": 45, "data.v.lamp": false } }
+  ],
+  "traceKinds": ["error", "warning"]
+}

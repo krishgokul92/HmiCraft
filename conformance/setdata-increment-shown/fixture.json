@@ -1,0 +1,7 @@
+{
+  "sections": ["05.9"],
+  "description": "setData increment and toggle start from the value the design sees (a CAN value, an override), not from the field's start value",
+  "mode": "play",
+  "deviceProfile": "dev_target",
+  "notes": "The frame gives speed 100 at t = 10; the key at t = 11 adds 5. An override of 40 stands from t = 30; the key at t = 31 writes 45, which shows when the override goes at t = 50. The lamp is overridden on from t = 30: the toggle at t = 31 writes off."
+}

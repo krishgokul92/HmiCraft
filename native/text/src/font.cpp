@@ -20,6 +20,9 @@ constexpr hb_tag_t kOpticalSize = HB_TAG('o', 'p', 's', 'z');
 /** Finer than font units, so that adjusted kerning is not rounded. */
 constexpr int kShaperScale = 64;
 
+/** The specs whose faces the library keeps, more than the texts of a screen use. */
+constexpr size_t kMostChains = 128;
+
 }  // namespace
 
 Face::~Face() {
@@ -36,7 +39,7 @@ struct FontLibrary::FaceKey {
   double size;
   int weight;
   bool slanted;
-  std::unique_ptr<Face> face;
+  std::weak_ptr<const Face> face;
 };
 
 struct FontLibrary::File {
@@ -49,25 +52,25 @@ struct FontLibrary::File {
   std::vector<FaceKey> faces;
 
   ~File() {
-    faces.clear();
     if (face != nullptr) hb_face_destroy(face);
   }
 };
 
 struct FontLibrary::Chain {
   FontSpec spec;
-  std::vector<const Face*> faces;
+  std::vector<std::shared_ptr<const Face>> faces;
+  /** The last question for it. */
+  uint64_t asked = 0;
 };
 
 FontLibrary::FontLibrary() {
-  if (FT_Init_FreeType(&freetype_) != 0) freetype_ = nullptr;
+  FT_Library library = nullptr;
+  if (FT_Init_FreeType(&library) == 0) {
+    freetype_ = std::shared_ptr<FT_LibraryRec_>(library, [](FT_Library l) { FT_Done_FreeType(l); });
+  }
 }
 
-FontLibrary::~FontLibrary() {
-  chains_.clear();
-  files_.clear();
-  if (freetype_ != nullptr) FT_Done_FreeType(freetype_);
-}
+FontLibrary::~FontLibrary() = default;
 
 bool FontLibrary::add(std::string_view family, const uint8_t* data, size_t size, bool italic) {
   hb_blob_t* blob = hb_blob_create(reinterpret_cast<const char*>(data), static_cast<unsigned>(size),
@@ -93,7 +96,7 @@ bool FontLibrary::add(std::string_view family, const uint8_t* data, size_t size,
   return true;
 }
 
-const Face* FontLibrary::face(File& file, double size, int weight, bool italic) {
+std::shared_ptr<const Face> FontLibrary::face(File& file, double size, int weight, bool italic) {
   const bool slanted = italic && !file.italic;
   // The axes decide: texts of 40 px and 48 px share a face when the optical size ends at 32.
   double optical = 0;
@@ -107,10 +110,12 @@ const Face* FontLibrary::face(File& file, double size, int weight, bool italic) 
   }
   const int weightKey = static_cast<int>(heavy);
   for (const FaceKey& k : file.faces) {
-    if (k.size == optical && k.weight == weightKey && k.slanted == slanted) return k.face.get();
+    if (k.size != optical || k.weight != weightKey || k.slanted != slanted) continue;
+    if (std::shared_ptr<const Face> held = k.face.lock()) return held;
   }
 
-  std::unique_ptr<Face> face(new Face());
+  std::shared_ptr<Face> face(new Face());
+  face->freetype_ = freetype_;
   face->id_ = nextId_++;
   face->slanted_ = slanted;
   face->unitsPerEm_ = static_cast<int>(hb_face_get_upem(file.face));
@@ -119,7 +124,7 @@ const Face* FontLibrary::face(File& file, double size, int weight, bool italic) 
   const int scale = face->unitsPerEm_ * kShaperScale;
   hb_font_set_scale(face->shaper_, scale, scale);
   if (freetype_ == nullptr ||
-      FT_New_Memory_Face(freetype_, file.data, static_cast<FT_Long>(file.bytes), 0,
+      FT_New_Memory_Face(freetype_.get(), file.data, static_cast<FT_Long>(file.bytes), 0,
                          &face->outlines_) != 0) {
     return nullptr;
   }
@@ -138,20 +143,35 @@ const Face* FontLibrary::face(File& file, double size, int weight, bool italic) 
     FT_Set_Var_Design_Coordinates(face->outlines_, static_cast<FT_UInt>(coords.size()),
                                   coords.data());
   }
-  file.faces.push_back({optical, weightKey, slanted, std::move(face)});
-  return file.faces.back().face.get();
+  file.faces.erase(std::remove_if(file.faces.begin(), file.faces.end(),
+                                  [](const FaceKey& k) { return k.face.expired(); }),
+                   file.faces.end());
+  file.faces.push_back({optical, weightKey, slanted, face});
+  return face;
 }
 
-const std::vector<const Face*>& FontLibrary::faces(const FontSpec& spec) {
+size_t FontLibrary::faceCount() const {
+  size_t count = 0;
+  for (const auto& f : files_) {
+    count += static_cast<size_t>(std::count_if(f->faces.begin(), f->faces.end(),
+                                               [](const FaceKey& k) { return !k.face.expired(); }));
+  }
+  return count;
+}
+
+const std::vector<std::shared_ptr<const Face>>& FontLibrary::faces(const FontSpec& spec) {
+  asked_++;
   for (const auto& c : chains_) {
     if (c->spec.size == spec.size && c->spec.weight == spec.weight &&
         c->spec.italic == spec.italic && c->spec.family == spec.family &&
         c->spec.fallback == spec.fallback) {
+      c->asked = asked_;
       return c->faces;
     }
   }
   auto chain = std::make_unique<Chain>();
   chain->spec = spec;
+  chain->asked = asked_;
   std::vector<std::string_view> families{spec.family};
   families.insert(families.end(), spec.fallback.begin(), spec.fallback.end());
   families.push_back(defaultFamily_);
@@ -164,11 +184,19 @@ const std::vector<const Face*>& FontLibrary::faces(const FontSpec& spec) {
       }
     }
     if (best == nullptr) continue;
-    const Face* found = face(*best, spec.size, spec.weight, spec.italic);
+    std::shared_ptr<const Face> found = face(*best, spec.size, spec.weight, spec.italic);
     if (found != nullptr &&
         std::find(chain->faces.begin(), chain->faces.end(), found) == chain->faces.end()) {
-      chain->faces.push_back(found);
+      chain->faces.push_back(std::move(found));
     }
+  }
+  if (chains_.size() >= kMostChains) {
+    // The new one takes the place of the one that was not used for longest.
+    auto& oldest = *std::min_element(
+        chains_.begin(), chains_.end(),
+        [](const auto& a, const auto& b) { return a->asked < b->asked; });
+    oldest = std::move(chain);
+    return oldest->faces;
   }
   chains_.push_back(std::move(chain));
   return chains_.back()->faces;
