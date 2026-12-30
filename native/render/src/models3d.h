@@ -50,6 +50,10 @@ struct MaterialLook {
   bool seeThrough;
   /** In place of the base color texture of the model, or 0. */
   uint32_t colorMap;
+  /** In place of its emissive texture, or 0. */
+  uint32_t lightMap;
+  /** An opening in the picture (`MaterialOverride::window`). */
+  bool window;
 };
 
 /** The surfaces of all materials of a model. */

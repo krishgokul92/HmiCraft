@@ -3,9 +3,19 @@
  * that hosts the sandboxed player iframe (08 § 8.1). The iframe and its protocol session are
  * attached by `attachPlayer`, which the protocol integration provides.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { useEditor } from '../state/editor-store';
 import { TIME_SCALES, usePlay, type PlayOptions } from '../state/play-store';
+import { hasPassenger, isOpen } from '../vehicle/cars';
+import { Choice } from '../vehicle/Choice';
+import type { VehiclePlan } from '../vehicle/displays';
+import { useOtherProjects } from '../vehicle/other-projects';
+import { useOwnCabin } from '../vehicle/own-cabin';
+import type { VehicleHost } from '../vehicle/vehicle-host';
+import { VehiclePanel } from '../vehicle/VehiclePanel';
+import { VehicleStage, type PictureRequest } from '../vehicle/VehicleStage';
+import { useVehicle, type Seat } from '../vehicle/vehicle-store';
 import { FeedQuestion } from './FeedQuestion';
 import { LiveEditToggle } from './LiveEditToggle';
 
@@ -28,7 +38,14 @@ const TOGGLES: readonly { key: keyof PlayOptions; label: string; title: string }
   },
 ];
 
-export function PlayView({ attach }: { attach: PlayerAttach | null }) {
+export function PlayView({
+  attach,
+  vehicle,
+}: {
+  attach: PlayerAttach | null;
+  /** The in-vehicle view. Absent: Play has only the flat view. */
+  vehicle?: VehicleHost;
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const runId = usePlay((s) => s.runId);
   const status = usePlay((s) => s.status);
@@ -45,9 +62,25 @@ export function PlayView({ attach }: { attach: PlayerAttach | null }) {
     return attach(stage, runId);
   }, [attach, runId]);
 
+  useEditor((s) => s.revision);
+  // What the plan is made of besides the project: a model of one's own, other projects.
+  useOwnCabin((s) => s.version);
+  useOtherProjects((s) => s.projects);
+  const inVehicle = useVehicle((s) => s.on) && vehicle !== undefined && attach !== null;
+  const seat = useVehicle((s) => s.seat);
+  const panel = useVehicle((s) => s.panel);
+  const setVehicle = useVehicle((s) => s.set);
+  const [picture, setPicture] = useState<PictureRequest | null>(null);
+  // The same object while nothing in it changed: the stage draws only then.
+  const planned = inVehicle ? JSON.stringify(vehicle.plan()) : null;
+  const plan = useMemo(
+    () => (planned === null ? null : (JSON.parse(planned) as VehiclePlan)),
+    [planned],
+  );
+
   const play = usePlay.getState();
   return (
-    <div className="play-view">
+    <div className={`play-view${plan !== null && panel ? ' with-vehicle-panel' : ''}`}>
       <div className="panel-toolbar play-toolbar" role="toolbar" aria-label="Play controls">
         <button
           type="button"
@@ -99,6 +132,48 @@ export function PlayView({ attach }: { attach: PlayerAttach | null }) {
           </label>
         ))}
         <LiveEditToggle />
+        {vehicle !== undefined && (
+          <Choice<'flat' | 'vehicle'>
+            label="View"
+            value={inVehicle ? 'vehicle' : 'flat'}
+            options={[
+              ['flat', 'Flat'],
+              ['vehicle', 'In vehicle'],
+            ]}
+            onChange={(v) => setVehicle({ on: v === 'vehicle' })}
+          />
+        )}
+        {inVehicle && (
+          <>
+            <Choice<Seat>
+              label="Seat"
+              value={plan === null || hasPassenger(plan.vehicle) ? seat : 'driver'}
+              options={
+                plan !== null && isOpen(plan.vehicle)
+                  ? [
+                      ['driver', 'Rider'],
+                      ['passenger', 'Beside it'],
+                    ]
+                  : [
+                      ['driver', 'Driver'],
+                      ...(plan === null || hasPassenger(plan.vehicle)
+                        ? [['passenger', 'Passenger'] as const]
+                        : []),
+                    ]
+              }
+              onChange={(next) => setVehicle({ seat: next })}
+            />
+            <button
+              type="button"
+              className="secondary small-btn"
+              aria-expanded={panel}
+              title="Displays, eyes and light of the in-vehicle view"
+              onClick={() => setVehicle({ panel: !panel })}
+            >
+              Vehicle…
+            </button>
+          </>
+        )}
         <span className="spacer" />
         <span className={`play-status ${status}`}>{statusText(status, error)}</span>
       </div>
@@ -106,6 +181,9 @@ export function PlayView({ attach }: { attach: PlayerAttach | null }) {
       <div className="play-stage" ref={stageRef}>
         {!attach && (
           <p className="panel-empty">The Play runtime is not available in this build yet.</p>
+        )}
+        {plan !== null && vehicle !== undefined && (
+          <VehicleStage plan={plan} host={vehicle} onReady={setPicture} />
         )}
         {status === 'notResponding' && (
           <div className="play-alert" role="alert">
@@ -116,6 +194,18 @@ export function PlayView({ attach }: { attach: PlayerAttach | null }) {
           </div>
         )}
       </div>
+      {plan !== null && panel && vehicle !== undefined && (
+        <VehiclePanel
+          plan={plan}
+          screens={vehicle.screens()}
+          readOnly={vehicle.readOnly()}
+          change={(next, label) => vehicle.change(next, label)}
+          files={vehicle}
+          savePicture={
+            picture === null ? null : () => vehicle.savePicture(() => picture.take(), seat)
+          }
+        />
+      )}
     </div>
   );
 }

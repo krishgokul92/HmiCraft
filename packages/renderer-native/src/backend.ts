@@ -21,7 +21,7 @@ import type {
 
 import { AssetLoader } from './assets';
 import { ABSENT, ChangeWriter } from './changes';
-import { Engine } from './engine';
+import { Engine, type LightLayer } from './engine';
 import { pathProps } from './path';
 
 export interface NativeBackendOptions {
@@ -334,6 +334,30 @@ export class NativeBackend implements RenderBackend {
     if (this.disposed) return null;
     this.flush();
     return this.engine.bounds(node, part);
+  }
+
+  // ------------------------------------------------------------------ stored light
+
+  /**
+   * Light calculated ahead, for models that carry no lamps (the editor's in-vehicle view):
+   * `width` × `height` px of 4 bytes, sRGB. Gone when the graphics context is lost.
+   */
+  addLight(
+    id: string,
+    width: number,
+    height: number,
+    rgba: Uint8Array | Uint8ClampedArray,
+  ): boolean {
+    return !this.disposed && !this.lost && this.engine.addLight(id, width, height, rgba);
+  }
+
+  removeLight(id: string): void {
+    if (!this.disposed && !this.lost) this.engine.removeLight(id);
+  }
+
+  /** Adds layers up to a light map, which models take with `material.<name>.emissiveMap`. */
+  mixLight(id: string, width: number, height: number, layers: readonly LightLayer[]): boolean {
+    return !this.disposed && !this.lost && this.engine.mixLight(id, width, height, layers);
   }
 
   // ------------------------------------------------------------------ editor features

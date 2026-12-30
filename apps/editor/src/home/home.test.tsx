@@ -105,14 +105,14 @@ describe('07.2 start page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
     // Only designed starters, filtered by group; the empty ones are under New project.
     const gallery = screen.getByRole('list');
-    expect(within(gallery).getAllByRole('button')).toHaveLength(10);
+    expect(within(gallery).getAllByRole('button')).toHaveLength(12);
     expect(within(gallery).queryByRole('button', { name: /^Blank/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /^Two wheels/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Two and three wheels/ }));
     expect(
       within(gallery)
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label')!.split(',')[0]),
-    ).toEqual(['Motorcycle dash', 'E-bike display']);
+    ).toEqual(['Motorcycle dash', 'E-bike display', 'Three-wheeler']);
     fireEvent.click(screen.getByRole('button', { name: /^All/ }));
     const card = within(gallery).getByRole('button', { name: /^EV cluster, 1920 × 720/ });
     expect(card.querySelector('img')).not.toBeNull();

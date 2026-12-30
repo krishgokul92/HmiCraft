@@ -422,6 +422,11 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     overrideQueue_.push_back({path, value});
   }
 
+  void writeData(const std::string& path, const Value& value) override {
+    if (design_ || !hasModel_) return;
+    writeQueue_.push_back({path, value});
+  }
+
   void simulate(bool on) override {
     // As the overrides: in phase 4 of the next step.
     if (options_.simulate == on) return;
@@ -591,6 +596,8 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
         .set("paused", Value::boolean(paused_))
         .set("timeScale", Value::number(timeScale_))
         .set("simulated", Value::boolean(options_.simulate))
+        .set("theme", text(theme_))
+        .set("locale", text(locale_))
         .finish();
   }
 
@@ -8108,6 +8115,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
     derivedSeq_ = 0;
     hasModel_ = false;
     overrideQueue_.clear();
+    writeQueue_.clear();
     pendingData_.clear();
     pendingAt_.clear();
     writtenPaths_.clear();
@@ -8212,6 +8220,20 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
         Value after = model_.get(o.first);
         if (after.isNone()) after = Value::null();
         dataWritten(o.first, before, after);
+      }
+    }
+    if (!writeQueue_.empty()) {
+      std::vector<std::pair<std::string, Value>> queue;
+      queue.swap(writeQueue_);
+      for (const auto& w : queue) {
+        Value before = model_.get(w.first);
+        if (before.isNone()) before = Value::null();
+        // The other player checked the write: this one has the same data fields.
+        Value stored;
+        if (!model_.write(w.first, SetDataOp::kSet, &w.second, &stored).empty()) continue;
+        Value after = model_.get(w.first);
+        if (after.isNone()) after = Value::null();
+        dataWritten(w.first, before, after, false);
       }
     }
     applyFeedItems();
@@ -9202,6 +9224,7 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
   bool paused_ = false;
   std::vector<Value> inputQueue_;
   std::vector<std::pair<std::string, Value>> overrideQueue_;
+  std::vector<std::pair<std::string, Value>> writeQueue_;
   std::vector<Derived> derived_;
   int derivedSeq_ = 0;
   std::vector<PendingData> pendingData_;

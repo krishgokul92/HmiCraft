@@ -134,6 +134,7 @@ export function appMenus(
           item('view.selection'),
           item('view.all'),
           item('view.minimap'),
+          item('view.covered'),
           null,
           item('view.state-map'),
           null,

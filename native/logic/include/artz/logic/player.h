@@ -354,6 +354,12 @@ class Player {
    * learns it (08 § 8.5): the path and the written value. Play mode only.
    */
   virtual void onWrite(std::function<void(const std::string& path, const Value& value)> listener) = 0;
+  /**
+   * What another player of the same project wrote (`onWrite`), e.g. that of the center screen of
+   * the same vehicle: written in phase 4 of the next step as if this project had done it, but not
+   * told to its own listeners, feeds and bus again. Play mode only.
+   */
+  virtual void writeData(const std::string& path, const Value& value) = 0;
 };
 
 }  // namespace artz::logic

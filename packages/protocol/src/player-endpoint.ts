@@ -13,13 +13,17 @@ import { PROTOCOL_VERSION, type Envelope } from './envelope';
 import {
   EDITOR_MESSAGE_TYPES,
   ERROR_CODES,
+  type DisplayLightPayload,
   type EditorMessages,
   type HelloPayload,
   type LogPayload,
+  type LookPayload,
   type PerfPayload,
   type PickedPayload,
+  type PicturePayload,
   type PlayerMessages,
   type SnapshotPayload,
+  type TextsPayload,
   type TracePayload,
 } from './messages';
 import type { PortLike } from './port';
@@ -85,6 +89,24 @@ export class PlayerEndpoint extends Endpoint<EditorMessages, PlayerMessages> {
   /** Answers `getSnapshot` (pass its `seq`). */
   snapshot(payload: SnapshotPayload, re: number | null): number {
     return this.send('snapshot', payload, { re });
+  }
+
+  displayLight(payload: DisplayLightPayload): number {
+    return this.send('displayLight', payload);
+  }
+
+  look(payload: LookPayload): number {
+    return this.send('look', payload);
+  }
+
+  /** Answers `getPicture` (pass its `seq`). */
+  picture(payload: PicturePayload, re: number | null): number {
+    return this.send('picture', payload, { re, transfer: [payload.pixels] });
+  }
+
+  /** Answers `getTexts` (pass its `seq`). */
+  texts(payload: TextsPayload, re: number | null): number {
+    return this.send('texts', payload, { re });
   }
 
   /** Reports a fatal error: the player stopped. */

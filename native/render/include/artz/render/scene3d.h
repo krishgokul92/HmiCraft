@@ -34,6 +34,16 @@ struct MaterialOverride {
   std::optional<ModelAlpha> alphaMode;
   /** From `Renderer3D::addColorMap`; 0: the one of the model. */
   uint32_t baseColorMap = 0;
+  /**
+   * From `Renderer3D::mixLight`, in place of the emissive texture of the model, where that one
+   * lies; 0: the one of the model.
+   */
+  uint32_t emissiveMap = 0;
+  /**
+   * An opening in the picture: where the surface is the nearest one, the picture is see-through,
+   * and what the surface mirrors is laid over what lies behind the picture.
+   */
+  bool window = false;
 };
 
 /** `part.<name>.<prop>` of a model, relative to the part's own place. */

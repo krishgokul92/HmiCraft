@@ -182,6 +182,35 @@ EMSCRIPTEN_KEEPALIVE int artz_add_environment(const char* id, int idSize, const 
   return drawing->addEnvironment(text(id, idSize), section, static_cast<size_t>(size)) ? 1 : 0;
 }
 
+/** Light calculated ahead (the in-vehicle view): width × height px of 4 bytes, sRGB. */
+EMSCRIPTEN_KEEPALIVE int artz_add_light(const char* id, int idSize, int width, int height,
+                                      const uint8_t* rgba) {
+  emscripten_webgl_make_context_current(context);
+  return drawing->addLight(text(id, idSize), width, height, rgba) ? 1 : 0;
+}
+
+EMSCRIPTEN_KEEPALIVE void artz_remove_light(const char* id, int idSize) {
+  emscripten_webgl_make_context_current(context);
+  drawing->removeLight(text(id, idSize));
+}
+
+/** Adds layers up to a light map. `lights`: ids separated by line breaks; three numbers for each. */
+EMSCRIPTEN_KEEPALIVE int artz_mix_light(const char* id, int idSize, int width, int height,
+                                      const char* lights, int lightsSize, const double* colors) {
+  std::vector<artz::host::Drawing::LightPart> parts;
+  const std::string list = text(lights, lightsSize);
+  for (size_t at = 0; at < list.size();) {
+    const size_t end = std::min(list.find('\n', at), list.size());
+    parts.push_back({list.substr(at, end - at),
+                     {static_cast<float>(colors[0]), static_cast<float>(colors[1]),
+                      static_cast<float>(colors[2])}});
+    colors += 3;
+    at = end + 1;
+  }
+  emscripten_webgl_make_context_current(context);
+  return drawing->mixLight(text(id, idSize), width, height, parts) ? 1 : 0;
+}
+
 /**
  * Measures a text (05 § 5.4.4). `fallback`: families separated by line breaks. `maxWidth` < 0:
  * no wrapping. Returns the number of lines, the width, then the width of each line.

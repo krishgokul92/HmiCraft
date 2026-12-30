@@ -304,7 +304,7 @@ export function Workbench({
       problems: () => own(<ProblemsPanel actions={controller} />),
       assets: () => own(<AssetsPanel actions={controller.assets} />),
       console: () => own(<ConsolePanel actions={controller} />),
-      play: () => own(<PlayView attach={controller.playAttach} />),
+      play: () => own(<PlayView attach={controller.playAttach} vehicle={controller.vehicle} />),
       // P1: Edit → History (07 § 7.17) and live edit's Live values tab (07 § 7.15).
       history: () => own(<HistoryPanel />),
       liveValues: () => own(<LiveValuesPanel />),

@@ -23,11 +23,14 @@ import {
   type InitPayload,
   type LogPayload,
   type PerfPayload,
+  type PicturePayload,
   type PlayOptions,
   type PlayerEndpoint,
   type SetOptionsPayload,
+  type ShownText,
   type SnapshotPayload,
   type TracePayload,
+  type VehiclePayload,
 } from '@hmicraft/protocol';
 import {
   docIdOf,
@@ -44,11 +47,13 @@ import {
 import type { BundleDocument, DeviceProfile } from '@hmicraft/schema';
 
 import { AssetUrls, assetKindOf, type ObjectUrlApi } from './assets';
-import { layoutPaths } from './bounds';
+import { layoutNodes, layoutPaths } from './bounds';
 import { inspect3d, inspectQuad } from './inspect3d';
 import { DocStore } from './docs';
 import { clampDt } from './fit';
 import { PerfMeter, type PerfSample } from './perf';
+import { following, isShared, sharedFields, type SharedFields } from './shared-data';
+import { shownTexts } from './texts';
 import { PLAYER_VERSION } from './version';
 
 /** Rendering counters a backend may offer (renderer-web's `PixiBackend.frameStats`). */
@@ -106,8 +111,15 @@ export interface BackendExtras {
 }
 
 export interface SessionHost {
-  /** Creates the render backend for a device screen (design px). */
-  createBackend(device: DeviceProfile, extras: BackendExtras): Promise<ShellBackend>;
+  /**
+   * Creates the render backend for a device screen (design px). `display`: 0 for the prototype
+   * itself, then the further displays of `init.companions`.
+   */
+  createBackend(
+    device: DeviceProfile,
+    extras: BackendExtras,
+    display: number,
+  ): Promise<ShellBackend>;
   /**
    * A player of the engine's logic: from the module the editor sent (`init.engine.logic`), else
    * from the page's own. `bundle` is the one it will load: it may be packed meanwhile.
@@ -121,11 +133,17 @@ export interface SessionHost {
   /** Loads `init.bundleUrl` (device preview). */
   fetchJson(url: string): Promise<unknown>;
   view: SessionView;
+  /** The view of a further display (`init.companions`). Absent: it shows no overlays. */
+  companionView?(display: number): SessionView;
   /**
    * Device preview (08 § 8.4): keep running when the connection closes (default false: the
    * session disposes with it). `reconnect` then continues on a new connection.
    */
   survivesDisconnect?: boolean;
+  /** The in-vehicle view: where the displays are seen, or null for the flat view. */
+  vehicle?(payload: VehiclePayload): void;
+  /** The picture of a display as it is now. Null: it cannot be made. */
+  picture?(display: number, width: number, height: number): PicturePayload | null;
   /**
    * P1 external data feeds (08 § 8.5): the transport runtime-core connects them with (the DOM
    * shell: WebSocket with auto-reconnect, `feeds.ts`). Absent: feeds stay off.
@@ -149,6 +167,33 @@ const BOUNDS_REFRESH_MS = 500;
 
 const EMPTY_OVERLAYS: OverlayState = { highlight: null, hover: null, bounds: [] };
 
+/** A further display of the same vehicle (`init.companions`). */
+interface Companion {
+  display: number;
+  device: DeviceProfile;
+  player: Player;
+  backend: ShellBackend;
+  view: SessionView | null;
+  hoverPath: string | null;
+  offs: (() => void)[];
+  /** Null: it runs the same project as the first display. */
+  other: OtherProject | null;
+}
+
+/** A project of its own on a further display. */
+interface OtherProject {
+  bundle: BundleDocument;
+  assets: AssetUrls;
+  docs: DocStore;
+  /** CSV files, by asset id. */
+  data: ReadonlyMap<string, ArrayBuffer>;
+  shared: SharedFields;
+  /** What was copied last of each shared value. */
+  copied: Map<string, unknown>;
+  themes: readonly string[];
+  locales: readonly string[];
+}
+
 function messageOf(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
@@ -159,6 +204,25 @@ function isRecord(v: unknown): v is Readonly<Record<string, unknown>> {
 
 function stringList(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string') : [];
+}
+
+/** The wanted theme or language if a project has it, else its first one. */
+const known = (wanted: string, has: readonly string[]): string =>
+  has.includes(wanted) ? wanted : (has[0] ?? wanted);
+
+/** Bytes of the CSV files among the assets of a bundle, by asset id. */
+function dataBytesOf(
+  bundle: Readonly<Record<string, unknown>>,
+  bytes: InitPayload['assets'],
+): Map<string, ArrayBuffer> {
+  const out = new Map<string, ArrayBuffer>();
+  const assets = Array.isArray(bundle['assets']) ? (bundle['assets'] as unknown[]) : [];
+  for (const a of assets) {
+    if (!isRecord(a) || a['kind'] !== 'data' || typeof a['id'] !== 'string') continue;
+    const data = bytes?.[a['id']]?.bytes;
+    if (data instanceof ArrayBuffer) out.set(a['id'], data);
+  }
+  return out;
 }
 
 /** The boolean switches of a partial options object (anything else is ignored). */
@@ -192,6 +256,13 @@ export class PlayerSession {
   device: DeviceProfile | null = null;
   private player: Player | null = null;
   private backend: ShellBackend | null = null;
+  private companions: Companion[] = [];
+  /** The display whose prototype chose a theme or language in this frame. */
+  private lookChosenBy: Player | null = null;
+  /** Devices of the further displays, once loaded. */
+  get companionDevices(): readonly DeviceProfile[] {
+    return this.companions.map((c) => c.device);
+  }
   private docs = new DocStore([]);
   private readonly assets: AssetUrls;
   private readonly perf = new PerfMeter();
@@ -246,14 +317,15 @@ export class PlayerSession {
     on('docRemove', (p) => this.onDocRemove(p.docId));
     on('assetChanged', (p) => this.onAssetChanged(p));
     on('control', (p) => this.onControl(p));
-    on('navigate', (p) => this.withPlayer((pl) => pl.resetRoot(String(p.screen))));
+    on('navigate', (p) => this.player?.resetRoot(String(p.screen)));
+    // Another project follows the first one in what they share.
     on('dataOverride', (p) =>
-      this.withPlayer((pl) => pl.setDataOverride(String(p.path), p.value ?? null)),
+      this.withProject((pl) => pl.setDataOverride(String(p.path), p.value ?? null)),
     );
     // P1 CAN (05 § 5.9.1): frames, recordings and the simulated bus from the editor's CAN tab.
-    on('canFrame', (p) => this.withPlayer((pl) => pl.canFrame(p)));
+    on('canFrame', (p) => this.withProject((pl) => pl.canFrame(p)));
     on('canReplay', (p) =>
-      this.withPlayer((pl) =>
+      this.withProject((pl) =>
         pl.canReplay(p === null ? null : p.frames, {
           ...(typeof p?.speed === 'number' ? { speed: p.speed } : {}),
           loop: p?.loop === true,
@@ -261,7 +333,7 @@ export class PlayerSession {
       ),
     );
     on('canSimulate', (p) =>
-      this.withPlayer(
+      this.withProject(
         (pl) => void pl.canSimulate(String(p.source), String(p.message), p.on === true),
       ),
     );
@@ -272,6 +344,19 @@ export class PlayerSession {
       this.updateOverlays(true);
     });
     on('getSnapshot', (p, env) => this.onGetSnapshot(p, env.seq));
+    // Not queued: known while the prototype loads, its displays are in place from the first frame.
+    // `null` arrives as an empty payload.
+    this.offs.push(
+      ep.on('vehicle', (p) => this.host.vehicle?.(Array.isArray(p?.displays) ? p : null)),
+    );
+    on('getPicture', (p, env) => {
+      const picture = this.host.picture?.(p.display, p.width, p.height) ?? null;
+      const none: PicturePayload = { width: 0, height: 0, pixels: new ArrayBuffer(0) };
+      this.endpoint.picture(picture ?? none, env.seq);
+    });
+    on('getTexts', (_p, env) => {
+      void this.texts().then((displays) => this.endpoint.texts({ displays }, env.seq));
+    });
     if (!this.host.survivesDisconnect) this.offs.push(ep.onClose(() => this.dispose()));
     this.capabilities = capabilities;
     ep.hello({ protocol: PROTOCOL_VERSION, player: PLAYER_VERSION, capabilities });
@@ -304,6 +389,12 @@ export class PlayerSession {
     const t0 = this.host.now();
     try {
       const stats = player.step(clampDt(dtMs));
+      // The other displays make the same step; what one writes the others have in the next.
+      for (const c of this.companions) {
+        this.copyShared(player, c);
+        c.player.step(clampDt(dtMs));
+      }
+      if (this.lookChosenBy !== null) this.shareLook(this.lookChosenBy);
       this.lastT = stats.t;
       this.failures = 0;
       if (this.options.redrawFlashes) this.flashRedraws(player, stats.redraw3d ?? []);
@@ -324,11 +415,20 @@ export class PlayerSession {
 
   /**
    * Input in root design px (05 § 5.7). In Inspect mode, pointer input picks nodes instead of
-   * reaching the prototype; keys still reach it.
+   * reaching the prototype; keys still reach it. `display`: which one it is for (keys go to all).
    */
-  input(ev: InputEvent): void {
-    const player = this.player;
+  input(ev: InputEvent, display = 0): void {
+    const companion = this.companions.find((c) => c.display === display) ?? null;
+    if (ev.type === 'keyDown' || ev.type === 'keyUp') {
+      for (const c of this.companions) c.player.dispatch(ev);
+    } else if (display > 0 && companion === null) {
+      return;
+    }
+    const player = companion?.player ?? this.player;
     if (this.state !== 'running' || player === null) return;
+    // The editor knows nothing of the nodes of another project.
+    if (this.options.inspect && companion?.other && ev.type !== 'keyDown' && ev.type !== 'keyUp')
+      return;
     if (this.options.inspect && ev.type !== 'keyDown' && ev.type !== 'keyUp') {
       if (ev.type === 'pointerDown') {
         const paths = [...player.pick(ev.x, ev.y)];
@@ -338,7 +438,9 @@ export class PlayerSession {
         this.endpoint.picked({ nodePath: in3d[0] ?? target, paths: [...in3d, ...paths] });
       } else if (ev.type === 'pointerMove') {
         const target = this.inspectTarget(player, player.pick(ev.x, ev.y));
-        this.hoverPath = inspect3d(player, target, ev.x, ev.y)[0] ?? target;
+        const hover = inspect3d(player, target, ev.x, ev.y)[0] ?? target;
+        this.hoverPath = companion === null ? hover : null;
+        for (const c of this.companions) c.hoverPath = c === companion ? hover : null;
       }
       return;
     }
@@ -425,20 +527,47 @@ export class PlayerSession {
       const logic = engine?.['logic'] instanceof ArrayBuffer ? engine['logic'] : null;
       const nextPlayer = this.host.createPlayer(logic, bundle);
       nextPlayer.catch(() => undefined);
-      const backend = await this.host.createBackend(
-        device,
-        engineFiles !== null ? { engineFiles } : {},
-      );
+      const extras = engineFiles !== null ? { engineFiles } : {};
+      const more = this.companionInits(payload).map(async (c, i) => {
+        const display = i + 1;
+        const other = c.project === null ? null : this.otherProject(bundle, c.project);
+        const b = await this.host.createBackend(c.deviceProfile, extras, display);
+        const p = await this.host.createPlayer(logic, other?.bundle ?? bundle);
+        return { ...c, display, backend: b, player: p, other };
+      });
+      const backend = await this.host.createBackend(device, extras, 0);
+      const others = await Promise.all(more);
       if (generation !== this.loadGeneration || this.state !== 'loading') {
         backend.dispose();
+        for (const o of others) {
+          o.player.dispose();
+          o.backend.dispose();
+          o.other?.assets.dispose();
+        }
         void nextPlayer.then((p) => p.dispose());
         return;
       }
+      for (const o of others) {
+        this.companions.push({
+          display: o.display,
+          device: o.deviceProfile,
+          player: o.player,
+          backend: o.backend,
+          view: this.host.companionView?.(o.display) ?? null,
+          hoverPath: null,
+          offs: [],
+          other: o.other,
+        });
+      }
       this.backend = backend;
       // Loads requested by the runtime (now or after a restart) use the newest asset URLs.
-      const loadAsset = backend.loadAsset.bind(backend);
-      backend.loadAsset = (asset) =>
-        loadAsset({ ...asset, url: this.assets.urlOf(asset.id) ?? asset.url });
+      for (const [b, urls] of [
+        [backend, this.assets] as const,
+        ...this.companions.map((c) => [c.backend, c.other?.assets ?? this.assets] as const),
+      ]) {
+        const loadAsset = b.loadAsset.bind(b);
+        b.loadAsset = (asset) => loadAsset({ ...asset, url: urls.urlOf(asset.id) ?? asset.url });
+      }
       const player = await nextPlayer;
       if (generation !== this.loadGeneration || this.state !== 'loading') {
         player.dispose();
@@ -456,23 +585,48 @@ export class PlayerSession {
         }),
       ];
       const startScreen = typeof payload.startScreen === 'string' ? payload.startScreen : '';
-      player.load(bundle, {
-        mode: 'play',
-        deviceProfile: device,
+      const common = {
+        mode: 'play' as const,
         locale: String(payload.locale),
         theme: String(payload.theme),
         seed: typeof payload.seed === 'number' && Number.isFinite(payload.seed) ? payload.seed : 0,
-        backend,
-        ...(startScreen !== '' ? { rootDocId: startScreen } : {}),
         // P1: CSVs of sequences, and external data feeds (08 § 8.5).
-        readDataAsset: (asset) => this.readDataAsset(asset),
+        readDataAsset: (asset: BundleAsset) => this.readDataAsset(asset),
         ...(this.host.feeds !== undefined ? { feeds: this.host.feeds } : {}),
         simulate: payload.simulate !== false,
+      };
+      player.load(bundle, {
+        ...common,
+        deviceProfile: device,
+        backend,
+        ...(startScreen !== '' ? { rootDocId: startScreen } : {}),
+      });
+      others.forEach((o, i) => {
+        const c = this.companions[i];
+        if (c === undefined) return;
+        this.joinCompanion(player, c, wall);
+        const { other } = c;
+        c.player.load(other?.bundle ?? bundle, {
+          ...common,
+          ...(other === null
+            ? {}
+            : {
+                locale: known(common.locale, other.locales),
+                theme: known(common.theme, other.themes),
+                readDataAsset: (asset: BundleAsset) => this.readDataAsset(asset, other),
+              }),
+          deviceProfile: c.device,
+          backend: c.backend,
+          ...(o.startScreen !== '' ? { rootDocId: o.startScreen } : {}),
+        });
+        this.copyShared(player, c);
+        c.player.step(0);
       });
       this.lastT = player.step(0).t;
       this.perf.reset();
       this.state = 'running';
       this.host.view.setOptions(this.options);
+      for (const c of this.companions) c.view?.setOptions(this.options);
       this.host.view.setPerf(null);
       this.updateOverlays(true);
       this.endpoint.ready(Math.round(this.host.now() - started), initSeq);
@@ -488,7 +642,124 @@ export class PlayerSession {
     }
   }
 
+  /** The further displays that `init` names, without those that make no sense. */
+  private companionInits(payload: InitPayload): {
+    deviceProfile: DeviceProfile;
+    startScreen: string;
+    project: { bundle: BundleDocument; assets: InitPayload['assets'] } | null;
+  }[] {
+    const list: readonly unknown[] = Array.isArray(payload.companions) ? payload.companions : [];
+    return list.flatMap((c) => {
+      if (!isRecord(c) || !isRecord(c['deviceProfile'])) return [];
+      const deviceProfile = c['deviceProfile'] as unknown as DeviceProfile;
+      if (!(deviceProfile.width > 0) || !(deviceProfile.height > 0)) return [];
+      const startScreen = typeof c['startScreen'] === 'string' ? c['startScreen'] : '';
+      const bundle = c['bundle'];
+      const project =
+        isRecord(bundle) && isRecord(bundle['project'])
+          ? {
+              bundle: bundle as unknown as BundleDocument,
+              assets: isRecord(c['assets']) ? (c['assets'] as InitPayload['assets']) : undefined,
+            }
+          : null;
+      return [{ deviceProfile, startScreen, project }];
+    });
+  }
+
+  /** Gets another project ready for a further display: what it shares with the first one, it follows. */
+  private otherProject(
+    first: BundleDocument,
+    { bundle: raw, assets: bytes }: { bundle: BundleDocument; assets: InitPayload['assets'] },
+  ): OtherProject {
+    const assets = new AssetUrls(this.host.objectUrls);
+    const shared = sharedFields(first, raw);
+    const bundle = following(assets.prepareBundle(raw, bytes), shared.values);
+    const { documents, project } = bundle as unknown as { documents?: unknown; project: unknown };
+    const settings = isRecord(project) ? project : {};
+    return {
+      bundle,
+      assets,
+      docs: new DocStore(Array.isArray(documents) ? documents : []),
+      data: dataBytesOf(raw as unknown as Readonly<Record<string, unknown>>, bytes),
+      shared,
+      copied: new Map(),
+      themes: stringList(settings['themes']),
+      locales: stringList(settings['locales']),
+    };
+  }
+
+  /** The values that both projects have: another one follows the first. */
+  private copyShared(player: Player, c: Companion): void {
+    if (c.other === null) return;
+    const { shared, copied } = c.other;
+    for (const path of shared.values) {
+      const value = player.getData(path);
+      if (value === undefined || copied.get(path) === value) continue;
+      copied.set(path, value);
+      c.player.writeData(path, value);
+    }
+  }
+
+  /**
+   * Ties a further display to the first one, as in a vehicle: the clock, what the prototype writes
+   * to its data, and the theme and language it chooses.
+   */
+  private joinCompanion(player: Player, c: Companion, wall: () => number): void {
+    c.player.setClock(wall);
+    const { other } = c;
+    const share = (from: Player, to: Player): void => {
+      c.offs.push(
+        from.onWrite((path, value) => {
+          if (other !== null && !isShared(other.shared, path)) return;
+          // It has the value already: the first display says when it changes again.
+          if (from === c.player) other?.copied.set(path, value);
+          to.writeData(path, value);
+        }),
+        from.onTrace((e) => {
+          if (e.kind !== 'action' || !isRecord(e.detail)) return;
+          const name = e.detail['name'];
+          if (name === 'setTheme' || name === 'setLocale') this.lookChosenBy = from;
+        }),
+      );
+    };
+    share(player, c.player);
+    share(c.player, player);
+    // Writes of one display to another, when there are more than two.
+    for (const other of this.companions) {
+      if (other.display < c.display) {
+        share(other.player, c.player);
+        share(c.player, other.player);
+      }
+    }
+    c.offs.push(
+      c.player.onLog((e) => {
+        const entry = toLog(e);
+        // Its nodes are not those of the project that the editor shows.
+        if (other !== null) {
+          delete entry.docId;
+          delete entry.nodeId;
+        }
+        this.endpoint.log(entry);
+      }),
+      c.player.onTrace((e) => {
+        if (e.kind !== 'asset' && other === null) this.endpoint.trace(toTrace(e));
+      }),
+    );
+  }
+
   private teardown(): void {
+    for (const c of this.companions) {
+      for (const off of c.offs) off();
+      try {
+        c.player.dispose();
+        c.backend.dispose();
+        c.other?.assets.dispose();
+      } catch {
+        // Best effort.
+      }
+    }
+    this.companions = [];
+    this.lookChosenBy = null;
     for (const off of this.playerOffs) off();
     this.playerOffs = [];
     this.activePointers.clear();
@@ -516,24 +787,22 @@ export class PlayerSession {
     bytes: InitPayload['assets'],
   ): void {
     this.dataBytes.clear();
-    const assets = Array.isArray(bundle['assets']) ? (bundle['assets'] as unknown[]) : [];
-    for (const a of assets) {
-      if (!isRecord(a) || a['kind'] !== 'data' || typeof a['id'] !== 'string') continue;
-      const data = bytes?.[a['id']]?.bytes;
-      if (data instanceof ArrayBuffer) this.dataBytes.set(a['id'], data);
-    }
+    for (const [id, data] of dataBytesOf(bundle, bytes)) this.dataBytes.set(id, data);
   }
 
   /**
    * runtime-core's `readDataAsset`: the CSV text of a data asset, at once from the bytes the
    * editor sent (UTF-8, a BOM dropped), else fetched from its URL when the host can.
    */
-  private readDataAsset(asset: BundleAsset): string | Promise<string> {
-    const bytes = this.dataBytes.get(asset.id);
+  private readDataAsset(
+    asset: BundleAsset,
+    other: OtherProject | null = null,
+  ): string | Promise<string> {
+    const bytes = (other?.data ?? this.dataBytes).get(asset.id);
     if (bytes !== undefined) return new TextDecoder().decode(bytes);
     const fetchText = this.host.fetchText;
     if (fetchText === undefined) throw new Error(`No file was sent for data asset ${asset.id}`);
-    return fetchText(this.assets.urlOf(asset.id) ?? asset.url);
+    return fetchText((other?.assets ?? this.assets).urlOf(asset.id) ?? asset.url);
   }
 
   /** Object URLs of the engine files the editor sent (`init.engine`), or null. */
@@ -574,6 +843,11 @@ export class PlayerSession {
       this.endpoint.resync(p.docId, seq);
       return;
     }
+    for (const c of this.sameProject()) {
+      const r = c.player.applyDocChange({ type: 'docPatch', docId: p.docId, ops: p.ops });
+      // The first display asks for the whole document then; without it, this one keeps the old.
+      if (!r.ok) this.log('info', `A display kept its ${p.docId}: ${r.error ?? 'unknown error'}`);
+    }
     const result = player.applyDocChange({ type: 'docPatch', docId: p.docId, ops: p.ops });
     if (result.ok) {
       revisions.applied(p.docId, p.rev);
@@ -600,6 +874,7 @@ export class PlayerSession {
       this.log('warn', 'Ignoring a document without a known format or id');
       return;
     }
+    for (const c of this.sameProject()) c.player.applyDocChange({ type: 'docSet', doc: p.doc });
     const result = player.applyDocChange({ type: 'docSet', doc: p.doc });
     this.endpoint.revisions.set(docId, typeof p.rev === 'number' ? p.rev : 0);
     this.docs.set(docId, p.doc);
@@ -615,6 +890,7 @@ export class PlayerSession {
   private onDocRemove(docId: string): void {
     const player = this.player;
     if (player === null || typeof docId !== 'string') return;
+    for (const c of this.sameProject()) c.player.applyDocChange({ type: 'docRemove', docId });
     const result = player.applyDocChange({ type: 'docRemove', docId });
     this.endpoint.revisions.remove(docId);
     this.docs.remove(docId);
@@ -653,6 +929,7 @@ export class PlayerSession {
       else
         this.replacedUrls.set(p.assetId, [...(this.replacedUrls.get(p.assetId) ?? []), replaced]);
     }
+    for (const c of this.sameProject()) c.player.reloadAsset({ id: p.assetId, kind, url, meta });
     player.reloadAsset({ id: p.assetId, kind, url, meta });
   }
 
@@ -708,8 +985,9 @@ export class PlayerSession {
 
   private onSetOptions(p: SetOptionsPayload): void {
     const player = this.player;
-    if (typeof p.theme === 'string' && player) player.setTheme(p.theme);
-    if (typeof p.locale === 'string' && player) player.setLocale(p.locale);
+    const { theme, locale } = p;
+    if (typeof theme === 'string') this.setThemes(theme);
+    if (typeof locale === 'string') this.setLocales(locale);
     const switches = optionSwitches(p);
     if (Object.keys(switches).length === 0) return;
     const wasInspect = this.options.inspect;
@@ -721,10 +999,14 @@ export class PlayerSession {
       }
       this.activePointers.clear();
     }
-    if (!this.options.inspect) this.hoverPath = null;
+    if (!this.options.inspect) {
+      this.hoverPath = null;
+      for (const c of this.companions) c.hoverPath = null;
+    }
     if (!this.options.redrawFlashes) this.host.view.redrawFlashes?.(null);
     if (!this.wantsPerf()) this.host.view.setPerf(null);
     this.host.view.setOptions(this.options);
+    for (const c of this.companions) c.view?.setOptions(this.options);
     this.updateOverlays(true);
   }
 
@@ -748,6 +1030,15 @@ export class PlayerSession {
     };
     if (snap.feeds !== undefined) payload.feeds = snap.feeds;
     if (snap.can !== undefined) payload.can = snap.can;
+    // The State map and the Inspector show nodes of every display.
+    for (const c of this.sameProject()) {
+      const more = c.player.snapshot(includeValues.length > 0 ? { includeValues } : {});
+      payload.states = { ...more.states, ...payload.states };
+      payload.values = { ...(more.values ?? {}), ...payload.values };
+      if (more.overlays.length > 0) {
+        payload.overlays = [...(payload.overlays ?? []), ...more.overlays];
+      }
+    }
     const includeData = stringList(p.includeData);
     if (includeData.length > 0) {
       const data: Record<string, unknown> = {};
@@ -768,15 +1059,21 @@ export class PlayerSession {
 
   private reportPerf(sample: PerfSample): void {
     if (!this.wantsPerf() || this.player === null) return;
-    const counters = this.backend?.frameStats?.();
+    const counters = { drawCalls: 0, triangles: 0, textureMB: 0 };
+    for (const b of [this.backend, ...this.companions.map((c) => c.backend)]) {
+      const own = b?.frameStats?.();
+      counters.drawCalls += own?.drawCalls ?? 0;
+      counters.triangles += own?.triangles ?? 0;
+      counters.textureMB += own?.textureMB ?? 0;
+    }
     const stats = this.player.stats();
     const payload: PerfPayload = {
       fps: sample.fps,
       frameP50: sample.frameP50,
       frameP95: sample.frameP95,
-      drawCalls: counters?.drawCalls ?? 0,
-      triangles: counters?.triangles ?? 0,
-      textureMB: Math.round((counters?.textureMB ?? 0) * 100) / 100,
+      drawCalls: counters.drawCalls,
+      triangles: counters.triangles,
+      textureMB: Math.round(counters.textureMB * 100) / 100,
       bindings: stats.bindings,
       nodes: stats.nodes,
     };
@@ -788,6 +1085,7 @@ export class PlayerSession {
     const player = this.player;
     if (player === null) return;
     const hover = this.options.inspect ? this.hoverPath : null;
+    this.updateCompanionOverlays(force);
     if (!this.options.layoutBounds && this.highlightPath === null && hover === null) {
       if (this.overlaysShown || force) this.host.view.setOverlays(EMPTY_OVERLAYS);
       this.overlaysShown = false;
@@ -824,6 +1122,81 @@ export class PlayerSession {
     this.overlaysShown = true;
   }
 
+  /**
+   * The texts that each display shows now, for the in-vehicle view. One display after the other, so
+   * that no frame waits for all of them.
+   */
+  private async texts(): Promise<ShownText[][]> {
+    const read = (
+      player: Player,
+      backend: RenderBackend,
+      device: DeviceProfile,
+      docs: DocStore,
+    ): ShownText[] => {
+      const snap = player.snapshot();
+      const nodes = layoutNodes({
+        doc: (id) => docs.get(id),
+        navigators: snap.navigators,
+        overlays: snap.overlays,
+        exists: (path) => player.getWorldBox(path) !== null,
+      });
+      return shownTexts(player, backend, device, nodes);
+    };
+    const out: ShownText[][] = [];
+    for (let i = 0; ; i++) {
+      // Asked for again after each pause: the run may have ended or changed.
+      const { player, backend, device } = this;
+      const at = i === 0 ? { player, backend, device } : this.companions[i - 1];
+      if (this.state !== 'running' || !at?.player || !at.backend || !at.device) break;
+      const { player: p, backend: b, device: d } = at;
+      const docs = ('other' in at ? at.other?.docs : undefined) ?? this.docs;
+      out.push([]);
+      this.safely(() => (out[i] = read(p, b, d, docs)));
+      await new Promise((done) => setTimeout(done));
+    }
+    return out;
+  }
+
+  /** A display changed the theme or the language: the others follow. */
+  private shareLook(from: Player): void {
+    this.lookChosenBy = null;
+    const { theme, locale } = from.snapshot();
+    if (theme !== undefined) this.setThemes(theme, from);
+    if (locale !== undefined) this.setLocales(locale, from);
+  }
+
+  /** On every display whose project has this theme. */
+  private setThemes(theme: string, but: Player | null = null): void {
+    if (this.player !== but) this.player?.setTheme(theme);
+    for (const c of this.companions)
+      if (c.player !== but && (c.other === null || c.other.themes.includes(theme)))
+        c.player.setTheme(theme);
+  }
+
+  private setLocales(locale: string, but: Player | null = null): void {
+    if (this.player !== but) this.player?.setLocale(locale);
+    for (const c of this.companions)
+      if (c.player !== but && (c.other === null || c.other.locales.includes(locale)))
+        c.player.setLocale(locale);
+  }
+
+  /** Outlines on the further displays: the highlighted node if it is there, and the hovered one. */
+  private updateCompanionOverlays(force: boolean): void {
+    const quiet = this.highlightPath === null && !this.options.inspect;
+    if (quiet && !force && !this.overlaysShown) return;
+    for (const c of this.companions) {
+      c.view?.setOverlays({
+        highlight:
+          this.highlightPath === null || c.other !== null
+            ? null
+            : inspectQuad(c.player, this.highlightPath),
+        hover:
+          this.options.inspect && c.hoverPath !== null ? inspectQuad(c.player, c.hoverPath) : null,
+        bounds: [],
+      });
+    }
+  }
+
   // ------------------------------------------------------------------- helpers
 
   /**
@@ -840,8 +1213,23 @@ export class PlayerSession {
     return paths[0] ?? null;
   }
 
+  /** The further displays that run the project of the first one. */
+  private sameProject(): Companion[] {
+    return this.companions.filter((c) => c.other === null);
+  }
+
+  /** Every display: they have the same controls. */
   private withPlayer(fn: (player: Player) => void): void {
-    if (this.player !== null) fn(this.player);
+    if (this.player === null) return;
+    fn(this.player);
+    for (const c of this.companions) fn(c.player);
+  }
+
+  /** The displays that run the project of the first one. */
+  private withProject(fn: (player: Player) => void): void {
+    if (this.player === null) return;
+    fn(this.player);
+    for (const c of this.sameProject()) fn(c.player);
   }
 
   private log(level: LogPayload['level'], message: string, docId?: string): void {

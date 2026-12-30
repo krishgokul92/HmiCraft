@@ -1,5 +1,55 @@
 # Changelog
 
+## 1.1.0 — 30 December 2026
+
+See your screens where they will be: in the vehicle. Projects open as before. 1.0.0 and 1.0.1 can
+still open what 1.1.0 saves: they keep the settings of the vehicle and list them under Problems as
+unknown.
+
+### In a vehicle
+
+- **Flat | In vehicle** in the toolbar of Play puts the running screens into a vehicle of real size:
+  a sedan, an SUV, a coupe, a motorcycle, a scooter or a three-wheeler. The screens keep running
+  and touch works. Their colors stay as designed; by day the glass adds its reflection.
+- The **driver** or the **passenger** looks, short, average or tall, by day, at dusk or at night, in
+  three colors of the cabin. In a car the driver sits on the left or on the right. Drag beside the
+  displays to look around, hold `Z` to look closer.
+- **Real sizes.** A list has the common display panels, or you type in the visible area in
+  millimeters. The dashboard fits itself to the display, with or without a center screen.
+- **Save picture…** writes what you see as a PNG of 3840 × 2160.
+
+### Can it be read from the seat?
+
+- For each display the panel says how far away it is, how far one looks down to it, how much of it
+  the steering wheel hides, and how large letters have to be.
+- It lists the texts that are hard to read. What is too small or covered for an average driver is
+  also under **Problems**, where a click leads to the text.
+- _View › Covered by the steering wheel_ shows the hidden part on the canvas, while you design.
+- These numbers are a design aid, not a proof for an approval.
+
+### Your own vehicle
+
+- **Own numbers:** type in where the cluster, the steering wheel and the center screen are, from the
+  eyes of the driver or from the seat reference point. The cabin and all numbers follow.
+- **Your own model:** use a cabin model of your own, a GLB file. It needs one name for the surface of
+  the cluster; the center screen and the eyes can have one, too. An example is in
+  `samples/own-cabin/`.
+- **Two projects in one car:** a display can show a screen of another project. Data with the same
+  name and type has the same value on both.
+- Vehicles, models and other projects are for the editor only: a kit, an export and a preview on a
+  device contain nothing of them.
+
+### Start
+
+- Two new templates: **Compact cluster** for a 7 inch display, and **Three-wheeler** with a fare
+  meter. All their texts can be read from the driver's seat.
+- A tutorial, _Your screens inside a vehicle_ (`Docs/tutorial/in-vehicle-view.md`).
+
+### Fixed
+
+- Play said "Prototype stopped responding" while a project with many pictures and 3D models was
+  still loading. It now waits longer at the start, and prepares one file after the other.
+
 ## 1.0.1 — 23 December 2026
 
 This release repairs what a review of 1.0.0 found. Projects open as before, and 1.0.0 can still open

@@ -8,7 +8,7 @@ The standard component library and the new-project templates
   source of truth. They are copied into every new project's `components/std/` and are then ordinary,
   editable components.
 - `src/tokens.ts`: the standard token set, with `day` and `night` values.
-- `src/templates.ts`: the templates of 07 § 7.2: five empty ones, ten designed starters and six
+- `src/templates.ts`: the templates of 07 § 7.2: five empty ones, twelve designed starters and six
   lesson projects (07 § 7.21).
 - `src/starters/`: the content of the starters and lessons, written in code with small builders
   (`kit.ts`, `parts.ts`) and icons drawn for HmiCraft (`icons.ts`). Their pictures on the start page

@@ -80,10 +80,10 @@ describe('templates (07 § 7.2)', () => {
 });
 
 describe('starters and lessons (07 § 7.2, § 7.21)', () => {
-  it('has ten starters and six lessons, each with a title, a card text and unique ids', () => {
+  it('has twelve starters and six lessons, each with a title, a card text and unique ids', () => {
     const starters = TEMPLATES.filter((t) => t.kind === 'starter');
     const lessons = TEMPLATES.filter((t) => t.kind === 'lesson');
-    expect(starters).toHaveLength(10);
+    expect(starters).toHaveLength(12);
     expect(lessons).toHaveLength(6);
     expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length);
     for (const t of [...starters, ...lessons]) {
@@ -99,6 +99,14 @@ describe('starters and lessons (07 § 7.2, § 7.21)', () => {
     // Different kinds of display: no two starters share a size and a theme.
     const sizes = new Set(starters.map((t) => `${t.device.width}x${t.device.height}`));
     expect(sizes.size).toBeGreaterThanOrEqual(8);
+  });
+
+  it('a display for a handlebar is shown on its vehicle at first (07 § 7.15)', () => {
+    const settings = (id: TemplateId): unknown =>
+      templateFiles(id, 'P', counterIds())[0]!.data['settings'];
+    expect(settings('motorcycle')).toEqual({ vehicleView: { vehicle: 'motorcycle' } });
+    expect(settings('three-wheeler')).toEqual({ vehicleView: { vehicle: 'three-wheeler' } });
+    expect(settings('compact-cluster')).toBeUndefined();
   });
 
   describe.each(WITH_CONTENT)('%s', (id) => {

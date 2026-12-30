@@ -1,0 +1,191 @@
+{
+ "vehicle": "three-wheeler",
+ "seats": {
+  "driver": {
+   "eye": [
+    0,
+    1.532,
+    0
+   ],
+   "short": [
+    0,
+    1.494,
+    -0.038
+   ],
+   "tall": [
+    0,
+    1.57,
+    0.038
+   ]
+  },
+  "passenger": {
+   "eye": [
+    -0.3,
+    1.47,
+    0.78
+   ]
+  }
+ },
+ "look": {
+  "driver": {
+   "to": [
+    0,
+    1.165,
+    -0.8
+   ],
+   "fov": 64
+  },
+  "passenger": {
+   "to": [
+    0.05,
+    1.16,
+    -0.45
+   ],
+   "fov": 52
+  }
+ },
+ "fits": {
+  "cluster": {
+   "width": [
+    85,
+    200
+   ],
+   "height": [
+    50,
+    125
+   ]
+  }
+ },
+ "modeled": {
+  "cluster": [
+   154.08,
+   85.92
+  ]
+ },
+ "numbers": {
+  "cluster": {
+   "ahead": 640.0,
+   "below": 362.0,
+   "tilt": 27
+  },
+  "reach": {
+   "tilt": [
+    -3,
+    12
+   ],
+   "ahead": [
+    -100.0,
+    120.0
+   ],
+   "below": [
+    -100.0,
+    100.0
+   ]
+  }
+ },
+ "kind": "cycle",
+ "maps": {
+  "Cluster": 512
+ },
+ "roof": true,
+ "nightEyes": {
+  "Body": 2.4,
+  "Cluster": 2.4
+ },
+ "duskEyes": 1.4,
+ "dayEyes": 0.55,
+ "shine": {
+  "day": 0.3,
+  "dusk": 0.9,
+  "night": 0.9
+ },
+ "trims": {
+  "yellow": {},
+  "green": {
+   "Body.Paint": "#1D5638FF"
+  },
+  "white": {
+   "Body.Paint": "#C0BEB8FF"
+  }
+ },
+ "displays": {
+  "Ic": {
+   "center": [
+    0.0,
+    1.1702723503112793,
+    -0.6394653916358948
+   ],
+   "right": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.8910065142787201,
+    -0.45399051918832495
+   ]
+  }
+ },
+ "marks": {
+  "left": [
+   "Marks0",
+   "Marks1",
+   "Marks2"
+  ],
+  "right": []
+ },
+ "materials": [
+  "Cluster.Gloss",
+  "Cluster.Plastic",
+  "Body.Panel",
+  "Body.Paint",
+  "Body.Rubber",
+  "Body.Plastic",
+  "Body.Mat",
+  "Body.Bar",
+  "Body.Key",
+  "Body.RedKey",
+  "Body.Leather",
+  "Body.Canopy",
+  "Body.Liner"
+ ],
+ "light": {
+  "Body": {
+   "day": {
+    "file": "day-body.jpg",
+    "scale": 2.07987
+   },
+   "dusk": {
+    "file": "dusk-body.jpg",
+    "scale": 0.21119
+   },
+   "night": {
+    "file": "night-body.jpg",
+    "scale": 0.09507
+   },
+   "glowIc": {
+    "file": "glowIc-body.jpg",
+    "scale": 0.51262
+   }
+  },
+  "Cluster": {
+   "day": {
+    "file": "day-cluster.jpg",
+    "scale": 2.20481
+   },
+   "dusk": {
+    "file": "dusk-cluster.jpg",
+    "scale": 0.22169
+   },
+   "night": {
+    "file": "night-cluster.jpg",
+    "scale": 0.09352
+   },
+   "glowIc": {
+    "file": "glowIc-cluster.jpg",
+    "scale": 0.61681
+   }
+  }
+ }
+}

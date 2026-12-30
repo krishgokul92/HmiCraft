@@ -1,10 +1,13 @@
 import type { Doc } from '@hmicraft/model';
+import type { EditorEndpoint } from '@hmicraft/protocol';
 import { describe, expect, it } from 'vitest';
 
 import { DRIVE_DEMO_FILES, DRIVE_DEMO_ROOT } from '../platform/drive-demo';
 import * as M from '../shell/model-commands';
 import { usePlay } from '../state/play-store';
-import { assetBytesOf, describeDetail, liveDataPaths, traceToEntry } from './play-session';
+import { RunFeeds } from './feed-consent';
+import { describeDetail, forwardChanges, liveDataPaths, traceToEntry } from './play-session';
+import { assetBytesOf } from '../project/asset-bytes';
 
 function demoStore() {
   const files = Object.entries(DRIVE_DEMO_FILES).map(([path, text]) => ({
@@ -68,6 +71,28 @@ describe('07.15 Play session helpers', () => {
     expect(seen).toEqual(['assets/logo.png']);
     expect(bytes?.mime).toBe('image/png');
     expect(new Uint8Array(bytes!.bytes)).toEqual(new Uint8Array([1, 2, 3]));
+  });
+
+  it('08.3 the in-vehicle view’s settings do not reach the prototype: they would restart it', () => {
+    const store = demoStore();
+    const sent: string[] = [];
+    const endpoint = {
+      queuePatches: (list: readonly { path: string }[]) => sent.push(...list.map((p) => p.path)),
+    } as unknown as EditorEndpoint;
+    const off = forwardChanges(store, endpoint, {
+      feeds: new RunFeeds(store, '/demo'),
+      restart: () => undefined,
+      asset: () => undefined,
+    });
+    const id = store.listDocs('project')[0]!.id;
+    const set = (path: string, value: unknown) => store.apply(M.setDocField(id, path, value, 'x'));
+    const display = { screen: null, width: 292.03, height: 109.51 };
+    set('/settings/vehicleView', { vehicle: 'sedan', cluster: display });
+    set('/settings/vehicleView/cluster/width', 154.08);
+    expect(sent).toEqual([]);
+    set('/settings/randomSeed', 5);
+    expect(sent).toEqual(['/settings/randomSeed']);
+    off();
   });
 
   it('07.15 the Play toolbar option for 3D redraw flashes starts off', () => {

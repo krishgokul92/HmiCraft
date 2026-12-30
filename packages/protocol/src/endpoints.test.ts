@@ -421,7 +421,10 @@ describe('commands and requests', () => {
 describe('watchdog', () => {
   it('08.1 marks the player unresponsive after 2 s without pong, and recovers on pong', async () => {
     const [editorPort, playerPort] = createMemoryPair();
-    const editor = new EditorEndpoint(editorPort, { getDoc: () => undefined });
+    const editor = new EditorEndpoint(editorPort, {
+      getDoc: () => undefined,
+      loadingPongTimeoutMs: 2000,
+    });
     // A hand-driven player, so pongs can be withheld.
     const pings: Envelope[] = [];
     playerPort.onMessage((d) => {
@@ -451,6 +454,32 @@ describe('watchdog', () => {
     expect(pings).toHaveLength(2);
     editor.close();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('08.1 a player that loads may take 8 s to answer, later one 2 s', async () => {
+    const [editorPort, playerPort] = createMemoryPair();
+    const editor = new EditorEndpoint(editorPort, { getDoc: () => undefined });
+    let answers = false;
+    playerPort.onMessage((d) => {
+      const env = d as Envelope;
+      if (env.type === 'init') playerPort.postMessage(envelope('ready', 2, env.seq, { loadMs: 1 }));
+      if (env.type === 'ping' && answers) playerPort.postMessage(envelope('pong', 3, env.seq, {}));
+    });
+    playerPort.postMessage(envelope('hello', 1, null, { ...HELLO, protocol: 1 }));
+    editor.init(INIT).catch(() => {});
+    await vi.advanceTimersByTimeAsync(1000 + 7999);
+    expect(editor.status).toBe('running');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(editor.status).toBe('unresponsive');
+    // It answers again; ten seconds after `init` the usual 2 s hold.
+    editor.init(INIT).catch(() => {});
+    answers = true;
+    await vi.advanceTimersByTimeAsync(10_500);
+    expect(editor.status).toBe('running');
+    answers = false;
+    await vi.advanceTimersByTimeAsync(1000 + 2000);
+    expect(editor.status).toBe('unresponsive');
+    editor.close();
   });
 
   it('the player endpoint answers ping with pong automatically', async () => {

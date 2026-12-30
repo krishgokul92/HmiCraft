@@ -178,10 +178,17 @@ void dressModel(const ModelView& model, const Node3D& node, std::vector<Material
         cutoff = 0.5f;
       }
       s.colorMap = o.baseColorMap;
+      s.lightMap = o.emissiveMap;
+      s.window = o.window;
     }
     for (size_t k = 0; k < 3; k++) s.emissive[k] = emissive[k] * strength;
     s.seeThrough = alpha == ModelAlpha::kBlend;
     s.alphaTest = alpha == ModelAlpha::kMask ? cutoff : 0;
+    if (s.window) {
+      s.color[3] = 0;
+      s.seeThrough = false;
+      s.alphaTest = 0;
+    }
     out.push_back(s);
   }
 }

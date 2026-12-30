@@ -38,6 +38,7 @@ import { CanvasHints } from './CanvasHints';
 import { CanvasMinimap } from './Minimap';
 import { GuideOverlay } from './GuideOverlay';
 import { PathOverlay } from './PathOverlay';
+import { CoverGuide } from '../vehicle/CoverGuide';
 import { designToScreen, fitView, type ViewState } from './viewport';
 import type { CanvasActions } from './controller';
 import type { DeviceProfile } from '@hmicraft/schema';
@@ -351,6 +352,7 @@ function CanvasView2D({ docId, deps, actions, device, pickImage }: CanvasViewPro
   void frameTick;
   const doc = session?.store.getDoc(docId);
   const root = rootNode(doc);
+  const covered = useCanvasPrefs((s) => s.covered);
   const guides = (doc?.data as { editor?: { guides?: { x?: number[]; y?: number[] } } } | undefined)
     ?.editor?.guides;
   const quads: { id: string; q: Quad }[] = [];
@@ -657,6 +659,9 @@ function CanvasView2D({ docId, deps, actions, device, pickImage }: CanvasViewPro
                     x2: size.width,
                   })}
             />
+          )}
+          {covered && doc?.kind === 'screen' && (
+            <CoverGuide view={view} docId={docId} device={device} />
           )}
           <GuideOverlay view={view} engine={engine} selection={dv.selection} />
           {scopeQuad && <polygon className="scope" points={poly(toScreenQuad(view, scopeQuad))} />}

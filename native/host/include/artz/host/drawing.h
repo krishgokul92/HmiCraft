@@ -4,6 +4,7 @@
  * (created, changed, ordered and removed by number), the assets they show, and the pictures made of
  * them. The editor uses it through WebAssembly (`native/web/editor.cpp`).
  */
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -106,6 +107,22 @@ class Drawing {
   /** An environment, a `LITE` section (12 § 12.11). False if it is damaged. */
   bool addEnvironment(const std::string& id, const uint8_t* section, size_t size);
 
+  // -------------------------------------------------------------- stored light
+
+  /** A layer for `mixLight`, by the id of `addLight`; its color may be above 1. */
+  struct LightPart {
+    std::string light;
+    std::array<float, 3> color{1, 1, 1};
+  };
+  /** Light calculated ahead: width × height px of 4 bytes, sRGB. Replaces one with the same id. */
+  bool addLight(const std::string& id, int width, int height, const uint8_t* rgba);
+  void removeLight(const std::string& id);
+  /**
+   * Adds layers up to the light map `id`, which models take with `material.<name>.emissiveMap`.
+   * Not kept when the graphics context is lost.
+   */
+  bool mixLight(const std::string& id, int width, int height, const std::vector<LightPart>& parts);
+
   // -------------------------------------------------------------- text
 
   /** Measures as text nodes are drawn (05 § 5.4.4). `maxWidth` < 0: one line per line break. */
@@ -202,6 +219,8 @@ class Drawing {
   std::unordered_map<std::string, Picture> pictures_;
   std::unordered_map<std::string, Model> models_;
   std::unordered_map<std::string, Environment> environments_;
+  /** Stored light and light maps: numbers of the 3D renderer. */
+  std::unordered_map<std::string, uint32_t> lights_, lightMaps_;
   std::unordered_map<std::string, AssetState> waiting_;
   bool checkerboard_ = false;
 

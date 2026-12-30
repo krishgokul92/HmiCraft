@@ -1,0 +1,87 @@
+{
+  "vehicle": "motorcycle",
+  "kind": "cycle",
+  "about": "Meters and degrees. x: to the right from the middle, y: forward from the eyes of an average rider, z: up from the road. Eyes, hands and hips: average of 20 men (175 cm) on a naked motorcycle and on a scooter, Lundin et al. 2024 (doi 10.1080/15389588.2024.2351607, figure 7, mid-hip at the origin). Place and tilt of the display and of the mirrors: middle values of the makers' side views of three naked motorcycles (wheelbases 1475, 1518 and 1402 mm). Short and tall: 38 mm lower and higher as UN Regulation No. 125 has it, and 38 mm nearer and further back (the spread of the seat position in the study). Mirrors: UN Regulation No. 81 (94 to 150 mm across, at least 280 mm from the middle).",
+  "driver": {
+    "x": 0,
+    "eye": [0, 1.53],
+    "short": [0.038, 1.492],
+    "tall": [-0.038, 1.568]
+  },
+  "passenger": {
+    "x": -0.62,
+    "eye": [-0.06, 1.62]
+  },
+  "look": {
+    "driver": {
+      "to": [0, 0.8526, 1.0075],
+      "fov": 64
+    },
+    "passenger": {
+      "to": [0.03, 0.43, 1.02],
+      "fov": 46
+    }
+  },
+  "hip": [-0.161, 0.849],
+  "grip": {
+    "center": [0.337, 0.3425, 1.0186],
+    "length": 0.126
+  },
+  "bar": {
+    "points": [
+      [0, 0.425, 0.985],
+      [0.05, 0.425, 0.985],
+      [0.115, 0.42, 1.015],
+      [0.185, 0.3985, 1.03],
+      [0.405, 0.3183, 1.0135]
+    ],
+    "round": [0, 0.03, 0.045, 0.055, 0],
+    "diameter": [0.0286, 0.0222]
+  },
+  "cluster": {
+    "y": 0.513,
+    "z": 1.056,
+    "tilt": 38,
+    "modeled": [0.15408, 0.08592],
+    "width": [85, 200],
+    "height": [50, 125]
+  },
+  "steering": {
+    "yoke": [0.422, 0.957],
+    "rake": 24.5,
+    "tubes": 0.104
+  },
+  "mirror": {
+    "at": [0.36, 0.368, 1.2185],
+    "radius": 0.054
+  },
+  "wheel": {
+    "axle": [0.742, 0.3],
+    "radius": 0.3,
+    "rear": [-0.708, 0.315, 0.315]
+  },
+  "colors": {
+    "Paint": [0.03, 0.033, 0.038],
+    "Panel": [0.02, 0.0205, 0.022]
+  },
+  "trims": {
+    "graphite": {},
+    "red": {
+      "Body.Paint": "#7A0C10FF"
+    },
+    "white": {
+      "Body.Paint": "#B9B7B2FF"
+    }
+  },
+  "dayEyes": 0.42,
+  "duskEyes": 0.95,
+  "nightEyes": {
+    "Body": 1.7,
+    "Cluster": 1.7
+  },
+  "shine": {
+    "day": 0.27,
+    "dusk": 0.9,
+    "night": 0.9
+  }
+}

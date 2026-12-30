@@ -10,7 +10,7 @@ The same `player-web` build ([09 § 9.2](09-architecture.md#92-repository-layout
 | **On-device preview** | Any WebGL2 browser on the LAN | Editor's preview server over HTTP | WebSocket | P1 |
 | **Web export** | Any static web server | Exported files | None (or the external data feed) | P1 |
 
-Running Play in an iframe isolates prototype crashes and GPU context loss from the editor UI. If the player stops responding (no `pong` within 2 s), the editor shows "Prototype stopped responding" with a **Restart** button.
+Running Play in an iframe isolates prototype crashes and GPU context loss from the editor UI. If the player stops responding (no `pong` within 2 s; within 8 s for the first ten seconds of a run, while pictures, models and environments are prepared), the editor shows "Prototype stopped responding" with a **Restart** button.
 
 **The Play iframe.** The editor creates `<iframe sandbox="allow-scripts" src="play.html">` (no `allow-same-origin`, so the page has an opaque origin and cannot read the editor or the project). Before the protocol starts:
 
@@ -52,7 +52,7 @@ The editor↔player protocol is the same over MessageChannel and WebSocket. On W
 ### Handshake
 
 1. Player → `hello` `{ protocol: 1, player: "1.0.0", capabilities: { webgl2, maxTextureSize, renderer, dpr, screen: [w, h], touch } }`
-2. Editor → `init` `{ bundle | bundleUrl, deviceProfile, startScreen, locale, theme, seed, options: { showTouches, layoutBounds, inspect, perfHud, perf, redrawFlashes }, assets?, engine? }`. `assets` maps asset ids to `{ bytes: ArrayBuffer, mime? }`; the player uses these bytes instead of the bundle's `url` for those assets. `engine: { wasm, font, logic }` (an extension) carries the bytes of the engine's drawing module, its built-in font and its logic module ([09 § 9.4](09-architecture.md#94-rendering-architecture)), which the sandboxed Play page cannot fetch; without it the page uses the files served next to it (device preview, web export). `options.perf` asks for `perf` messages without drawing the HUD. `options.redrawFlashes` outlines each `viewport3d` briefly whenever its 3D scene is redrawn ([07 § 7.15](07-editor-ux.md#715-play-mode)).
+2. Editor → `init` `{ bundle | bundleUrl, deviceProfile, startScreen, locale, theme, seed, options: { showTouches, layoutBounds, inspect, perfHud, perf, redrawFlashes }, assets?, engine? }`. `assets` maps asset ids to `{ bytes: ArrayBuffer, mime? }`; the player uses these bytes instead of the bundle's `url` for those assets. `engine: { wasm, font, logic }` (an extension) carries the bytes of the engine's drawing module, its built-in font and its logic module ([09 § 9.4](09-architecture.md#94-rendering-architecture)), which the sandboxed Play page cannot fetch; without it the page uses the files served next to it (device preview, web export). `options.perf` asks for `perf` messages without drawing the HUD. `options.redrawFlashes` outlines each `viewport3d` briefly whenever its 3D scene is redrawn ([07 § 7.15](07-editor-ux.md#715-play-mode)). `companions: [{ deviceProfile, startScreen }]` (an extension) names further displays of the same vehicle. Each runs the project on its device, in the same frame as the first one: what the prototype writes to its data on one display is on all of them, and so are its theme and language, the editor's edits and controls, and keys. With `bundle` and `assets` of its own such a display runs another project: data fields that both have with the same path and type follow the first display, what either writes to them reaches the other, themes and languages follow where that project has them, and `docPatch`, `docSet`, `docRemove`, `assetChanged`, `dataOverride` and the CAN messages are for the project of `init` only.
 3. Player → `ready` `{ loadMs }`
 
 ### Editor → player
@@ -73,6 +73,9 @@ The editor↔player protocol is the same over MessageChannel and WebSocket. On W
 | `canReplay` | `{ frames: [{ t, id, extended?, data }], speed?, loop? } \| null` | Plays a recording (P1): `t` in ms from its start, `speed` (`1`), `loop` (`false`); `null` stops it |
 | `canSimulate` | `{ message, source, on }` | Turns the simulated bus back on (or off) for one message of the data document named `source` (P1) |
 | `simulate` | `{ on }` | Turns all simulation on or off: signal waves, CSV sequences and the simulated bus (an extension, [05 § 5.9](05-runtime-semantics.md#59-data-simulation)). `init` can carry `simulate: false` to start without it |
+| `vehicle` | `{ displays: [{ matrix, width, height } \| null], light?, closer? } \| null` | The in-vehicle view (an extension, [07 § 7.15](07-editor-ux.md#715-play-mode)): where each display is seen on the page, the first one and then `companions`. `matrix`: nine numbers by rows, from the display's picture (0 to 1 across and down) to CSS px; `width` and `height`: the size its picture is drawn at. `null` instead of a display: it cannot be seen. `light` asks for `displayLight`; `closer`: the key for a closer look is held in the editor. `null`: the flat view |
+| `getPicture` | `{ display, width, height }` | Request the `picture` of a display (an extension) |
+| `getTexts` | `{}` | Request the `texts` of all displays (an extension) |
 | `ping` | `{}` | |
 
 ### Player → editor
@@ -86,6 +89,10 @@ The editor↔player protocol is the same over MessageChannel and WebSocket. On W
 | `perf` | `{ fps, frameP50, frameP95, drawCalls, triangles, textureMB, bindings, nodes? }` once per second, while `perfHud`, `perf` or `inspect` is on |
 | `picked` | `{ nodePath \| null, paths? }` (Inspect mode tap): the top-most node that can be hit, and every node under the tap, top-most first. A tap on a model in a `viewport3d` picks the scene node, or the glTF part as `…/<modelId>#<part>`. |
 | `snapshot` | `{ t, navigators: [{ host, stack }], states: { [instancePath]: { [group]: state } }, values: { [nodePath]: { [prop]: { value, layer } } }, data?: { [dataPath]: value }, overlays?: [{ id, component, path }], feeds?: [{ source, url, state, received }], can?: { seq, frames: [{ seq, t, dir, id, extended, data }], messages: [{ source, name, simulated, silent?, frames }] }, paused?, timeScale?, simulated? }`. `feeds` and `can` are extensions (P1 data feeds and CAN): `can.frames` are the logged frames after `includeCan` (at most 500), `dir` is `sim`, `in` or `out`. |
+| `displayLight` | `{ colors: [[r, g, b]] }`: the mean color of each display, linear, up to 5 times a second while it changes and `vehicle.light` is on (an extension) |
+| `picture` | `{ width, height, pixels }`: the answer to `getPicture`, 4 bytes per px, the first row at the top; 0 × 0 if there is no such display (an extension) |
+| `texts` | `{ displays: [[{ path, text, size, family, quad }]] }`: the answer to `getTexts`, per display the texts that can be seen now. `size`: the font size as drawn, `quad`: the corners of its lines, both in design px (an extension) |
+| `look` | `{ kind: "drag", dx, dy }`, `{ kind: "zoom", delta }`, `{ kind: "reset" }` or `{ kind: "close", display \| null }`: input beside the displays of the in-vehicle view (an extension) |
 | `error` | `{ code, message }` (fatal: the player stopped) |
 | `pong` | `{}` |
 

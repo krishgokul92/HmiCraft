@@ -87,6 +87,11 @@ interface InitCommon {
   /** **Extension.** False: the prototype starts without simulation (`simulate`). */
   simulate?: boolean;
   /**
+   * **Extension.** More displays of the same vehicle (the in-vehicle view of Play): each runs the
+   * project on a device of its own, in the same frame and with the same data as the first one.
+   */
+  companions?: readonly CompanionInit[];
+  /**
    * **Extension.** Asset bytes by asset id. For an asset listed here the player ignores the
    * bundle's `url` and uses an object URL of these bytes; other assets load from their `url`.
    */
@@ -98,6 +103,20 @@ interface InitCommon {
    * (device preview, web export).
    */
   engine?: { wasm: ArrayBuffer; font: ArrayBuffer; logic: ArrayBuffer };
+}
+
+/** A further display (`init.companions`). */
+export interface CompanionInit {
+  deviceProfile: DeviceProfile;
+  /** The screen it shows. */
+  startScreen: string;
+  /**
+   * Another project that this display runs, with its asset bytes; absent: that of `init`. Data fields
+   * with the same path and type have the same values in both. Changes (`docPatch`, `assetChanged`) are
+   * for the project of `init` only.
+   */
+  bundle?: BundleDocument;
+  assets?: Readonly<Record<string, AssetBytes>>;
 }
 
 /** `init`: the bundle inline (in-editor Play) or by URL (device preview). */
@@ -199,6 +218,38 @@ export interface CanSimulatePayload {
 export interface SimulatePayload {
   on: boolean;
 }
+
+/** Where a display is seen in the vehicle (`vehicle`). */
+export interface VehicleDisplay {
+  /** From its picture (0 to 1 across and down) to CSS px of the page, by rows. */
+  matrix: readonly number[];
+  /** Size its picture is drawn at, CSS px. */
+  width: number;
+  height: number;
+}
+
+/**
+ * **Extension.** The in-vehicle view: the displays (the first one, then `init.companions`) as they
+ * are seen in a cabin that the editor draws over the page. Null for a display that cannot be seen.
+ * `null` instead of the message's content: the flat view again.
+ */
+export type VehiclePayload = {
+  displays: readonly (VehicleDisplay | null)[];
+  /** Send `displayLight` while it changes. */
+  light?: boolean;
+  /** The key for a closer look is held in the editor: answer with `look` as if it were held here. */
+  closer?: boolean;
+} | null;
+
+/** **Extension.** Asks for the picture of a display (`picture`), width × height px. */
+export interface GetPicturePayload {
+  display: number;
+  width: number;
+  height: number;
+}
+
+/** **Extension.** Asks for the texts that each display shows now (`texts`). */
+export type GetTextsPayload = Readonly<Record<string, never>>;
 
 export interface SetOptionsPayload extends Partial<PlayOptions> {
   theme?: string;
@@ -350,6 +401,47 @@ export interface FeedStatusPayload {
   sent: number;
 }
 
+/** **Extension.** The mean color of each display, linear red, green and blue, 0 to 1. */
+export interface DisplayLightPayload {
+  colors: readonly (readonly [number, number, number])[];
+}
+
+/** **Extension.** The answer to `getPicture`: 4 bytes per px, the first row at the top. */
+export interface PicturePayload {
+  width: number;
+  height: number;
+  pixels: ArrayBuffer;
+}
+
+/** A text on a display, in design px of its device. */
+export interface ShownText {
+  /** Global node path (05 § 5.17). */
+  path: string;
+  text: string;
+  /** Font size as it is drawn: scaled, and smaller where the text shrinks to its box. */
+  size: number;
+  /** Font family, the project's default font included. */
+  family: string;
+  /** Corners around its lines: top left, top right, bottom right, bottom left. */
+  quad: readonly (readonly [number, number])[];
+}
+
+/** **Extension.** The answer to `getTexts`: the visible texts of each display. */
+export interface TextsPayload {
+  displays: readonly (readonly ShownText[])[];
+}
+
+/**
+ * **Extension.** Input beside the displays of the in-vehicle view: turning the head by dragging
+ * (CSS px), a narrower view with the wheel, straight ahead again with a double click, and a closer
+ * look at a display while a key is held (`close`: which one, null when it ends).
+ */
+export type LookPayload =
+  | { kind: 'drag'; dx: number; dy: number }
+  | { kind: 'zoom'; delta: number }
+  | { kind: 'reset' }
+  | { kind: 'close'; display: number | null };
+
 export interface ErrorPayload {
   code: string;
   message: string;
@@ -374,6 +466,9 @@ export interface EditorMessages {
   setOptions: SetOptionsPayload;
   highlight: HighlightPayload;
   getSnapshot: GetSnapshotPayload;
+  vehicle: VehiclePayload;
+  getPicture: GetPicturePayload;
+  getTexts: GetTextsPayload;
   ping: EmptyPayload;
 }
 
@@ -390,6 +485,10 @@ export interface PlayerMessages {
   perf: PerfPayload;
   picked: PickedPayload;
   snapshot: SnapshotPayload;
+  displayLight: DisplayLightPayload;
+  picture: PicturePayload;
+  texts: TextsPayload;
+  look: LookPayload;
   error: ErrorPayload;
   pong: EmptyPayload;
 }
@@ -413,6 +512,9 @@ export const EDITOR_MESSAGE_TYPES: readonly EditorMessageType[] = [
   'setOptions',
   'highlight',
   'getSnapshot',
+  'vehicle',
+  'getPicture',
+  'getTexts',
   'ping',
 ];
 
@@ -425,6 +527,10 @@ export const PLAYER_MESSAGE_TYPES: readonly PlayerMessageType[] = [
   'perf',
   'picked',
   'snapshot',
+  'displayLight',
+  'picture',
+  'texts',
+  'look',
   'error',
   'pong',
 ];

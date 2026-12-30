@@ -118,6 +118,14 @@ function withoutFeed(data: JsonDoc): JsonDoc {
   return rest;
 }
 
+/** A bundle without any feed: the other project on a display of the vehicle takes the data of this one. */
+export function bundleWithoutFeeds(bundle: BundleDocument): BundleDocument {
+  const documents = (bundle.documents as unknown as readonly JsonDoc[]).map((d) =>
+    d['format'] === 'hmicraft.data' ? withoutFeed(d) : d,
+  );
+  return { ...bundle, documents: documents as unknown as BundleDocument['documents'] };
+}
+
 /**
  * The feeds of one run of the prototype, as they were at its start: the player gets those the
  * user allowed, and does not hear of any other.

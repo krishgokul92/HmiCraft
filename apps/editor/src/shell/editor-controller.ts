@@ -22,7 +22,8 @@ import type { CanvasActions } from '../canvas/controller';
 import { createEnginePlayer, nativeLogicReady } from '../canvas/native-logic';
 import type { PlayerAttach } from '../play/PlayView';
 import { feedAllowed, useFeedConsent, waitingFeeds } from '../play/feed-consent';
-import { assetBytesOf, createPlayAttach } from '../play/play-session';
+import { createPlayAttach } from '../play/play-session';
+import { assetBytesOf } from '../project/asset-bytes';
 import { WebExporter } from '../export/exporter';
 import { NativeDeployer } from '../export/native-deploy';
 import { AGENT_LABEL } from '../agent/edits';
@@ -35,6 +36,9 @@ import { userNotes } from '../agent/user-notes';
 import { version as editorVersion } from '../../package.json';
 import { DevicePreview } from '../preview/device-preview';
 import type { TokenUsageRow } from '../panels/TokenEditor';
+import { useFindings, vehicleProblems } from '../vehicle/findings';
+import { createVehicleHost, viewKey, type VehicleHost } from '../vehicle/vehicle-host';
+import { useVehicle } from '../vehicle/vehicle-store';
 import type { BehaviorConfig, BehaviorName } from '../panels/BehaviorsSection';
 import type { TriggerSources } from '../panels/TriggersPanel';
 import type { ExprServices } from '../ui/ExprInput';
@@ -79,6 +83,7 @@ import { useProjectSettings } from '../state/settings-request';
 import { ThumbnailWriter } from '../project/thumbnail';
 import type { ProjectSession, RecoveryCandidate, SaveResult } from '../project/session';
 import { TOOL_KEYS, useEditor } from '../state/editor-store';
+import { usePlay } from '../state/play-store';
 import { useDataSelection } from '../state/data-selection';
 import { ProjectFollower } from '../state/follow-project';
 import { recordingNow } from '../state/recording';
@@ -137,6 +142,8 @@ export class EditorController
   private validateTimer: ReturnType<typeof setTimeout> | null = null;
   /** Mounts a Play run into the Play tab (07 § 7.15). */
   readonly playAttach: PlayerAttach;
+  /** The in-vehicle view of Play (07 § 7.15). */
+  readonly vehicle: VehicleHost;
   /** On-device preview (08 § 8.4); stops when the project closes. */
   readonly preview: DevicePreview;
   /** File → Export prototype… (08 § 8.6). */
@@ -205,7 +212,23 @@ export class EditorController
       // P1 sequences on the design canvas: their first sample (02 § 2.13).
       readDataAsset: (asset) => this.readDataText(asset.id),
     };
+    this.vehicle = createVehicleHost({
+      store: () => this.store,
+      device: this.device,
+      platform: session.platform,
+      root: session.root,
+      projectName: () => this.projectName(),
+      readAsset: async (assetDoc) => {
+        const bytes = await this.session.platform.fs.readBinary(
+          joinPath(this.session.root, this.assetFilePath(assetDoc)),
+        );
+        return new Uint8Array(bytes).buffer;
+      },
+      toast: (message, kind) => useEditor.getState().toast(message, kind),
+    });
     this.playAttach = createPlayAttach({
+      vehicle: (startScreen) => this.vehicle.run(startScreen),
+      otherProject: (folder) => this.vehicle.otherProject(folder),
       // P1 feeds: the desktop app serves the Play page with its own CSP (09 § 9.7).
       ...(session.platform.playPage
         ? { playPage: (feeds: readonly string[]) => session.platform.playPage!(feeds) }
@@ -275,6 +298,7 @@ export class EditorController
       { store, deps: this.engineDeps, device: this.device },
       () => this.startDocId(),
     );
+    this.disposers.push(() => this.vehicle.dispose());
     this.disposers.push(() => this.thumbnail.dispose());
     this.disposers.push(() => this.agent.dispose());
     this.disposers.push(() => this.chat.dispose());
@@ -282,6 +306,7 @@ export class EditorController
     this.disposers.push(() => this.preview.dispose());
     const views = new ProjectFollower(store);
     this.disposers.push(
+      useFindings.subscribe(() => this.scheduleValidate()),
       store.subscribe((change) => {
         views.changed(change);
         useEditor.getState().bump();
@@ -434,7 +459,11 @@ export class EditorController
     this.validateTimer = null;
     // The State map's own checks (07 § 7.22) join the model's.
     const map = mapModelOf(this.store, useEditor.getState().revision);
-    useEditor.getState().setProblems(sortProblems([...this.store.validate(), ...map.problems]));
+    // And what the in-vehicle view found (07 § 7.15).
+    const seen = vehicleProblems(this.store, () => viewKey(this.vehicle.plan()));
+    useEditor
+      .getState()
+      .setProblems(sortProblems([...this.store.validate(), ...map.problems, ...seen]));
   }
 
   /** HmiCraft asks something that comes before saving. */
@@ -725,6 +754,11 @@ export class EditorController
         return;
       }
       case 'project':
+        if (problem?.code.startsWith('vehicle.')) {
+          useVehicle.getState().set({ on: true, panel: true });
+          if (usePlay.getState().status === 'stopped') usePlay.getState().start(null);
+          return;
+        }
         useProjectSettings.getState().show(settingsTabOf(pointer));
         return;
     }

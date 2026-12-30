@@ -1,0 +1,55 @@
+{
+  "vehicle": "three-wheeler",
+  "kind": "cycle",
+  "about": "Meters and degrees. x: to the right from the middle, y: forward from the eyes of an average driver, z: up from the road. Middle values of the side views of three electric passenger three-wheelers by their makers (wheelbases of 2000, 2039 and 2073 mm), with the perspective taken out by the size of the tires. Two of them show a driver: eyes 361 and 346 mm behind the ends of the handlebar and 481 and 462 mm above them, 1533 and 1531 mm above the road. Handlebar 1050, 1071 and 1048 mm above the road, seat 829, 871 and 820 mm, lower edge of the windshield 1173, 1236 and 1161 mm. The place of the display is chosen: in the dashboard behind the handlebar, below the view of the road. Short and tall as for the motorcycle.",
+  "driver": { "x": 0, "eye": [0, 1.532], "short": [0.038, 1.494], "tall": [-0.038, 1.57] },
+  "passenger": { "x": -0.3, "eye": [-0.78, 1.47] },
+  "look": {
+    "driver": { "to": [0, 0.8, 1.165], "fov": 64 },
+    "passenger": { "to": [0.05, 0.45, 1.16], "fov": 52 }
+  },
+  "hip": [-0.195, 0.93],
+  "grip": { "center": [0.29, 0.367, 1.052], "length": 0.127 },
+  "bar": {
+    "points": [
+      [0, 0.417, 1.056],
+      [0.12, 0.396, 1.056],
+      [0.36, 0.355, 1.05]
+    ],
+    "round": [0, 0.05, 0],
+    "diameter": [0.0222, 0.0222]
+  },
+  "cluster": {
+    "y": 0.64,
+    "z": 1.17,
+    "tilt": 27,
+    "leans": [-3, 12],
+    "modeled": [0.15408, 0.08592],
+    "width": [85, 200],
+    "height": [50, 125]
+  },
+  "steering": { "yoke": [0.45, 1.0], "rake": 16, "tubes": 0 },
+  "mirror": { "at": [0.7, 0.511, 1.413], "radius": 0.075 },
+  "wheel": { "axle": [0.945, 0.25], "radius": 0.25, "rear": [-1.095, 0.25, 0.25], "track": 0.575 },
+  "body": { "floor": 0.42, "seat": 0.829, "post": -0.2, "roof": 1.79 },
+  "colors": {
+    "Paint": [0.48, 0.235, 0.014],
+    "Panel": [0.055, 0.056, 0.06],
+    "Plastic": [0.03, 0.0305, 0.033],
+    "Rubber": [0.021, 0.0215, 0.0225],
+    "Leather": [0.04, 0.041, 0.045],
+    "Liner": [0.26, 0.262, 0.27],
+    "Mat": [0.03, 0.031, 0.033],
+    "Bar": [0.024, 0.025, 0.027],
+    "Key": [0.03, 0.031, 0.034]
+  },
+  "trims": {
+    "yellow": {},
+    "green": { "Body.Paint": "#1D5638FF" },
+    "white": { "Body.Paint": "#C0BEB8FF" }
+  },
+  "dayEyes": 0.55,
+  "duskEyes": 1.4,
+  "nightEyes": { "Body": 2.4, "Cluster": 2.4 },
+  "shine": { "day": 0.3, "dusk": 0.9, "night": 0.9 }
+}

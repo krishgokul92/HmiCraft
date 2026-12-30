@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/krishgokul92/HmiCraft/releases/latest">Download for Windows</a> ·
-  <a href="CHANGELOG.md">What's new in 1.0.1</a> ·
+  <a href="CHANGELOG.md">What's new in 1.1.0</a> ·
   <a href="Docs/spec/README.md">Specification</a> ·
   <a href="LICENSE">License</a>
 </p>
@@ -45,10 +45,32 @@ Instrument clusters designed in HmiCraft and drawn by its engine:
   <img src="Docs/images/sport-cluster.webp" alt="The sport cluster template" width="840">
 </p>
 
+## In a vehicle
+
+Play shows your running screens inside a vehicle of real size, from the driver's or the passenger's
+seat, by day, at dusk and at night: in a sedan, an SUV, a coupe, on a motorcycle, a scooter or in a
+three-wheeler. Two of the clusters from above and two templates, running in Play:
+
+<p align="center">
+  <img src="Docs/images/vehicle-suv.webp" alt="The Alpenglow cluster and center screen in an SUV by day, from the driver's eyes" width="840">
+</p>
+<p align="center">
+  <img src="Docs/images/vehicle-coupe-night.webp" alt="The Caldera cluster and center screen in a coupe at night" width="840">
+</p>
+<p align="center">
+  <img src="Docs/images/vehicle-motorcycle.webp" alt="The motorcycle dash template on a motorcycle" width="414">
+  <img src="Docs/images/vehicle-three-wheeler.webp" alt="The three-wheeler template in a three-wheeler at dusk" width="414">
+</p>
+
 ## Templates
 
-Ten designed templates come with HmiCraft, ready to play and to make your own. Besides the two
+Twelve designed templates come with HmiCraft, ready to play and to make your own. Besides the two
 clusters above:
+
+<p align="center">
+  <img src="apps/editor/src/home/pictures/templates/compact-cluster.webp" alt="Compact cluster template for a 7 inch display" width="414">
+  <img src="apps/editor/src/home/pictures/templates/three-wheeler.webp" alt="Three-wheeler template" width="414">
+</p>
 
 <p align="center">
   <img src="apps/editor/src/home/pictures/templates/infotainment.webp" alt="Center display template" width="414">
@@ -81,6 +103,12 @@ file, bind its signals, run a simulated bus, watch the frames and replay a log.
 **Add depth.** 3D scenes with glTF models, environment light and a library of cars, road users,
 roads and a driver assistance view.
 
+**See it in the vehicle.** The displays have their real size in millimeters, so the view tells how
+far away they are, how large the letters appear, and what the steering wheel hides, for short,
+average and tall drivers. Type in the seat, wheel and display positions of your own vehicle, use a
+cabin model of your own, or put two projects into one car: the cluster of one team beside the
+center screen of another.
+
 **Try it.** Play inside the editor, preview on a phone or tablet over your network, export to the
 web, or play full screen in a Windows program, HmiCraft Player.
 
@@ -100,10 +128,11 @@ permissions you set. Claude Code can also work on the open project over a local 
 start `hmicraft-editor.exe`. It runs on Windows 10 and 11 and needs no installer. The program is
 not signed yet, so the first time Windows asks: choose _More info_, then _Run anyway_.
 
-**Start a project.** The start page has ten designed templates that work in Play from the first
-minute (clusters, a center display, a head-up display, a motorcycle dash, an e-bike display, a
-phone app, a machine panel, a thermostat and a charging station) and six short lessons. The
-[Drive Demo tutorial](Docs/tutorial/drive-demo.md) builds a complete sample step by step.
+**Start a project.** The start page has twelve designed templates that work in Play from the first
+minute (clusters, a center display, a head-up display, a motorcycle dash, displays for an e-bike
+and a three-wheeler, a phone app, a machine panel, a thermostat and a charging station) and six
+short lessons. The [Drive Demo tutorial](Docs/tutorial/drive-demo.md) builds a complete sample step
+by step, and [another one](Docs/tutorial/in-vehicle-view.md) puts your screens into a vehicle.
 
 ## Claude in HmiCraft
 
@@ -125,6 +154,9 @@ Every edit Claude makes is one Undo step, and nothing is saved until you save.
 - **Kits are proven on Windows.** Each kind of kit is built and checked against its reference
   frames on Windows. No QNX or Android device has run one yet; the kit's `--check` is how a team
   proves it on theirs.
+- **The vehicles are a design aid.** Their numbers were measured on real vehicles
+  ([sources](Docs/plans/in-vehicle-view.md#14-sources)), but they are no certain model, and what the
+  view says is no proof for an approval.
 - **Not for safety functions.** HmiCraft has no functional-safety process. Use it for content
   without a safety rating (QM).
 - **Your work stays yours.** Projects are plain files in your folders. No account, no tracking,
@@ -135,14 +167,14 @@ Every edit Claude makes is one Undo step, and nothing is saved until you save.
 
 | Check                           | What it proves                                                                                                                                      |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit tests (`pnpm test`)        | The packages and the editor do what their tests say: 3,993 tests                                                                                    |
+| Unit tests (`pnpm test`)        | The packages and the editor do what their tests say: 4,206 tests                                                                                    |
 | Behavior tests                  | The engine's logic gives the answers the specification asks for                                                                                     |
 | Golden pictures (`pnpm golden`) | The engine's pictures have not changed                                                                                                              |
 | Outside check                   | The engine agrees with programs other people wrote: a browser's layout, text and colors, JavaScript's number and plural rules, a second PNG library |
 | Kit check                       | A deployed kit is complete, builds by itself and draws its reference frames                                                                         |
 | Desktop smoke test              | The built app starts, opens, plays, saves, previews and deploys                                                                                     |
 
-All of them pass for 1.0.1 ([status](Docs/acceptance/v1-status.md)).
+All of them pass for 1.1.0 ([status](Docs/acceptance/v1-status.md)).
 
 ## Build from source
 
@@ -191,9 +223,10 @@ packages/               Schema, expressions, model, the engine as WebAssembly, t
                         library and templates, deploy
 conformance/            Behavior tests and golden pictures
 samples/drive-demo/     The Drive Demo sample
+samples/own-cabin/      An example of a cabin model for the in-vehicle view
 Docs/spec/              The specification
 Docs/acceptance/        Release status, traceability, performance
-tools/                  Golden pictures, acceptance, performance, 3D models
+tools/                  Golden pictures, acceptance, performance, 3D models, the cabins
 ```
 
 ## License

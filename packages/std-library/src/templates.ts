@@ -20,10 +20,12 @@ export type EmptyTemplateId = 'blank' | 'cluster' | 'center' | 'phone' | 'indust
 export type StarterId =
   | 'ev-cluster'
   | 'sport-cluster'
+  | 'compact-cluster'
   | 'infotainment'
   | 'hud'
   | 'motorcycle'
   | 'ebike'
+  | 'three-wheeler'
   | 'companion-app'
   | 'machine-panel'
   | 'thermostat'
@@ -56,7 +58,7 @@ export interface TemplateDevice {
 /** The groups of designed starters, in the order of the start page's filter (07 § 7.2). */
 export const STARTER_GROUPS = [
   { id: 'car', title: 'Car' },
-  { id: 'two-wheels', title: 'Two wheels' },
+  { id: 'two-wheels', title: 'Two and three wheels' },
   { id: 'home-industry', title: 'Home and industry' },
 ] as const;
 
@@ -74,6 +76,8 @@ export interface Template {
   /** Starters and lessons: a short name and one or two sentences for their card. */
   title?: string;
   about?: string;
+  /** Starters: the vehicle that the in-vehicle view of Play shows at first (07 § 7.15). Default: a sedan. */
+  vehicle?: 'motorcycle' | 'three-wheeler';
 }
 
 /** Device limits by kind of hardware (02 § 2.15). */
@@ -116,6 +120,7 @@ const starter = (
   device: TemplateDevice,
   defaultTheme: 'day' | 'night',
   about: string,
+  vehicle?: Template['vehicle'],
 ): Template => ({
   id,
   label: `${title} ${device.width}×${device.height}`,
@@ -125,6 +130,7 @@ const starter = (
   group,
   title,
   about,
+  ...(vehicle === undefined ? {} : { vehicle }),
 });
 
 const lesson = (
@@ -268,6 +274,14 @@ const STARTERS: readonly Template[] = [
     'Two dials for a petrol car: revs with a shift light and red line, speed, gear, fuel and oil.',
   ),
   starter(
+    'compact-cluster',
+    'car',
+    'Compact cluster',
+    embedded('dev_cluster', 'Instrument cluster', 1024, 600, LIMITS.small),
+    'night',
+    'For a small 7 inch display: revs along one wide arc, speed, fuel and range, and a card to tap.',
+  ),
+  starter(
     'infotainment',
     'car',
     'Center display',
@@ -311,6 +325,7 @@ const STARTERS: readonly Template[] = [
     embedded('dev_moto', 'Motorcycle display', 800, 480, LIMITS.small),
     'night',
     'A rev bar over the top, speed and gear in the middle, riding mode, fuel and trip.',
+    'motorcycle',
   ),
   starter(
     'ebike',
@@ -319,6 +334,15 @@ const STARTERS: readonly Template[] = [
     embedded('dev_ebike', 'E-bike display', 480, 800, LIMITS.small),
     'day',
     'Speed, battery and range in daylight, and five assist levels you change with plus and minus.',
+  ),
+  starter(
+    'three-wheeler',
+    'two-wheels',
+    'Three-wheeler',
+    embedded('dev_three', 'Three-wheeler display', 800, 480, LIMITS.small),
+    'night',
+    'Speed on a thick ring, battery and range, forward, neutral and reverse, and a fare meter.',
+    'three-wheeler',
   ),
   starter(
     'machine-panel',
@@ -541,6 +565,7 @@ function contentFiles(
         defaultTheme: t.defaultTheme,
         deviceProfiles: [deviceProfile(t)],
         activeDeviceProfile: t.device.id,
+        ...(t.vehicle === undefined ? {} : { settings: { vehicleView: { vehicle: t.vehicle } } }),
       },
     },
   ];

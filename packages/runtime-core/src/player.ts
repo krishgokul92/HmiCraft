@@ -240,6 +240,9 @@ export interface PlayerSnapshot {
   timeScale: number;
   /** False without simulation (`simulate`): signals have no value until something gives them one. */
   simulated: boolean;
+  /** Theme and language as they are now: the prototype can change them. */
+  theme?: string;
+  locale?: string;
   /**
    * Active glTF clips (05 § 5.12) by `model` node path, oldest first; only models that have
    * some. Absent when no model plays a clip.
@@ -402,6 +405,14 @@ export interface Player {
   onTrace(fn: (entry: TraceEntry) => void): () => void;
   /** Console entries: runtime errors and warnings, and the `log` action (05 § 5.14). */
   onLog(fn: (entry: LogEntry) => void): () => void;
+  /** What the project writes to its data (`setData`): the path and the stored value. Play mode. */
+  onWrite(fn: (path: string, value: unknown) => void): () => void;
+  /**
+   * What another player of the same project wrote (`onWrite`), e.g. that of the center screen next
+   * to this cluster: written in the next step as if this project had done it, without telling this
+   * player's own listeners, feeds and CAN bus again. Play mode.
+   */
+  writeData(path: string, value: unknown): void;
   /** `setTheme` / `setLocale` from the host (08 § 8.3 `setOptions`), same as the actions. */
   setTheme(theme: string): void;
   setLocale(locale: string): void;

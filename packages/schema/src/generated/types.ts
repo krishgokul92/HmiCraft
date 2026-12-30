@@ -803,6 +803,7 @@ export interface ProjectSettings {
     [k: string]: string[];
   };
   randomSeed?: number;
+  vehicleView?: VehicleView;
 }
 /**
  * Navigation/overlay transition (03 § 3.6). Missing fields come from project.settings.defaultPageTransition.
@@ -836,6 +837,106 @@ export interface SpringEasing {
     damping?: number;
     mass?: number;
   };
+}
+/**
+ * The in-vehicle view of Play (07 § 7.15). Only the editor uses it.
+ *
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "VehicleView".
+ */
+export interface VehicleView {
+  /**
+   * The vehicle: `sedan`, `suv`, `coupe`, `motorcycle`, `scooter` or `three-wheeler`, or `own` for the model of `model`. An unknown one is shown as the sedan.
+   */
+  vehicle: string;
+  /**
+   * The side the driver sits on; default `left`.
+   */
+  steering?: 'left' | 'right';
+  cluster?: VehicleViewDisplay;
+  /**
+   * `null`: the vehicle has no center screen. A vehicle with a handlebar does not show it.
+   */
+  center?: VehicleViewDisplay | null;
+  /**
+   * Where things are in a vehicle of one's own, by the kind of vehicle. Absent: as measured for the vehicle.
+   */
+  numbers?: {
+    car?: VehicleViewPlaces;
+    handlebar?: VehicleViewPlaces;
+    own?: VehicleViewPlaces;
+  };
+  /**
+   * A cabin model of one's own in the project folder: a GLB in `design/cabin/`.
+   */
+  model?: string;
+}
+/**
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "VehicleViewDisplay".
+ */
+export interface VehicleViewDisplay {
+  /**
+   * The screen it shows; `null`: it is there, but off.
+   */
+  screen: ScreenId | null;
+  /**
+   * The folder of the project the screen belongs to, from this project's folder (`../Center display`); absent: this project.
+   */
+  project?: string;
+  /**
+   * Visible width, mm.
+   */
+  width: number;
+  /**
+   * Visible height, mm.
+   */
+  height: number;
+}
+/**
+ * From the eyes of an average driver to the middle of each, mm and degrees.
+ *
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "VehicleViewPlaces".
+ */
+export interface VehicleViewPlaces {
+  cluster: {
+    /**
+     * Forward.
+     */
+    ahead: number;
+    /**
+     * Down.
+     */
+    below: number;
+    /**
+     * How far the upper edge leans forward.
+     */
+    tilt: number;
+  };
+  wheel?: {
+    ahead: number;
+    below: number;
+    tilt: number;
+    diameter: number;
+  };
+  center?: {
+    ahead: number;
+    below: number;
+    /**
+     * Toward the middle of the car.
+     */
+    side: number;
+    tilt: number;
+    /**
+     * Turned toward the driver.
+     */
+    turn: number;
+  };
+  /**
+   * How far the seat back leans, degrees; it says where the eyes are above the seat reference point. Default 25.
+   */
+  seatBack?: number;
 }
 /**
  * screens/** /*.screen.json (02 § 2.1, 04 § 4.3.2)

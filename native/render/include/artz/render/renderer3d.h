@@ -3,6 +3,7 @@
  * Draws 3D scenes into textures (05 § 5.12): realistic materials lit by lamps and by an
  * environment, with shadows, soft edges, bloom, tone mapping and the display's color curve.
  */
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -18,6 +19,13 @@ namespace artz::render {
 struct SectionBytes {
   const uint8_t* bytes = nullptr;
   size_t size = 0;
+};
+
+/** A stored layer of light and its color; above 1 is allowed. */
+struct LightLayer {
+  /** From `Renderer3D::addLight`. */
+  uint32_t light = 0;
+  std::array<float, 3> color{1, 1, 1};
 };
 
 struct FrameStats3D {
@@ -57,6 +65,19 @@ class Renderer3D {
   /** Uploads an image for `MaterialOverride::baseColorMap`. 0 if it is damaged. */
   uint32_t addColorMap(const SectionBytes& picture);
   void removeColorMap(uint32_t number);
+
+  /**
+   * Uploads light that was calculated ahead: width × height px of 4 bytes, sRGB, the first row at
+   * the top of the texture coordinates. 0 without memory or for a size that makes no sense.
+   */
+  uint32_t addLight(int width, int height, const uint8_t* rgba);
+  void removeLight(uint32_t number);
+  /**
+   * Adds the layers up in one texture for `MaterialOverride::emissiveMap`: into `map`, or a new one
+   * for 0. Returns its number, or 0 if it cannot be made.
+   */
+  uint32_t mixLight(uint32_t map, int width, int height, const std::vector<LightLayer>& layers);
+  void removeLightMap(uint32_t number);
 
   /** Makes the shader programs a view needs, so that its first frame does not have to. */
   void prepare(const View3D& view);

@@ -1,0 +1,60 @@
+{
+  "vehicle": "suv",
+  "about": "Meters and degrees. x: to the right from the middle of the car. y (forward) and z (up) are those of the sedan's dashboard, so the shapes of its parts can be used. Wheel, windshield and roof are the middle values of five SUVs measured for US crash tests (NHTSA Q20190305, M20150210, M20215800, FA0201 and report 8806-NCAP-20). The height of the seat above the floor (330 mm) is an estimate.",
+  "driver": { "x": -0.38, "eye": [0.021, 0.903], "short": [0.056, 0.865], "tall": [-0.064, 0.941] },
+  "passenger": { "x": 0.38, "eye": [0.021, 0.903] },
+  "rear": { "x": 0, "eye": [-0.8, 0.96] },
+  "look": {
+    "driver": { "to": [-0.315, 0.621, 0.753], "fov": 52 },
+    "passenger": { "to": [-0.125, 0.621, 0.633], "fov": 56 }
+  },
+  "hip": [0.089, 0.276],
+  "floor": -0.054,
+  "wheel": { "y": 0.376, "z": 0.636, "tilt": 24.5, "diameter": 0.376, "rim": 0.031 },
+  "cluster": { "y": 0.688, "z": 0.628, "tilt": 17, "width": [100, 340], "height": [55, 130] },
+  "center": {
+    "x": 0.0,
+    "y": 0.548,
+    "z": 0.739,
+    "tilt": 9,
+    "yaw": 7,
+    "modeled": [0.3313, 0.2071],
+    "width": [130, 350],
+    "height": [70, 220]
+  },
+  "windshield": { "angle": 28.8, "through": [0.734, 0.963], "cowl": [1.1, 0.76] },
+  "header": [0.395, 1.118],
+  "mirror": { "at": [0.95, 0.8, 0.877], "turn": 20, "half": [0.106, 0.088] },
+  "roof": 1.233,
+  "halfWidth": 0.78,
+  "shape": {
+    "front": 0.6,
+    "brow": [0.33, 0.128, 0.03, 0, 1.4],
+    "seams": [0.66, 0.5],
+    "groove": 0.58,
+    "band": "Wood"
+  },
+  "colors": {
+    "Lower": [0.31, 0.262, 0.2],
+    "Body": [0.02, 0.043, 0.038],
+    "Thread": [0.5, 0.4, 0.27],
+    "Pad": [0.03, 0.029, 0.028]
+  },
+  "nightEyes": { "Wheel_": 13 },
+  "trims": {
+    "light": {},
+    "dark": {
+      "*.Lower": "#333335FF",
+      "*.Seat": "#2D2D2FFF",
+      "*.SeatMid": "#252527FF",
+      "*.Wood": "#5E5A55FF",
+      "*.Thread": "#9C9C9CFF"
+    },
+    "cognac": {
+      "*.Lower": "#684A37FF",
+      "*.Seat": "#725140FF",
+      "*.SeatMid": "#644636FF",
+      "*.Wood": "#4A3123FF"
+    }
+  }
+}

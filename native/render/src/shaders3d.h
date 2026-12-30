@@ -616,6 +616,16 @@ void main() {
 }
 )";
 
+/** One layer of stored light, in a color of its own (`Renderer3D::mixLight`). */
+inline constexpr const char* kLightLayerFragment = R"(#version 300 es
+precision highp float;
+in vec2 vAt;
+uniform sampler2D uTexture;
+uniform vec3 uColor;
+out vec4 outColor;
+void main() { outColor = vec4(texture(uTexture, vAt).rgb * uColor, 1.0); }
+)";
+
 /** Light to display colors: exposure, tone mapping, sRGB, premultiplied. */
 inline constexpr const char* kOutputFragment = R"(#version 300 es
 precision highp float;
@@ -685,6 +695,10 @@ void main() {
     vec3 bloom = texture(uBloom, vAt).rgb;
     vec3 glow = max(shown(bloom) - shown(vec3(0.0)), 0.0);
     outColor = vec4(shown(rgb + bloom) * a + glow * (1.0 - a), a);
+  } else if (a == 0.0 && c.r + c.g + c.b > 0.0) {
+    // An opening: what its surface mirrors brightens what lies behind the picture.
+    vec3 mirror = shown(c.rgb);
+    outColor = vec4(mirror, max(mirror.r, max(mirror.g, mirror.b)));
   } else {
     outColor = vec4(shown(rgb) * a, a);
   }

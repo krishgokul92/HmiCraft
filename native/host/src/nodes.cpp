@@ -404,7 +404,8 @@ void readView(render::View3D& view, double& renderScale, const Json& o) {
 }
 
 void readOverrides(Node3D& n, const ModelView& model, const Json& props,
-                   const std::function<uint32_t(const std::string&)>& colorMap) {
+                   const std::function<uint32_t(const std::string&)>& colorMap,
+                   const std::function<uint32_t(const std::string&)>& lightMap) {
   n.materials.clear();
   n.parts.clear();
   for (const auto& [key, v] : props.object) {
@@ -437,6 +438,8 @@ void readOverrides(Node3D& n, const ModelView& model, const Json& props,
                                            : artz::ModelAlpha::kOpaque;
       }
       if (param == "baseColorMap") o->baseColorMap = colorMap(v.str());
+      if (param == "emissiveMap" && lightMap != nullptr) o->emissiveMap = lightMap(v.str());
+      if (param == "window") o->window = v.flag(false);
     } else if (family == "part") {
       const uint32_t part = model.findNode(text(name));
       if (part == artz::kModelNone) continue;

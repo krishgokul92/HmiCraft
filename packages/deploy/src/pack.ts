@@ -3,7 +3,7 @@
  * the form the engine uses it. Runs in the editor and in Node; what differs between the two comes
  * from a `DeployHost`. The same project and options always give the same bytes.
  */
-import { deliveredData, type Doc, type ProjectSnapshot } from '@hmicraft/model';
+import { deliveredData, deliveredProject, type Doc, type ProjectSnapshot } from '@hmicraft/model';
 
 import { prepareAsset } from './assets';
 import { writeData } from './data';
@@ -204,8 +204,9 @@ class Packer {
     return out.finish();
   }
 
-  /** The document as the program gets it: data documents leave some of the editor's behind. */
+  /** The document as the program gets it: project and data documents leave some of the editor's behind. */
   private delivered(doc: Doc): Doc['data'] {
+    if (doc.kind === 'project') return deliveredProject(doc.data);
     if (doc.kind !== 'data') return doc.data;
     const { feeds = false } = this.options;
     return deliveredData(doc.data, { feed: typeof feeds === 'function' ? feeds(doc.id) : feeds });

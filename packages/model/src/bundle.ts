@@ -17,6 +17,16 @@ export interface BundleOptions {
 
 const BUNDLED_KINDS = new Set(['screen', 'component', 'scene3d', 'tokens', 'strings', 'data']);
 
+/** The project as a player gets it: the in-vehicle view of Play is the editor's own (07 § 7.15). */
+export function deliveredProject(project: Doc['data']): Doc['data'] {
+  const settings = project['settings'];
+  if (typeof settings !== 'object' || settings === null || !('vehicleView' in settings)) {
+    return project;
+  }
+  const { vehicleView: _, ...kept } = settings as Record<string, unknown>;
+  return { ...project, settings: kept } as Doc['data'];
+}
+
 /**
  * Builds the player bundle: the project document, every screen, component, scene, tokens,
  * strings and data document (sorted by path), and every asset with its URL, meta and hash.
@@ -39,7 +49,7 @@ export function buildBundle(snapshot: ProjectSnapshot, options: BundleOptions): 
   return {
     format: 'hmicraft.bundle',
     formatVersion: 1,
-    project: project.data,
+    project: deliveredProject(project.data),
     documents,
     assets,
   } as unknown as BundleDocument;

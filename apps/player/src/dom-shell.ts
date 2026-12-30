@@ -16,8 +16,10 @@ import {
   type Codec,
   type Logger,
   type PerfPayload,
+  type PicturePayload,
   type PlayOptions,
   type PortLike,
+  type VehicleDisplay,
 } from '@hmicraft/protocol';
 import type { InputEvent, Quad } from '@hmicraft/runtime-core';
 import type { DeviceProfile } from '@hmicraft/schema';
@@ -28,6 +30,7 @@ import { browserFeeds } from './feeds';
 import { HOST_KEY_MESSAGE, HOST_KEYS } from './connect';
 import { clampDt, fitDevice, insideFit, viewToDesign, wheelPixels, type Fit } from './fit';
 import { fitScaled, visiblePart, type Rect, type ScaleMode } from './scale';
+import { cssMatrix, displayAt, lightChanged, meanLight, usableDisplay } from './vehicle';
 import { PLAYER_VERSION } from './version';
 import {
   PlayerSession,
@@ -80,6 +83,8 @@ export interface PlayerShell {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const LETTERBOX = '#000000';
+/** How often the light of the displays is measured for the in-vehicle view, ms. */
+const LIGHT_MS = 200;
 /** How long a 3D redraw flash (07 § 7.15) takes to fade out, ms. */
 const FLASH_MS = 400;
 /** Keys whose browser default (focus traversal, scrolling) the prototype's focus replaces (P1). */
@@ -230,6 +235,21 @@ class ShellView implements SessionView {
       this.canvas.style.left = `${(shown?.x ?? fit.x) - fit.x}px`;
       this.canvas.style.top = `${(shown?.y ?? fit.y) - fit.y}px`;
     }
+  }
+
+  /**
+   * In-vehicle view (07 § 7.15): the screen is bent to where its display is seen, with the numbers
+   * of the performance display on it; `null`: it is flat again, `hidden`: it cannot be seen.
+   */
+  seen(display: VehicleDisplay | 'hidden' | null): void {
+    const flat = display === null;
+    Object.assign(this.screen.style, {
+      transform: flat || display === 'hidden' ? '' : cssMatrix(display),
+      transformOrigin: '0 0',
+      visibility: display === 'hidden' ? 'hidden' : '',
+    });
+    const place = flat ? this.root : this.screen;
+    if (this.hud.parentElement !== place) place.append(this.hud);
   }
 
   private canvas: HTMLCanvasElement | null = null;
@@ -419,41 +439,114 @@ export function startPlayer(options: StartPlayerOptions): PlayerShell {
     };
   }
 
-  const view = new ShellView(root);
   /** What the shell needs of either drawing. */
   type PlayBackend = ShellBackend & {
     readonly canvas: HTMLCanvasElement;
     resize(width: number, height: number, resolution: number): void;
     setView(view: { scale: number; x: number; y: number }): void;
   };
-  let backend: PlayBackend | null = null;
-  let device: DeviceProfile | null = null;
-  let fit: Fit = fitDevice(1, 1, 1, 1);
+  /** A display and how it is drawn: the prototype, then the further ones of the in-vehicle view. */
+  interface Stage {
+    view: ShellView;
+    backend: PlayBackend | null;
+    device: DeviceProfile | null;
+    fit: Fit;
+  }
+  const newStage = (): Stage => ({
+    view: new ShellView(root),
+    backend: null,
+    device: null,
+    fit: fitDevice(1, 1, 1, 1),
+  });
+  const main = newStage();
+  const { view } = main;
+  const stages: Stage[] = [main];
+  const stageOf = (display: number): Stage => {
+    while (stages.length <= display) stages.push(newStage());
+    return stages[display] ?? main;
+  };
+  /** Where the displays are seen in the vehicle; null in the flat view. */
+  let vehicle: { displays: (VehicleDisplay | null)[]; light: boolean } | null = null;
   let stageRect = root.getBoundingClientRect();
   let dpr = capabilities.dpr;
   let scaleMode: ScaleMode = options.scaleMode ?? 'fit';
-  const place = (d: DeviceProfile): Rect => {
-    fit = fitScaled(scaleMode, root.clientWidth, root.clientHeight, d.width, d.height);
-    return visiblePart(fit, root.clientWidth, root.clientHeight);
+  /** Sets `fit` and gives the part of the screen that is drawn. */
+  const place = (stage: Stage, d: DeviceProfile): Rect => {
+    if (vehicle !== null) {
+      const seen = vehicle.displays[stages.indexOf(stage)] ?? null;
+      const width = seen?.width ?? 1;
+      const height = seen?.height ?? 1;
+      const scale = Math.max(width / d.width, height / d.height);
+      stage.fit = { scale, x: 0, y: 0, width, height };
+      return { x: 0, y: 0, width, height };
+    }
+    stage.fit = fitScaled(scaleMode, root.clientWidth, root.clientHeight, d.width, d.height);
+    return visiblePart(stage.fit, root.clientWidth, root.clientHeight);
+  };
+
+  const refitStage = (stage: Stage, display: number): void => {
+    const { device: d, backend: b } = stage;
+    // Further displays have no place in the flat view.
+    stage.view.seen(
+      vehicle === null
+        ? display === 0
+          ? null
+          : 'hidden'
+        : (vehicle.displays[display] ?? 'hidden'),
+    );
+    if (d === null) return;
+    const shown = place(stage, d);
+    stage.view.layout(stage.fit, d, shown);
+    if (b === null) return;
+    // The canvas covers the visible part of the screen; the view offset shifts the design.
+    b.resize(shown.width, shown.height, dpr);
+    b.setView({
+      scale: stage.fit.scale,
+      x: stage.fit.x - shown.x,
+      y: stage.fit.y - shown.y,
+    });
   };
 
   const refit = (): void => {
     stageRect = root.getBoundingClientRect();
     dpr = win.devicePixelRatio > 0 ? win.devicePixelRatio : 1;
-    if (!device) return;
-    const shown = place(device);
-    view.layout(fit, device, shown);
-    if (backend) {
-      // The canvas covers the visible part of the screen; the view offset shifts the design.
-      backend.resize(shown.width, shown.height, dpr);
-      backend.setView({ scale: fit.scale, x: fit.x - shown.x, y: fit.y - shown.y });
+    stages.forEach(refitStage);
+  };
+
+  /** The in-vehicle view moved: only what changed its size is drawn anew. */
+  const setVehicle = (payload: unknown): void => {
+    const list =
+      typeof payload === 'object' && payload !== null
+        ? (payload as { displays?: unknown }).displays
+        : null;
+    const before = vehicle;
+    vehicle = Array.isArray(list)
+      ? {
+          displays: list.map(usableDisplay),
+          light: (payload as { light?: unknown }).light === true,
+        }
+      : null;
+    if (vehicle?.light !== true) lastLight = [];
+    const held = vehicle !== null && (payload as { closer?: unknown }).closer === true;
+    if (held !== heldInEditor) {
+      heldInEditor = held;
+      lookCloser(held);
     }
+    stages.forEach((stage, i) => {
+      const now = vehicle?.displays[i] ?? null;
+      const old = before?.displays[i] ?? null;
+      const same =
+        now !== null && old !== null && now.width === old.width && now.height === old.height;
+      if (same) stage.view.seen(now);
+      else refitStage(stage, i);
+    });
   };
 
   const session = new PlayerSession(endpoint, {
-    createBackend: async (d, extras): Promise<ShellBackend> => {
-      device = d;
-      const shown = place(d);
+    createBackend: async (d, extras, display): Promise<ShellBackend> => {
+      const stage = stageOf(display);
+      stage.device = d;
+      const shown = place(stage, d);
       const files = extras.engineFiles ?? options.engine;
       if (files === undefined) throw new Error('This page has no engine files');
       const common = {
@@ -468,12 +561,12 @@ export function startPlayer(options: StartPlayerOptions): PlayerShell {
         ...common,
         files: { wasm: files.wasm, font: files.font },
       });
-      backend = b;
-      view.mountCanvas(b.canvas);
+      stage.backend = b;
+      stage.view.mountCanvas(b.canvas);
       refit();
       const dispose = b.dispose.bind(b);
       b.dispose = () => {
-        if (backend === b) backend = null;
+        if (stage.backend === b) stage.backend = null;
         dispose();
       };
       return b;
@@ -514,21 +607,84 @@ export function startPlayer(options: StartPlayerOptions): PlayerShell {
     },
     feeds: browserFeeds(win),
     view,
+    companionView: (display) => stageOf(display).view,
+    vehicle: setVehicle,
+    picture: (display, width, height) => pictureOf(display, width, height),
     survivesDisconnect: options.keepAlive === true,
   });
 
+  /** The picture of a display at another size than it is shown at (`getPicture`). */
+  const pictureOf = (display: number, width: number, height: number): PicturePayload | null => {
+    const stage = stages[display];
+    const w = Math.round(Math.min(4096, Math.max(1, width)));
+    const h = Math.round(Math.min(4096, Math.max(1, height)));
+    const { backend: b, device: d } = stage ?? {};
+    const canvas = doc.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const paint = canvas.getContext('2d', { willReadFrequently: true });
+    if (!stage || !b || !d || paint === null) return null;
+    b.resize(w, h, 1);
+    b.setView({ scale: Math.max(w / d.width, h / d.height), x: 0, y: 0 });
+    session.frame(0);
+    paint.drawImage(b.canvas, 0, 0, w, h);
+    const pixels = paint.getImageData(0, 0, w, h).data.slice().buffer;
+    refitStage(stage, display);
+    session.frame(0);
+    return { width: w, height: h, pixels };
+  };
+
+  // ---- the light of the displays on the cabin around them (`displayLight`)
+  let lastLight: (readonly [number, number, number])[] = [];
+  let lightAt = -Infinity;
+  const probe = doc.createElement('canvas');
+  probe.width = 48;
+  probe.height = 24;
+  const probing = probe.getContext('2d', { willReadFrequently: true });
+  /** Right after a frame, while the pictures are still there. */
+  const measureLight = (t: number): void => {
+    if (vehicle?.light !== true || probing === null || t - lightAt < LIGHT_MS) return;
+    lightAt = t;
+    const colors = vehicle.displays.map((_, i): readonly [number, number, number] => {
+      const canvas = stages[i]?.backend?.canvas;
+      if (canvas === undefined || canvas.width < 2 || canvas.height < 2) return [0, 0, 0];
+      probing.drawImage(canvas, 0, 0, probe.width, probe.height);
+      return meanLight(probing.getImageData(0, 0, probe.width, probe.height).data);
+    });
+    if (!lightChanged(lastLight, colors)) return;
+    lastLight = colors;
+    endpoint.displayLight({ colors });
+  };
+
   // ---- input (05 § 5.7): viewport px → root design px, with pointer capture.
-  const active = new Set<number>();
-  const toDesign = (e: { clientX: number; clientY: number }): [number, number] => {
+  /** Pointers that are down, and the display each went down on. */
+  const active = new Map<number, number>();
+  /** Where a point of the page is on a display: on `display`, or on the one under it. */
+  const locate = (
+    e: { clientX: number; clientY: number },
+    display?: number,
+  ): { display: number; x: number; y: number } | null => {
     const vx = e.clientX - stageRect.left;
     const vy = e.clientY - stageRect.top;
-    return viewToDesign(fit, vx, vy);
+    if (vehicle === null) {
+      if (display === undefined && !insideFit(main.fit, vx, vy)) return null;
+      const [x, y] = viewToDesign(main.fit, vx, vy);
+      return { display: 0, x, y };
+    }
+    const only = vehicle.displays.map((d, i) =>
+      display === undefined || i === display ? d : null,
+    );
+    const at = displayAt(only, vx, vy, display !== undefined);
+    const d = at === null ? null : stages[at.display]?.device;
+    if (at === null || !d) return null;
+    return { display: at.display, x: at.u * d.width, y: at.v * d.height };
   };
   const pointer = (
     type: 'pointerDown' | 'pointerMove' | 'pointerUp' | 'pointerCancel',
     e: PointerEvent,
+    at: { display: number; x: number; y: number },
   ): void => {
-    const [x, y] = toDesign(e);
+    const { x, y } = at;
     const ev: InputEvent = { type, x, y, t: e.timeStamp, pointerId: e.pointerId };
     // P1: hover needs the pointer type (mouse and pen hover); mouse pan the button and modifiers.
     const pt = e.pointerType;
@@ -540,15 +696,23 @@ export function startPlayer(options: StartPlayerOptions): PlayerShell {
       if (e.altKey) ev.altKey = true;
       if (e.metaKey) ev.metaKey = true;
     }
-    session.input(ev);
+    session.input(ev, at.display);
+  };
+  // ---- looking around in the vehicle: beside the displays, or anywhere with the right button.
+  let turning: { id: number; x: number; y: number } | null = null;
+  let lastPoint = { clientX: 0, clientY: 0 };
+  let hovered: number | null = null;
+  const leave = (e: PointerEvent): void => {
+    if (hovered === null) return;
+    session.input({ type: 'pointerLeave', t: e.timeStamp, pointerId: e.pointerId }, hovered);
+    hovered = null;
   };
   const onPointerDown = (e: PointerEvent): void => {
     // Primary, middle and secondary buttons (P1 mouse pan); the runtime presses only with the
     // primary one. Back/forward mouse buttons are left to the browser.
-    if (!device || e.button > 2) return;
-    const vx = e.clientX - stageRect.left;
-    const vy = e.clientY - stageRect.top;
-    if (!insideFit(fit, vx, vy)) return;
+    if (!main.device || e.button > 2) return;
+    const at = vehicle !== null && e.button === 2 ? null : locate(e);
+    if (at === null && vehicle === null) return;
     e.preventDefault();
     win.focus();
     try {
@@ -556,50 +720,95 @@ export function startPlayer(options: StartPlayerOptions): PlayerShell {
     } catch {
       // Capture can fail for synthetic events; input still works inside the iframe.
     }
-    active.add(e.pointerId);
-    view.touch(e.pointerId, vx, vy);
-    pointer('pointerDown', e);
-  };
-  const onPointerMove = (e: PointerEvent): void => {
-    if (!device) return;
-    const vx = e.clientX - stageRect.left;
-    const vy = e.clientY - stageRect.top;
-    if (!active.has(e.pointerId) && !insideFit(fit, vx, vy)) {
-      // P1 hover: a mouse moving onto the letterbox leaves the prototype.
-      if (e.pointerType !== 'touch' && active.size === 0) {
-        session.input({ type: 'pointerLeave', t: e.timeStamp, pointerId: e.pointerId });
-      }
+    if (at === null) {
+      turning ??= { id: e.pointerId, x: e.clientX, y: e.clientY };
+      root.style.cursor = 'grabbing';
       return;
     }
-    if (active.has(e.pointerId)) view.touch(e.pointerId, vx, vy);
+    active.set(e.pointerId, at.display);
+    view.touch(e.pointerId, e.clientX - stageRect.left, e.clientY - stageRect.top);
+    pointer('pointerDown', e, at);
+  };
+  const onPointerMove = (e: PointerEvent): void => {
+    if (!main.device) return;
+    lastPoint = { clientX: e.clientX, clientY: e.clientY };
+    if (turning?.id === e.pointerId) {
+      const { x, y } = turning;
+      turning = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      endpoint.look({ kind: 'drag', dx: e.clientX - x, dy: e.clientY - y });
+      return;
+    }
+    const down = active.get(e.pointerId);
+    const at = locate(e, down);
+    if (at === null) {
+      // P1 hover: a mouse moving onto the letterbox leaves the prototype.
+      if (e.pointerType !== 'touch' && active.size === 0) leave(e);
+      if (vehicle !== null) root.style.cursor = 'grab';
+      return;
+    }
+    if (vehicle !== null) root.style.cursor = '';
+    if (down !== undefined) {
+      view.touch(e.pointerId, e.clientX - stageRect.left, e.clientY - stageRect.top);
+    } else {
+      if (hovered !== null && hovered !== at.display) leave(e);
+      hovered = at.display;
+    }
     // Coalesced events would give more samples, but one per event keeps input order simple.
-    pointer('pointerMove', e);
+    pointer('pointerMove', e, at);
   };
   const end =
     (type: 'pointerUp' | 'pointerCancel') =>
     (e: PointerEvent): void => {
-      if (!active.delete(e.pointerId)) return;
+      if (turning?.id === e.pointerId) {
+        turning = null;
+        root.style.cursor = '';
+        return;
+      }
+      const display = active.get(e.pointerId);
+      if (display === undefined) return;
+      active.delete(e.pointerId);
       view.untouch(e.pointerId);
-      pointer(type, e);
+      const at = locate(e, display);
+      if (at !== null) pointer(type, e, at);
     };
   const onPointerUp = end('pointerUp');
   const onPointerCancel = end('pointerCancel');
   // P1 hover: the mouse left the stage (not while a button is down: the gesture keeps it).
   const onPointerLeave = (e: PointerEvent): void => {
-    if (!device || e.pointerType === 'touch' || active.size > 0) return;
-    session.input({ type: 'pointerLeave', t: e.timeStamp, pointerId: e.pointerId });
+    if (!main.device || e.pointerType === 'touch' || active.size > 0) return;
+    leave(e);
   };
   const onWheel = (e: WheelEvent): void => {
-    if (!device) return;
-    const vx = e.clientX - stageRect.left;
-    const vy = e.clientY - stageRect.top;
-    if (!insideFit(fit, vx, vy)) return;
-    e.preventDefault();
-    const [x, y] = viewToDesign(fit, vx, vy);
+    if (!main.device) return;
+    const at = locate(e);
+    const { fit } = stages[at?.display ?? 0] ?? main;
     const [dx, dy] = wheelPixels(e.deltaMode, e.deltaX, e.deltaY, fit.width, fit.height);
+    if (at === null) {
+      if (vehicle === null) return;
+      e.preventDefault();
+      endpoint.look({ kind: 'zoom', delta: dy });
+      return;
+    }
+    e.preventDefault();
+    const { x, y } = at;
     // CSS px → design px.
-    session.input({ type: 'wheel', x, y, dx: dx / fit.scale, dy: dy / fit.scale, t: e.timeStamp });
+    session.input(
+      { type: 'wheel', x, y, dx: dx / fit.scale, dy: dy / fit.scale, t: e.timeStamp },
+      at.display,
+    );
   };
+  const onDoubleClick = (e: MouseEvent): void => {
+    if (vehicle !== null && locate(e) === null) endpoint.look({ kind: 'reset' });
+  };
+  /** Z held: a closer look at the display under the pointer, else at the first one. */
+  let closer = false;
+  let heldInEditor = false;
+  const lookCloser = (on: boolean): void => {
+    if (closer === on) return;
+    closer = on;
+    endpoint.look({ kind: 'close', display: on ? (locate(lastPoint)?.display ?? 0) : null });
+  };
+  const onBlur = (): void => lookCloser(false);
   const key =
     (type: 'keyDown' | 'keyUp') =>
     (e: KeyboardEvent): void => {
@@ -610,7 +819,12 @@ export function startPlayer(options: StartPlayerOptions): PlayerShell {
           win.parent.postMessage({ type: HOST_KEY_MESSAGE, key: e.key, shiftKey: e.shiftKey }, '*');
         return;
       }
-      if (!device) return;
+      if (!main.device) return;
+      const plain = !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey;
+      if (vehicle !== null && e.key.toLowerCase() === 'z' && (plain || type === 'keyUp')) {
+        lookCloser(type === 'keyDown');
+        return;
+      }
       // P1 focus: Tab and the arrows move the prototype's focus, not the page's focus or scroll.
       if (FOCUS_KEYS.has(e.key)) e.preventDefault();
       const ev: InputEvent = { type, key: e.key, t: e.timeStamp };
@@ -640,6 +854,8 @@ export function startPlayer(options: StartPlayerOptions): PlayerShell {
   root.addEventListener('wheel', onWheel, { passive: false });
   root.addEventListener('pointerleave', onPointerLeave);
   root.addEventListener('contextmenu', onContextMenu);
+  root.addEventListener('dblclick', onDoubleClick);
+  win.addEventListener('blur', onBlur);
   win.addEventListener('keydown', onKeyDown);
   win.addEventListener('keyup', onKeyUp);
   win.addEventListener('error', onError);
@@ -658,6 +874,7 @@ export function startPlayer(options: StartPlayerOptions): PlayerShell {
     last = t;
     if (win.devicePixelRatio > 0 && win.devicePixelRatio !== dpr) refit();
     session.frame(dt);
+    measureLight(t);
     raf = win.requestAnimationFrame(loop);
   };
   raf = win.requestAnimationFrame(loop);
@@ -676,13 +893,15 @@ export function startPlayer(options: StartPlayerOptions): PlayerShell {
     root.removeEventListener('wheel', onWheel);
     root.removeEventListener('pointerleave', onPointerLeave);
     root.removeEventListener('contextmenu', onContextMenu);
+    root.removeEventListener('dblclick', onDoubleClick);
+    win.removeEventListener('blur', onBlur);
     win.removeEventListener('keydown', onKeyDown);
     win.removeEventListener('keyup', onKeyUp);
     win.removeEventListener('error', onError);
     win.removeEventListener('unhandledrejection', onRejection);
     win.removeEventListener('resize', refit);
     session.dispose();
-    view.dispose();
+    for (const stage of stages) stage.view.dispose();
   };
   if (!options.keepAlive) endpoint.onClose(dispose);
   return {

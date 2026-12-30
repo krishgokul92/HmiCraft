@@ -174,8 +174,8 @@ fn plain(status: StatusCode, text: &str) -> Response<Vec<u8>> {
 }
 
 /// Answers a request on the `hmicraft-play:` scheme from the webview `label`: `play.html` with
-/// the Play CSP (that window's feeds), the player's source map (for the developer tools), and 404
-/// for anything else.
+/// the Play CSP (that window's feeds), the player's source map (debug builds, for the developer
+/// tools), and 404 for anything else.
 pub fn handle<R: Runtime>(
     app: &AppHandle<R>,
     label: &str,

@@ -486,6 +486,15 @@ export function buildCommands(ec: EditorController, app: AppActions = NO_APP): A
       run: () => useCanvasPrefs.getState().setMinimap(!useCanvasPrefs.getState().minimap),
     },
     {
+      // 07 § 7.3: from the numbers of the in-vehicle view (07 § 7.15).
+      id: 'view.covered',
+      title: 'Covered by the steering wheel',
+      group: 'View',
+      enabled: always,
+      checked: () => useCanvasPrefs.getState().covered,
+      run: () => useCanvasPrefs.getState().setCovered(!useCanvasPrefs.getState().covered),
+    },
+    {
       // 07 § 7.22: the project's state machines as boxes and arrows.
       id: 'view.state-map',
       title: 'State map',

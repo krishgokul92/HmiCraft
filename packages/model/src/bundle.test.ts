@@ -31,6 +31,18 @@ describe('04.8 player bundle', () => {
     );
   });
 
+  it('04.8 leaves the in-vehicle view of Play out: it is the editor’s own', () => {
+    const files = fixtureProjectFiles().map((f) => {
+      if (f.path !== 'project.hmc.json') return f;
+      const project = JSON.parse(f.text) as { settings?: Record<string, unknown> };
+      const settings = { ...project.settings, randomSeed: 3, vehicleView: { vehicle: 'sedan' } };
+      return { ...f, text: JSON.stringify({ ...project, settings }) };
+    });
+    const { project } = buildBundle(loadProject(files).store, { assetUrl: () => 'x' });
+    expect(project.settings?.randomSeed).toBe(3);
+    expect(project.settings).not.toHaveProperty('vehicleView');
+  });
+
   it('04.8 uses the host’s asset hash when given', () => {
     const hash = `sha256:${'a'.repeat(64)}`;
     const bundle = buildBundle(store, { assetUrl: () => 'x', assetHash: () => hash });

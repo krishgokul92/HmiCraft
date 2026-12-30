@@ -18,7 +18,8 @@ import type { BundleDocument, DeviceProfile } from '@hmicraft/schema';
 import { onAssetFileChanged } from '../assets/asset-files';
 import { sha256Text } from '../export/sha256';
 import { RunFeeds, useFeedConsent } from '../play/feed-consent';
-import { ASSET_MIME, forwardChanges, seedOf, themeAndLocale } from '../play/play-session';
+import { forwardChanges, seedOf, themeAndLocale } from '../play/play-session';
+import { ASSET_MIME } from '../project/asset-bytes';
 import { joinPath } from '../platform/paths';
 import type {
   PlatformServices,

@@ -10,7 +10,7 @@
  * - **Controls:** pause, step, time scale, debug switches, theme and locale follow the editor.
  * - **Console:** `log` and `trace` messages become Console entries that reveal their node.
  * - **Data panel:** live data values are polled 4× a second; overrides are forwarded.
- * - **Watchdog:** no `pong` within 2 s shows "Prototype stopped responding".
+ * - **Watchdog:** no `pong` within 2 s (8 s while a run starts) shows "Prototype stopped responding".
  */
 import { NATIVE_LOGIC_FILES } from '@hmicraft/logic-native/files';
 import type { Doc, ProjectStore, StoreChange } from '@hmicraft/model';
@@ -19,10 +19,12 @@ import {
   EditorEndpoint,
   messagePortPort,
   type AssetBytes,
+  type CompanionInit,
   type InitPayload,
   type PlayerStatus,
   type SetOptionsPayload,
   type TracePayload,
+  type VehiclePayload,
 } from '@hmicraft/protocol';
 import { NATIVE_ENGINE_FILES } from '@hmicraft/renderer-native/files';
 import type { BundleDocument, DeviceProfile } from '@hmicraft/schema';
@@ -40,6 +42,10 @@ import {
 import { liveInstances, useMapLive } from '../state-map/live';
 import { useCanLive } from '../can/can-live';
 import { hasCanCatalog } from '../can/catalog';
+import type { VehicleRun } from '../vehicle/displays';
+import { useOtherProjects } from '../vehicle/other-projects';
+import { useVehicleLink } from '../vehicle/vehicle-link';
+import { useVehicle } from '../vehicle/vehicle-store';
 import { RunFeeds, useFeedConsent } from './feed-consent';
 import { modelPathOf, resolveNodePath, type PathTarget } from './node-path';
 import type { PlayerAttach } from './PlayView';
@@ -60,6 +66,16 @@ export interface PlayHost {
    * server's CSP). The desktop app serves it from its own `hmicraft-play:` scheme.
    */
   playPage?(feeds: readonly string[]): Promise<string>;
+  /**
+   * The in-vehicle view (07 § 7.15): the displays of the vehicle and what they show, for a run that
+   * starts at this screen (null: the project's). Null: no display shows anything, or the view is
+   * off; the project runs on its device then.
+   */
+  vehicle?(startScreen: string | null): VehicleRun | null;
+  /** Another project that a display of the vehicle shows, without its data feeds; null: it is gone. */
+  otherProject?(
+    folder: string,
+  ): Promise<{ bundle: BundleDocument; assets: Record<string, AssetBytes> } | null>;
 }
 
 /** The player page: `play.html` next to the editor's `index.html` (dev server and build). */
@@ -95,24 +111,6 @@ const STATUS: Record<PlayerStatus, PlayStatus | null> = {
   unresponsive: 'notResponding',
   failed: 'failed',
   closed: null,
-};
-
-export const ASSET_MIME: Readonly<Record<string, string>> = {
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  webp: 'image/webp',
-  svg: 'image/svg+xml',
-  ttf: 'font/ttf',
-  otf: 'font/otf',
-  woff: 'font/woff',
-  woff2: 'font/woff2',
-  glb: 'model/gltf-binary',
-  gltf: 'model/gltf+json',
-  hdr: 'image/vnd.radiance',
-  exr: 'image/x-exr',
-  ktx2: 'image/ktx2',
-  json: 'application/json',
 };
 
 /**
@@ -233,6 +231,16 @@ export interface ForwardHooks {
 }
 
 /**
+ * A change of the in-vehicle view's settings only. Players do not know them (`buildBundle`), and a
+ * change of the project document would start the prototype anew.
+ */
+function isVehicleView(patch: { path: string; value?: unknown }): boolean {
+  if (patch.path !== '/settings') return /^\/settings\/vehicleView(\/|$)/.test(patch.path);
+  const value = patch.value;
+  return typeof value === 'object' && value !== null && Object.keys(value).join() === 'vehicleView';
+}
+
+/**
  * Hot reload (08 § 8.3): forwards every model change to a running player as document patches
  * (batched by the endpoint), and reports changed asset documents. Shared by in-editor Play and
  * on-device preview, so devices stay in sync exactly like the Play tab. Returns the unsubscribe
@@ -248,7 +256,7 @@ export function forwardChanges(
       hooks.restart();
       return;
     }
-    endpoint.queuePatches(hooks.feeds.patches(change.patches));
+    endpoint.queuePatches(hooks.feeds.patches(change.patches.filter((p) => !isVehicleView(p))));
     for (const id of change.docIds) {
       const doc = store.getDoc(id);
       if (doc?.kind === 'asset') hooks.asset(doc);
@@ -347,14 +355,13 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
       });
       // The Inspector shows the picked node's live values; opening its document here would
       // cover the Play tab.
-      endpoint.on('picked', (p) => {
-        endpoint.highlight(p.nodePath);
-        const target = p.nodePath ? where(p.nodePath) : null;
+      const pick = (path: string | null): void => {
+        endpoint.highlight(path);
+        const target = path ? where(path) : null;
         if (current())
-          usePlay
-            .getState()
-            .setPicked(p.nodePath === null ? null : { path: p.nodePath, ...(target ?? {}) });
-      });
+          usePlay.getState().setPicked(path === null ? null : { path, ...(target ?? {}) });
+      };
+      endpoint.on('picked', (p) => pick(p.nodePath));
 
       // Read every asset file before building the bundle, so both see the same documents.
       const assets: Record<string, AssetBytes> = {};
@@ -379,10 +386,24 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
       if (disposed) return;
 
       const state = usePlay.getState();
+      const vehicle = host.vehicle?.(state.startScreen) ?? null;
+      // Switching the device restarts the run (07 § 7.15); other changes hot-reload.
+      const runsOn = () =>
+        JSON.stringify(host.vehicle?.(state.startScreen)?.displays ?? host.device());
+      const deviceKey = runsOn();
+      const [first, ...others] = vehicle?.displays ?? [];
+      const companions = await Promise.all(
+        others.map(async ({ deviceProfile, startScreen, project }): Promise<CompanionInit> => {
+          const other = project === undefined ? null : await host.otherProject?.(project);
+          return { deviceProfile, startScreen, ...(other ?? {}) };
+        }),
+      );
+      if (disposed) return;
       const init: InitPayload = {
         bundle: feeds.bundle(host.bundle()),
-        deviceProfile: host.device(),
-        startScreen: state.startScreen,
+        deviceProfile: first?.deviceProfile ?? host.device(),
+        startScreen: first?.startScreen ?? state.startScreen,
+        ...(companions.length > 0 ? { companions } : {}),
         ...themeAndLocale(store),
         seed: seedOf(store),
         options: state.options,
@@ -390,12 +411,10 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
         assets,
         engine,
       };
-      // Switching the device restarts the run (07 § 7.15); other changes hot-reload.
-      const deviceKey = JSON.stringify(init.deviceProfile);
       const off = forwardChanges(store, endpoint, {
         feeds,
         needsRestart: (change) =>
-          JSON.stringify(host.device()) !== deviceKey ||
+          runsOn() !== deviceKey ||
           // Another set of feeds needs a page with another CSP (09 § 9.7).
           (change.docIds.some((id) => store.getDoc(id)?.kind === 'data' || !store.getDoc(id)) &&
             feeds.changed()),
@@ -405,6 +424,20 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
         asset: (doc) => void sendAsset(endpoint, doc),
       });
       cleanups.push(off);
+      // So does another project on one of the displays when it was read or changed, also while its
+      // files were on their way.
+      const follow = (): void => {
+        if (current() && runsOn() !== deviceKey) usePlay.getState().restart();
+      };
+      cleanups.push(useOtherProjects.subscribe(follow));
+      if (companions.length > 0) follow();
+      if (disposed) return;
+      // So does turning the in-vehicle view on or off: other displays run then.
+      cleanups.push(
+        useVehicle.subscribe((s, prev) => {
+          if (s.on !== prev.on && current()) usePlay.getState().restart();
+        }),
+      );
       // 07 § 7.11 hot reload: an asset file changed on disk while its meta did not.
       cleanups.push(
         onAssetFileChanged((id) => {
@@ -412,10 +445,13 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
           if (doc?.kind === 'asset') void sendAsset(endpoint, doc);
         }),
       );
+      // Before it loads: its displays are in place from the first frame then.
+      if (vehicle !== null) connectVehicle(endpoint, vehicle, pick);
       try {
         await endpoint.init(init, {
           transfer: [
             ...Object.values(assets).map((a) => a.bytes),
+            ...companions.flatMap((c) => Object.values(c.assets ?? {}).map((a) => a.bytes)),
             engine.wasm,
             engine.font,
             engine.logic,
@@ -441,6 +477,42 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
         simulate: (source, message, on) => endpoint.canSimulate(source, message, on),
       });
       pollLiveData(endpoint);
+    };
+
+    /** The in-vehicle view tells the page where its displays are seen, and hears of their light. */
+    const connectVehicle = (
+      endpoint: EditorEndpoint,
+      vehicle: VehicleRun,
+      pick: (path: string | null) => void,
+    ) => {
+      const connection = {
+        roles: vehicle.roles,
+        others: vehicle.displays.map((d) => d.project !== undefined),
+        sizes: vehicle.displays.map(({ deviceProfile: d }) => ({
+          width: d.width,
+          height: d.height,
+        })),
+        send: (p: VehiclePayload) => {
+          if (!disposed) endpoint.vehicle(p);
+        },
+        picture: (display: number, width: number, height: number) =>
+          endpoint.getPicture({ display, width, height }),
+        texts: () => endpoint.getTexts(),
+        where,
+        highlight: (path: string | null) => {
+          if (!disposed) endpoint.highlight(path);
+        },
+        pick,
+      };
+      endpoint.on('displayLight', (p) => {
+        if (current()) useVehicleLink.setState({ light: p.colors });
+      });
+      endpoint.on('look', (p) => useVehicleLink.getState().look?.(p));
+      useVehicleLink.getState().connect(connection);
+      cleanups.push(() => {
+        if (useVehicleLink.getState().connection === connection)
+          useVehicleLink.getState().connect(null);
+      });
     };
 
     const sendAsset = async (endpoint: EditorEndpoint, doc: Doc) => {
@@ -555,18 +627,4 @@ export function createPlayAttach(host: PlayHost, page: string = PLAY_PAGE): Play
       for (const fn of cleanups.reverse()) fn();
     };
   };
-}
-
-/** Reads an asset document's file through `read` and labels it with its MIME type. */
-export async function assetBytesOf(
-  assetDoc: Doc,
-  read: (relPath: string) => Promise<Uint8Array>,
-): Promise<AssetBytes | null> {
-  const rel = assetDoc.path.replace(/\.meta\.json$/, '');
-  if (rel === assetDoc.path) return null;
-  const data = await read(rel);
-  // Copy into an ArrayBuffer of its own so it can be transferred.
-  const bytes = data.slice().buffer;
-  const mime = ASSET_MIME[rel.split('.').pop()?.toLowerCase() ?? ''];
-  return mime ? { bytes, mime } : { bytes };
 }

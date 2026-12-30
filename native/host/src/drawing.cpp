@@ -394,7 +394,12 @@ void Drawing::dress(Entry& e) {
     n.parts.clear();
     n.clips.clear();
   } else {
-    readOverrides(n, *model, e.props, [&](const std::string& image) { return colorMap(image); });
+    readOverrides(
+        n, *model, e.props, [&](const std::string& image) { return colorMap(image); },
+        [&](const std::string& map) {
+          const auto known = lightMaps_.find(map);
+          return known == lightMaps_.end() ? 0u : known->second;
+        });
     readClips(n, *model, e.clips);
   }
   n.touch();
@@ -533,6 +538,44 @@ bool Drawing::addEnvironment(const std::string& id, const uint8_t* section, size
   dressAll(false, false, true);
   if (old != 0) renderer3d_->removeEnvironment(old);
   return true;
+}
+
+// ------------------------------------------------------------------ stored light
+
+bool Drawing::addLight(const std::string& id, int width, int height, const uint8_t* rgba) {
+  if (lost_ || renderer3d() == nullptr) return false;
+  removeLight(id);
+  const uint32_t number = renderer3d_->addLight(width, height, rgba);
+  if (number != 0) lights_[id] = number;
+  return number != 0;
+}
+
+void Drawing::removeLight(const std::string& id) {
+  const auto it = lights_.find(id);
+  if (it == lights_.end()) return;
+  if (renderer3d_ != nullptr) renderer3d_->removeLight(it->second);
+  lights_.erase(it);
+}
+
+bool Drawing::mixLight(const std::string& id, int width, int height,
+                       const std::vector<LightPart>& parts) {
+  if (lost_ || renderer3d() == nullptr) return false;
+  std::vector<render::LightLayer> layers;
+  for (const LightPart& p : parts) {
+    const auto it = lights_.find(p.light);
+    if (it != lights_.end()) layers.push_back({it->second, p.color});
+  }
+  uint32_t& number = lightMaps_[id];
+  const uint32_t before = number;
+  number = renderer3d_->mixLight(before, width, height, layers);
+  if (number != before) {
+    dressAll(false, true, false);
+  } else {
+    for (auto& [node, e] : entries_) {
+      if (e.node3d != nullptr && e.type3d == Node3DType::kModel) e.node3d->touch();
+    }
+  }
+  return number != 0;
 }
 
 // ------------------------------------------------------------------ text
@@ -709,6 +752,8 @@ void Drawing::lose() {
   for (auto& [id, p] : pictures_) p.number = p.colorMap = 0;
   for (auto& [id, m] : models_) m.number = 0;
   for (auto& [id, v] : environments_) v.number = 0;
+  lights_.clear();
+  lightMaps_.clear();
 }
 
 bool Drawing::restore(std::string& error) {

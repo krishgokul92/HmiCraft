@@ -355,7 +355,7 @@ export { EXPR_NOT_IMPLEMENTED, type ExprApi } from './expressions';
 export { NO_VALUE_CODE, canLackValue, suggestFallback } from './no-value';
 export { serializeDocument, roundNumber } from './serialize';
 export { pathTaken } from './snapshot';
-export { buildBundle, type BundleOptions } from './bundle';
+export { buildBundle, deliveredProject, type BundleOptions } from './bundle';
 export {
   createMigrationRegistry,
   defaultMigrations,

@@ -18,20 +18,24 @@ import {
   ERROR_CODES,
   PLAYER_MESSAGE_TYPES,
   type AssetChangedPayload,
+  type CanFramePayload,
+  type CanReplayPayload,
   type ControlCmd,
   type DocData,
   type EditorMessages,
   type ErrorPayload,
+  type GetPicturePayload,
   type GetSnapshotPayload,
   type HelloPayload,
   type InitPayload,
   type JsonPatchOp,
+  type PicturePayload,
   type PlayerMessages,
   type ReadyPayload,
-  type CanFramePayload,
-  type CanReplayPayload,
   type SetOptionsPayload,
   type SnapshotPayload,
+  type TextsPayload,
+  type VehiclePayload,
 } from './messages';
 import type { PortLike } from './port';
 
@@ -61,6 +65,11 @@ export interface EditorEndpointOptions extends EndpointOptions {
   pingIntervalMs?: number;
   /** A ping without `pong` for this long makes the player `unresponsive`. Default 2000 (08 § 8.1). */
   pongTimeoutMs?: number;
+  /**
+   * The same for pings of the first 10 s after `init`, while the player prepares pictures, models
+   * and environments. Default 8000 (08 § 8.1).
+   */
+  loadingPongTimeoutMs?: number;
   /** Fatal `protocol.helloTimeout` error if no `hello` arrives in time; 0 disables. Default 10000. */
   helloTimeoutMs?: number;
 }
@@ -68,6 +77,9 @@ export interface EditorEndpointOptions extends EndpointOptions {
 const DEFAULT_BATCH_MS = 50;
 const DEFAULT_PING_MS = 1000;
 const DEFAULT_PONG_TIMEOUT_MS = 2000;
+const DEFAULT_LOADING_PONG_TIMEOUT_MS = 8000;
+/** How long after `init` a player is busy with loading. */
+const LOADING_MS = 10_000;
 const DEFAULT_HELLO_TIMEOUT_MS = 10000;
 const DEFAULT_SNAPSHOT_TIMEOUT_MS = 2000;
 
@@ -90,6 +102,8 @@ export class EditorEndpoint extends Endpoint<PlayerMessages, EditorMessages> {
   private readonly includeDoc: ((docId: string) => boolean) | undefined;
   private readonly pingIntervalMs: number;
   private readonly pongTimeoutMs: number;
+  private readonly loadingPongTimeoutMs: number;
+  private watchedSince = 0;
   private helloTimer: unknown = null;
   private pingTimer: unknown = null;
   private pongTimer: unknown = null;
@@ -102,6 +116,7 @@ export class EditorEndpoint extends Endpoint<PlayerMessages, EditorMessages> {
     this.includeDoc = options.includeDoc;
     this.pingIntervalMs = options.pingIntervalMs ?? DEFAULT_PING_MS;
     this.pongTimeoutMs = options.pongTimeoutMs ?? DEFAULT_PONG_TIMEOUT_MS;
+    this.loadingPongTimeoutMs = options.loadingPongTimeoutMs ?? DEFAULT_LOADING_PONG_TIMEOUT_MS;
     this.batcher = new PatchBatcher(this.timers, options.batchMs ?? DEFAULT_BATCH_MS, (changes) =>
       this.sendChanges(changes),
     );
@@ -275,6 +290,24 @@ export class EditorEndpoint extends Endpoint<PlayerMessages, EditorMessages> {
     return this.request('getSnapshot', request, 'snapshot', timeoutMs);
   }
 
+  /** The in-vehicle view: where the displays are seen, or null for the flat view. */
+  vehicle(payload: VehiclePayload): number {
+    return this.send('vehicle', payload);
+  }
+
+  /** The picture of a display as it is now, width × height px. */
+  getPicture(
+    request: GetPicturePayload,
+    timeoutMs = DEFAULT_SNAPSHOT_TIMEOUT_MS,
+  ): Promise<PicturePayload> {
+    return this.request('getPicture', request, 'picture', timeoutMs);
+  }
+
+  /** The texts that each display shows now. */
+  getTexts(timeoutMs = DEFAULT_SNAPSHOT_TIMEOUT_MS): Promise<TextsPayload> {
+    return this.request('getTexts', {}, 'texts', timeoutMs);
+  }
+
   // ------------------------------------------------------------------- internals
 
   protected override onIncoming(env: Envelope): void {
@@ -408,6 +441,7 @@ export class EditorEndpoint extends Endpoint<PlayerMessages, EditorMessages> {
 
   private startWatchdog(): void {
     this.stopWatchdog();
+    this.watchedSince = this.timers.now();
     this.schedulePing();
   }
 
@@ -428,7 +462,11 @@ export class EditorEndpoint extends Endpoint<PlayerMessages, EditorMessages> {
     if (this.closed || this.statusValue === 'failed') return;
     if (this.outstandingPing === null) {
       this.outstandingPing = this.send('ping', {});
-      this.pongTimer = this.timers.setTimeout(() => this.onPongTimeout(), this.pongTimeoutMs);
+      const loading = this.timers.now() - this.watchedSince < LOADING_MS;
+      this.pongTimer = this.timers.setTimeout(
+        () => this.onPongTimeout(),
+        loading ? this.loadingPongTimeoutMs : this.pongTimeoutMs,
+      );
     }
     this.schedulePing();
   }

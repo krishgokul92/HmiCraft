@@ -36,7 +36,8 @@ DriveDemo/
 │  ├─ images/…  models/…  env/…  data/…
 ├─ design/               ← notes for people and for Claude (11 § 11.8, § 11.9); never exported
 │  ├─ brief.md
-│  └─ references/…       (pictures the design follows)
+│  ├─ references/…       (pictures the design follows)
+│  └─ cabin/….glb        (a cabin model of one's own, 07 § 7.15)
 ├─ .hmicraft/            ← editor-local; git-ignored
 │  ├─ workspace.json     (open tabs, panel layout, zoom, last selection)
 │  ├─ autosave/          (unsaved changes, for crash recovery)
@@ -98,13 +99,41 @@ When the editor duplicates or pastes nodes, the copies get new ids and free name
     "themeTransitionMs": 300,
     "defaultPageTransition": { "kind": "fade", "durationMs": 250, "easing": "easeInOutCubic" },
     "fontFallback": {},
-    "randomSeed": 1
+    "randomSeed": 1,
+    "vehicleView": {
+      "vehicle": "sedan",
+      "cluster": { "screen": "scr_cluster", "width": 292.03, "height": 109.51 },
+      "center": { "screen": "scr_home", "width": 294.5, "height": 165.7 }
+    }
   },
   "savedBy": "HmiCraft 1.0.0"
 }
 ```
 
 `savedBy` is informative only and never used for compatibility decisions.
+
+`settings.vehicleView` is optional: the vehicle and the displays of the in-vehicle view of Play ([07 § 7.15](07-editor-ux.md#715-play-mode)). `vehicle` is `sedan`, `suv`, `coupe`, `motorcycle`, `scooter`, `three-wheeler`, or `own` for the GLB named by `model` (any other name is shown as the sedan), `steering: "right"` puts the driver of a car on the right; sizes are the visible area in millimeters, also when the vehicle shows the display smaller. Vehicles with a handlebar show the cluster only; `center` and `steering` stay in the project for when it is shown in a car again. `screen: null` is a display that is off, `center: null` a vehicle without a center screen; without the setting the editor proposes the displays. It is the editor's own: bundles (§ 4.8) and packages leave it out.
+
+Three parts of it are for vehicles of one's own:
+
+- `project` beside a display's `screen`: the folder of another HmiCraft project that the screen belongs to, from this project's folder (`"../Center display"`; on another drive the full path). A project that is not there stays in the setting, and its display is off.
+- `numbers`: where things are for an average driver, for a car, a vehicle with a handlebar and a model of one's own, each on its own (`car`, `handlebar`, `own`): `cluster` with `ahead`, `below` (mm from the eyes to its middle) and `tilt` (degrees); in a car also `wheel` with `diameter`, `center` with `side` (toward the middle of the car) and `turn` (toward the driver), and `seatBack`, the angle of the seat back they were typed in with. Without them the numbers measured for the vehicle hold.
+- `model`: a cabin model of one's own in `design/cabin/`. It is no asset, so nothing of it goes into a vehicle.
+
+```json
+"vehicleView": {
+  "vehicle": "suv",
+  "cluster": { "screen": "scr_cluster", "width": 292.03, "height": 109.51 },
+  "center": { "project": "../Center display", "screen": "scr_home", "width": 294.5, "height": 165.7 },
+  "numbers": {
+    "car": {
+      "cluster": { "ahead": 700, "below": 265, "tilt": 20 },
+      "wheel": { "ahead": 372, "below": 260, "tilt": 26, "diameter": 370 },
+      "center": { "ahead": 560, "below": 170, "side": 390, "tilt": 10, "turn": 8 }
+    }
+  }
+}
+```
 
 ### 4.3.2 Screen
 

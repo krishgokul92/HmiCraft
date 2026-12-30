@@ -85,7 +85,108 @@
           "propertyNames": { "$ref": "urn:hmicraft:schema:common:1#/$defs/LocaleCode" },
           "additionalProperties": { "type": "array", "items": { "type": "string" } }
         },
-        "randomSeed": { "type": "integer" }
+        "randomSeed": { "type": "integer" },
+        "vehicleView": { "$ref": "#/$defs/VehicleView" }
+      },
+      "additionalProperties": false
+    },
+    "VehicleView": {
+      "description": "The in-vehicle view of Play (07 § 7.15). Only the editor uses it.",
+      "type": "object",
+      "required": ["vehicle"],
+      "properties": {
+        "vehicle": {
+          "description": "The vehicle: `sedan`, `suv`, `coupe`, `motorcycle`, `scooter` or `three-wheeler`, or `own` for the model of `model`. An unknown one is shown as the sedan.",
+          "type": "string",
+          "minLength": 1
+        },
+        "steering": {
+          "description": "The side the driver sits on; default `left`.",
+          "enum": ["left", "right"]
+        },
+        "cluster": { "$ref": "#/$defs/VehicleViewDisplay" },
+        "center": {
+          "description": "`null`: the vehicle has no center screen. A vehicle with a handlebar does not show it.",
+          "anyOf": [{ "$ref": "#/$defs/VehicleViewDisplay" }, { "type": "null" }]
+        },
+        "numbers": {
+          "description": "Where things are in a vehicle of one's own, by the kind of vehicle. Absent: as measured for the vehicle.",
+          "type": "object",
+          "properties": {
+            "car": { "$ref": "#/$defs/VehicleViewPlaces" },
+            "handlebar": { "$ref": "#/$defs/VehicleViewPlaces" },
+            "own": { "$ref": "#/$defs/VehicleViewPlaces" }
+          },
+          "additionalProperties": false
+        },
+        "model": {
+          "description": "A cabin model of one's own in the project folder: a GLB in `design/cabin/`.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "VehicleViewPlaces": {
+      "description": "From the eyes of an average driver to the middle of each, mm and degrees.",
+      "type": "object",
+      "required": ["cluster"],
+      "properties": {
+        "cluster": {
+          "type": "object",
+          "required": ["ahead", "below", "tilt"],
+          "properties": {
+            "ahead": { "description": "Forward.", "type": "number" },
+            "below": { "description": "Down.", "type": "number" },
+            "tilt": { "description": "How far the upper edge leans forward.", "type": "number" }
+          },
+          "additionalProperties": false
+        },
+        "wheel": {
+          "type": "object",
+          "required": ["ahead", "below", "tilt", "diameter"],
+          "properties": {
+            "ahead": { "type": "number" },
+            "below": { "type": "number" },
+            "tilt": { "type": "number" },
+            "diameter": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        "center": {
+          "type": "object",
+          "required": ["ahead", "below", "side", "tilt", "turn"],
+          "properties": {
+            "ahead": { "type": "number" },
+            "below": { "type": "number" },
+            "side": { "description": "Toward the middle of the car.", "type": "number" },
+            "tilt": { "type": "number" },
+            "turn": { "description": "Turned toward the driver.", "type": "number" }
+          },
+          "additionalProperties": false
+        },
+        "seatBack": {
+          "description": "How far the seat back leans, degrees; it says where the eyes are above the seat reference point. Default 25.",
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VehicleViewDisplay": {
+      "type": "object",
+      "required": ["screen", "width", "height"],
+      "properties": {
+        "screen": {
+          "description": "The screen it shows; `null`: it is there, but off.",
+          "anyOf": [{ "$ref": "urn:hmicraft:schema:common:1#/$defs/ScreenId" }, { "type": "null" }]
+        },
+        "project": {
+          "description": "The folder of the project the screen belongs to, from this project's folder (`../Center display`); absent: this project.",
+          "type": "string",
+          "minLength": 1
+        },
+        "width": { "description": "Visible width, mm.", "type": "number", "exclusiveMinimum": 0 },
+        "height": { "description": "Visible height, mm.", "type": "number", "exclusiveMinimum": 0 }
       },
       "additionalProperties": false
     }

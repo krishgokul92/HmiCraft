@@ -61,6 +61,7 @@ export interface HostCalls {
   utcOffset(p: number, epochMs: number): number;
   trace(p: number, json: string): void;
   log(p: number, json: string): void;
+  write(p: number, json: string): void;
   feedConnect(p: number, connection: number, url: string): boolean;
   feedSend(p: number, connection: number, message: string): void;
   feedClose(p: number, connection: number): void;
@@ -182,6 +183,7 @@ export class NativePlayer implements Player {
   private clockFn: () => number = () => 0;
   private traceListeners: ((e: TraceEntry) => void)[] = [];
   private logListeners: ((e: LogEntry) => void)[] = [];
+  private writeListeners: ((path: string, value: unknown) => void)[] = [];
   private readonly feeds = new Map<number, FeedConnection>();
   private t = 0;
   /** The documents as they are now, for the packages of later changes, and their packer. */
@@ -247,6 +249,10 @@ export class NativePlayer implements Player {
         this.options?.utcOffsetMinutes?.(epochMs) ?? -new Date(epochMs).getTimezoneOffset(),
       trace: (json) => this.trace(parse(json) as TraceEntry),
       log: (json) => this.log(parse(json) as LogEntry),
+      write: (json) => {
+        const [path, value] = parse(json) as [string, unknown];
+        for (const fn of this.writeListeners) fn(path, value);
+      },
       feedConnect: (connection, url) => {
         const transport = this.options?.feeds;
         if (transport === undefined) return false;
@@ -678,6 +684,17 @@ export class NativePlayer implements Player {
     return () => {
       this.logListeners = this.logListeners.filter((l) => l !== fn);
     };
+  }
+
+  onWrite(fn: (path: string, value: unknown) => void): () => void {
+    this.writeListeners = [...this.writeListeners, fn];
+    return () => {
+      this.writeListeners = this.writeListeners.filter((l) => l !== fn);
+    };
+  }
+
+  writeData(path: string, value: unknown): void {
+    this.call(['writeData', path, value ?? null]);
   }
 
   setTheme(theme: string): void {

@@ -66,6 +66,7 @@ export class LogicModule {
       utcOffset: (p, epochMs) => of(p).host.utcOffset(epochMs),
       trace: (p, json) => of(p).host.trace(json),
       log: (p, json) => of(p).host.log(json),
+      write: (p, json) => of(p).host.write(json),
       feedConnect: (p, connection, url) => of(p).host.feedConnect(connection, url),
       feedSend: (p, connection, message) => of(p).host.feedSend(connection, message),
       feedClose: (p, connection) => of(p).host.feedClose(connection),

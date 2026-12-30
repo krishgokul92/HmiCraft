@@ -1,0 +1,326 @@
+/* The in-vehicle view of Play (07 § 7.15). */
+.vehicle-choice button {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+.vehicle-choice button[aria-checked='true'] {
+  color: var(--text);
+  background: var(--accent-2);
+}
+
+.play-view.with-vehicle-panel {
+  grid-template-columns: minmax(0, 1fr) 256px;
+}
+
+.play-view.with-vehicle-panel > * {
+  grid-column: 1 / -1;
+}
+
+.play-view.with-vehicle-panel > .play-stage {
+  grid-column: 1;
+}
+
+.play-view.with-vehicle-panel > .vehicle-panel {
+  grid-row: 3;
+  grid-column: 2;
+}
+
+/* Over the running screens: clicks and touches go through to them. */
+.vehicle-cabin {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Until the cabin is there: not the flat screens in its place. */
+.vehicle-cabin.dark {
+  background: #000;
+}
+
+.vehicle-note {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 2;
+  padding: 6px 14px;
+  color: #f4ecdd;
+  background: #000a;
+  border-radius: 14px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.vehicle-note.hint {
+  animation: vehicle-hint 6s ease-in forwards;
+}
+
+@keyframes vehicle-hint {
+  0%,
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.play-stage .play-alert {
+  z-index: 3;
+}
+
+.vehicle-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 14px;
+  overflow-y: auto;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+}
+
+.vehicle-panel section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.vehicle-panel h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vehicle-panel .vehicle-choice {
+  align-self: stretch;
+}
+
+.vehicle-panel .vehicle-choice button {
+  flex: 1;
+}
+
+.vehicle-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+}
+
+.vehicle-row select {
+  width: 100%;
+  min-width: 0;
+}
+
+.vehicle-mm {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.vehicle-mm input {
+  flex: 1;
+  min-width: 0;
+}
+
+.vehicle-places {
+  width: 100%;
+  border-spacing: 0 4px;
+}
+
+.vehicle-places th {
+  padding: 0 6px 0 0;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.vehicle-places td {
+  padding: 0 0 0 4px;
+}
+
+.vehicle-places thead th + th {
+  padding-left: 6px;
+}
+
+.vehicle-places input {
+  width: 100%;
+  min-width: 0;
+  padding-right: 2px;
+  padding-left: 5px;
+  appearance: textfield;
+}
+
+.vehicle-places input::-webkit-inner-spin-button {
+  display: none;
+}
+
+.vehicle-project {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.vehicle-project .vehicle-row {
+  width: 100%;
+}
+
+.vehicle-hint {
+  margin: 0;
+  color: var(--muted);
+}
+
+.vehicle-numbers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vehicle-numbers h5 {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vehicle-numbers dl {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 4px 8px;
+  margin: 0;
+}
+
+.vehicle-numbers dt {
+  color: var(--muted);
+}
+
+.vehicle-numbers dd {
+  margin: 0;
+}
+
+.vehicle-covers {
+  display: flex;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.vehicle-covers span {
+  display: flex;
+  flex-direction: column;
+}
+
+.vehicle-covers .now {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.vehicle-covers small {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.vehicle-numbers ul {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.vehicle-numbers li button {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  width: 100%;
+  padding: 3px 6px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+
+.vehicle-numbers li button:disabled {
+  opacity: 1;
+}
+
+.vehicle-numbers li button:hover:enabled,
+.vehicle-numbers li button:focus-visible {
+  background: var(--accent-2);
+}
+
+.vehicle-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vehicle-numbers .bad {
+  color: var(--danger);
+}
+
+.vehicle-numbers .poor {
+  color: var(--warn);
+}
+
+.vehicle-switch {
+  display: flex;
+  align-items: center;
+}
+
+.vehicle-switch input {
+  margin: 0;
+}
+
+/* On the design canvas (07 § 7.3). */
+.cover-guide {
+  pointer-events: none;
+}
+
+.cover-guide path {
+  stroke: var(--warn);
+  stroke-width: 1.25;
+}
+
+.cover-guide pattern line {
+  stroke: var(--warn);
+  stroke-width: 2;
+  opacity: 0.55;
+}
+
+.cover-guide .short,
+.cover-guide .tall {
+  fill: none;
+}
+
+.cover-guide .short {
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.cover-guide .tall {
+  stroke-dasharray: 7 4;
+}
+
+.cover-note {
+  font-size: 12px;
+  paint-order: stroke;
+  fill: var(--warn);
+  stroke: var(--bg);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  pointer-events: none;
+}

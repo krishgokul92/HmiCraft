@@ -44,10 +44,12 @@ void readView(render::View3D& view, double& renderScale, const Json& options);
 
 /**
  * The `material.<name>.<param>` and `part.<name>.<prop>` props of a model, for the names the
- * model has. `colorMap` gives the number of an image for `baseColorMap`, 0 if there is none.
+ * model has. `colorMap` gives the number of an image for `baseColorMap`, 0 if there is none;
+ * `lightMap` that of mixed light for `emissiveMap`, which only programs around the engine use.
  */
 void readOverrides(render::Node3D& node, const ModelView& model, const Json& props,
-                   const std::function<uint32_t(const std::string&)>& colorMap);
+                   const std::function<uint32_t(const std::string&)>& colorMap,
+                   const std::function<uint32_t(const std::string&)>& lightMap = nullptr);
 
 /** The clip poses of a model (the `clips` of an update), for the clips the model has. */
 void readClips(render::Node3D& node, const ModelView& model, const Json& clips);

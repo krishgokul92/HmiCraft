@@ -26,3 +26,6 @@ native/out/
 # HmiCraft Player in the desktop app: made by native/tools/player-exe.mjs
 apps/editor/src-tauri/native/*
 !apps/editor/src-tauri/native/README.md
+
+# Python
+__pycache__/

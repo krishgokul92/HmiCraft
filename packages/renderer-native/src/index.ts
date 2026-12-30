@@ -12,4 +12,4 @@ export {
   type ViewTransform,
 } from './backend';
 export { pathProps } from './path';
-export { createUnbrotli } from './engine';
+export { createUnbrotli, type LightLayer } from './engine';

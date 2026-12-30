@@ -157,6 +157,10 @@ struct Renderer3D::Impl {
   std::vector<std::unique_ptr<GpuModel>> models;
   std::vector<GpuEnvironment> environments;
   PictureStore colorMaps;
+  /** Stored light, and what `mixLight` made of it. */
+  std::vector<GLuint> lights;
+  std::vector<Target3D> lightMaps;
+  GLuint lightProgram = 0;
   bool floatTargets = false;
 
   explicit Impl(const Gl& g) : gl(g), colorMaps(g) {}
@@ -169,6 +173,11 @@ struct Renderer3D::Impl {
     }
     for (const auto& [key, s] : samplers) gl.DeleteSamplers(1, &s);
     for (const GpuEnvironment& e : environments) drop(e);
+    if (lightProgram != 0) gl.DeleteProgram(lightProgram);
+    for (const GLuint& t : lights) {
+      if (t != 0) gl.DeleteTextures(1, &t);
+    }
+    for (Target3D& t : lightMaps) dropLightMap(t);
     for (const GLuint& t : {reflection, jointTexture, shadowMap}) {
       if (t != 0) gl.DeleteTextures(1, &t);
     }
@@ -270,6 +279,98 @@ struct Renderer3D::Impl {
     }
     environments.push_back(out);
     return static_cast<uint32_t>(environments.size());
+  }
+
+  // ------------------------------------------------------------------ stored light
+
+  void dropLightMap(Target3D& t) {
+    if (t.texture != 0) gl.DeleteTextures(1, &t.texture);
+    if (t.framebuffer != 0) gl.DeleteFramebuffers(1, &t.framebuffer);
+    t = {};
+  }
+
+  /** A free place in a list whose numbers start at 1. */
+  template <class T, class Free>
+  static uint32_t keep(std::vector<T>& list, T value, Free free) {
+    const auto it = std::find_if(list.begin(), list.end(), free);
+    if (it != list.end()) {
+      *it = value;
+      return static_cast<uint32_t>(it - list.begin()) + 1;
+    }
+    list.push_back(value);
+    return static_cast<uint32_t>(list.size());
+  }
+
+  bool fits(int w, int h) const {
+    GLint most = 0;
+    gl.GetIntegerv(GL_MAX_TEXTURE_SIZE, &most);
+    return w > 0 && h > 0 && w <= most && h <= most;
+  }
+
+  uint32_t addLight(int w, int h, const uint8_t* rgba) {
+    if (rgba == nullptr || !fits(w, h)) return 0;
+    GLuint t = 0;
+    gl.GenTextures(1, &t);
+    bind(0, GL_TEXTURE_2D, t);
+    gl.PixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    gl.TexStorage2D(GL_TEXTURE_2D, 1, GL_SRGB8_ALPHA8, w, h);
+    gl.TexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    sampling(GL_TEXTURE_2D, GL_LINEAR);
+    return keep(lights, t, [](GLuint x) { return x == 0; });
+  }
+
+  uint32_t mixLight(uint32_t map, int w, int h, const std::vector<LightLayer>& layers) {
+    if (!fits(w, h)) return 0;
+    if (lightProgram == 0) {
+      char log[2048] = "";
+      lightProgram = linkProgram(gl, shaders::kPassVertex, shaders::kLightLayerFragment, log,
+                                 sizeof log);
+      if (lightProgram == 0) return 0;
+    }
+    if (map > lightMaps.size() || (map > 0 && lightMaps[map - 1].texture == 0)) map = 0;
+    if (map > 0 && (lightMaps[map - 1].width != w || lightMaps[map - 1].height != h)) {
+      dropLightMap(lightMaps[map - 1]);
+    }
+    if (map == 0 || lightMaps[map - 1].texture == 0) {
+      Target3D t{0, 0, w, h};
+      int levels = 1;
+      while ((std::max(w, h) >> levels) != 0) levels++;
+      gl.GenTextures(1, &t.texture);
+      bind(0, GL_TEXTURE_2D, t.texture);
+      // Bright light lines and dark corners at once: 8 bits would show steps in the dark.
+      gl.TexStorage2D(GL_TEXTURE_2D, levels, floatTargets ? GL_R11F_G11F_B10F : GL_SRGB8_ALPHA8, w,
+                      h);
+      sampling(GL_TEXTURE_2D, GL_LINEAR_MIPMAP_LINEAR);
+      gl.GenFramebuffers(1, &t.framebuffer);
+      gl.BindFramebuffer(GL_FRAMEBUFFER, t.framebuffer);
+      gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t.texture, 0);
+      if (map > 0) lightMaps[map - 1] = t;
+      else map = keep(lightMaps, t, [](const Target3D& x) { return x.texture == 0; });
+    }
+    const Target3D& t = lightMaps[map - 1];
+    gl.Disable(GL_SCISSOR_TEST);
+    gl.Disable(GL_DEPTH_TEST);
+    gl.Disable(GL_CULL_FACE);
+    gl.ColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, t.framebuffer);
+    gl.ClearColor(0, 0, 0, 1);
+    gl.Clear(GL_COLOR_BUFFER_BIT);
+    gl.Enable(GL_BLEND);
+    gl.BlendFunc(GL_ONE, GL_ONE);
+    gl.UseProgram(lightProgram);
+    gl.Uniform1i(at(lightProgram, "uTexture"), 0);
+    const GLint color = at(lightProgram, "uColor");
+    for (const LightLayer& l : layers) {
+      if (l.light == 0 || l.light > lights.size() || lights[l.light - 1] == 0) continue;
+      gl.Uniform3f(color, l.color[0], l.color[1], l.color[2]);
+      bind(0, GL_TEXTURE_2D, lights[l.light - 1]);
+      pass(lightProgram, t);
+    }
+    gl.Disable(GL_BLEND);
+    bind(0, GL_TEXTURE_2D, t.texture);
+    gl.GenerateMipmap(GL_TEXTURE_2D);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
+    return map;
   }
 
   // ------------------------------------------------------------------ programs
@@ -703,7 +804,7 @@ struct Renderer3D::Impl {
     }
     if (colorMap) key |= shaders::kMap;
     if (set[ModelAttributeUse::kColor].size != 0) key |= shaders::kVertexColor;
-    if (!s.seeThrough) key |= shaders::kSolid;
+    if (!s.seeThrough && !s.window) key |= shaders::kSolid;
     if (m.unlit != 0) return key | shaders::kUnlit;
     const bool coat = m.clearcoat > 0;
     for (size_t i = 1; i < kMaps; i++) {
@@ -764,7 +865,11 @@ struct Renderer3D::Impl {
         continue;
       }
       const ModelTexture& t = model.view.textures()[m.textures[i]];
-      bind(unit, GL_TEXTURE_2D, model.textures[t.picture]);
+      const uint32_t light = i == static_cast<size_t>(ModelTextureUse::kEmissive)
+                                 ? item.surface.lightMap
+                                 : 0;
+      const bool mixed = light > 0 && light <= lightMaps.size() && lightMaps[light - 1].texture != 0;
+      bind(unit, GL_TEXTURE_2D, mixed ? lightMaps[light - 1].texture : model.textures[t.picture]);
       gl.BindSampler(unit, sampler(t.wrapS, t.wrapT, t.magnify, t.minify));
       for (size_t k = 0; k < 3; k++) {
         x[i * 4 + k] = t.transform[k];
@@ -1288,6 +1393,28 @@ uint32_t Renderer3D::addColorMap(const SectionBytes& picture) {
 }
 
 void Renderer3D::removeColorMap(uint32_t number) { impl_->colorMaps.remove(number); }
+
+uint32_t Renderer3D::addLight(int width, int height, const uint8_t* rgba) {
+  return impl_->addLight(width, height, rgba);
+}
+
+void Renderer3D::removeLight(uint32_t number) {
+  if (number == 0 || number > impl_->lights.size()) return;
+  GLuint& t = impl_->lights[number - 1];
+  if (t != 0) impl_->gl.DeleteTextures(1, &t);
+  t = 0;
+}
+
+uint32_t Renderer3D::mixLight(uint32_t map, int width, int height,
+                              const std::vector<LightLayer>& layers) {
+  return impl_->mixLight(map, width, height, layers);
+}
+
+void Renderer3D::removeLightMap(uint32_t number) {
+  if (number > 0 && number <= impl_->lightMaps.size()) {
+    impl_->dropLightMap(impl_->lightMaps[number - 1]);
+  }
+}
 
 void Renderer3D::prepare(const View3D& view) { impl_->prepare(view); }
 

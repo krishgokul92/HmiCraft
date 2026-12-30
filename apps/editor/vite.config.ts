@@ -8,6 +8,11 @@ import { playerWeb } from './build/player-web';
 
 /** Vite's default CORS origins (localhost), plus `null`: see `playerPage`. */
 const LOCALHOST = /^https?:\/\/(?:(?:[^:]+\.)?localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
+/**
+ * Source maps are for the developer tools, which only a debug build of the desktop app has. In a release
+ * they would be 27 MB of files that nothing can open.
+ */
+const SOURCE_MAPS = process.env['TAURI_ENV_DEBUG'] === 'true';
 const EDITOR_ROOT = fileURLToPath(new URL('.', import.meta.url));
 const PLAYER_ENTRY = fileURLToPath(new URL('../player/src/main.ts', import.meta.url));
 
@@ -97,7 +102,8 @@ function playCsp(): Plugin {
  * which does not match. A classic script would not need CORS, but the runtime uses top-level
  * await (yoga-layout). So the production page **inlines the whole player as one module script**
  * (dynamic imports inlined): nothing is fetched, and Tauri adds a hash of inline scripts to its
- * CSP when it embeds the HTML. The source map is emitted as `play/player-<hash>.js.map`.
+ * CSP when it embeds the HTML. A debug build also emits the source map, as
+ * `play/player-<hash>.js.map`.
  *
  * In development, `play.html` in this folder is served by the dev server as an ES module page;
  * `server.cors` below allows the `null` origin for that.
@@ -115,7 +121,7 @@ function playerPage(): Plugin {
         build: {
           write: false,
           target: 'es2022',
-          sourcemap: 'hidden',
+          sourcemap: SOURCE_MAPS ? 'hidden' : false,
           rolldownOptions: {
             input: { player: PLAYER_ENTRY },
             output: {
@@ -135,7 +141,9 @@ function playerPage(): Plugin {
           if (item.type === 'chunk') {
             if (!item.isEntry) this.error(`Unexpected player chunk ${item.fileName}`);
             // The map is resolved against the page URL (play.html at the root).
-            const script = playScript(`${item.code}\n//# sourceMappingURL=${item.fileName}.map`);
+            const script = playScript(
+              SOURCE_MAPS ? `${item.code}\n//# sourceMappingURL=${item.fileName}.map` : item.code,
+            );
             html = playHtml(script);
             hash = cspHash(script);
           } else if (item.fileName.endsWith('.map')) {
@@ -172,6 +180,6 @@ export default defineConfig({
   envPrefix: ['VITE_', 'TAURI_ENV_'],
   build: {
     target: 'es2022',
-    sourcemap: true,
+    sourcemap: SOURCE_MAPS,
   },
 });

@@ -126,6 +126,30 @@ function shared(key: string, make: () => Promise<PreparedAsset>): Promise<Prepar
   return entry.result;
 }
 
+/** Lets the page do what waits: messages, input, a frame. Not a timer: those are slow in hidden tabs. */
+function breathe(): Promise<void> {
+  return new Promise((resolve) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      port1.close();
+      resolve();
+    };
+    port2.postMessage(null);
+  });
+}
+
+let turn: Promise<unknown> = Promise.resolve();
+
+/**
+ * Preparing an asset takes the page up to a second. One after the other with a breath in between, a
+ * project with many of them still answers the watchdog of Play (08 § 8.1) and shows its first frames.
+ */
+export function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  const result = turn.then(breathe).then(work);
+  turn = result.catch(() => undefined);
+  return result;
+}
+
 async function fetchBytes(url: string): Promise<Uint8Array> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
@@ -216,10 +240,12 @@ export class AssetLoader {
     let scale = 1;
     const name = nameOf(kind, bytes);
     const prepareIt = () =>
-      prepareAsset(kind, bytes, name, meta, host, {
-        pictures: 'exact',
-        vectorScale: (w, h) => (scale = vectorScale(this.needed(id, w, h), w, h)),
-      });
+      inTurn(() =>
+        prepareAsset(kind, bytes, name, meta, host, {
+          pictures: 'exact',
+          vectorScale: (w, h) => (scale = vectorScale(this.needed(id, w, h), w, h)),
+        }),
+      );
     // Vector pictures are drawn at the size their images need, so each backend draws its own.
     const r = name.endsWith('.svg')
       ? await prepareIt()

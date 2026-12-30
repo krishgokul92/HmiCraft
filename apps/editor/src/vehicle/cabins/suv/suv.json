@@ -1,0 +1,374 @@
+{
+ "vehicle": "suv",
+ "seats": {
+  "driver": {
+   "eye": [
+    -0.38,
+    0.903,
+    -0.021
+   ],
+   "short": [
+    -0.38,
+    0.865,
+    -0.056
+   ],
+   "tall": [
+    -0.38,
+    0.941,
+    0.064
+   ]
+  },
+  "passenger": {
+   "eye": [
+    0.38,
+    0.903,
+    -0.021
+   ]
+  }
+ },
+ "look": {
+  "driver": {
+   "to": [
+    -0.315,
+    0.753,
+    -0.621
+   ],
+   "fov": 52
+  },
+  "passenger": {
+   "to": [
+    -0.125,
+    0.633,
+    -0.621
+   ],
+   "fov": 56
+  }
+ },
+ "fits": {
+  "cluster": {
+   "width": [
+    100,
+    340
+   ],
+   "height": [
+    55,
+    130
+   ]
+  },
+  "center": {
+   "width": [
+    130,
+    350
+   ],
+   "height": [
+    70,
+    220
+   ]
+  }
+ },
+ "modeled": {
+  "cluster": [
+   292.03,
+   109.51
+  ],
+  "center": [
+   331.3,
+   207.1
+  ]
+ },
+ "numbers": {
+  "cluster": {
+   "ahead": 667.0,
+   "below": 275.0,
+   "tilt": 17
+  },
+  "reach": {
+   "tilt": [
+    -12,
+    12
+   ],
+   "ahead": [
+    -130.0,
+    150.0
+   ],
+   "below": [
+    -100.0,
+    100.0
+   ]
+  },
+  "wheel": {
+   "ahead": 355.0,
+   "below": 267.0,
+   "tilt": 24.5,
+   "diameter": 376.0
+  },
+  "center": {
+   "ahead": 527.0,
+   "below": 164.0,
+   "tilt": 9,
+   "side": 380.0,
+   "turn": 7
+  }
+ },
+ "nightEyes": {
+  "Wheel_": 13
+ },
+ "duskEyes": 1,
+ "trims": {
+  "light": {},
+  "dark": {
+   "*.Lower": "#333335FF",
+   "*.Seat": "#2D2D2FFF",
+   "*.SeatMid": "#252527FF",
+   "*.Wood": "#5E5A55FF",
+   "*.Thread": "#9C9C9CFF"
+  },
+  "cognac": {
+   "*.Lower": "#684A37FF",
+   "*.Seat": "#725140FF",
+   "*.SeatMid": "#644636FF",
+   "*.Wood": "#4A3123FF"
+  }
+ },
+ "displays": {
+  "Ic": {
+   "center": [
+    -0.3799999952316284,
+    0.628000020980835,
+    -0.6873999834060669
+   ],
+   "right": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.9563047660817603,
+    -0.2923716716258771
+   ]
+  },
+  "Ivi": {
+   "center": [
+    -7.222135900519788e-05,
+    0.7390938997268677,
+    -0.5474117994308472
+   ],
+   "right": [
+    0.9925461512158126,
+    0.0,
+    0.12186934687064435
+   ],
+   "up": [
+    0.01906456559176263,
+    0.9876883417890182,
+    -0.15526841865896882
+   ]
+  }
+ },
+ "marks": {
+  "left": [
+   "Marks0",
+   "Marks1",
+   "Marks2Stalks",
+   "Marks3",
+   "Marks2"
+  ],
+  "right": [
+   "MarksR0",
+   "MarksR1",
+   "MarksR2Stalks",
+   "MarksR3",
+   "MarksR2"
+  ]
+ },
+ "wheelParts": [
+  "Marks3",
+  "MarksR3",
+  "Wheel_"
+ ],
+ "materials": [
+  "Center.Gloss",
+  "Center.Plastic",
+  "With.Plastic",
+  "Without.Plastic",
+  "Cluster.Pad",
+  "Cluster.Wood",
+  "Cluster.Band",
+  "Cluster.Lower",
+  "Cluster.Plastic",
+  "Cluster.Gloss",
+  "Cluster.Thread",
+  "Body.Plastic",
+  "Wheel_.Leather",
+  "Wheel_.Gloss",
+  "Wheel_.Thread",
+  "Body.Band",
+  "Body.Gloss",
+  "Body.Red",
+  "Body.Lower",
+  "Body.Leather",
+  "Body.Wood",
+  "Body.Pad",
+  "Body.Cloth",
+  "Body.Body",
+  "Body.SeatMid",
+  "Body.Seat",
+  "Body.Carpet",
+  "Body.Thread"
+ ],
+ "light": {
+  "Body": {
+   "day": {
+    "file": "day-body.jpg",
+    "scale": 2.70661
+   },
+   "dusk": {
+    "file": "dusk-body.jpg",
+    "scale": 0.26705
+   },
+   "night": {
+    "file": "night-body.jpg",
+    "scale": 0.11132
+   },
+   "ambient": {
+    "file": "ambient-body.jpg",
+    "scale": 0.1972
+   },
+   "glowIc": {
+    "file": "glowIc-body.jpg",
+    "scale": 0.13668
+   },
+   "glowIvi": {
+    "file": "glowIvi-body.jpg",
+    "scale": 0.05992
+   }
+  },
+  "Cluster": {
+   "day": {
+    "file": "day-cluster.jpg",
+    "scale": 2.65952
+   },
+   "dusk": {
+    "file": "dusk-cluster.jpg",
+    "scale": 0.25553
+   },
+   "night": {
+    "file": "night-cluster.jpg",
+    "scale": 0.10423
+   },
+   "ambient": {
+    "file": "ambient-cluster.jpg",
+    "scale": 0.16301
+   },
+   "glowIc": {
+    "file": "glowIc-cluster.jpg",
+    "scale": 0.33482
+   },
+   "glowIvi": {
+    "file": "glowIvi-cluster.jpg",
+    "scale": 0.00354
+   }
+  },
+  "Wheel_": {
+   "day": {
+    "file": "day-wheel.jpg",
+    "scale": 1.99624
+   },
+   "dusk": {
+    "file": "dusk-wheel.jpg",
+    "scale": 0.20665
+   },
+   "night": {
+    "file": "night-wheel.jpg",
+    "scale": 0.09301
+   },
+   "ambient": {
+    "file": "ambient-wheel.jpg",
+    "scale": 0.00446
+   },
+   "glowIc": {
+    "file": "glowIc-wheel.jpg",
+    "scale": 0.11539
+   },
+   "glowIvi": {
+    "file": "glowIvi-wheel.jpg",
+    "scale": 0.23502
+   }
+  },
+  "With": {
+   "day": {
+    "file": "day-with.jpg",
+    "scale": 1.9775
+   },
+   "dusk": {
+    "file": "dusk-with.jpg",
+    "scale": 0.19882
+   },
+   "night": {
+    "file": "night-with.jpg",
+    "scale": 0.09412
+   },
+   "ambient": {
+    "file": "ambient-with.jpg",
+    "scale": 0.00825
+   },
+   "glowIc": {
+    "file": "glowIc-with.jpg",
+    "scale": 0.00733
+   },
+   "glowIvi": {
+    "file": "glowIvi-with.jpg",
+    "scale": 0.40797
+   }
+  },
+  "Without": {
+   "day": {
+    "file": "day-without.jpg",
+    "scale": 0.36253
+   },
+   "dusk": {
+    "file": "dusk-without.jpg",
+    "scale": 0.04486
+   },
+   "night": {
+    "file": "night-without.jpg",
+    "scale": 0.00914
+   },
+   "ambient": {
+    "file": "ambient-without.jpg",
+    "scale": 0.00039
+   },
+   "glowIc": {
+    "file": "glowIc-without.jpg",
+    "scale": 0.00042
+   }
+  },
+  "Center": {
+   "day": {
+    "file": "day-center.jpg",
+    "scale": 2.58688
+   },
+   "dusk": {
+    "file": "dusk-center.jpg",
+    "scale": 0.28793
+   },
+   "night": {
+    "file": "night-center.jpg",
+    "scale": 0.11699
+   },
+   "ambient": {
+    "file": "ambient-center.jpg",
+    "scale": 0.00881
+   },
+   "glowIc": {
+    "file": "glowIc-center.jpg",
+    "scale": 0.15461
+   },
+   "glowIvi": {
+    "file": "glowIvi-center.jpg",
+    "scale": 0.42364
+   }
+  }
+ }
+}

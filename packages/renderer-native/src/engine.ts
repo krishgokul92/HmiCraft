@@ -37,6 +37,17 @@ interface Exports {
   ): number;
   _artz_add_model(id: number, idSize: number, bytes: number, sizes: number, count: number): number;
   _artz_add_environment(id: number, idSize: number, section: number, size: number): number;
+  _artz_add_light(id: number, idSize: number, width: number, height: number, rgba: number): number;
+  _artz_remove_light(id: number, idSize: number): void;
+  _artz_mix_light(
+    id: number,
+    idSize: number,
+    width: number,
+    height: number,
+    lights: number,
+    lightsSize: number,
+    colors: number,
+  ): number;
   _artz_measure(
     family: number,
     familySize: number,
@@ -110,6 +121,12 @@ export interface ModelHit {
   node: number;
   part: string | null;
   distance: number;
+}
+
+/** A layer of stored light (`addLight`) and its color, linear; it may be above 1. */
+export interface LightLayer {
+  light: string;
+  color: readonly [number, number, number];
 }
 
 const encoder = new TextEncoder();
@@ -313,6 +330,45 @@ export class Engine {
       [number, number],
     ];
     return this.m._artz_add_environment(i, is, s, ss) === 1;
+  }
+
+  /** Light calculated ahead: `width` × `height` px of 4 bytes, sRGB. */
+  addLight(
+    id: string,
+    width: number,
+    height: number,
+    rgba: Uint8Array | Uint8ClampedArray,
+  ): boolean {
+    if (this.stopped || rgba.length < width * height * 4) return false;
+    const at = this.m._malloc(rgba.length);
+    this.m.HEAPU8.set(rgba, at);
+    const [[i, is]] = this.scratch.put([id]) as [[number, number]];
+    const ok = this.m._artz_add_light(i, is, width, height, at) === 1;
+    this.m._free(at);
+    return ok;
+  }
+
+  removeLight(id: string): void {
+    if (this.stopped) return;
+    const [[i, is]] = this.scratch.put([id]) as [[number, number]];
+    this.m._artz_remove_light(i, is);
+  }
+
+  /** Adds layers up to the light map `id`; the colors may be above 1. */
+  mixLight(id: string, width: number, height: number, layers: readonly LightLayer[]): boolean {
+    if (this.stopped) return false;
+    const colors = this.m._malloc(Math.max(8, layers.length * 24));
+    this.m.HEAPF64.set(
+      layers.flatMap((l) => [...l.color]),
+      colors >> 3,
+    );
+    const [[i, is], [l, ls]] = this.scratch.put([id, layers.map((x) => x.light).join('\n')]) as [
+      [number, number],
+      [number, number],
+    ];
+    const ok = this.m._artz_mix_light(i, is, width, height, l, ls, colors) === 1;
+    this.m._free(colors);
+    return ok;
   }
 
   /** Line widths and the widest, as text nodes are drawn. `maxWidth` null: no wrapping. */

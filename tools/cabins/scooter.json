@@ -1,0 +1,86 @@
+{
+  "vehicle": "scooter",
+  "kind": "cycle",
+  "about": "Meters and degrees. x: to the right from the middle, y: forward from the eyes of an average rider, z: up from the road. Eyes, hands and hips: average of 20 men (175 cm) on a naked motorcycle and on a scooter, Lundin et al. 2024 (doi 10.1080/15389588.2024.2351607, figure 7, mid-hip at the origin). Place and tilt of the display and of the mirrors: middle values of the side views of three electric scooters (two by their makers with wheelbases of 1359 and 1301 mm, one parked). Short, tall and mirrors as for the motorcycle.",
+  "driver": {
+    "x": 0,
+    "eye": [0, 1.55],
+    "short": [0.038, 1.512],
+    "tall": [-0.038, 1.588]
+  },
+  "passenger": {
+    "x": -0.62,
+    "eye": [-0.1, 1.62]
+  },
+  "look": {
+    "driver": {
+      "to": [0, 0.829, 0.9908],
+      "fov": 66
+    },
+    "passenger": {
+      "to": [0.02, 0.31, 1.04],
+      "fov": 46
+    }
+  },
+  "hip": [-0.153, 0.85],
+  "grip": {
+    "center": [0.272, 0.307, 1.04],
+    "length": 0.122
+  },
+  "bar": {
+    "points": [
+      [0, 0.356, 1.04],
+      [0.12, 0.334, 1.04],
+      [0.34, 0.2952, 1.04]
+    ],
+    "round": [0, 0.05, 0],
+    "diameter": [0.0222, 0.0222]
+  },
+  "cluster": {
+    "y": 0.353,
+    "z": 1.093,
+    "tilt": 49,
+    "leans": null,
+    "modeled": [0.15408, 0.08592],
+    "width": [85, 180],
+    "height": [50, 104]
+  },
+  "steering": {
+    "yoke": [0.4, 0.96],
+    "rake": 26,
+    "tubes": 0
+  },
+  "mirror": {
+    "at": [0.318, 0.346, 1.25],
+    "radius": 0.052
+  },
+  "wheel": {
+    "axle": [0.77, 0.228],
+    "radius": 0.228,
+    "rear": [-0.56, 0.228, 0.228]
+  },
+  "colors": {
+    "Paint": [0.33, 0.325, 0.31],
+    "Panel": [0.03, 0.031, 0.034]
+  },
+  "trims": {
+    "light": {},
+    "mint": {
+      "Body.Paint": "#7FA596FF"
+    },
+    "graphite": {
+      "Body.Paint": "#33363BFF"
+    }
+  },
+  "dayEyes": 0.4,
+  "duskEyes": 0.95,
+  "nightEyes": {
+    "Body": 1.7,
+    "Cluster": 1.7
+  },
+  "shine": {
+    "day": 0.27,
+    "dusk": 0.9,
+    "night": 0.9
+  }
+}
