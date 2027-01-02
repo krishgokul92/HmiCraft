@@ -4813,6 +4813,8 @@ class PlayerImpl final : public Player, public LayoutEnv, public InputHost, publ
       reapplyScrubs();
       return;
     }
+    // What is open belongs to the screens that go.
+    while (!overlays_.empty()) removeOverlay(overlays_.back());
     Navigator* nav = rootNav_;
     std::vector<std::shared_ptr<NavEntry>> old = nav->stack;
     old.insert(old.end(), nav->pending.begin(), nav->pending.end());

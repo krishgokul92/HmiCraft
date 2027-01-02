@@ -292,7 +292,7 @@ Pointer coordinates are mapped from the canvas to root design coordinates. Candi
 
 **`back`.** The revealed screen is reactivated, and `pageEnter` is queued for it (phase 6). When the transition ends, the outgoing screen receives `pageExit` and is destroyed, and the revealed screen receives `pageShown`. With `toRoot`, every screen above the bottom one leaves the stack this way, top first.
 
-- **Initial screens.** The start screen, each navigator node's `initialScreen`, and the screen a `resetRoot` (Play from here) shows receive only `created`, no page events.
+- **Initial screens.** The start screen, each navigator node's `initialScreen`, and the screen a `resetRoot` (Play from here, the client demo) shows receive only `created`, no page events. A `resetRoot` also removes every open overlay, without `overlayClosed`: what opened it is gone.
 - **Navigation during a transition.** The running transition is completed instantly: its pending `pageExit` and `pageShown` are dispatched at once, and then the new navigation starts.
 - **Nested hosts.** Destroying a screen destroys its navigator nodes' navigators and their screens, innermost first. Each of those screens receives `pageExit {to: null}` before the destroyed screen's own `pageExit`.
 - **Overlays** are independent of navigators. They survive navigation unless closed.

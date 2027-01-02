@@ -322,6 +322,7 @@ export class PlayerSession {
     on('dataOverride', (p) =>
       this.withProject((pl) => pl.setDataOverride(String(p.path), p.value ?? null)),
     );
+    on('dataWrite', (p) => this.withProject((pl) => pl.writeData(String(p.path), p.value ?? null)));
     // P1 CAN (05 § 5.9.1): frames, recordings and the simulated bus from the editor's CAN tab.
     on('canFrame', (p) => this.withProject((pl) => pl.canFrame(p)));
     on('canReplay', (p) =>
@@ -1028,6 +1029,8 @@ export class PlayerSession {
       timeScale: snap.timeScale,
       simulated: snap.simulated,
     };
+    if (snap.theme !== undefined) payload.theme = snap.theme;
+    if (snap.locale !== undefined) payload.locale = snap.locale;
     if (snap.feeds !== undefined) payload.feeds = snap.feeds;
     if (snap.can !== undefined) payload.can = snap.can;
     // The State map and the Inspector show nodes of every display.

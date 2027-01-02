@@ -11,6 +11,7 @@ import {
   setSignalParams,
   updateDataField,
 } from './data-commands';
+import { setDocField } from './commands';
 import { addTrigger } from './logic-commands';
 import { loadProject, type Store } from './store';
 import { applyWithUndoCheck, goldenDemoFiles } from './test-utils';
@@ -138,6 +139,18 @@ describe('02.13 / 07.10 data fields', () => {
       /No data field/,
     );
     expect(store.apply(renameDataField('ds_vehicle01', 'gear', 'gear'))).toBeNull();
+  });
+
+  it('07.25 renames the field in the buttons of the client demo', () => {
+    const store = golden();
+    const id = store.listDocs('project')[0]!.id;
+    const button = { kind: 'number', name: 'Speed', path: 'data.vehicle.speed', min: 0, max: 200 };
+    const demo = { groups: [{ name: 'Car', controls: [button] }] };
+    store.apply(setDocField(id, '/settings/clientDemo', demo, {}));
+    applyWithUndoCheck(store, renameDataField('ds_vehicle01', 'speed', 'velocity'));
+    expect(data(store, id)['settings']).toMatchObject({
+      clientDemo: { groups: [{ controls: [{ path: 'data.vehicle.velocity' }] }] },
+    });
   });
 
   it('02.13 renames nested fields: member and index steps, setData paths and filters', () => {

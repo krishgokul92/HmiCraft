@@ -17,13 +17,25 @@ export interface BundleOptions {
 
 const BUNDLED_KINDS = new Set(['screen', 'component', 'scene3d', 'tokens', 'strings', 'data']);
 
-/** The project as a player gets it: the in-vehicle view of Play is the editor's own (07 § 7.15). */
+/**
+ * Project settings that only the editor uses: the in-vehicle view of Play (07 § 7.15) and the list
+ * of the client demo (07 § 7.25; an exported demo gets its buttons with the page).
+ */
+export const EDITOR_SETTINGS = ['vehicleView', 'clientDemo'] as const;
+
+/** The project as a player gets it, without the editor's own settings. */
 export function deliveredProject(project: Doc['data']): Doc['data'] {
   const settings = project['settings'];
-  if (typeof settings !== 'object' || settings === null || !('vehicleView' in settings)) {
+  if (
+    typeof settings !== 'object' ||
+    settings === null ||
+    !EDITOR_SETTINGS.some((key) => key in settings)
+  ) {
     return project;
   }
-  const { vehicleView: _, ...kept } = settings as Record<string, unknown>;
+  const kept = Object.fromEntries(
+    Object.entries(settings).filter(([k]) => !(EDITOR_SETTINGS as readonly string[]).includes(k)),
+  );
   return { ...project, settings: kept } as Doc['data'];
 }
 

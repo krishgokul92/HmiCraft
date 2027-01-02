@@ -89,6 +89,12 @@ describe('07.15 Play session helpers', () => {
     const display = { screen: null, width: 292.03, height: 109.51 };
     set('/settings/vehicleView', { vehicle: 'sedan', cluster: display });
     set('/settings/vehicleView/cluster/width', 154.08);
+    set('/settings/clientDemo', { groups: [] });
+    expect(sent).toEqual([]);
+    // Undone to the first: `settings` itself goes, with nothing in it that a player knows.
+    for (let i = 0; i < 3; i++) store.undo();
+    expect(store.getDoc(id)?.data).not.toHaveProperty('settings');
+    for (let i = 0; i < 3; i++) store.redo();
     expect(sent).toEqual([]);
     set('/settings/randomSeed', 5);
     expect(sent).toEqual(['/settings/randomSeed']);

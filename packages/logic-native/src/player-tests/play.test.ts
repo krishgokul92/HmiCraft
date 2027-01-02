@@ -663,6 +663,27 @@ describe('05.8 navigation and overlays (API)', () => {
     screen('scr_b', node('n_root', 'group', {})),
   ];
 
+  it('05.8 resetRoot takes the open overlays away with the screens that opened them', () => {
+    const p = play(docs());
+    const press = (key: string) => {
+      p.player.dispatch({ type: 'keyDown', key, t: 0 });
+      p.player.step(16);
+    };
+    press('o');
+    expect(p.player.snapshot().overlays).toHaveLength(1);
+    const before = p.backend.nodeCount;
+    p.player.resetRoot('scr_main');
+    for (let i = 0; i < 3; i++) p.player.step(16);
+    expect(p.player.snapshot().overlays).toEqual([]);
+    expect(p.backend.nodeCount).toBeLessThan(before);
+    // The new screen opens it again.
+    press('o');
+    expect(p.player.snapshot().overlays).toHaveLength(1);
+    expect(p.backend.violations).toEqual([]);
+    p.player.dispose();
+    expect(p.backend.nodeCount).toBe(0);
+  });
+
   it('09.4 dispose, restart and load after navigation leave no render nodes behind', () => {
     const p = play(docs());
     // h and o first: after n the main screen is inactive and gets no keys.

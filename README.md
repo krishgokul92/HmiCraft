@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/krishgokul92/HmiCraft/releases/latest">Download for Windows</a> ·
-  <a href="CHANGELOG.md">What's new in 1.1.0</a> ·
+  <a href="CHANGELOG.md">What's new in 1.2.0</a> ·
   <a href="Docs/spec/README.md">Specification</a> ·
   <a href="LICENSE">License</a>
 </p>
@@ -60,6 +60,16 @@ three-wheeler. Two of the clusters from above and two templates, running in Play
 <p align="center">
   <img src="Docs/images/vehicle-motorcycle.webp" alt="The motorcycle dash template on a motorcycle" width="414">
   <img src="Docs/images/vehicle-three-wheeler.webp" alt="The three-wheeler template in a three-wheeler at dusk" width="414">
+</p>
+
+## For your client
+
+_File › Client demo…_ makes one HTML file with your running prototype and a panel of buttons. Your
+client opens it in a browser, tries the use cases and marks each one as OK or not OK. Here one
+button plays a whole drive in the Caldera cluster, for a client we made up:
+
+<p align="center">
+  <img src="Docs/images/client-demo.webp" alt="A client demo in the browser: the Caldera cluster drives with its assistance view, and below it are buttons for use cases, drive modes, gears, fuel and warning lamps" width="840">
 </p>
 
 ## Templates
@@ -112,6 +122,12 @@ center screen of another.
 **Try it.** Play inside the editor, preview on a phone or tablet over your network, export to the
 web, or play full screen in a Windows program, HmiCraft Player.
 
+**Show it to your client.** HmiCraft reads your project and suggests the buttons: welcome
+animation, drive modes, day and night, lamps, gears, speed, climate. Use cases set several values
+at once or play a sequence, and you can make your own. The client needs no installation and no
+internet, sees their own name and logo, and sends back one file with every mark, comment and
+picture. You open it in HmiCraft, where the comments stand at the use cases.
+
 **Hand it over.** _File › Deploy_ makes an integration kit for a QNX cluster, for Android or for
 another platform: the design's data package, its data contract as JSON and a C header, Artz in
 source with a CMake build, a template app with four places to fill in, reference frames with a
@@ -157,6 +173,9 @@ Every edit Claude makes is one Undo step, and nothing is saved until you save.
 - **The vehicles are a design aid.** Their numbers were measured on real vehicles
   ([sources](Docs/plans/in-vehicle-view.md#14-sources)), but they are no certain model, and what the
   view says is no proof for an approval.
+- **A client demo holds the whole project,** also screens that no button reaches, and a skilled
+  person can read it. It was tried in Chrome and Edge on Windows, not yet in Firefox, Safari or on
+  a phone.
 - **Not for safety functions.** HmiCraft has no functional-safety process. Use it for content
   without a safety rating (QM).
 - **Your work stays yours.** Projects are plain files in your folders. No account, no tracking,
@@ -167,14 +186,14 @@ Every edit Claude makes is one Undo step, and nothing is saved until you save.
 
 | Check                           | What it proves                                                                                                                                      |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit tests (`pnpm test`)        | The packages and the editor do what their tests say: 4,206 tests                                                                                    |
+| Unit tests (`pnpm test`)        | The packages and the editor do what their tests say: 4,303 tests                                                                                    |
 | Behavior tests                  | The engine's logic gives the answers the specification asks for                                                                                     |
 | Golden pictures (`pnpm golden`) | The engine's pictures have not changed                                                                                                              |
 | Outside check                   | The engine agrees with programs other people wrote: a browser's layout, text and colors, JavaScript's number and plural rules, a second PNG library |
 | Kit check                       | A deployed kit is complete, builds by itself and draws its reference frames                                                                         |
 | Desktop smoke test              | The built app starts, opens, plays, saves, previews and deploys                                                                                     |
 
-All of them pass for 1.1.0 ([status](Docs/acceptance/v1-status.md)).
+All of them pass for 1.2.0 ([status](Docs/acceptance/v1-status.md)).
 
 ## Build from source
 

@@ -25,6 +25,7 @@ import { feedAllowed, useFeedConsent, waitingFeeds } from '../play/feed-consent'
 import { createPlayAttach } from '../play/play-session';
 import { assetBytesOf } from '../project/asset-bytes';
 import { WebExporter } from '../export/exporter';
+import { ClientDemoExporter } from '../client-demo/demo-exporter';
 import { NativeDeployer } from '../export/native-deploy';
 import { AGENT_LABEL } from '../agent/edits';
 import { AgentLink } from '../agent/agent-link';
@@ -148,6 +149,8 @@ export class EditorController
   readonly preview: DevicePreview;
   /** File → Export prototype… (08 § 8.6). */
   readonly exporter: WebExporter;
+  /** File → Client demo… (07 § 7.25). */
+  readonly clientDemo: ClientDemoExporter;
   /** HmiCraft Player: Play native and Deploy › Windows (Docs/plans/native-engine.md, stage 6). */
   readonly native: NativeDeployer;
   private nativeBusy = false;
@@ -252,6 +255,11 @@ export class EditorController
     // Sharing is off by default: a server left over from an earlier page load stops here.
     this.preview.stopStale();
     this.exporter = new WebExporter({
+      platform: session.platform,
+      store: () => this.store,
+      root: session.root,
+    });
+    this.clientDemo = new ClientDemoExporter({
       platform: session.platform,
       store: () => this.store,
       root: session.root,

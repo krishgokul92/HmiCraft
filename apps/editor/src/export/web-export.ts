@@ -19,7 +19,7 @@
  * a CAN catalog (its file's name, the comments in it) stay behind too.
  */
 import { buildBundle, deliveredData, type Doc, type ProjectStore } from '@hmicraft/model';
-import { PLAYER_DIR, withConfig, type StaticConfig } from '@hmicraft/player';
+import { PLAYER_DIR, withConfig, type DemoList, type StaticConfig } from '@hmicraft/player';
 import type { DeviceProfile } from '@hmicraft/schema';
 
 import type { PlayerWebFile } from '../preview/player-web';
@@ -53,6 +53,8 @@ export interface ExportInput {
   playerWeb: readonly PlayerWebFile[];
   /** Reads a project file (absolute path), to hash used assets. */
   readFile(path: string): Promise<Uint8Array>;
+  /** The panel of a client demo (07 § 7.25). */
+  demo?: DemoList;
 }
 
 const HOST_FORMATS = new Set(['hmicraft.screen', 'hmicraft.component', 'hmicraft.scene3d']);
@@ -277,6 +279,7 @@ export async function buildWebExport(input: ExportInput): Promise<ExportFile[]> 
     seed: typeof settings['randomSeed'] === 'number' ? settings['randomSeed'] : 0,
     badge: options.badge,
     dataFeeds: options.dataFeeds,
+    ...(input.demo === undefined ? {} : { demo: input.demo }),
   };
 
   const files: ExportFile[] = [];

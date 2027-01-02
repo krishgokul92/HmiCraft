@@ -66,6 +66,7 @@ The editor↔player protocol is the same over MessageChannel and WebSocket. On W
 | `control` | `{ cmd: "pause" \| "resume" \| "step" \| "restart" \| "timeScale", value? }` | |
 | `navigate` | `{ screen }` | Reset the root navigator to `screen` (Play from here) |
 | `dataOverride` | `{ path, value }` | `value: null` clears the override |
+| `dataWrite` | `{ path, value }` | Writes a plain, writable field as the prototype's own `setData` does, so that the prototype can change it again (an extension: the panel of a client demo, [07 § 7.25](07-editor-ux.md#725-client-demo)) |
 | `setOptions` | `{ showTouches?, layoutBounds?, inspect?, perfHud?, perf?, redrawFlashes?, theme?, locale? }` | |
 | `highlight` | `{ nodePath \| null }` | Outline a node (from Console/Inspector) |
 | `getSnapshot` | `{ includeValues?: nodePath[], includeData?: dataPath[], includeCan?: seq }` | Request a `snapshot`. The editor polls it about 4×/s during Play for the Data panel and the live Inspector. With `includeCan`, the snapshot carries the CAN bus after that log number (P1) |
@@ -88,7 +89,7 @@ The editor↔player protocol is the same over MessageChannel and WebSocket. On W
 | `trace` | `{ t, kind: "event" \| "trigger" \| "action" \| "state" \| "nav" \| "data", path?, detail }`. `path` is the global instance or node path ([05 § 5.17](05-runtime-semantics.md#517-instance-and-node-paths)). Node events (pointer, drag, scroll, `emit`) are always traced; document-level events only when a trigger handles them; `data` only for explicit writes and overrides, not for simulated signal ticks. At most 200/s; the excess is collapsed into one `{ kind: "dropped", count }` per second. |
 | `perf` | `{ fps, frameP50, frameP95, drawCalls, triangles, textureMB, bindings, nodes? }` once per second, while `perfHud`, `perf` or `inspect` is on |
 | `picked` | `{ nodePath \| null, paths? }` (Inspect mode tap): the top-most node that can be hit, and every node under the tap, top-most first. A tap on a model in a `viewport3d` picks the scene node, or the glTF part as `…/<modelId>#<part>`. |
-| `snapshot` | `{ t, navigators: [{ host, stack }], states: { [instancePath]: { [group]: state } }, values: { [nodePath]: { [prop]: { value, layer } } }, data?: { [dataPath]: value }, overlays?: [{ id, component, path }], feeds?: [{ source, url, state, received }], can?: { seq, frames: [{ seq, t, dir, id, extended, data }], messages: [{ source, name, simulated, silent?, frames }] }, paused?, timeScale?, simulated? }`. `feeds` and `can` are extensions (P1 data feeds and CAN): `can.frames` are the logged frames after `includeCan` (at most 500), `dir` is `sim`, `in` or `out`. |
+| `snapshot` | `{ t, navigators: [{ host, stack }], states: { [instancePath]: { [group]: state } }, values: { [nodePath]: { [prop]: { value, layer } } }, data?: { [dataPath]: value }, overlays?: [{ id, component, path }], feeds?: [{ source, url, state, received }], can?: { seq, frames: [{ seq, t, dir, id, extended, data }], messages: [{ source, name, simulated, silent?, frames }] }, paused?, timeScale?, simulated?, theme?, locale? }`. `theme` and `locale` (what it shows now), `feeds` and `can` are extensions (P1 data feeds and CAN): `can.frames` are the logged frames after `includeCan` (at most 500), `dir` is `sim`, `in` or `out`. |
 | `displayLight` | `{ colors: [[r, g, b]] }`: the mean color of each display, linear, up to 5 times a second while it changes and `vehicle.light` is on (an extension) |
 | `picture` | `{ width, height, pixels }`: the answer to `getPicture`, 4 bytes per px, the first row at the top; 0 × 0 if there is no such display (an extension) |
 | `texts` | `{ displays: [[{ path, text, size, family, quad }]] }`: the answer to `getTexts`, per display the texts that can be seen now. `size`: the font size as drawn, `quad`: the corners of its lines, both in design px (an extension) |
@@ -185,8 +186,20 @@ export/
 
 - **Options:** start screen, device profile, theme, locale, data feeds on/off (off by default), and a "Prototype" badge (on by default).
 - **Output is deterministic:** the same project and options give byte-identical files.
-- **Serving:** must be served over HTTP(S). `file://` is not supported because browsers block `fetch` there; README.txt explains this.
+- **Serving:** must be served over HTTP(S). `file://` is not supported because browsers block `fetch` there; README.txt explains this. The client demo ([07 § 7.25](07-editor-ux.md#725-client-demo)) has the same files inside one page instead.
 - No editor metadata (`editor` fields, guides) and no unused assets are exported. An asset is used if its id (for fonts, its family) appears in a bundled document or the project document. `player/decoders/` is included only when a model or `.ktx2` asset is used. With data feeds off, `feed` is removed from data documents; a feed that is not enabled always is. The notes of a CAN catalog are removed too: `catalog` (the DBC file's name) and every `comment`. The packages of a kit and of a Windows deploy follow the same rules.
 - The options are stored in a config script in `index.html`.
 - The target folder must be empty or hold an earlier export; the earlier export's leftover files go to the trash. A folder inside the project is refused.
 - A web export is a **prototype**, not a production runtime. The production runtime is v2 ([10 § 10.6](10-roadmap.md#106-v2-outlook)).
+
+## 8.7 Client demo
+
+_File › Client demo…_ ([07 § 7.25](07-editor-ux.md#725-client-demo)) writes **one** HTML file: the page of § 8.6 in `static` mode with the list of buttons in its config (`demo`), and every other file inside the page.
+
+- **Files:** each is a `<script type="text/plain" data-hmicraft-file="<path>">` with the bytes, packed with gzip, in base64. The page unpacks them (`DecompressionStream`) and hands them to the player with `init` as `bundle`, `assets` and `engine`, as in-editor Play does, so nothing is fetched. The player's script is inline.
+- **Opening:** from a disk or from any address. The page needs WebGL2, constructed style sheets and `DecompressionStream`: Chrome and Edge 110+, Firefox 115+, Safari 17+.
+- **No network:** the page's content policy (`default-src 'none'`) allows only its own scripts and blobs. The licenses of the software inside are in the page, under **Open-source licenses**.
+- **The panel** talks to the player over the in-page channel: `dataWrite`, `dataOverride`, `setOptions`, `navigate`, `control restart`, key events, `getPicture` when a use case is marked, and `getSnapshot` about 8 times a second while it is shown.
+- **The list** has the client's name, their logo as a data URL, and for the checklist the project's id and the time the demo was made, under which the browser keeps the marks (`localStorage`).
+- **The result** is a page without a script that runs (policy `default-src 'none'`). The editor reads it back from the JSON in `<script type="application/json" id="hmicraft-demo-result">`: `format` `hmicraft.demo-result`, `version` 1, `demo` (`project`, `title`, `client`, `made`), `by`, `at`, `comment` and `cases` (`id`, `name`, `mark` `ok`, `notOk` or null, `comment`); the pictures are the `img[data-case]`. It comes from outside: every value is checked, and only PNG and JPEG data URLs are shown.
+- Apart from the time it was made, the output is the same for the same project, list and version of the browser engine that packs it.

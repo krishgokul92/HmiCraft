@@ -9,10 +9,12 @@ import { createMemoryPair, jsonCodec } from '@hmicraft/protocol';
 import { NATIVE_ENGINE_FILES } from '@hmicraft/renderer-native/files';
 
 import { watchBackButton } from './back-button';
+import { DemoShell } from './demo-shell';
 import { DeviceConnection, type BrowserSocket } from './device-connection';
 import { showMessagePage, startPlayer, type PlayerShell } from './dom-shell';
+import { embeddedInit, FILE_ATTRIBUTE, NOTICES_FILE, readEmbedded } from './embedded-files';
 import { isScaleMode, type ScaleMode } from './scale';
-import { startStaticHost } from './static-host';
+import { startStaticHost, type StaticFiles } from './static-host';
 import {
   CONFIG_ELEMENT_ID,
   engineFiles,
@@ -50,13 +52,13 @@ function saveScale(mode: ScaleMode): void {
 }
 
 /** Keeps the browser's own gestures (pinch zoom, pull to refresh) off the prototype. */
-function blockPageGestures(): void {
+function blockPageGestures(on: Document | HTMLElement = document): void {
   const stop = (e: Event): void => {
     if (e.cancelable) e.preventDefault();
   };
-  document.addEventListener('touchmove', stop, { passive: false });
-  document.addEventListener('gesturestart', stop);
-  document.addEventListener('dblclick', stop);
+  on.addEventListener('touchmove', stop, { passive: false });
+  on.addEventListener('gesturestart', stop);
+  on.addEventListener('dblclick', stop);
 }
 
 function startDevice(root: HTMLElement): void {
@@ -118,6 +120,60 @@ function startDevice(root: HTMLElement): void {
   connection.start();
 }
 
+const toConsole = (level: 'info' | 'warn' | 'error', message: string): void => {
+  if (level === 'error') console.error(message);
+  else if (level === 'warn') console.warn(message);
+  else console.info(message);
+};
+
+/** A client demo (07 § 7.25): the prototype with the panel of its buttons. */
+function startDemo(
+  root: HTMLElement,
+  config: StaticConfig & { demo: NonNullable<StaticConfig['demo']> },
+  files: ReadonlyMap<string, ArrayBuffer> | null,
+): void {
+  const inside: StaticFiles | undefined = files === null ? undefined : embeddedInit(files, ENGINE);
+  const font = inside?.engine?.font;
+  if (font !== undefined) {
+    // The font of the engine, for the panel. A copy: the player takes the bytes over.
+    const face = new FontFace('HmiCraft Demo', font.slice(0), { weight: '100 900' });
+    face.load().then(
+      () => document.fonts.add(face),
+      () => undefined,
+    );
+  }
+  const notices = files?.get(NOTICES_FILE);
+  const demo = new DemoShell({
+    root,
+    list: config.demo,
+    device: config.deviceProfile,
+    theme: config.theme,
+    locale: config.locale,
+    startScreen: config.startScreen ?? '',
+    notices: notices === undefined ? null : new TextDecoder().decode(notices),
+  });
+  blockPageGestures(demo.stage);
+  const [hostPort, playerPort] = createMemoryPair();
+  const shell = startPlayer({
+    port: playerPort,
+    root: demo.stage,
+    ...(inside === undefined ? { engine: engineFiles(location.href, null, ENGINE) } : {}),
+  });
+  const host = startStaticHost(hostPort, config, {
+    log: toConsole,
+    ...(inside === undefined ? {} : { files: inside }),
+  });
+  void host.ready.then(
+    () =>
+      demo.connect(host.endpoint, (key) => {
+        const t = performance.now();
+        shell.session?.input({ type: 'keyDown', key, t });
+        shell.session?.input({ type: 'keyUp', key, t });
+      }),
+    () => undefined,
+  );
+}
+
 function startStatic(root: HTMLElement, config: StaticConfig): void {
   const scale = savedScale(config.scale ?? 'fit');
   const [hostPort, playerPort] = createMemoryPair();
@@ -137,16 +193,24 @@ function startStatic(root: HTMLElement, config: StaticConfig): void {
       shell.setScaleMode(mode);
     },
   });
-  startStaticHost(hostPort, config, {
-    log: (level, message) => {
-      if (level === 'error') console.error(message);
-      else if (level === 'warn') console.warn(message);
-      else console.info(message);
-    },
-  });
+  startStaticHost(hostPort, config, { log: toConsole });
 }
 
-if (location.protocol === 'file:') {
+async function start(): Promise<void> {
+  const config = parseConfig(document.getElementById(CONFIG_ELEMENT_ID)?.textContent);
+  const files = await readEmbedded(document);
+  const { demo } = config.mode === 'static' ? config : {};
+  if (config.mode === 'static' && demo !== undefined) {
+    startDemo(document.body, { ...config, demo }, files);
+    return;
+  }
+  blockPageGestures();
+  if (config.mode === 'static') startStatic(document.body, config);
+  else startDevice(document.body);
+}
+
+const holdsFiles = document.querySelector(`script[${FILE_ATTRIBUTE}]`) !== null;
+if (!holdsFiles && location.protocol === 'file:') {
   // 08 § 8.6: browsers block fetch() from file:// pages.
   showMessagePage(
     document.body,
@@ -154,8 +218,11 @@ if (location.protocol === 'file:') {
     'Browsers do not let pages opened from a file load their data. Serve this folder with any web server (see README.txt), then open its address.',
   );
 } else {
-  const config = parseConfig(document.getElementById(CONFIG_ELEMENT_ID)?.textContent);
-  blockPageGestures();
-  if (config.mode === 'static') startStatic(document.body, config);
-  else startDevice(document.body);
+  start().catch((e: unknown) => {
+    showMessagePage(
+      document.body,
+      'This demo cannot start here',
+      e instanceof Error ? e.message : String(e),
+    );
+  });
 }

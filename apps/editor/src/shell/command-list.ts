@@ -13,6 +13,7 @@ import { findNode, rootNode } from '../project/nodes';
 import { TOOL_KEYS, useEditor, type Tool } from '../state/editor-store';
 import { useExportUi } from '../export/exporter';
 import { useDeployUi } from '../export/native-deploy';
+import { useClientDemo } from '../client-demo/demo-exporter';
 import { useAgent } from '../agent/agent-store';
 import { useChat } from '../agent/chat/chat-store';
 import { usePreview } from '../preview/preview-store';
@@ -232,6 +233,13 @@ export function buildCommands(ec: EditorController, app: AppActions = NO_APP): A
       group: 'File',
       enabled: () => true,
       run: () => useExportUi.getState().setOpen(true),
+    },
+    {
+      id: 'file.client-demo',
+      title: 'Client demo…',
+      group: 'File',
+      enabled: always,
+      run: () => useClientDemo.getState().setOpen(true),
     },
     {
       id: 'file.deploy-qnx',

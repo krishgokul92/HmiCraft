@@ -12,6 +12,7 @@
  */
 import type { DeviceProfile } from '@hmicraft/schema';
 
+import type { DemoList } from './demo-panel';
 import { isScaleMode, type ScaleMode } from './scale';
 
 export const CONFIG_ELEMENT_ID = 'hmicraft-config';
@@ -38,6 +39,8 @@ export interface StaticConfig {
   dataFeeds: boolean;
   /** Initial scale mode of the page menu. Default `fit`. */
   scale?: ScaleMode;
+  /** The panel of a client demo (07 § 7.25). It needs a `startScreen`. */
+  demo?: DemoList;
 }
 
 export type WebConfig = DeviceConfig | StaticConfig;
@@ -55,6 +58,18 @@ function isDevice(v: unknown): v is DeviceProfile {
     v['height'] > 0
   );
 }
+
+const isDemo = (v: unknown): v is DemoList =>
+  isRecord(v) &&
+  typeof v['title'] === 'string' &&
+  Array.isArray(v['groups']) &&
+  v['groups'].every(
+    (g) =>
+      isRecord(g) &&
+      typeof g['name'] === 'string' &&
+      Array.isArray(g['controls']) &&
+      g['controls'].every((c) => isRecord(c) && typeof c['kind'] === 'string'),
+  );
 
 /** Parses the page config; anything invalid means device mode. */
 export function parseConfig(text: string | null | undefined): WebConfig {
@@ -82,6 +97,7 @@ export function parseConfig(text: string | null | undefined): WebConfig {
     dataFeeds: raw['dataFeeds'] === true,
   };
   if (isScaleMode(raw['scale'])) config.scale = raw['scale'];
+  if (isDemo(raw['demo'])) config.demo = raw['demo'];
   return config;
 }
 

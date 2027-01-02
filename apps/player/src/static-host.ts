@@ -11,10 +11,16 @@ import {
   type PortLike,
   type ReadyPayload,
 } from '@hmicraft/protocol';
+import type { BundleDocument } from '@hmicraft/schema';
 
 import type { StaticConfig } from './web-config';
 
+/** The project and its files as bytes, for a page that holds them itself. */
+export type StaticFiles = { bundle: BundleDocument } & Pick<InitPayload, 'assets' | 'engine'>;
+
 export interface StaticHostOptions {
+  /** Instead of `bundleUrl` and the files next to the page. */
+  files?: StaticFiles;
   /** Receives the player's `log` entries (e.g. the browser console). */
   log?(level: 'info' | 'warn' | 'error', message: string): void;
 }
@@ -27,9 +33,9 @@ export interface StaticHost {
 }
 
 /** The `init` an exported page sends (08 § 8.3); the player loads `bundleUrl` itself. */
-export function staticInit(config: StaticConfig): InitPayload {
+export function staticInit(config: StaticConfig, files?: StaticFiles): InitPayload {
   return {
-    bundleUrl: config.bundleUrl,
+    ...(files ?? { bundleUrl: config.bundleUrl }),
     deviceProfile: config.deviceProfile,
     startScreen: config.startScreen,
     locale: config.locale,
@@ -53,7 +59,7 @@ export function startStaticHost(
   const log = options.log ?? (() => {});
   endpoint.on('log', (p) => log(p.level, p.message));
   endpoint.onError((e) => log('error', `${e.code}: ${e.message}`));
-  const ready = endpoint.init(staticInit(config));
+  const ready = endpoint.init(staticInit(config, options.files));
   // A failure shows on the page (the player's error page); avoid an unhandled rejection here.
   ready.catch(() => {});
   return { endpoint, ready, close: () => endpoint.close() };

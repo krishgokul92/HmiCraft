@@ -249,6 +249,11 @@ export class EditorEndpoint extends Endpoint<PlayerMessages, EditorMessages> {
     return this.send('dataOverride', { path, value });
   }
 
+  /** Writes a data value as the prototype itself does; it can change it again. */
+  dataWrite(path: string, value: unknown): number {
+    return this.send('dataWrite', { path, value });
+  }
+
   /** P1: a CAN frame from the editor's CAN tab (05 § 5.9.1). */
   canFrame(frame: CanFramePayload): number {
     return this.send('canFrame', frame);

@@ -132,6 +132,36 @@ export type Vec4 = [number, number, number, number];
  */
 export type Name = string;
 /**
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoControl".
+ */
+export type ClientDemoControl =
+  | ClientDemoSwitch
+  | ClientDemoChoice
+  | ClientDemoNumber
+  | ClientDemoKey
+  | ClientDemoStart
+  | ClientDemoCase;
+/**
+ * Left out of the demo, but kept in the list with its name and its place.
+ *
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoOff".
+ */
+export type ClientDemoOff = true;
+/**
+ * A path into the data tree, e.g. data.vehicle.speed or data.media.tracks.3.favorite
+ *
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "DataPath".
+ */
+export type DataPath = string;
+/**
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoStep".
+ */
+export type ClientDemoStep = ClientDemoSet | ClientDemoWait | ClientDemoPress | ClientDemoShow;
+/**
  * Property types (02 § 2.2)
  *
  * This interface was referenced by `SchemaIndex`'s JSON-Schema
@@ -243,13 +273,6 @@ export type Vec2 = [number, number];
  * via the `definition` "Corners".
  */
 export type Corners = number | Vec4;
-/**
- * A path into the data tree, e.g. data.vehicle.speed or data.media.tracks.3.favorite
- *
- * This interface was referenced by `SchemaIndex`'s JSON-Schema
- * via the `definition` "DataPath".
- */
-export type DataPath = string;
 /**
  * One action (03 § 3.3). Any action may carry "disabled": true.
  *
@@ -804,6 +827,7 @@ export interface ProjectSettings {
   };
   randomSeed?: number;
   vehicleView?: VehicleView;
+  clientDemo?: ClientDemo;
 }
 /**
  * Navigation/overlay transition (03 § 3.6). Missing fields come from project.settings.defaultPageTransition.
@@ -937,6 +961,192 @@ export interface VehicleViewPlaces {
    * How far the seat back leans, degrees; it says where the eyes are above the seat reference point. Default 25.
    */
   seatBack?: number;
+}
+/**
+ * The buttons of the client demo (07 § 7.25): a panel beside the running prototype. Only the editor and the exported demo use it.
+ *
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemo".
+ */
+export interface ClientDemo {
+  title?: DisplayName;
+  startScreen?: ScreenId;
+  deviceProfile?: DeviceProfileId;
+  theme?: Identifier;
+  locale?: LocaleCode;
+  client?: DisplayName;
+  /**
+   * The client's logo, shown beside the title: a picture in `design/client/`. It is no asset of the project.
+   */
+  logo?: string;
+  /**
+   * The client marks each use case as OK or not OK and saves the result as a file. Absent: if the demo has a use case.
+   */
+  checklist?: false;
+  /**
+   * Absent: the buttons that the project suggests for the start screen.
+   */
+  groups?: ClientDemoGroup[];
+}
+/**
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoGroup".
+ */
+export interface ClientDemoGroup {
+  name: DisplayName;
+  controls: ClientDemoControl[];
+}
+/**
+ * Turns a yes/no data field on and off.
+ *
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoSwitch".
+ */
+export interface ClientDemoSwitch {
+  kind: 'switch';
+  off?: ClientDemoOff;
+  name: DisplayName;
+  path: DataPath;
+}
+/**
+ * One of several values.
+ *
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoChoice".
+ */
+export interface ClientDemoChoice {
+  kind: 'choice';
+  off?: ClientDemoOff;
+  name: DisplayName;
+  /**
+   * `theme`, `locale`, `screen` (shown at once, from its beginning) or a data field.
+   */
+  path: ('theme' | 'locale' | 'screen') | DataPath;
+  options: ClientDemoOption[];
+}
+/**
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoOption".
+ */
+export interface ClientDemoOption {
+  name: DisplayName;
+  value: string | number;
+}
+/**
+ * A slider for a number field. A simulated field runs by itself until the slider is moved.
+ *
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoNumber".
+ */
+export interface ClientDemoNumber {
+  kind: 'number';
+  off?: ClientDemoOff;
+  name: DisplayName;
+  path: DataPath;
+  min: number;
+  max: number;
+  /**
+   * Default 1.
+   */
+  step?: number;
+  unit?: string;
+}
+/**
+ * Presses a key of the prototype, such as a button on the steering wheel.
+ *
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoKey".
+ */
+export interface ClientDemoKey {
+  kind: 'key';
+  off?: ClientDemoOff;
+  name: DisplayName;
+  /**
+   * As in `keyDown` triggers.
+   */
+  key: string;
+}
+/**
+ * Shows the start screen again from its beginning, with its welcome animation. Values, theme and language stay.
+ *
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoStart".
+ */
+export interface ClientDemoStart {
+  kind: 'start';
+  off?: ClientDemoOff;
+  name: DisplayName;
+}
+/**
+ * A use case: one button that sets several values, or plays a sequence of steps.
+ *
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoCase".
+ */
+export interface ClientDemoCase {
+  kind: 'case';
+  off?: ClientDemoOff;
+  /**
+   * Unique in the list; the name can change.
+   */
+  id: string;
+  name: DisplayName;
+  /**
+   * The prototype starts over first, with all its values. Theme and language stay.
+   */
+  fresh?: true;
+  steps: ClientDemoStep[];
+}
+/**
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoSet".
+ */
+export interface ClientDemoSet {
+  do: 'set';
+  /**
+   * `theme`, `locale`, `screen` or a data field.
+   */
+  path: ('theme' | 'locale' | 'screen') | DataPath;
+  /**
+   * `null`: a simulated field runs by itself again.
+   */
+  value: string | number | boolean | null;
+  /**
+   * A number gets there evenly in this time. The next step waits for it.
+   */
+  overMs?: number;
+  /**
+   * With `overMs`: the next step does not wait for it.
+   */
+  along?: true;
+}
+/**
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoWait".
+ */
+export interface ClientDemoWait {
+  do: 'wait';
+  ms: number;
+}
+/**
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoPress".
+ */
+export interface ClientDemoPress {
+  do: 'press';
+  /**
+   * As in `keyDown` triggers.
+   */
+  key: string;
+}
+/**
+ * Shows the start screen from its beginning, as `start`.
+ *
+ * This interface was referenced by `SchemaIndex`'s JSON-Schema
+ * via the `definition` "ClientDemoShow".
+ */
+export interface ClientDemoShow {
+  do: 'show';
 }
 /**
  * screens/** /*.screen.json (02 § 2.1, 04 § 4.3.2)

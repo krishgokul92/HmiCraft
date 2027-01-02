@@ -169,6 +169,8 @@ function rewriteDataRefs(draft: DraftProject, prefix: readonly string[], to: str
       if (isExpressionKey(k)) return renameDataPathInExpression(v, prefix, to);
       if (k === 'path' && (holder['action'] === 'setData' || holder['on'] === 'dataChanged'))
         return renameDataPathString(v, prefix, to);
+      // The buttons of the client demo (07 § 7.25).
+      if (k === 'path' && doc.kind === 'project') return renameDataPathString(v, prefix, to);
       return undefined;
     });
     if (edits.length > 0) applyLeafEdits(draftData(draft, doc.id), edits);

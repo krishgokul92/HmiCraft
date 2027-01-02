@@ -1,0 +1,431 @@
+/* File › Client demo (07 § 7.25): the list of buttons on the left, the client's panel on the right. */
+.modal.client-demo {
+  width: min(1120px, 95vw);
+  height: min(860px, 92vh);
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cd-head {
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cd-head h2 {
+  margin: 0 0 4px;
+}
+
+.cd-head p,
+.cd-preview p {
+  margin: 0;
+}
+
+.cd-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.cd-list {
+  overflow: auto;
+  padding: 14px 18px 20px;
+}
+
+.client-demo fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cd-start {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px 14px;
+}
+
+.cd-start label {
+  display: grid;
+  gap: 4px;
+}
+
+.cd-start label > span {
+  color: var(--muted);
+}
+
+.cd-start :is(input, select) {
+  width: 100%;
+}
+
+.cd-logo {
+  display: grid;
+  gap: 4px;
+}
+
+.cd-logo > span {
+  color: var(--muted);
+}
+
+.cd-logo > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.cd-logo img {
+  max-width: 90px;
+  max-height: 26px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  /* Seen whatever its color is. */
+  background: #8d8280;
+}
+
+.cd-start .cd-checklist {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cd-start .cd-checklist input {
+  width: auto;
+}
+
+.cd-results {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.cd-result {
+  padding: 8px 8px 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.cd-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+}
+
+.cd-result-head .muted {
+  flex: 1;
+  min-width: 0;
+}
+
+.cd-result p,
+.cd-said p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.cd-said {
+  display: grid;
+  gap: 8px;
+}
+
+.cd-row > .cd-said {
+  padding: 2px 12px 10px 36px;
+}
+
+.cd-said li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.cd-said li > div {
+  min-width: 0;
+}
+
+.cd-said img {
+  flex: none;
+  width: 150px;
+  max-height: 110px;
+  object-fit: contain;
+  object-position: left top;
+  border-radius: 4px;
+}
+
+.cd-mark {
+  display: inline-block;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--btn);
+  font-size: 12px;
+}
+
+.cd-mark.ok {
+  background: #dded93;
+  color: #2b0b12;
+}
+
+.cd-mark.notOk {
+  background: #ff9a84;
+  color: #2b0b12;
+}
+
+.client-demo ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cd-group {
+  margin-top: 20px;
+}
+
+.cd-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+input.cd-group-name,
+input.cd-name {
+  border-color: transparent;
+  background: transparent;
+}
+
+input.cd-group-name:hover:enabled,
+input.cd-name:hover:enabled {
+  border-color: var(--border);
+}
+
+input:is(.cd-group-name, .cd-name):focus {
+  border-color: var(--accent);
+  background: var(--panel-2);
+}
+
+.cd-group-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+span.cd-group-name {
+  padding: 3px 7px;
+}
+
+.cd-row {
+  border-radius: 6px;
+}
+
+.cd-row:hover,
+.cd-row:focus-within {
+  background: var(--panel-2);
+}
+
+.cd-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 4px 0 8px;
+}
+
+.cd-name {
+  flex: 0 1 190px;
+  min-width: 60px;
+}
+
+span.cd-name {
+  padding: 3px 7px;
+}
+
+.cd-row.off .cd-name {
+  color: var(--muted);
+}
+
+.cd-what {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd-what.error {
+  white-space: normal;
+}
+
+.cd-movers {
+  flex: none;
+  display: flex;
+  opacity: 0;
+}
+
+:is(.cd-row, .cd-group-head):is(:hover, :focus-within) .cd-movers {
+  opacity: 1;
+}
+
+.client-demo .icon-btn {
+  min-width: 24px;
+  padding: 2px 5px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.cd-line > .icon-btn {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.client-demo .icon-btn:hover:enabled {
+  color: var(--text);
+  background: var(--btn);
+}
+
+.cd-details {
+  display: grid;
+  gap: 10px;
+}
+
+.client-demo fieldset.cd-details {
+  padding: 4px 12px 12px 36px;
+}
+
+.cd-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.cd-fields .ms-input {
+  width: 74px;
+}
+
+.cd-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 4px 12px;
+}
+
+.cd-options li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cd-options input {
+  flex: 1;
+  min-width: 0;
+}
+
+.cd-value {
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd-case {
+  display: grid;
+  gap: 8px;
+}
+
+.cd-case ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 0 20px;
+}
+
+.cd-case li::marker {
+  color: var(--muted);
+}
+
+.cd-case li {
+  /* One line: what it sets, the value, its time. */
+  white-space: nowrap;
+}
+
+.cd-case li > select {
+  width: 170px;
+}
+
+.cd-step-value {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 322px;
+  margin: 0 8px;
+  vertical-align: middle;
+}
+
+.cd-step-value .ms-input {
+  width: 66px;
+}
+
+.cd-case .cd-movers {
+  display: inline-flex;
+  vertical-align: middle;
+  opacity: 1;
+}
+
+.cd-more {
+  padding: 4px 8px;
+}
+
+.cd-more > ul {
+  margin: 4px 0 0 -8px;
+}
+
+.cd-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 14px 16px;
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.cd-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.cd-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+}
+
+.cd-status {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 860px) {
+  .cd-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cd-preview {
+    display: none;
+  }
+}

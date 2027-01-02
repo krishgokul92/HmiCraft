@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.2.0 — 3 January 2027
+
+Give your client the running prototype, in one file that opens in a browser. Projects open as
+before. 1.1.0 can still open what 1.2.0 saves: it keeps the buttons of a demo and lists them under
+Problems as unknown.
+
+### A demo for your client
+
+- _File › Client demo…_ makes one HTML file with your running prototype and a panel of buttons: day
+  and night, the welcome animation, lamps, gears, speed, climate. Your client opens it with a double
+  click and tries the use cases. No installation, no web server, no internet.
+- HmiCraft suggests the buttons from your project: switches, choices and sliders for the data that
+  your screens show, and the keys that turn pages. You choose, name, order and group them. Day and
+  night are ticked when something on your screens changes with them.
+- The panel follows the prototype: when a screen changes a value itself, its button shows it. A
+  simulated value such as the speed runs by itself until the client moves its slider.
+- **Use cases:** one button sets several values, or plays a sequence: start, P, D, then up to 100 km/h
+  in six seconds. HmiCraft suggests those that your design already has states for, such as _Fuel:
+  low_ or _Limit: over_. Make your own from the values you set in the preview, or step by step.
+- **Own window:** the buttons on your laptop, the prototype alone on the projector.
+- **Checklist:** your client marks each use case as OK or not OK, writes what should be different and
+  saves the result as one file, with a picture of each use case as it was checked. You read it in a
+  browser, or open it in the Client demo window, where the comments stand at the use cases. Nothing
+  is sent by itself.
+- The demo and its result show the **name and the logo of your client**.
+
+### Fixed
+
+- Undoing the first change of the vehicle settings started a running prototype anew.
+
 ## 1.1.0 — 30 December 2026
 
 See your screens where they will be: in the vehicle. Projects open as before. 1.0.0 and 1.0.1 can

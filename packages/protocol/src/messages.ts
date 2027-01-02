@@ -190,6 +190,16 @@ export interface DataOverridePayload {
   value: unknown;
 }
 
+/**
+ * **Extension.** Writes a data value as if the prototype had done it (03 § 3.3 `setData`), from the
+ * panel of a client demo (07 § 7.25): the prototype can change it again afterwards, unlike an
+ * override. Only plain, writable fields; anything else is ignored.
+ */
+export interface DataWritePayload {
+  path: string;
+  value: unknown;
+}
+
 /** **Extension (P1).** A CAN frame (05 § 5.9.1): `data` in hex, 2 digits a byte. */
 export interface CanFramePayload {
   id: number;
@@ -345,6 +355,9 @@ export interface SnapshotPayload {
   states: Readonly<Record<string, Readonly<Record<string, string>>>>;
   /** Displayed values of `getSnapshot.includeValues`: node path → prop → value and layer. */
   values: Readonly<Record<string, Readonly<Record<string, { value: unknown; layer: ValueLayer }>>>>;
+  /** **Extension.** The theme and the language it shows now. */
+  theme?: string;
+  locale?: string;
   /** **Extension.** Values of `getSnapshot.includeData`; a path that does not exist is absent. */
   data?: Readonly<Record<string, unknown>>;
   /** **Extension.** Open overlays, bottom first. */
@@ -459,6 +472,7 @@ export interface EditorMessages {
   control: ControlPayload;
   navigate: NavigatePayload;
   dataOverride: DataOverridePayload;
+  dataWrite: DataWritePayload;
   canFrame: CanFramePayload;
   canReplay: CanReplayPayload;
   canSimulate: CanSimulatePayload;
@@ -505,6 +519,7 @@ export const EDITOR_MESSAGE_TYPES: readonly EditorMessageType[] = [
   'control',
   'navigate',
   'dataOverride',
+  'dataWrite',
   'canFrame',
   'canReplay',
   'canSimulate',

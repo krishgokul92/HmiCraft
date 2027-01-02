@@ -87,6 +87,7 @@ export function appMenus(
           item('project.import'),
           item('project.import-svg-layers'),
           item('file.export'),
+          item('file.client-demo'),
           sub(
             'Deploy',
             menu(

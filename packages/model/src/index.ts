@@ -246,6 +246,18 @@ export {
   type EnabledFeed,
 } from './feeds';
 export { deliveredData } from './delivery';
+export { titled as demoWords } from './client-demo-names';
+export {
+  demoField,
+  demoProblem,
+  demoStepProblem,
+  demoTarget,
+  likelyClientDemo,
+  suggestClientDemo,
+  type ClientDemoList,
+  type DemoSuggestion,
+  type DemoSuggestionGroup,
+} from './client-demo';
 export {
   ACTION_KINDS,
   POINTER_EVENTS,
@@ -355,7 +367,7 @@ export { EXPR_NOT_IMPLEMENTED, type ExprApi } from './expressions';
 export { NO_VALUE_CODE, canLackValue, suggestFallback } from './no-value';
 export { serializeDocument, roundNumber } from './serialize';
 export { pathTaken } from './snapshot';
-export { buildBundle, deliveredProject, type BundleOptions } from './bundle';
+export { buildBundle, deliveredProject, EDITOR_SETTINGS, type BundleOptions } from './bundle';
 export {
   createMigrationRegistry,
   defaultMigrations,

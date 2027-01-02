@@ -37,7 +37,8 @@ DriveDemo/
 ├─ design/               ← notes for people and for Claude (11 § 11.8, § 11.9); never exported
 │  ├─ brief.md
 │  ├─ references/…       (pictures the design follows)
-│  └─ cabin/….glb        (a cabin model of one's own, 07 § 7.15)
+│  ├─ cabin/….glb        (a cabin model of one's own, 07 § 7.15)
+│  └─ client/….png       (the logo of a client demo, 07 § 7.25)
 ├─ .hmicraft/            ← editor-local; git-ignored
 │  ├─ workspace.json     (open tabs, panel layout, zoom, last selection)
 │  ├─ autosave/          (unsaved changes, for crash recovery)
@@ -104,6 +105,33 @@ When the editor duplicates or pastes nodes, the copies get new ids and free name
       "vehicle": "sedan",
       "cluster": { "screen": "scr_cluster", "width": 292.03, "height": 109.51 },
       "center": { "screen": "scr_home", "width": 294.5, "height": 165.7 }
+    },
+    "clientDemo": {
+      "startScreen": "scr_home",
+      "groups": [
+        {
+          "name": "Driving",
+          "controls": [
+            { "kind": "start", "name": "Welcome animation" },
+            {
+              "kind": "choice", "name": "Day and night", "path": "theme",
+              "options": [{ "name": "Day", "value": "day" }, { "name": "Night", "value": "night" }]
+            },
+            { "kind": "number", "name": "Speed", "path": "data.vehicle.speed", "min": 0, "max": 240, "unit": "km/h" },
+            { "kind": "switch", "name": "Headlights", "path": "data.vehicle.headlights", "off": true },
+            { "kind": "key", "name": "Next page", "key": "ArrowRight" },
+            {
+              "kind": "case", "id": "driveOff", "name": "Drive off", "fresh": true,
+              "steps": [
+                { "do": "set", "path": "data.vehicle.gear", "value": "P" },
+                { "do": "wait", "ms": 3000 },
+                { "do": "set", "path": "data.vehicle.gear", "value": "D" },
+                { "do": "set", "path": "data.vehicle.speed", "value": 100, "overMs": 6000 }
+              ]
+            }
+          ]
+        }
+      ]
     }
   },
   "savedBy": "HmiCraft 1.0.0"
@@ -111,6 +139,8 @@ When the editor duplicates or pastes nodes, the copies get new ids and free name
 ```
 
 `savedBy` is informative only and never used for compatibility decisions.
+
+`settings.clientDemo` is optional: the buttons of the client demo ([07 § 7.25](07-editor-ux.md#725-client-demo)), in groups. A control is a `switch` (a yes/no field), a `choice` (`path` is a data field, `theme`, `locale` or `screen`), a `number` (`min`, `max`, `step`, by default 1, and `unit`), a `key` of the prototype, `start` (the start screen again from its beginning) or a `case`: a use case with a unique `id` and `steps`. A step is `set` (`path` as for a choice, `value`, or `null` for a simulated field that runs by itself again; `overMs` for a number that gets there evenly, and `along` if the next step does not wait for it), `wait` (`ms`), `press` (`key`) or `show` (as `start`); `fresh` starts the prototype over first. `off: true` keeps a control in the list without showing it. `title`, `startScreen`, `deviceProfile`, `theme` and `locale` say how the demo starts; absent ones follow the project, and without `groups` the buttons are those that the project suggests for the start screen. `client` is the name of the client and `logo` their logo, a picture in `design/client/` (no asset, as the cabin model). `checklist: false` leaves out the marks beside the use cases. Renaming a data field renames it here too. Only the editor and the exported demo use it: players, kits and web exports do not get it.
 
 `settings.vehicleView` is optional: the vehicle and the displays of the in-vehicle view of Play ([07 § 7.15](07-editor-ux.md#715-play-mode)). `vehicle` is `sedan`, `suv`, `coupe`, `motorcycle`, `scooter`, `three-wheeler`, or `own` for the GLB named by `model` (any other name is shown as the sedan), `steering: "right"` puts the driver of a car on the right; sizes are the visible area in millimeters, also when the vehicle shows the display smaller. Vehicles with a handlebar show the cluster only; `center` and `steering` stay in the project for when it is shown in a car again. `screen: null` is a display that is off, `center: null` a vehicle without a center screen; without the setting the editor proposes the displays. It is the editor's own: bundles (§ 4.8) and packages leave it out.
 

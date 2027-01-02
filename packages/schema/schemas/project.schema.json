@@ -86,8 +86,252 @@
           "additionalProperties": { "type": "array", "items": { "type": "string" } }
         },
         "randomSeed": { "type": "integer" },
-        "vehicleView": { "$ref": "#/$defs/VehicleView" }
+        "vehicleView": { "$ref": "#/$defs/VehicleView" },
+        "clientDemo": { "$ref": "#/$defs/ClientDemo" }
       },
+      "additionalProperties": false
+    },
+    "ClientDemo": {
+      "description": "The buttons of the client demo (07 § 7.25): a panel beside the running prototype. Only the editor and the exported demo use it.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "Shown above the buttons; absent: the project's name.",
+          "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName"
+        },
+        "startScreen": {
+          "description": "Where the demo starts; absent: the project's start screen.",
+          "$ref": "urn:hmicraft:schema:common:1#/$defs/ScreenId"
+        },
+        "deviceProfile": {
+          "description": "Absent: the one with the size of the start screen.",
+          "$ref": "urn:hmicraft:schema:common:1#/$defs/DeviceProfileId"
+        },
+        "theme": {
+          "description": "At the start; absent: the project's default theme.",
+          "$ref": "urn:hmicraft:schema:common:1#/$defs/Identifier"
+        },
+        "locale": {
+          "description": "At the start; absent: the project's default language.",
+          "$ref": "urn:hmicraft:schema:common:1#/$defs/LocaleCode"
+        },
+        "client": {
+          "description": "The client the demo is for; shown under the title.",
+          "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName"
+        },
+        "logo": {
+          "description": "The client's logo, shown beside the title: a picture in `design/client/`. It is no asset of the project.",
+          "type": "string",
+          "pattern": "^design/client/[a-z0-9-]+\\.(png|jpg|jpeg|webp|svg)$"
+        },
+        "checklist": {
+          "description": "The client marks each use case as OK or not OK and saves the result as a file. Absent: if the demo has a use case.",
+          "const": false
+        },
+        "groups": {
+          "description": "Absent: the buttons that the project suggests for the start screen.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ClientDemoGroup" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ClientDemoGroup": {
+      "type": "object",
+      "required": ["name", "controls"],
+      "properties": {
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" },
+        "controls": { "type": "array", "items": { "$ref": "#/$defs/ClientDemoControl" } }
+      },
+      "additionalProperties": false
+    },
+    "ClientDemoControl": {
+      "type": "object",
+      "required": ["kind"],
+      "discriminator": { "propertyName": "kind" },
+      "oneOf": [
+        { "$ref": "#/$defs/ClientDemoSwitch" },
+        { "$ref": "#/$defs/ClientDemoChoice" },
+        { "$ref": "#/$defs/ClientDemoNumber" },
+        { "$ref": "#/$defs/ClientDemoKey" },
+        { "$ref": "#/$defs/ClientDemoStart" },
+        { "$ref": "#/$defs/ClientDemoCase" }
+      ]
+    },
+    "ClientDemoOff": {
+      "description": "Left out of the demo, but kept in the list with its name and its place.",
+      "const": true
+    },
+    "ClientDemoSwitch": {
+      "description": "Turns a yes/no data field on and off.",
+      "type": "object",
+      "required": ["kind", "name", "path"],
+      "properties": {
+        "kind": { "const": "switch" },
+        "off": { "$ref": "#/$defs/ClientDemoOff" },
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" },
+        "path": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DataPath" }
+      },
+      "additionalProperties": false
+    },
+    "ClientDemoChoice": {
+      "description": "One of several values.",
+      "type": "object",
+      "required": ["kind", "name", "path", "options"],
+      "properties": {
+        "kind": { "const": "choice" },
+        "off": { "$ref": "#/$defs/ClientDemoOff" },
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" },
+        "path": {
+          "description": "`theme`, `locale`, `screen` (shown at once, from its beginning) or a data field.",
+          "anyOf": [
+            { "enum": ["theme", "locale", "screen"] },
+            { "$ref": "urn:hmicraft:schema:common:1#/$defs/DataPath" }
+          ]
+        },
+        "options": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ClientDemoOption" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ClientDemoOption": {
+      "type": "object",
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" },
+        "value": { "anyOf": [{ "type": "string" }, { "type": "number" }] }
+      },
+      "additionalProperties": false
+    },
+    "ClientDemoNumber": {
+      "description": "A slider for a number field. A simulated field runs by itself until the slider is moved.",
+      "type": "object",
+      "required": ["kind", "name", "path", "min", "max"],
+      "properties": {
+        "kind": { "const": "number" },
+        "off": { "$ref": "#/$defs/ClientDemoOff" },
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" },
+        "path": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DataPath" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "step": { "description": "Default 1.", "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "ClientDemoKey": {
+      "description": "Presses a key of the prototype, such as a button on the steering wheel.",
+      "type": "object",
+      "required": ["kind", "name", "key"],
+      "properties": {
+        "kind": { "const": "key" },
+        "off": { "$ref": "#/$defs/ClientDemoOff" },
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" },
+        "key": { "description": "As in `keyDown` triggers.", "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "ClientDemoStart": {
+      "description": "Shows the start screen again from its beginning, with its welcome animation. Values, theme and language stay.",
+      "type": "object",
+      "required": ["kind", "name"],
+      "properties": {
+        "kind": { "const": "start" },
+        "off": { "$ref": "#/$defs/ClientDemoOff" },
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" }
+      },
+      "additionalProperties": false
+    },
+    "ClientDemoCase": {
+      "description": "A use case: one button that sets several values, or plays a sequence of steps.",
+      "type": "object",
+      "required": ["kind", "id", "name", "steps"],
+      "properties": {
+        "kind": { "const": "case" },
+        "off": { "$ref": "#/$defs/ClientDemoOff" },
+        "id": {
+          "description": "Unique in the list; the name can change.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]+$"
+        },
+        "name": { "$ref": "urn:hmicraft:schema:common:1#/$defs/DisplayName" },
+        "fresh": {
+          "description": "The prototype starts over first, with all its values. Theme and language stay.",
+          "const": true
+        },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/ClientDemoStep" } }
+      },
+      "additionalProperties": false
+    },
+    "ClientDemoStep": {
+      "type": "object",
+      "required": ["do"],
+      "discriminator": { "propertyName": "do" },
+      "oneOf": [
+        { "$ref": "#/$defs/ClientDemoSet" },
+        { "$ref": "#/$defs/ClientDemoWait" },
+        { "$ref": "#/$defs/ClientDemoPress" },
+        { "$ref": "#/$defs/ClientDemoShow" }
+      ]
+    },
+    "ClientDemoSet": {
+      "type": "object",
+      "required": ["do", "path", "value"],
+      "properties": {
+        "do": { "const": "set" },
+        "path": {
+          "description": "`theme`, `locale`, `screen` or a data field.",
+          "anyOf": [
+            { "enum": ["theme", "locale", "screen"] },
+            { "$ref": "urn:hmicraft:schema:common:1#/$defs/DataPath" }
+          ]
+        },
+        "value": {
+          "description": "`null`: a simulated field runs by itself again.",
+          "anyOf": [
+            { "type": "string" },
+            { "type": "number" },
+            { "type": "boolean" },
+            { "type": "null" }
+          ]
+        },
+        "overMs": {
+          "description": "A number gets there evenly in this time. The next step waits for it.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "along": {
+          "description": "With `overMs`: the next step does not wait for it.",
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "ClientDemoWait": {
+      "type": "object",
+      "required": ["do", "ms"],
+      "properties": {
+        "do": { "const": "wait" },
+        "ms": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "ClientDemoPress": {
+      "type": "object",
+      "required": ["do", "key"],
+      "properties": {
+        "do": { "const": "press" },
+        "key": { "description": "As in `keyDown` triggers.", "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "ClientDemoShow": {
+      "description": "Shows the start screen from its beginning, as `start`.",
+      "type": "object",
+      "required": ["do"],
+      "properties": { "do": { "const": "show" } },
       "additionalProperties": false
     },
     "VehicleView": {

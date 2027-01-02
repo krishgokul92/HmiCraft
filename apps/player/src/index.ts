@@ -53,6 +53,7 @@ export {
   type DeviceConfig,
   type StaticConfig,
   type WebConfig,
+  escapeHtml,
 } from './web-config';
 export { staticInit, startStaticHost, type StaticHost } from './static-host';
 export {
@@ -63,3 +64,28 @@ export {
   type BrowserSocket,
   type ConnectionState,
 } from './device-connection';
+export { caseTimes, isInstantCase, type DemoCase, type DemoStep } from './demo-cases';
+export {
+  DemoPanel,
+  demoPaths,
+  numberText,
+  type DemoControl,
+  type DemoGroup,
+  type DemoHost,
+  type DemoList,
+  type DemoState,
+} from './demo-panel';
+export {
+  MARK_TEXT,
+  markCounts,
+  readResult,
+  resultDate,
+  resultFileName,
+  resultPage,
+  type DemoMark,
+  type DemoPictures,
+  type DemoResult,
+  type DemoResultCase,
+} from './demo-result';
+export { demoBar } from './demo-shell';
+export { FILE_ATTRIBUTE, NOTICES_FILE } from './embedded-files';

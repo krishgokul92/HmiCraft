@@ -1,6 +1,6 @@
 {
   "name": "@hmicraft/editor",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "HmiCraft editor (React UI; runs in Tauri or a plain browser)",
   "type": "module",

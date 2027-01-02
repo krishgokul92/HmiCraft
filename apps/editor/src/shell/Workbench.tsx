@@ -64,6 +64,7 @@ import { CommandPalette } from './CommandPalette';
 import { ConflictDialog, RecoveryDialog, Toasts } from './Dialogs';
 import { ExportDialog } from '../export/ExportDialog';
 import { DeployDialog } from '../export/DeployDialog';
+import { ClientDemoDialog } from '../client-demo/ClientDemoDialog';
 import { PreviewDialog } from '../preview/PreviewDialog';
 import { AgentDialog } from '../agent/AgentDialog';
 import { ChatPanel } from '../agent/chat/ChatPanel';
@@ -752,6 +753,7 @@ export function Workbench({
       <PreviewDialog preview={controller.preview} />
       <AgentDialog link={controller.agent} />
       <ExportDialog exporter={controller.exporter} />
+      <ClientDemoDialog exporter={controller.clientDemo} choices={controller.exporter} />
       <DeployDialog deployer={controller.native} choices={controller.exporter} />
       <ProjectSettingsDialog
         actions={controller.resources}

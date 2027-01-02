@@ -13,7 +13,13 @@
  * - **Watchdog:** no `pong` within 2 s (8 s while a run starts) shows "Prototype stopped responding".
  */
 import { NATIVE_LOGIC_FILES } from '@hmicraft/logic-native/files';
-import type { Doc, ProjectStore, StoreChange } from '@hmicraft/model';
+import {
+  deliveredProject,
+  EDITOR_SETTINGS,
+  type Doc,
+  type ProjectStore,
+  type StoreChange,
+} from '@hmicraft/model';
 import { HOST_KEY_MESSAGE, HOST_KEYS, createPlayFrame, type PlayFrame } from '@hmicraft/player';
 import {
   EditorEndpoint,
@@ -231,13 +237,18 @@ export interface ForwardHooks {
 }
 
 /**
- * A change of the in-vehicle view's settings only. Players do not know them (`buildBundle`), and a
- * change of the project document would start the prototype anew.
+ * A change of settings that only the editor uses (the in-vehicle view, the client demo). Players do
+ * not know them (`buildBundle`), and a change of the project document would start the prototype anew.
  */
-function isVehicleView(patch: { path: string; value?: unknown }): boolean {
-  if (patch.path !== '/settings') return /^\/settings\/vehicleView(\/|$)/.test(patch.path);
+function isEditorSetting(patch: { path: string; value?: unknown }): boolean {
+  const own = (key: string | undefined): boolean =>
+    (EDITOR_SETTINGS as readonly (string | undefined)[]).includes(key);
+  if (patch.path !== '/settings')
+    return patch.path.startsWith('/settings/') && own(patch.path.split('/')[2]);
   const value = patch.value;
-  return typeof value === 'object' && value !== null && Object.keys(value).join() === 'vehicleView';
+  if (typeof value !== 'object' || value === null) return false;
+  const keys = Object.keys(value);
+  return keys.length > 0 && keys.every(own);
 }
 
 /**
@@ -251,12 +262,24 @@ export function forwardChanges(
   endpoint: EditorEndpoint,
   hooks: ForwardHooks,
 ): () => void {
+  // The project as a player has it, with or without an empty `settings`: undoing the first of the
+  // editor's own settings takes `settings` away, which says nothing of what was in it.
+  const project = () => store.listDocs('project')[0];
+  const delivered = (): string => {
+    const { settings, ...rest } = deliveredProject(project()?.data ?? {});
+    return JSON.stringify([rest, settings ?? {}]);
+  };
+  let before = delivered();
   return store.subscribe((change) => {
     if (hooks.needsRestart?.(change)) {
       hooks.restart();
       return;
     }
-    endpoint.queuePatches(hooks.feeds.patches(change.patches.filter((p) => !isVehicleView(p))));
+    const id = project()?.id;
+    const same =
+      id !== undefined && change.docIds.includes(id) && before === (before = delivered());
+    const patches = change.patches.filter((p) => !(p.docId === id && (same || isEditorSetting(p))));
+    endpoint.queuePatches(hooks.feeds.patches(patches));
     for (const id of change.docIds) {
       const doc = store.getDoc(id);
       if (doc?.kind === 'asset') hooks.asset(doc);

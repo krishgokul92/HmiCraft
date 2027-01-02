@@ -8,6 +8,30 @@ product owner accepted as the v1 reference laptop on 2026-12-13 (09 § 9.6).
 Status: **done** (checked by the evidence), **partial** (checked in part; the rest is listed),
 **needs hardware**, **needs user** (a person, an account or a certificate), **open** (not done).
 
+## Release 1.2.0 (3 January 2027)
+
+The client demo ([CHANGELOG.md](../../CHANGELOG.md), [07 § 7.25](../spec/07-editor-ux.md#725-client-demo)).
+No item of the tables below changed its status. Checks run for it on the reference laptop:
+
+| Check | Result |
+|---|---|
+| `corepack pnpm test` | 4,303 tests pass (1.1.0: 4,206) |
+| `format:check`, `lint`, `typecheck` | pass, also in a fresh checkout |
+| `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` | pass, 65 Rust tests |
+| The engine's own tests (`native/tests`) | 93 test cases with 606,789 checks pass, also under the address checker |
+| Behavior tests with the native engine (`native/tools/conformance.ts`) | 486 of 486 pass, also under the address checker |
+| `pnpm golden --strict` | 58 of 58 pictures pass |
+| Outside check (`native/tools/outside-check.mts`) | all 6 parts agree with their references |
+| Kit check (`native/tools/kit-check.mts`) | 29 of 29 checks pass for a QNX, an Android and an other kit |
+| `licenses:check`, `licenses:check:rust`, `notices:check` | 271 npm packages and 500 crates allowed; notices up to date |
+| Desktop smoke test, from the unpacked download | 10 of 10 steps pass |
+| The demo, from the unpacked download | on a copy of a real project: saved as one file, opened in Chrome from the disk, a use case played, all marked, one comment, the result saved and opened in the editor; the page asked the network for nothing |
+| The demo in browsers | Chrome and Edge 159 on Windows; **not tried:** Firefox, Safari, a phone or a tablet |
+| Between 1.1.0 and 1.2.0 | 1.1.0 opens a project with a demo, lists its buttons under Problems as unknown and keeps them when it saves; unsaved work left by a crash of 1.1.0 is offered by 1.2.0, *Restore* brings it back and it saves |
+
+The windows that ask for a folder, a logo and a result were answered by the test, as no test can use
+a file dialog. The Claude panel was checked with a stand-in for the API only.
+
 ## Release 1.1.0 (30 December 2026)
 
 The in-vehicle view ([CHANGELOG.md](../../CHANGELOG.md), [07 § 7.15](../spec/07-editor-ux.md#715-play-mode)).
